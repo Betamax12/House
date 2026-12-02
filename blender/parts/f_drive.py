@@ -10,7 +10,7 @@ CS = 1.3
 IMG_CACHE = {}
 FXS = {}          # per-frame story events for the sets (frames.json 'fx'), read by animate_sets
 def apply(f, st):
-    FXS.clear(); FXS.update(st.get('fx') or {})
+    FXS.clear(); FXS.update(st.get('fx') or {}); FXS['_cam'] = st['cam']['pos']   # sets can keep smoke/glows off the lens
     setname = st.get('set') or st['sid']
     for k_, g_ in SETS.items(): show(g_, g_ == SETS[setname])      # several set names may share one group (e.g. a day and a night look)
     for o_ in NOCEIL: o_.hide_render = True

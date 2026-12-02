@@ -228,12 +228,18 @@ def anim_pad(f):
         if burn > 0:
             age = ((f - ig) * 0.03 + r0) % 1.0; ang = r1 * 6.283
             o.location = (math.cos(ang) * (2 + age * 22), 0.8 + age * 5 + r2 * 2, -1 - math.sin(ang) * (2 + age * 18)); s_ = 1.2 + age * 4.5
-            o.scale = (s_, s_ * 0.8, s_); set_alpha(m, 0.9 * (1 - age))
+            o.scale = (s_, s_ * 0.8, s_); set_alpha(m, 0.9 * (1 - age) * lens_fade(o.location, s_))
         else:
             vx, vy, vz = VENTS[i % 3]; age = (t * 0.25 + r0) % 1.0
-            o.location = (vx + r1 * 0.6, vy + age * 4.0, vz + r2 * 0.6); s_ = 0.3 + age * 1.1; o.scale = (s_, s_, s_); set_alpha(m, 0.55 * (1 - age))
+            o.location = (vx + r1 * 0.6, vy + age * 4.0, vz + r2 * 0.6); s_ = 0.3 + age * 1.1; o.scale = (s_, s_, s_); set_alpha(m, 0.55 * (1 - age) * lens_fade(o.location, s_))
         o.hide_render = False
 def M_smooth(x): x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10)
+def lens_fade(loc, size, sx=0.0):
+    """0 when a puff would wrap the camera (whiteout), 1 when it is comfortably in front of it."""
+    c = FXS.get('_cam')
+    if not c: return 1.0
+    d = math.sqrt((loc[0] + sx - c[0]) ** 2 + (loc[1] - c[1]) ** 2 + (loc[2] - c[2]) ** 2)
+    return clamp((d - size * 1.1 - 0.5) / 4.0)
 
 # ================================================================== KREMLIN OFFICE (evening, Oct 1957) ==================================================================
 SET_X['office'] = 120; OF = grp('set_office', (120, 0, 0)); SETS['office'] = OF
@@ -802,8 +808,11 @@ def anim_flat(f):
 
 FLYP = [obj('flypaper', g_plane(0.42, 0.56), mat_tex(['paper_great', 'paper_calm', 'paper_eating'][k % 3], unlit=True), (0, -5, 0), parent=ST, ink=0.003) for k in range(12)]
 STARG = grp('shootingstar', (0, -50, 0), parent=ST)
-obj('head', g_sphere(0.5, 12, 8), mat_emit('#fff4d6', 14.0), parent=STARG, ink=0, shadow=False, smooth=True)
-for k in range(14): obj('trail', g_sphere(0.44 - k * 0.028, 10, 8), mat_emit(['#fff1c4', '#ffd98a', '#ffb14a', '#ff8a3d', '#ff6a3a', '#e8503a', '#c63a2f'][k // 2], 9.0 - k * 0.5), (-(k + 1) * 0.38, (k + 1) * 0.12, 0), parent=STARG, ink=0, shadow=False, smooth=True)
+obj('head', g_sphere(0.5, 16, 10), mat_emit('#fff2c8', 2.2), parent=STARG, ink=0, shadow=False, smooth=True)
+obj('halo', g_sphere(0.85, 16, 10), (lambda m_: (set_alpha(m_, 0.35), m_)[1])(mat_fade('#ffd98a', emit=True)), parent=STARG, ink=0, shadow=False, smooth=True)
+for (r_, h_, col_, a_) in ((0.5, 5.0, '#ffd98a', 0.75), (0.8, 11.0, '#ff8a3d', 0.45)):   # tail along local -X, wide at the head
+    m_ = mat_fade(col_, emit=True); set_alpha(m_, a_)
+    obj('tail', g_cone(r_, h_, 24, open_end=True), m_, (-h_ / 2, 0, 0), (0, 0, P2), STARG, ink=0, shadow=False)
 def street_fx(f):
     t = f / 30.0; pt = FXS.get('papers', -1.0)
     for k, pp in enumerate(FLYP):
@@ -813,7 +822,9 @@ def street_fx(f):
         pp.rotation_euler = (t * 3 + k, t * 2 + k * 0.7, t * 1.3)
     st_ = FXS.get('star', -1.0)
     STARG.hide_render = st_ < 0
-    if st_ >= 0: STARG.location = (32, 27 - 8 * st_, 7 - 16 * st_); STARG.rotation_euler = (0, P2, 0.45); STARG.scale = (3, 3, 3)
+    if st_ >= 0:   # starts high in the middle of the opening tilt, crosses into the open sky above the street as the camera settles
+        a_, b_ = Vector((49.0, 40.0, -5.5)), Vector((55.8, 17.8, -21.4)); p_ = a_.lerp(b_, st_)
+        STARG.location = p_; STARG.rotation_mode = 'QUATERNION'; STARG.rotation_quaternion = (a_ - b_).to_track_quat('-X', 'Y'); STARG.scale = (2.6,) * 3
 _anim_street_orig = anim_street
 def anim_street(f, night=False):
     _anim_street_orig(f, night); street_fx(f)
@@ -852,8 +863,12 @@ for o_ in CAPO.children_recursive:                      # the capsule never shad
         for i_, m_ in enumerate(o_.data.materials):
             if m_ and m_ != INK:
                 m2 = m_.copy(); m2.shadow_method = 'NONE'; o_.data.materials[i_] = m2
-FALLGLOW = mat_emit('#ff8a3d', 6.0)
-FALLG = obj('fallglow', g_sphere(1.6, 20, 14), FALLGLOW, (0, -1.0, 0), parent=CAPO, ink=0, shadow=False, smooth=True)
+FALLGLOW = mat_emit('#ff5a1f', 1.7)
+FALLG = obj('fallglow', g_sphere(1.2, 24, 14), FALLGLOW, (0, -1.75, 0), parent=CAPO, ink=0, shadow=False, smooth=True)
+FALLTM = mat_fade('#ff9a3d', emit=True); set_alpha(FALLTM, 0.55)
+FALLT = obj('falltrail', g_cone(1.25, 7.0, 32, open_end=True), FALLTM, (0, -1.6 + 3.5, 0), parent=CAPO, ink=0, shadow=False)
+FALLT2M = mat_fade('#ffd36a', emit=True); set_alpha(FALLT2M, 0.5)
+FALLT2 = obj('falltrail2', g_cone(0.8, 4.0, 24, open_end=True), FALLT2M, (0, -1.6 + 2.0, 0), parent=CAPO, ink=0, shadow=False)
 COUNTER = obj('counter', g_plane(2.4, 0.98), mat_tex('counter', unlit=True), (2.4, 1.6, 0.6), (0, -0.4, 0), OB, ink=0.006)
 GLINT = obj('glint', g_octa(0.12), mat_emit('#ffffff', 8.0), (0.6, 0.9, 0.7), parent=CAPO, ink=0, shadow=False)
 def anim_orbit(f):
@@ -862,7 +877,11 @@ def anim_orbit(f):
     rot = FXS.get('caprot', 1)
     CAPO.rotation_euler = (0.08 * math.sin(t * 0.4) * rot, t * 0.12 * rot, 0.05 * math.sin(t * 0.3) * rot)
     fall = FXS.get('fall', 0.0); CAPO.location = (0, -fall * 9.0, -fall * 4.0)
-    FALLG.hide_render = fall <= 0; FALLG.scale = (0.6 + fall * 0.8, 1.2 + fall * 1.6, 0.6 + fall * 0.8)
+    FALLG.hide_render = fall <= 0; FALLG.scale = (1.0 + 0.2 * fall, 0.35 + 0.35 * fall, 1.0 + 0.2 * fall)
+    fl_ = 1 + 0.08 * math.sin(t * 40)
+    for tr_, k_ in ((FALLT, 1.0), (FALLT2, 0.8)):
+        tr_.hide_render = fall <= 0.02; tr_.scale = (fl_, max(0.01, min(1.0, fall * 1.6)) * k_ * fl_, fl_)
+        tr_.location = (0, -1.6 + tr_.scale[1] * (3.5 if tr_ is FALLT else 2.0), 0)
     cpop = FXS.get('counter', 0.0); COUNTER.hide_render = cpop <= 0; COUNTER.scale = (max(0.01, M_smooth(cpop) * (1 + 0.15 * math.sin(cpop * 9) * (1 - cpop))),) * 3
     GLINT.scale = (max(0.0, math.sin(t * 2.5)) ** 4,) * 3
     sun.rotation_euler = (math.radians(50), 0, math.radians(25))
@@ -998,6 +1017,7 @@ def anim_hall(f):
         p_ = Vector((0.4, 1.5, 3.0)) + bv * u + Vector((0.3 * math.sin(k * 3 + t), 0.3 * math.cos(k * 2 + t * 0.7), 0.2 * math.sin(k + t)))
         o.location = (p_.x, p_.y, p_.z); o.scale = (0.012,) * 3; o.hide_render = False
     for k, L_ in enumerate(FLASHES): L_.data.energy = 2500 if (f + k * 37) % 71 < 2 else 0
+    set_alpha(BEAMM, 0.06 * FXS.get('beam', 1.0)); BEAM.hide_render = FXS.get('beam', 1.0) <= 0.01
 ANIM['hall'] = anim_hall
 
 # ================================================================== JULY PARKING LOT (the analogy) ==================================================================

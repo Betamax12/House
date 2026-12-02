@@ -35,6 +35,7 @@ export const fxAt = (f, sid = shotAt(f).id) => {
   if (S.set === 'shop') return { drum: n === 12 ? ramp(f, 600, 650) : n === 13 ? 1 : 0 };
   if (S.set === 'street') return { papers: n === 3 ? ramp(f, 119, 188) : n === 23 ? ramp(f, 1176, 1223) : -1, tram: -999 };
   if (S.set === 'street_night') return { star: ramp(f, 2034, 2112) };
+  if (S.set === 'hall') return { beam: n === 28 ? 1 : n === 29 ? lerp(1, 0.15, M.smooth(ramp(f, 1467, 1500))) : 0.15 };
   if (S.set === 'cabin') return { heat: n === 31 ? M.smooth(ramp(f, 1612, 1682)) : 0.25 };
   if (S.set === 'lot') return { carlaunch: Math.max(0, f - CARL0) / 30 };
   if (S.set === 'orbit') return { caprot: n === 27 ? 0 : 1, counter: n === 35 ? ramp(f, 1936, 1956) : 0, fall: n === 36 ? M.easeIn(ramp(f, 1999, 2027)) : 0 };
@@ -61,12 +62,12 @@ const CAM = {
   s13: [K(670, [241.7, 1.95, 2.6], [241.3, 1.1, 0.9], 36, -1.5, 'easeOut'), K(689, [241.6, 1.9, 2.4], [241.3, 1.1, 0.9], 34, 1)],
   s14: [K(690, [356.0, 5.5, 2.0], [356.0, 3.0, -5.0], 52, 2), K(714, [355.0, 1.3, -1.0], [356.2, 0.8, -5.6], 50, -1, 'easeOut'), K(758, [354.8, 1.25, -1.4], [356.0, 0.8, -5.6], 48, 1)],
   s15: [K(771, [357.0, 0.75, -4.2], [356.75, 0.6, -5.6], 36, 2, 'easeOut'), K(797, [356.95, 0.72, -4.4], [356.75, 0.6, -5.6], 34, -1)],
-  s16: [K(810, [358.6, 2.6, 0.6], [356.9, 1.0, -5.4], 56, -2, 'easeOut'), K(857, [358.9, 2.5, 0.3], [356.9, 1.0, -5.4], 56, 1)],
+  s16: [K(812, [357.55, 0.95, -3.55], [356.8, 0.62, -5.5], 44, -2, 'easeOut'), K(857, [358.1, 1.45, -2.0], [356.85, 0.8, -5.5], 52, 1)],   // stay on Laika shivering, slow pull back into the blizzard
   s17: [K(866, [357.2, 1.4, -0.6], [356.8, 1.2, -5.2], 54, 1, 'easeOut'), K(896, [357.2, 1.6, -0.9], [357.0, 9.0, -12.0], 60, -2, 'easeIn')],
   s18: [K(897, [483.4, 1.5, 3.1], [478.8, 1.0, 0.2], 56, -1.5), K(944, [482.7, 1.3, 2.6], [479.3, 0.9, 0.6], 50, 1), K(989, [482.3, 1.3, 2.4], [479.6, 0.9, 0.7], 48, -1)],
   s19: [K(990, [235.65, 2.05, -6.95], [235.8, 2.03, -7.7], 30, 0), K(1040, [236.4, 1.85, -5.4], [235.4, 1.95, -7.6], 44, -1.5, 'easeOut'), K(1076, [236.9, 1.7, -4.6], [235.2, 1.9, -7.6], 50, 1)],
   s20: [K(1077, [481.7, 1.5, 0.3], [480.3, 1.35, -3.0], 44, -1), K(1118, [481.2, 1.5, -0.6], [480.3, 1.4, -3.0], 40, 1.5)],
-  s21: [K(1119, [12.05, 1.62, 5.4], [12.0, 1.6, 4.0], 36, 0), K(1130, [12.15, 1.68, 5.9], [12.0, 1.65, 4.0], 40, 1), K(1148, [18.0, 2.4, 12.0], [4.0, 8.0, -1.0], 55, -2, 'easeOut')],
+  s21: [K(1119, [12.05, 1.62, 5.4], [12.0, 1.6, 4.0], 36, 0), K(1130, [12.15, 1.68, 5.9], [12.0, 1.65, 4.0], 40, 1), K(1148, [16.0, 3.0, 14.0], [0.0, 10.0, -1.0], 56, 2, 'easeOut')]   // whip lands on the rocket = s22's first frame,
   s22: null,  // whips up with the second liftoff (see camAt)
   s23: [K(1176, [364.6, 4.0, -1.0], [364.6, 2.6, -4.0], 55, 2), K(1223, [365.2, 1.7, 0.6], [364.6, 1.4, -4.2], 52, -1, 'easeOut')],
   s24: [K(1234, [364.1, 1.65, -1.6], [363.6, 1.45, -3.8], 40, -1.5, 'easeOut'), K(1259, [364.0, 1.62, -1.8], [363.6, 1.45, -3.8], 38, 1)],
@@ -251,10 +252,10 @@ export const actorsAt = (f, T, sid = shotAt(f).id) => {
     }
     case 's37': {
       const dl = L(71), k1 = L(72), k2 = L(73), seen = f > 2045;
-      add('doctor', { expr: 'smile', blink: dl.blink, headTilt: q(-6 + dl.headTilt, 1), look: -0.3, L: 'hang', R: seen ? 'point' : 'hang' }, [356.6, dl.bob, -3.2]);
-      add('kidA', { expr: seen ? 'beam' : 'smile', blink: k1.blink, headTilt: k1.headTilt, look: -0.4, R: seen ? 'up' : 'hang', L: seen ? wave(f) : 'hang' }, [355.8, k1.bob, -2.9], 0.62);
-      add('kidB', { expr: seen ? 'laugh' : 'smile', blink: k2.blink, headTilt: k2.headTilt, look: -0.3, R: seen ? 'point' : 'hang' }, [357.4, k2.bob, -2.8], 0.62);
-      add('stray', { expr: 'smile', look: 0.5, wag: q(Math.sin(f * 0.5), 2), blink: blinkAt(f, 74), sit: true }, [358.1, 0, -2.7], 0.42);
+      add('doctor', { expr: 'smile', blink: dl.blink, headTilt: q(-6 + dl.headTilt, 1), look: -0.3, L: 'hang', R: seen ? 'point' : 'hang' }, [356.5, dl.bob, -2.8]);
+      add('kidA', { expr: seen ? 'beam' : 'smile', blink: k1.blink, headTilt: k1.headTilt, look: -0.4, R: seen ? 'up' : 'hang', L: seen ? wave(f) : 'hang' }, [356.1, k1.bob, -2.1], 0.62);
+      add('kidB', { expr: seen ? 'laugh' : 'smile', blink: k2.blink, headTilt: k2.headTilt, look: -0.3, R: seen ? 'point' : 'hang' }, [356.3, k2.bob, -3.5], 0.62);
+      add('stray', { expr: 'smile', look: 0.5, wag: q(Math.sin(f * 0.5), 2), blink: blinkAt(f, 74), sit: true }, [355.8, 0, -1.4], 0.42);
       break;
     }
     default: break;
