@@ -13,3 +13,6 @@ projects/*/web/toon.js
 projects/*/data/
 projects/*/check/
 projects/*/scene.py
+projects/*/stills_*/
+projects/*/proxy*/
+projects/*/frames/
