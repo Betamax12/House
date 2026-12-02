@@ -1,0 +1,160 @@
+#! ARC 4 — THE SUMMONER WITH NOTHING (EP31-40)
+## EP31 | Stolen Summon
+HOOK: His brother didn't just betray him. He took the one thing that made him strong.
+01 | {NIL} skids across the marble floor toward {CASSIAN}, claws scraping, sparks flying | N: "Nil is being dragged away."
+02 | {ARIN} dives and grabs Nil's tail, sliding with it | ARIN: "Nil! Hold on to me!"
+03 | {CASSIAN} closes his fist; a silver chain wraps Nil's body | CASSIAN: "It was mine first. I gave it to you to keep you safe."
+04 | {NIL} looks back at Arin with desperate eyes | NIL: "Master... don't let go..."
+05 | The chain yanks; Nil slips from Arin's fingers and is absorbed into Cassian's palm in a flash of black light | N: "And just like that... Nil is gone."
+06 | {ARIN}'s sigil cracks; light drains out of it; he falls to his knees | N: "His sigil goes dark."
+07 | {FERRUM}, {THALASS} and {ZEPHRA} appear as faint ghosts above Arin, then fade away like smoke | N: "Ferrum. Thalass. Zephra. They fade. Every contract was tied to Nil."
+08 | {CASSIAN} walks past his kneeling brother | CASSIAN: "Go home, Arin. Live a quiet life. Let me fix the world."
+09 | {ARIN} grabs his brother's ankle weakly | ARIN: "Give... it... back."
+10 | {CASSIAN} gently pulls free; for a moment his eyes look sad | CASSIAN: "I'm sorry. You were always the weak one."
+11 | The fortress begins to fall apart; {LYRA} and {DORIAN} burst in and drag Arin out as stones crash down | LYRA: "Arin! The fortress is falling! MOVE!"
+12 | They leap from the collapsing fortress on {SOLENNE}; Arin looks at his empty palm, as {CASSIAN} flies away holding three glowing keys | N: "Cassian escapes with three keys. And Arin is Rank Zero again. For real this time."
+CLIFF: Arin loses Nil and every contract — truly powerless.
+
+## EP32 | Traitor Of The Kingdom
+HOOK: He saved the capital twice. Now there's a reward for his head.
+01 | Capital streets, wanted posters with Arin's face nailed to every wall, flapping in the wind | N: "Three days later, Arin's face is on every wall."
+02 | Town crier in the square reads from a scroll | CRIER: "Arin Vale! Wanted for opening the Calamity gates!"
+03 | {ARIN} in a dirty hood walks through the crowd, keeping his head down | N: "You see, Cassian told the council everything. Except the truth."
+04 | Inside a tavern, {LYRA}, {DORIAN} and {PIP} sit around a candle | DORIAN: "Lord Hale sits on the council now. He's rewriting the story."
+05 | {ARIN} stares at his dark sigil | ARIN: "Doesn't matter. Without Nil, I'm nothing."
+06 | {LYRA} slaps the table, making the candle jump | LYRA: "You were never nothing. You were the only one who stood up."
+07 | Tavern door bursts open; royal guards with spears flood in | GUARD: "There he is! The traitor!"
+08 | {DORIAN} flips the table; {VEX} smashes through the roof; chaos | DORIAN: "Out the back! Go!"
+09 | {ARIN} runs alone through a narrow alley, guards chasing; he trips over crates | N: "Without his summons, he's just... slow."
+10 | Guards surround him; a spear stops an inch from his face | N: "He's trapped."
+11 | A giant iron gauntlet grabs the spear and crushes it; guards back away | N: "Wait... whose gauntlet is that?"
+12 | {GARRAN} steps out of the shadows, cracking his neck, and looks down at Arin | GARRAN: "On your feet, Vale. You and I have a fight to finish."
+CLIFF: Instructor Garran saves Arin — then challenges him.
+
+## EP33 | Fight Me
+HOOK: The instructor who hated him dragged him to a mountain. Then he started hitting him.
+01 | Snowy mountain peak, howling wind, {GARRAN} drops Arin into the snow | N: "Garran drags Arin up the Frostspine Mountain."
+02 | {GARRAN} takes off his coat, scars across his arms | GARRAN: "No summons. No tricks. Fight me."
+03 | {ARIN} stands, shivering | ARIN: "I can't fight without summons!"
+04 | {GARRAN} punches; Arin flies into a snowbank | GARRAN: "Then you'll lose without them too."
+05 | Montage: Arin knocked down again and again, snow flying, his face bruised, breath steaming | N: "Day one. Fifty falls."
+06 | Arin dodges one punch, barely, then is knocked down again | N: "Day five. He dodges one."
+07 | Night, campfire, {GARRAN} hands Arin a cup of hot soup | GARRAN: "Your brother sat right where you're sitting. Ten years ago."
+08 | {ARIN} looks up, shocked | ARIN: "You trained Cassian?"
+09 | {GARRAN} touches his eyepatch | GARRAN: "He was the best student I ever had. And he gave me this."
+10 | Flashback: an 18-year-old {CASSIAN} screaming at a black gate, power exploding out of him, Garran shielding students | N: "Ten years ago, Cassian looked into the Twelfth Gate. And something looked back."
+11 | Back at the fire, {GARRAN} grabs Arin's dark-sigiled hand | GARRAN: "Your sigil isn't empty, boy. It's unwritten."
+12 | {GARRAN} presses Arin's hand into the snow; the dark sigil suddenly flickers with a heartbeat of silver light | GARRAN: "Which means you can write it yourself."
+CLIFF: Garran reveals Arin can write his own sigil.
+
+## EP34 | Writing The Sigil
+HOOK: Every summoner is born with a sigil. He's about to carve his own.
+01 | Inside an ice cave glowing with blue crystals; {ARIN} sits cross-legged, palm open | N: "To write a sigil, you must enter it."
+02 | {GARRAN} guards the cave entrance, arms crossed | GARRAN: "If you fall in there, you fall out here. Don't fall."
+03 | {ARIN} closes his eyes; camera dives into his palm through silver light | N: "Arin dives into his own sigil."
+04 | Endless white desert under a black sky; a single blank silver circle in the sand | N: "Inside, there's nothing. Just white sand. And silence."
+05 | An old man in a tattered silver cloak appears, faceless, with a blank sigil glowing on his chest | N: "Then someone is waiting for him."
+06 | The figure speaks with a warm ancient voice | FIRST SUMMONER: "I am the first one. The one who made the twelve contracts."
+07 | {ARIN} steps forward | ARIN: "Then teach me. How do I get Nil back?"
+08 | Figure points at the sand; ghostly visions of the twelve Calamities appear, all in chains | FIRST SUMMONER: "I chained them. That was my mistake. You set them free. That is your strength."
+09 | Vision of the Twelfth Gate, a black sun with teeth | N: "Wait... what is behind the Twelfth Gate?"
+10 | Figure grips Arin's shoulder | FIRST SUMMONER: "Something that eats worlds. It ate mine."
+11 | The desert begins to crack; distant screaming echoes | N: "Then the desert starts to scream."
+12 | {NIL}'s voice echoes from far away as a black crack splits the white sky | NIL: "MASTER! He's using me to open the gates! Help me!"
+CLIFF: Arin hears Nil screaming — Cassian is forcing it to open the gates.
+
+## EP35 | Gates Three To Six
+HOOK: Four Calamity gates opened in one night. And the kingdom blamed the wrong brother.
+01 | Montage of four cities at night as giant black gates crack open in the sky above each one | N: "In one night, Cassian opens four gates."
+02 | {CASSIAN} stands on a cliff, {NIL} chained to his arm, its eyes red and crying | CASSIAN: "Four more gates. The rest will follow."
+03 | Desert city: {LYRA} on {SOLENNE} battles a sand Calamity, a giant scorpion made of dunes | N: "Lyra defends the desert city of Ash Haven."
+04 | Mountain city: {DORIAN} and silver {VEX} fight a giant crystal golem in the rain | N: "Dorian holds the mountain pass alone."
+05 | Harbor city: {PIP} and {SHELL} shield refugees from a swarm of shadow crows | PIP: "Everyone inside the shell! Quickly! There's room! Mostly!"
+06 | Shadow crows peck at Old Shell's shell; cracks spread; Pip pushes harder with healing light | N: "Old Shell is cracking."
+07 | {HALE} appears above the harbor on his golden lion | HALE: "The healer. Take him. Bait for the Vale boy."
+08 | {HALE} throws a white chain; it hits {PIP} and stone spreads over his body from the feet up | N: "A chain of stone hits Pip."
+09 | {PIP} looks at his stone hands, scared but trying to smile | PIP: "Huh. This is... very bad."
+10 | Pip turns completely to stone, mid-reach toward a frightened refugee | N: "Pip turns to stone."
+11 | Old Shell roars in grief, shell glowing, as {HALE} carries the stone Pip away | N: "And Lord Hale takes him as a trophy."
+12 | Snowy mountain, {ARIN} opens his eyes in the ice cave; his sigil now has one thin silver line written across it | N: "On the mountain, Arin wakes up. His sigil has one new line."
+CLIFF: Pip is turned to stone and taken — and Arin's sigil starts writing itself.
+
+## EP36 | One Line
+HOOK: He came back with one line on his sigil. One line was enough.
+01 | {ARIN} walks out of the ice cave into a blizzard; {GARRAN} turns | GARRAN: "Well? What did you write?"
+02 | {ARIN} opens his palm; one silver line glows | ARIN: "A promise. I don't need to command them. I just need to stand with them."
+03 | A massive blizzard beast made of ice and claws rises behind Garran | N: "Then the mountain's guardian wakes up."
+04 | {ARIN} steps forward calmly, no summon, as the ice beast roars | N: "No summon. No backup."
+05 | Beast swings; {ARIN} moves exactly as Garran taught, sliding under the claw | N: "Every fall on this mountain taught him something."
+06 | {ARIN} places his palm on the beast's chest; the silver line glows | ARIN: "I'm not here to chain you. Just to ask."
+07 | The ice beast stops, sniffs him, then kneels; snow swirls into a silver circle | N: "The guardian of Frostspine kneels."
+08 | {GARRAN} laughs for the first time, a huge booming laugh | GARRAN: "Ha! The zero did it!"
+09 | A silver-gold messenger hawk lands on Garran's arm with a scroll | N: "Then a message arrives."
+10 | {GARRAN} reads it; his face goes pale | GARRAN: "Your healer friend. Hale's turned him to stone. He's being displayed at the capital."
+11 | {ARIN} climbs onto the back of the ice beast, eyes burning silver | ARIN: "Then we're going to the capital."
+12 | The ice beast leaps off the mountain, a blizzard trailing behind it, toward the distant golden capital city | N: "A storm of snow rolls toward the capital. And it's very, very angry."
+CLIFF: Arin rides an ice beast to storm the capital.
+
+## EP37 | Storming The Capital
+HOOK: The most wanted man in the kingdom walked through the front gate. In broad daylight.
+01 | Capital main gate, thousands of soldiers lined up; a blizzard rolls in; {ARIN} walks out of the snow | N: "The most wanted man in the kingdom walks through the front gate."
+02 | Soldiers aim crossbows; captain shouts | CAPTAIN: "Stop right there, traitor!"
+03 | {ARIN} keeps walking; the ice beast rises behind him, roaring | N: "He doesn't stop."
+04 | Arrows fly; the ice beast breathes a wall of frost; arrows freeze mid-air and drop | N: "Every arrow freezes in the air."
+05 | City square: statue-like stone {PIP} stands on a pedestal; {HALE} waits beside it with his golden lion | HALE: "Look at you. No fox. No Calamities. Just a frozen dog."
+06 | {ARIN} stops and looks at stone Pip | ARIN: "Let him go."
+07 | {HALE} smiles; the golden lion leaps | N: "The golden lion leaps."
+08 | {ARIN} meets the lion with bare hands, Garran's technique, redirecting it into the ground with a crash | N: "Arin throws a lion. With his bare hands."
+09 | {HALE} summons a dozen {SERAPHS} around Arin; they swing blades of light; Arin dodges, gets cut on the arm, crimson streak | N: "Twelve Seraphs. One man."
+10 | {LYRA} and {DORIAN} drop from the sky with fire and lightning, landing beside Arin | DORIAN: "You started without us, zero?"
+11 | The three stand back to back; crowds of citizens watching from windows | LYRA: "Together this time."
+12 | The sky above the square goes black; {CASSIAN} descends slowly with Nil chained to his arm | CASSIAN: "Enough playing. Brother, it's time you saw the Twelfth Gate."
+CLIFF: Cassian descends on the capital to end it.
+
+## EP38 | Garran's Last Lesson
+HOOK: He taught two brothers how to fight. Today he had to stand between them.
+01 | {CASSIAN} lands; the square cracks in a perfect circle; everyone is knocked back | N: "Cassian lands. The whole square breaks."
+02 | {ARIN} charges anyway; Cassian flicks him away with Nil's shadow | N: "He uses Nil's shadow against Arin."
+03 | {NIL} cries out as its own shadow strikes its master | NIL: "I'm sorry! I can't stop!"
+04 | {ARIN} rises again, bruised, a red streak on his brow, again and again | N: "Arin gets up. Again. And again."
+05 | {CASSIAN} raises a giant spear of black light above Arin | CASSIAN: "Stay down. Please."
+06 | The spear falls; {GARRAN} slams into its path, iron gauntlets crossed | N: "Then Garran steps in."
+07 | Spear shatters Garran's gauntlets; he slides back, still standing, gasping | GARRAN: "You never could finish a lesson, Cassian."
+08 | {CASSIAN} hesitates, a flicker of the old student in his eyes | CASSIAN: "Teacher... move."
+09 | {GARRAN} drops to one knee, grabbing Arin's collar, whispering | GARRAN: "Listen. A summon answers to its true name. Find it."
+10 | {GARRAN} pushes Arin away and charges Cassian with a roar; a blinding explosion of light | N: "Garran charges one last time."
+11 | Smoke clears; Garran lies motionless in the rubble, his eyepatch beside him; Arin screams | ARIN: "GARRAN!"
+12 | {ARIN}'s single silver line on his palm flares and starts writing a second line on its own, a name forming in glowing letters | N: "And something starts writing itself on Arin's sigil. A name."
+CLIFF: Garran falls, and Nil's true name starts appearing on Arin's palm.
+
+## EP39 | The True Name
+HOOK: For a year he called it Nil. That was never its name.
+01 | Time slows; the square freezes; rubble and dust hang in the air around {ARIN} | N: "Time stops."
+02 | Camera dives into Arin's sigil; inside, a black ocean, and {NIL} chained at the bottom | N: "Inside the sigil, Nil is drowning in chains."
+03 | {ARIN} swims down through dark water, lungs burning | N: "Arin swims down."
+04 | {CASSIAN}'s shadow form blocks the way, giant and dark | CASSIAN: "It doesn't belong to you!"
+05 | {ARIN} keeps swimming through the shadow, which tears at his coat | ARIN: "It doesn't belong to anyone!"
+06 | He reaches Nil; Nil opens its tired eyes | NIL: "Master... you came..."
+07 | Memories appear in bubbles: Nil protecting Arin from bullies, sleeping on his chest, laughing at Dorian | N: "Every moment they spent together."
+08 | Glowing letters appear on the chains: N-I-H-I-L... the rest burning | N: "Wait... Nil was only half its name."
+09 | {ARIN} grips the chains and shouts the name, shockwave of silver | ARIN: "NIHILUS! Wolf of the Empty Sky! COME HOME!"
+10 | The chains explode; the black ocean turns into a night sky full of stars | N: "The chains don't break. They vanish."
+11 | Back in the square, time resumes; Cassian's arm explodes with light; the chain on it shatters | CASSIAN: "No... NO!"
+12 | A colossal shadow rises behind Arin, starlight eyes opening above the whole capital — {NILTRUE} | N: "And for the first time... Nil stands at full size."
+CLIFF: Nil's true form rises over the capital.
+
+## EP40 | Wolf Of The Empty Sky
+HOOK: The tiny fox everyone laughed at just became the biggest thing in the kingdom.
+01 | {NILTRUE} howls; every window in the capital shatters inward, silver light flooding the streets | N: "Nihilus howls. The entire capital hears it."
+02 | Citizens fall to their knees in awe; soldiers drop their spears | N: "Soldiers drop their weapons."
+03 | {ARIN} stands on the giant wolf's head, coat whipping in the wind, sigil fully written in silver | N: "Arin's sigil is no longer blank."
+04 | {FERRUM}, {THALASS} and {ZEPHRA} reappear in silver circles around the city, roaring | N: "Iron, Sea, Storm. All of them answer again."
+05 | {CASSIAN} rises into the air, black light around him, furious | CASSIAN: "You don't understand what's coming!"
+06 | {NILTRUE} swipes; Cassian blocks with a black dome that cracks | N: "One paw. Cassian's shield cracks."
+07 | Brother vs brother in the sky: Arin leaps from Nil and they trade blows, silver vs black, lightning around them | N: "Brother against brother. In the sky."
+08 | {ARIN} lands a punch; Cassian's face cut, a thin red line; Cassian smiles | CASSIAN: "Finally. You hit like a Vale."
+09 | {LYRA} smashes stone Pip's chain; stone cracks; {PIP} gasps back to life | PIP: "Did I miss anything? Why is there a giant wolf?"
+10 | {CASSIAN} is surrounded; he raises a ring of glowing keys in his hand | N: "Cassian is cornered. But he's smiling."
+11 | {CASSIAN} crushes every key at once; beams of light shoot to the horizon | CASSIAN: "If I can't open them one at a time... I'll open them all."
+12 | On the horizon, nine gates open at once, and at the edge of the world a pitch-black twelfth gate begins to crack, revealing a giant eye | N: "Every gate opens. Including the Twelfth."
+CLIFF: Cassian opens every gate at once — the Twelfth begins to crack.
