@@ -38,9 +38,16 @@ CAST = {
     "MORROW": "Morrow (a giant moth with wings of golden clockwork gears)",
     "SERAPHS": "the Seraphs (faceless knights of white marble with golden chain halos)",
 }
-SPEAKER = {"N": "Deep, dramatic male narrator voice-over says"}
+EXTRAS = {
+    "CROWD": "The crowd shouts", "TURTLE": "Old Shell says in a slow ancient voice", "LORD HALE": "Lord Hale says",
+    "FIRST SUMMONER": "The faceless First Summoner says", "KADE": "Kade says in a hollow voice",
+    "HOLLOW": "The masked Hollow elder says", "JAILER": "The four-armed jailer says",
+    "COMMANDER": "The Seraph Commander says in a deep inhuman voice",
+    "VOICE": "A deep inhuman voice echoing from everywhere says",
+}
 STYLE = (f"Style: high-quality 2D anime, cinematic lighting, dynamic camera, fast intense action, "
          f"vivid colors, {ASPECT} aspect ratio, 10 seconds of continuous motion. "
+         "No narrator, no voice-over, only the characters' own voices and sound effects. "
          "Stylized fantasy action, no gore, no realistic injuries.")
 
 
@@ -59,10 +66,14 @@ def expand(text, seen):
 def audio(a):
     who, _, line = a.partition(":")
     who, line = who.strip(), line.strip().strip('"')
-    if who == "N":
-        return f'{SPEAKER["N"]}: "{line}"'
-    name = CAST[who].split(" (")[0] if who in CAST else who.title()
-    return f'{name} says: "{line}"'
+    if who == "SFX":
+        return f"No dialogue. Sound only: {line}."
+    if who in CAST:
+        return f'{CAST[who].split(" (")[0]} says: "{line}"'
+    if who in EXTRAS:
+        return f'{EXTRAS[who]}: "{line}"'
+    w = who.lower()
+    return f'{"An" if w[0] in "aeiou" else "A"} {w} says: "{line}"'
 
 
 def main():

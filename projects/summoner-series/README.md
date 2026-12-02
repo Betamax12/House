@@ -13,7 +13,7 @@ The blank sigil turns out to be the only mark that can bond with the twelve seal
 2. For every clip, use **image-to-video / "Ingredients" / "Frames to video"** with that character's reference image attached, then paste the clip prompt.
    This keeps faces identical across 600 clips. Text alone will drift.
 3. For tight continuity, take the **last frame** of the previous clip as the starting frame of the next one when they're in the same location.
-4. Veo generates voice from the quoted lines. If you prefer one consistent narrator, delete the voice part from each prompt and record or TTS the `N:` lines over the edit instead.
+4. **There is no narrator.** Every clip is either a character speaking (Veo voices the quoted line) or sound effects only. Each prompt ends with "No narrator, no voice-over". The story is told through the dialogue, and the hook line is text on screen.
 5. Burn the **Hook** text on screen for the first 3 s of each episode in your editor, and put a big "TO BE CONTINUED" over clip 12.
 6. Aspect ratio defaults to vertical 9:16. For 16:9: `python3 build_prompts.py --aspect 16:9`.
 7. Want to change a line? Edit `episodes_src/*.txt` (compact form, `{ARIN}` = character token) and rerun `python3 build_prompts.py`.

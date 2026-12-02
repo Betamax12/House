@@ -1,33 +1,33 @@
 #! ARC 2 — THE TOURNAMENT OF GATES (EP11-20)
 ## EP11 | Two Blank Sigils
 HOOK: There was only ever supposed to be one blank sigil. Now there are two... and one wants him gone.
-01 | {ARIN} falls through clouds, {MALCOR} floating above him with arms open, silver sigils glowing on both their palms | N: "Two blank sigils. One sky. And Arin is falling."
+01 | {ARIN} falls through clouds, {MALCOR} floating above him with arms open, silver sigils glowing on both their palms | ARIN: "Two blank sigils... how?"
 02 | {MALCOR} flicks his finger; a wave of white chains whips toward Arin in mid-air | MALCOR: "You hold power you don't understand. Give it to me."
 03 | {NIL} wraps around Arin like a black cloak, deflecting the chains in a shower of silver sparks | NIL: "He can't have you. You're mine."
 04 | {SOLENNE} streaks through the sky with {LYRA} on her back and catches Arin by the collar | LYRA: "Grab on! I'm not losing you to a man in a dinner plate!"
 05 | {MALCOR} laughs and slowly fades into the sky gate, which seals with a thunderclap | MALCOR: "Run, little brother of the blank. We'll meet at the Tournament."
 06 | Burnt valley, sunset; {PIP} bandages Arin's burned hands with glowing green light, wincing | PIP: "Your hands are cooked! Like, medium-well!"
 07 | {ARIN} stares at his palm, the sigil flickering | ARIN: "Why does he have the same mark as me?"
-08 | Back at the academy, gates open; students line the road, staring at the battered squad in silence | N: "The Rank Zero Squad returns. Nobody laughs this time."
-09 | Giant golden poster unrolls on the academy wall: TOURNAMENT OF GATES, with a key symbol | N: "Then the kingdom announces the Tournament of Gates."
+08 | Back at the academy, gates open; students line the road, staring at the battered squad in silence | CADET: "They're back... they actually came back."
+09 | Giant golden poster unrolls on the academy wall: TOURNAMENT OF GATES, with a key symbol | CRIER: "Hear ye! The Tournament of Gates begins in seven days!"
 10 | {CORVIN} explains, holding up a second glowing key in a glass case | CORVIN: "The winner guards the Second Key. If Malcor wants it, he'll come to the tournament."
-11 | {ARIN} pushes through the crowd and signs his name on the glowing list, right under "Dorian Hale - Iron Crown Academy" | N: "Wait... Dorian entered for another academy?"
-12 | Close-up of the list: next to Arin's name the glowing letters burn red and rewrite "RANK ZERO - FIRST MATCH: THE UNBEATEN" | N: "And Arin's first opponent has never lost a match in his life."
+11 | {ARIN} pushes through the crowd and signs his name on the glowing list, right under "Dorian Hale - Iron Crown Academy" | LYRA: "Dorian entered for the Iron Crown Academy?"
+12 | Close-up of the list: next to Arin's name the glowing letters burn red and rewrite "RANK ZERO - FIRST MATCH: THE UNBEATEN" | PIP: "Arin... your first match is against the Unbeaten."
 CLIFF: Arin's first tournament opponent is an undefeated champion.
 
 ## EP12 | The Unbeaten
 HOOK: 100 matches. 100 wins. Every opponent left on a stretcher. And the Rank Zero is next.
-01 | Giant floating arena above the clouds, ten thousand spectators roaring, camera sweeps over the crowd down to the ring | N: "The Tournament of Gates. Ten thousand spectators. One floating arena."
-02 | A massive silent warrior in bone-white armor walks in, a giant scorpion of crystal following him | N: "Kade the Unbeaten. One hundred matches. Never touched."
+01 | Giant floating arena above the clouds, ten thousand spectators roaring, camera sweeps over the crowd down to the ring | ANNOUNCER: "Welcome to the Tournament of Gates!"
+02 | A massive silent warrior in bone-white armor walks in, a giant scorpion of crystal following him | ANNOUNCER: "Kade the Unbeaten! One hundred matches! Never touched!"
 03 | {ARIN} walks in with {NIL} on his shoulder; crowd boos and throws paper cups | CROWD: "Rank Zero! Go home!"
 04 | In the stands, {MIRA} stands up among the booing crowd, cheering alone | MIRA: "Go, big brother! Show them!"
 05 | {ARIN} looks up, shocked, and smiles | ARIN: "Mira? What are you doing here?"
-06 | Gong rings; crystal scorpion strikes with its tail; Arin flips backward as the arena floor shatters | N: "The scorpion strikes faster than sound."
-07 | Tail grazes Arin's shoulder, a thin crimson streak across his torn coat; crowd gasps | N: "First hit to the Unbeaten."
+06 | Gong rings; crystal scorpion strikes with its tail; Arin flips backward as the arena floor shatters | ARIN: "Fast! Too fast!"
+07 | Tail grazes Arin's shoulder, a thin crimson streak across his torn coat; crowd gasps | ANNOUNCER: "First hit goes to the Unbeaten!"
 08 | Kade speaks without moving, voice hollow | KADE: "Surrender. I'd rather not break a rookie."
 09 | {ARIN} wipes his cheek and grins; {NIL} hops down and stretches, growing to the size of a horse | ARIN: "Nil. Medium size."
-10 | {NIL} and the scorpion collide in the center, black ink and crystal shards exploding, camera spinning around them | N: "Shadow versus crystal. The arena shakes."
-11 | {NIL} bites through the crystal tail; Kade's armor cracks; he drops to one knee as the crowd falls silent | N: "One hundred wins. Then one loss."
+10 | {NIL} and the scorpion collide in the center, black ink and crystal shards exploding, camera spinning around them | ANNOUNCER: "Shadow versus crystal! The arena is shaking!"
+11 | {NIL} bites through the crystal tail; Kade's armor cracks; he drops to one knee as the crowd falls silent | ANNOUNCER: "Kade... has fallen! The Unbeaten is beaten!"
 12 | Kade looks up, eyes glazed, and whispers a warning; behind him in the VIP box, {DORIAN} raises a glass | KADE: "Run. Your sister was not invited here by accident."
 CLIFF: Kade warns Arin that Mira was lured to the tournament on purpose.
 
@@ -37,60 +37,60 @@ HOOK: His sister got a free ticket to the tournament. Nobody in the family sent 
 02 | {MIRA} sits on a fountain eating a skewer, waves happily | MIRA: "Brother! You were amazing! You almost got skewered!"
 03 | {ARIN} grabs her shoulders, out of breath | ARIN: "Who invited you here?"
 04 | {MIRA} pulls out a black envelope sealed with gold-cracked porcelain wax | MIRA: "A letter. It said you'd want me here."
-05 | Close-up: the envelope burns away in Arin's hand, revealing a message in silver: SHE IS THE SECOND KEY | N: "You see, the letter wasn't an invitation. It was a label."
+05 | Close-up: the envelope burns away in Arin's hand, revealing a message in silver: SHE IS THE SECOND KEY | ARIN: "She is the second key... It's not an invitation. It's a label."
 06 | {MIRA} rubs her palm; a faint blank sigil glows briefly under her skin | MIRA: "Why is my hand so warm?"
-07 | {ARIN} stares in horror | N: "Wait... Mira has the sigil too?"
+07 | {ARIN} stares in horror | ARIN: "Mira... you have the sigil too?"
 08 | {LYRA} and {PIP} arrive; Lyra pulls her hood up, eyes scanning the rooftops | LYRA: "We're being watched. Rooftops. Three of them."
-09 | Three Hollow assassins in porcelain masks leap from rooftops, white chain blades spinning | N: "The Hollow don't wait."
-10 | {LYRA}'s fire and {ARIN}'s shadow meet the assassins mid-air in a burst of black and gold sparks | N: "Fire and shadow, back to back."
+09 | Three Hollow assassins in porcelain masks leap from rooftops, white chain blades spinning | LYRA: "Here they come!"
+10 | {LYRA}'s fire and {ARIN}'s shadow meet the assassins mid-air in a burst of black and gold sparks | LYRA: "Back to back, Arin!"
 11 | {PIP} panics, shields {MIRA} with his glowing turtle, which suddenly grows into a giant shell dome | PIP: "Turtle! Do the thing! Please do the thing!"
-12 | One assassin fades into smoke behind Mira and wraps a chain around her wrist; she vanishes in a flash | N: "The fight was the distraction. Mira is gone."
+12 | One assassin fades into smoke behind Mira and wraps a chain around her wrist; she vanishes in a flash | ARIN: "MIRA! NO!"
 CLIFF: Mira is snatched in the middle of the fight.
 
 ## EP14 | Into The Shadow Portal
 HOOK: The portal was closing in three seconds. He jumped anyway.
-01 | Smoke portal shrinking in the air, {ARIN} sprinting at it, {NIL} streaking ahead | N: "The portal is closing. Arin dives in."
-02 | Inside: a tunnel of falling white chains and porcelain fragments; Arin tumbles through it | N: "Inside the Hollow's shadow road."
-03 | He lands in a vast underground prison of white marble, cages hanging from chains over a dark abyss | N: "A prison. Hanging over nothing."
+01 | Smoke portal shrinking in the air, {ARIN} sprinting at it, {NIL} streaking ahead | ARIN: "Hold on, Mira. I'm coming."
+02 | Inside: a tunnel of falling white chains and porcelain fragments; Arin tumbles through it | SFX: chains rattling, porcelain clinking, a howling wind tunnel
+03 | He lands in a vast underground prison of white marble, cages hanging from chains over a dark abyss | ARIN: "A prison... hanging over nothing."
 04 | Cages hold dozens of summoners of all ages, all with dimmed sigils, looking up at him | PRISONER: "Another one? They take our summons, boy. Then they take us."
 05 | {ARIN} spots {MIRA} in a cage at the very bottom, banging on the bars | MIRA: "Arin! Behind you!"
-06 | A Hollow jailer with four arms and a cracked mask swings a chain mace; Arin ducks, the mace shattering a cage | N: "The jailer has four arms. And no patience."
-07 | {ARIN} and the jailer fight on swinging cages, jumping between them as chains snap | N: "One wrong step means falling forever."
+06 | A Hollow jailer with four arms and a cracked mask swings a chain mace; Arin ducks, the mace shattering a cage | ARIN: "Four arms? Seriously?"
+07 | {ARIN} and the jailer fight on swinging cages, jumping between them as chains snap | SFX: chains snapping, cages creaking and swinging, metal clangs echoing into the abyss
 08 | Jailer lifts Arin by the collar over the abyss; Arin's face strained, red streak from his brow | JAILER: "The master said bring you alive. He didn't say in one piece."
 09 | {ARIN}'s sigil flares; {FERRUM}'s giant iron hand bursts from a silver circle and crushes the jailer's chain mace | ARIN: "Ferrum. Rip the chains."
-10 | {FERRUM} pulls every chain at once; all cages crash open; summoners pour out cheering | N: "Every cage breaks open at once."
+10 | {FERRUM} pulls every chain at once; all cages crash open; summoners pour out cheering | PRISONER: "The cages are open! We're free!"
 11 | Arin catches {MIRA}'s hand as she leaps; they swing to a ledge | MIRA: "You came for me."
 12 | Applause echoes; {DORIAN} stands at the exit with one hundred Hollow soldiers behind him | DORIAN: "Touching. Now give me the girl."
 CLIFF: Dorian blocks the only exit with a hundred Hollow soldiers.
 
 ## EP15 | One Hundred To One
 HOOK: One hundred soldiers against one Rank Zero. The soldiers didn't stand a chance.
-01 | Wide shot: {ARIN} and {MIRA} on a ledge, a wall of masked soldiers filling the tunnel, chains glowing | N: "One hundred Hollow soldiers. One exit."
+01 | Wide shot: {ARIN} and {MIRA} on a ledge, a wall of masked soldiers filling the tunnel, chains glowing | DORIAN: "One hundred soldiers. One exit. Do the math, zero."
 02 | Freed summoners behind Arin tremble, sigils dark | PRISONER: "We can't fight. They took our summons."
-03 | {ARIN} looks at his palm, then at the prisoners | N: "Then Arin gets an idea no summoner has ever tried."
+03 | {ARIN} looks at his palm, then at the prisoners | ARIN: "If they took your summons... I'll lend you mine."
 04 | {ARIN} slams his palm on the ground; silver lines race toward every freed summoner's sigil, lighting them up | ARIN: "Borrow my contract!"
-05 | Dozens of dim sigils blaze silver; ghostly beasts reappear above each prisoner — bears, hawks, serpents | N: "His blank sigil shares its power. With everyone."
+05 | Dozens of dim sigils blaze silver; ghostly beasts reappear above each prisoner — bears, hawks, serpents | PRISONER: "My bear... it's back!"
 06 | {DORIAN} steps back, eyes wide | DORIAN: "That's impossible!"
-07 | The army of freed summoners charges; beasts and Hollow soldiers clash in a massive tunnel battle | N: "Now it's one hundred against one hundred."
-08 | {ARIN} rides {NIL}, now horse-sized, cutting a path straight to Dorian, porcelain masks shattering around him | N: "Arin cuts a straight line to Dorian."
-09 | {DORIAN} and black {VEX} blast red lightning; Arin takes it on his crossed arms, coat sleeves burning away | N: "He takes the lightning head on."
+07 | The army of freed summoners charges; beasts and Hollow soldiers clash in a massive tunnel battle | PRISONER: "Charge! Take back what's ours!"
+08 | {ARIN} rides {NIL}, now horse-sized, cutting a path straight to Dorian, porcelain masks shattering around him | ARIN: "Dorian! I'm coming for you!"
+09 | {DORIAN} and black {VEX} blast red lightning; Arin takes it on his crossed arms, coat sleeves burning away | ARIN: "That all you've got?!"
 10 | {ARIN} grabs Dorian's collar, slams him against the wall, mask cracking further | ARIN: "Why? Why work for them?"
 11 | {DORIAN}'s face, terrified for the first time, whispers | DORIAN: "Because he showed me what's behind the Twelfth Gate. We're all doomed anyway."
-12 | Tunnel ceiling explodes; daylight; the giant floating tournament arena is falling out of the sky toward them | N: "Then the sky above them starts falling."
+12 | Tunnel ceiling explodes; daylight; the giant floating tournament arena is falling out of the sky toward them | DORIAN: "The arena... it's falling!"
 CLIFF: The whole floating arena is crashing down on them.
 
 ## EP16 | The Falling Arena
 HOOK: A stadium with ten thousand people is falling from the sky. Only one summoner can catch it.
-01 | The floating arena tilts and plunges, debris and screaming spectators, camera dropping alongside it | N: "Ten thousand people. Falling from the clouds."
-02 | Summoners in the stands summon flying beasts, but there are too many people | N: "There aren't enough flying summons in the kingdom."
+01 | The floating arena tilts and plunges, debris and screaming spectators, camera dropping alongside it | SFX: thousands of people screaming, wind roaring, stone cracking apart
+02 | Summoners in the stands summon flying beasts, but there are too many people | CADET: "There are too many! We can't catch them all!"
 03 | {LYRA} on {SOLENNE} catches a group of falling students, struggling | LYRA: "Arin! Wherever you are! NOW would be good!"
 04 | {ARIN} bursts out of the ground below, staring up, the falling shadow covering him | ARIN: "Ferrum. Full size."
-05 | {FERRUM} rises fully, the largest he's ever been, arms raised to the sky | N: "For the first time, Ferrum rises completely."
-06 | The arena slams into Ferrum's hands; his iron feet sink into the earth, cracks spreading for miles | N: "The impact cracks the ground for a mile."
-07 | {FERRUM} groans; molten seams flash white; plates shatter but he holds | N: "Iron screams. But it holds."
+05 | {FERRUM} rises fully, the largest he's ever been, arms raised to the sky | SFX: a deep metallic roar, the ground shaking, iron plates locking into place
+06 | The arena slams into Ferrum's hands; his iron feet sink into the earth, cracks spreading for miles | SFX: a colossal boom, ground cracking for miles, rocks flying
+07 | {FERRUM} groans; molten seams flash white; plates shatter but he holds | ARIN: "Hold it, Ferrum! Don't let go!"
 08 | {ARIN} kneels, both palms on the ground, red streaks from his nose, trembling with strain | ARIN: "Just... a little... longer..."
-09 | Spectators climb down Ferrum's arms to safety, cheering and crying | N: "Ten thousand people climb down a Calamity's arms."
-10 | {ARIN} collapses; Ferrum gently sets the arena down and fades into silver dust | N: "Then Arin finally falls."
+09 | Spectators climb down Ferrum's arms to safety, cheering and crying | SPECTATOR: "Climb down the arms! Quickly! It's holding us!"
+10 | {ARIN} collapses; Ferrum gently sets the arena down and fades into silver dust | LYRA: "Arin! Arin, wake up!"
 11 | Crowd surrounds the unconscious Arin; someone starts chanting, then thousands join | CROWD: "Zero! Zero! Zero!"
 12 | On a distant cliff, {MALCOR} watches, holding the stolen Second Key, and turns to a hooded {MIRA} in chains beside him | MALCOR: "Let them cheer. Your sister is already mine."
 CLIFF: In the chaos, Malcor took both the Second Key and Mira.
@@ -99,62 +99,62 @@ CLIFF: In the chaos, Malcor took both the Second Key and Mira.
 HOOK: The academy offered him Rank S. He tore the paper in half.
 01 | {ARIN} wakes in a white infirmary, sun pouring in; {PIP} drops a tray in shock | PIP: "He's awake! Three days! You slept three days!"
 02 | {ARIN} sits up fast, panicked | ARIN: "Where's Mira?"
-03 | {LYRA} looks down silently; the silence answers | N: "Nobody needs to answer."
+03 | {LYRA} looks down silently; the silence answers | SFX: heavy silence, a clock ticking, birds outside the window
 04 | {CORVIN} enters with council members holding a glowing golden certificate | CORVIN: "The council offers you Rank S. And command of the Royal Guard."
 05 | {ARIN} takes the certificate and tears it in half; golden sparks fall | ARIN: "I don't want a rank. I want my sister."
 06 | Council member sneers | ELDER: "Ungrateful. The girl is lost. Accept your reward."
-07 | {ARIN} stands; shadows in the room rise; every window shakes | N: "The room goes very cold."
+07 | {ARIN} stands; shadows in the room rise; every window shakes | SFX: windows rattling, a cold wind howling through the room
 08 | {CORVIN} raises a hand to calm everyone, then quietly passes Arin a cracked old map | CORVIN: "The Hollow took her to the Sunken Gate. Under the sea."
 09 | {LYRA} buckles her sword belt; {PIP} straps on a ridiculous oversized backpack | LYRA: "We leave tonight."
 10 | Guards block the infirmary door, spears crossed | GUARD: "By council order, the Calamity summoner may not leave the capital."
 11 | {NIL} yawns; the guards' shadows grab their ankles and gently pull them to the floor | NIL: "Nap time."
-12 | Night, the squad sneaks out the gates; a figure in a hood follows them silently, a griffin feather falling behind | N: "They don't notice someone following them."
+12 | Night, the squad sneaks out the gates; a figure in a hood follows them silently, a griffin feather falling behind | SFX: crickets, soft footsteps, a feather fluttering to the ground
 CLIFF: A hooded stranger with a griffin feather tails the squad.
 
 ## EP18 | The Follower
 HOOK: Someone followed them for three days through the wilderness. When they finally caught him, they wished they hadn't.
-01 | Dark misty forest, the squad camps by a fire; {ARIN}'s eyes snap open | N: "Three nights. Same footsteps."
-02 | {ARIN} rolls, grabs a stick, and throws it into the darkness; a hooded figure catches it | N: "Arin stops pretending to sleep."
+01 | Dark misty forest, the squad camps by a fire; {ARIN}'s eyes snap open | ARIN: "Three nights. Same footsteps. Someone's out there."
+02 | {ARIN} rolls, grabs a stick, and throws it into the darkness; a hooded figure catches it | ARIN: "Show yourself!"
 03 | {LYRA} and {SOLENNE} light up the forest; hood falls back revealing {DORIAN}, bruised, no mask | LYRA: "YOU!"
 04 | {DORIAN} raises his hands, exhausted, torn coat | DORIAN: "I'm not here to fight."
 05 | {LYRA} points a flaming blade at his chest | LYRA: "Then give me one reason not to end this."
 06 | {DORIAN} pulls up his sleeve: chains of light are burned into his arm, glowing | DORIAN: "The Hollow put a leash on me too. If I don't bring you to him, it tightens."
-07 | The chain on his arm suddenly glows red and tightens; Dorian drops to his knees, groaning | N: "Wait... is the leash activating right now?"
-08 | Porcelain masks appear between the trees, dozens of glowing gold cracks surrounding the camp | N: "Malcor's hunters. Already here."
+07 | The chain on his arm suddenly glows red and tightens; Dorian drops to his knees, groaning | DORIAN: "Argh! It's... tightening! They're here!"
+08 | Porcelain masks appear between the trees, dozens of glowing gold cracks surrounding the camp | LYRA: "Masks. Everywhere. We're surrounded."
 09 | {ARIN} looks at Dorian, then holds out his hand | ARIN: "Get up. You fight with us. Or you fall alone."
 10 | {DORIAN} takes his hand; {VEX} bursts from the trees, half black and half silver, crackling | DORIAN: "Fine. Just this once, zero."
-11 | Full forest battle: fire, shadow, lightning, a giant turtle shell, masks breaking, trees falling | N: "Four summoners. One very bad night for the Hollow."
+11 | Full forest battle: fire, shadow, lightning, a giant turtle shell, masks breaking, trees falling | DORIAN: "Lightning! Fire! Shadow! Let's go!"
 12 | Last hunter, defeated, laughs from the ground as the forest goes dark | HUNTER: "You're already too late. The Sunken Gate opens at dawn."
 CLIFF: The Sunken Gate opens at dawn — they're out of time.
 
 ## EP19 | Race To The Sea
 HOOK: They had until sunrise to cross 200 miles. They found a way. A terrible way.
 01 | Map with a glowing red line, 200 miles to the sea, {PIP} panicking | PIP: "Two hundred miles! Before sunrise! We'd need wings!"
-02 | {DORIAN} and {LYRA} glance at their flying summons; not enough | N: "Two flying summons. Four riders. And a turtle."
+02 | {DORIAN} and {LYRA} glance at their flying summons; not enough | DORIAN: "Two flying summons. Four riders. And a turtle. It won't work."
 03 | {ARIN} looks at {NIL}, who grins | NIL: "Master, you won't like this."
-04 | {NIL} melts into the ground; their shadows stretch across the land like rivers | N: "Nil turns their shadows into a road."
-05 | They step into the shadows and slide at blinding speed across mountains, forests and rivers, motion blur | N: "They travel through shadow at the speed of nightfall."
-06 | {ARIN}'s nose leaks a red streak; his eyes flicker, face pale | N: "But every mile costs Arin."
+04 | {NIL} melts into the ground; their shadows stretch across the land like rivers | NIL: "Step into your shadows. Don't let go of each other."
+05 | They step into the shadows and slide at blinding speed across mountains, forests and rivers, motion blur | PIP: "We're going SO FAST!"
+06 | {ARIN}'s nose leaks a red streak; his eyes flicker, face pale | LYRA: "Arin, your nose... you're paying for every mile!"
 07 | They burst out onto a black-sand beach at dawn, thrown into the sand | LYRA: "Arin! You're burning out!"
 08 | {ARIN} stands wobbling, wiping his face | ARIN: "We made it. That's all that matters."
-09 | The sea ahead begins to swirl into a giant whirlpool with a stone gate rising from its center | N: "The sea opens like a mouth."
-10 | On top of the rising gate, {MIRA} is chained to a pillar, unconscious, sigil glowing | N: "And chained to the top... Mira."
+09 | The sea ahead begins to swirl into a giant whirlpool with a stone gate rising from its center | PIP: "The sea... it's opening like a mouth!"
+10 | On top of the rising gate, {MIRA} is chained to a pillar, unconscious, sigil glowing | ARIN: "Mira! She's chained up there!"
 11 | {MALCOR} appears beside Mira, raising the Second Key | MALCOR: "Welcome, little brother. You're just in time to watch."
-12 | {MALCOR} plunges the key into Mira's sigil-glowing hand; blinding light shoots into the sky | N: "Malcor turns Mira into a key."
+12 | {MALCOR} plunges the key into Mira's sigil-glowing hand; blinding light shoots into the sky | ARIN: "NO! Get away from her!"
 CLIFF: Malcor uses Mira as a living key to open the Sunken Gate.
 
 ## EP20 | The Sunken Gate
 HOOK: His sister became the key to a Calamity. He had ten seconds to pull her out.
-01 | Pillar of light from the gate; the ocean rises like walls; a giant serpent shadow moves underneath | N: "The Sunken Gate opens. The ocean stands up."
+01 | Pillar of light from the gate; the ocean rises like walls; a giant serpent shadow moves underneath | SFX: ocean roaring, walls of water rising, a deep rumble from below
 02 | {ARIN} runs across the water on shadow steps toward the gate, waves crashing around him | ARIN: "MIRA!"
-03 | {MALCOR} raises a hand; {SERAPHS} descend from the sky in formation, blades of light drawn | N: "The Seraphs. Malcor's marble knights."
+03 | {MALCOR} raises a hand; {SERAPHS} descend from the sky in formation, blades of light drawn | LYRA: "Seraphs! Malcor's marble knights!"
 04 | {LYRA}, {DORIAN} and {PIP} intercept, fire and lightning clashing against marble wings | LYRA: "Go! We've got these statues!"
-05 | {ARIN} leaps onto the gate and climbs, {NIL} slashing chains | N: "Arin climbs the gate."
-06 | {MALCOR} blocks him, and with one palm strike sends Arin flying into the stone | N: "One strike. Arin's ribs crack."
+05 | {ARIN} leaps onto the gate and climbs, {NIL} slashing chains | ARIN: "Almost there... hold on, Mira!"
+06 | {MALCOR} blocks him, and with one palm strike sends Arin flying into the stone | ARIN: "Argh!"
 07 | {ARIN} rises, red streak at his lip, eyes silver, grabbing the chain holding Mira | ARIN: "She is NOT your key."
-08 | Arin tears the key out of Mira's hand; light explodes; she falls into his arms | N: "He rips the key out."
-09 | Too late; the water explodes as {THALASS} rises from the gate, roaring, its scales blotting out the sun | N: "But the Calamity of the Sea is already free."
-10 | {THALASS} strikes the beach with its tail; a tidal wave races toward the coastal city behind them | N: "One flick of its tail. A tidal wave toward a city of fifty thousand."
+08 | Arin tears the key out of Mira's hand; light explodes; she falls into his arms | ARIN: "She is NOT your key! Give her back!"
+09 | Too late; the water explodes as {THALASS} rises from the gate, roaring, its scales blotting out the sun | LYRA: "Too late! The sea Calamity is free!"
+10 | {THALASS} strikes the beach with its tail; a tidal wave races toward the coastal city behind them | PIP: "A tidal wave! It's heading for the city!"
 11 | {MALCOR} laughs, floating away | MALCOR: "Save your sister... or save the city. Choose."
 12 | {ARIN} holding unconscious {MIRA} looks at the wave, then at Thalass, and steps forward onto the water | ARIN: "I choose both."
 CLIFF: Arin must save both Mira and the city from a tidal wave.
