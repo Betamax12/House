@@ -1,0 +1,377 @@
+{
+ "duration": 77.83,
+ "frames30": 2335,
+ "source": "silence-align (cost 3.58)",
+ "segments": [
+  [
+   0.0,
+   4.36712
+  ],
+  [
+   4.58308,
+   6.9371
+  ],
+  [
+   7.2329,
+   7.86121
+  ],
+  [
+   8.22108,
+   8.59475
+  ],
+  [
+   8.73652,
+   12.04
+  ],
+  [
+   12.3726,
+   13.7873
+  ],
+  [
+   14.0862,
+   15.2801
+  ],
+  [
+   15.589,
+   16.1258
+  ],
+  [
+   16.2678,
+   17.7975
+  ],
+  [
+   18.1099,
+   19.0263
+  ],
+  [
+   19.3406,
+   20.4968
+  ],
+  [
+   20.8366,
+   21.3975
+  ],
+  [
+   21.7697,
+   24.1335
+  ],
+  [
+   24.3597,
+   25.1214
+  ],
+  [
+   25.4349,
+   26.0934
+  ],
+  [
+   26.2853,
+   27.6933
+  ],
+  [
+   28.0141,
+   29.1455
+  ],
+  [
+   29.4761,
+   31.3073
+  ],
+  [
+   31.475,
+   32.7091
+  ],
+  [
+   33.034,
+   36.1781
+  ],
+  [
+   36.4707,
+   39.3333
+  ],
+  [
+   39.6178,
+   40.1983
+  ],
+  [
+   40.3519,
+   40.7998
+  ],
+  [
+   41.1454,
+   41.9744
+  ],
+  [
+   42.2775,
+   42.9449
+  ],
+  [
+   43.2338,
+   44.745
+  ],
+  [
+   45.0393,
+   46.1732
+  ],
+  [
+   46.384,
+   47.5756
+  ],
+  [
+   47.9172,
+   48.169
+  ],
+  [
+   48.4786,
+   51.7967
+  ],
+  [
+   52.0823,
+   52.4838
+  ],
+  [
+   52.6518,
+   53.7308
+  ],
+  [
+   53.9072,
+   56.3412
+  ],
+  [
+   56.6546,
+   58.7877
+  ],
+  [
+   59.0581,
+   60.6136
+  ],
+  [
+   60.7662,
+   61.859
+  ],
+  [
+   62.1571,
+   64.3436
+  ],
+  [
+   64.6505,
+   64.9429
+  ],
+  [
+   65.068,
+   67.7434
+  ],
+  [
+   68.0904,
+   73.1146
+  ],
+  [
+   73.388,
+   74.2019
+  ],
+  [
+   74.5131,
+   77.294
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "[excited] In 1957, Moscow launches a stray dog into space...",
+   "s": 0.0,
+   "e": 4.367
+  },
+  {
+   "text": "and tells the whole planet she's doing great.",
+   "s": 4.583,
+   "e": 6.937
+  },
+  {
+   "text": "[beat] She isn't.",
+   "s": 7.233,
+   "e": 7.861
+  },
+  {
+   "text": "You see,",
+   "s": 8.221,
+   "e": 8.595
+  },
+  {
+   "text": "Khrushchev wants a new rocket for the Revolution's 40th birthday.",
+   "s": 8.737,
+   "e": 12.04
+  },
+  {
+   "text": "The party is in four weeks.",
+   "s": 12.373,
+   "e": 13.787
+  },
+  {
+   "text": "His engineers panic.",
+   "s": 14.086,
+   "e": 15.28
+  },
+  {
+   "text": "\"Comrade,",
+   "s": 15.589,
+   "e": 16.126
+  },
+  {
+   "text": "a spaceship takes years!\"",
+   "s": 16.268,
+   "e": 17.797
+  },
+  {
+   "text": "Khrushchev shrugs.",
+   "s": 18.11,
+   "e": 19.026
+  },
+  {
+   "text": "\"So build a small one.\"",
+   "s": 19.341,
+   "e": 20.497
+  },
+  {
+   "text": "So they do.",
+   "s": 20.837,
+   "e": 21.398
+  },
+  {
+   "text": "The cabin is basically a washing machine drum...",
+   "s": 21.77,
+   "e": 24.134
+  },
+  {
+   "text": "with a dog bed.",
+   "s": 24.36,
+   "e": 25.121
+  },
+  {
+   "text": "For the pilot,",
+   "s": 25.435,
+   "e": 26.093
+  },
+  {
+   "text": "they grab a stray off the street.",
+   "s": 26.285,
+   "e": 27.693
+  },
+  {
+   "text": "Her name is Laika.",
+   "s": 28.014,
+   "e": 29.145
+  },
+  {
+   "text": "[wry] If you can survive a Moscow winter,",
+   "s": 29.476,
+   "e": 31.307
+  },
+  {
+   "text": "how bad can space be?",
+   "s": 31.475,
+   "e": 32.709
+  },
+  {
+   "text": "Before launch, one doctor takes her home to play with his kids.",
+   "s": 33.034,
+   "e": 36.178
+  },
+  {
+   "text": "Because nobody drew one thing on the blueprints.",
+   "s": 36.471,
+   "e": 39.333
+  },
+  {
+   "text": "[hushed] A way back down.",
+   "s": 39.618,
+   "e": 40.8
+  },
+  {
+   "text": "November 3rd.",
+   "s": 41.145,
+   "e": 41.974
+  },
+  {
+   "text": "Liftoff.",
+   "s": 42.278,
+   "e": 42.945
+  },
+  {
+   "text": "The newspapers go wild.",
+   "s": 43.234,
+   "e": 44.745
+  },
+  {
+   "text": "\"Laika is calm!\"",
+   "s": 45.039,
+   "e": 46.173
+  },
+  {
+   "text": "\"Laika is eating!\"",
+   "s": 46.384,
+   "e": 47.576
+  },
+  {
+   "text": "[building] Wait...",
+   "s": 47.917,
+   "e": 48.169
+  },
+  {
+   "text": "how do you get days of good news from a dog nobody can reach?",
+   "s": 48.479,
+   "e": 51.797
+  },
+  {
+   "text": "You see,",
+   "s": 52.082,
+   "e": 52.484
+  },
+  {
+   "text": "in 2002,",
+   "s": 52.652,
+   "e": 53.731
+  },
+  {
+   "text": "a scientist finally shows the real data.",
+   "s": 53.907,
+   "e": 56.341
+  },
+  {
+   "text": "Laika lasted only a few hours.",
+   "s": 56.655,
+   "e": 58.788
+  },
+  {
+   "text": "With no time to test the cooling,",
+   "s": 59.058,
+   "e": 60.614
+  },
+  {
+   "text": "the cabin overheated.",
+   "s": 60.766,
+   "e": 61.859
+  },
+  {
+   "text": "It's like leaving your dog in a car in July...",
+   "s": 62.157,
+   "e": 64.344
+  },
+  {
+   "text": "except the car is going eighteen thousand miles an hour.",
+   "s": 64.65,
+   "e": 67.743
+  },
+  {
+   "text": "For five months, her capsule circles the Earth 2, 570 times.",
+   "s": 68.09,
+   "e": 73.115
+  },
+  {
+   "text": "[softly] Then it falls...",
+   "s": 73.388,
+   "e": 74.202
+  },
+  {
+   "text": "and burns across the night sky like a shooting star.",
+   "s": 74.513,
+   "e": 77.294
+  }
+ ]
+}
