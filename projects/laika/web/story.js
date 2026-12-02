@@ -33,7 +33,7 @@ export const fxAt = (f, sid = shotAt(f).id) => {
   if (S.set === 'pad') return n >= 21 ? { ...LAUNCH2, nov3: n === 21 ? M.easeIn(ramp(f, 1122, 1145)) : 1 } : { ...LAUNCH1, nov3: 0 };
   if (S.set === 'office') return { pages: n === 7 ? ramp(f, 340, 376) : 0, toyhide: n >= 5 && f >= 246 ? 1 : 0 };
   if (S.set === 'shop') return { drum: n === 12 ? ramp(f, 600, 650) : n === 13 ? 1 : 0 };
-  if (S.set === 'street') return { papers: n === 3 ? ramp(f, 119, 188) : n === 23 ? ramp(f, 1176, 1223) : -1, tram: n === 16 ? lerp(-18, 16, ramp(f, 818, 856)) : -999 };
+  if (S.set === 'street') return { papers: n === 3 ? ramp(f, 119, 188) : n === 23 ? ramp(f, 1176, 1223) : -1, tram: -999 };
   if (S.set === 'street_night') return { star: ramp(f, 2034, 2112) };
   if (S.set === 'cabin') return { heat: n === 31 ? M.smooth(ramp(f, 1612, 1682)) : 0.25 };
   if (S.set === 'lot') return { carlaunch: Math.max(0, f - CARL0) / 30 };
@@ -104,10 +104,10 @@ export const camAt = (f, sid = shotAt(f).id) => {
     c = { pos: [lerp(16, 10, u), lerp(3, Math.max(8, n[1] - 18), u), lerp(14, 22, u)], look: [0, lerp(10, n[1] - 14, u), -1], fov: 56, roll: lerp(2, -3, u) };
   } else if (sid === 's33') {
     const [x, y, z] = carPos(f), u = M.smooth(ramp(f, 1760, 1850));
-    c = { pos: [lerp(963.6, 966, u), 1.4 + y * 0.75 + u * 2, lerp(4.2, 9, u)], look: [x, 1.1 + y, z], fov: lerp(50, 58, u), roll: lerp(-1, 3, u) };
+    c = { pos: [lerp(962.4, 966, u), 1.3 + y * 0.75 + u * 2.1, lerp(2.6, 9, u)], look: [x + 0.4 * (1 - u), 1.05 + y + 0.05 * u, z + 0.2 * (1 - u)], fov: lerp(44, 58, u), roll: lerp(1.5, 3, u) };   // starts exactly where s32 ends (no cut)
   } else if (sid === 's36') {
     const fall = M.easeIn(ramp(f, 1999, 2027)), cy = -fall * 9, cz = -fall * 4;
-    c = { pos: [604, lerp(3, -2, fall), 7], look: [600, cy, cz], fov: lerp(48, 56, fall), roll: lerp(1, -4, fall) };
+    c = { pos: [604, lerp(1, -2, fall), lerp(5, 7, fall)], look: [lerp(601.2, 600, fall), 0.6 * (1 - fall) + cy, 0.3 * (1 - fall) + cz], fov: lerp(48, 56, fall), roll: lerp(-1, -4, fall) };   // starts where s35 ends
   } else c = camFromKeys(keysFor(sid), f, { creep: 0.0006, kicks: KICKS });
   const h = hand(f); c.look = add3(c.look, h); c.roll = (c.roll || 0) + 0.8 * Math.sin(f * 0.07);
   return c;
