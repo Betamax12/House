@@ -197,9 +197,7 @@ VENTS = [(-3.5, 0.4, 3.5), (3.8, 0.4, 3.2), (0.5, 0.4, -6.2)]
 # ================================================================== per-frame life ==================================================================
 LAUNCH = {'ignite': 10 ** 9, 'lift': 10 ** 9}   # set by the story once the timeline exists
 if os.environ.get('LAIKA_LAUNCH'): LAUNCH['ignite'], LAUNCH['lift'] = map(int, os.environ['LAIKA_LAUNCH'].split(','))
-def animate_sets(f, setname):
-    if setname != 'pad': return
-    sun.rotation_euler = (math.radians(74), 0, math.radians(155))
+def anim_pad(f):
     t = f / 30.0
     for i, b_ in enumerate(BIRDS):     # slow circling flock high over the pad
         a = t * 0.35 + i * 0.9; b_.location = (math.cos(a) * (40 + i * 3), 34 + 3 * math.sin(t + i), -20 + math.sin(a) * (30 + i * 2))
@@ -227,3 +225,168 @@ def animate_sets(f, setname):
             o.location = (vx + r1 * 0.6, vy + age * 4.0, vz + r2 * 0.6); s_ = 0.3 + age * 1.1; o.scale = (s_, s_, s_); set_alpha(m, 0.55 * (1 - age))
         o.hide_render = False
 def M_smooth(x): x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10)
+
+# ================================================================== KREMLIN OFFICE (evening, Oct 1957) ==================================================================
+SET_X['office'] = 120; OF = grp('set_office', (120, 0, 0)); SETS['office'] = OF
+SET_LOOK['office'] = ('#e8cfa6', 0.55, 0.5, (1.0, 0.9, 0.75))
+RW, RD, RH = 12.0, 9.0, 4.6; BZ = -4.5
+WOOD = mat_toon('#6b3f24', 0.55); WOOD2 = mat_toon('#8a5634', 0.55); GOLD = mat_toon('#d9a83a', 0.3, 0.6); VELVET = mat_toon('#8e1f24', 0.9)
+obj('floor', g_plane(RW, RD), mat_tex('parquet', rep=(4, 3), rough=0.4), (0, 0, 0), (-P2, 0, 0), OF, ink=0)
+obj('rug', g_plane(6.0, 3.8), mat_tex('rug', rough=0.95), (0, 0.012, -1.2), (-P2, 0, 0), OF, ink=0.004)
+for nm, w_, loc, ry in (('wb', RW, (0, 0, BZ), 0.0), ('wl', RD, (-RW / 2, 0, 0), P2), ('wr', RD, (RW / 2, 0, 0), -P2)):
+    wg = grp(nm, loc, (0, ry, 0), OF)
+    obj('damask', g_plane(w_, RH - 1.3), mat_tex('damask', rep=(w_ / 1.6, (RH - 1.3) / 1.6)), (0, 1.3 + (RH - 1.3) / 2, 0), parent=wg, ink=0)
+    obj('wains', g_box(w_, 1.3, 0.08), WOOD, (0, 0.65, 0.04), parent=wg, ink=0.008)
+    for i in range(int(w_ / 1.2)): obj('panel', g_box(0.9, 0.8, 0.04), WOOD2, (-w_ / 2 + 0.6 + i * 1.2, 0.65, 0.1), parent=wg, ink=0.004)
+    obj('chair_rail', g_box(w_, 0.1, 0.14), GOLD, (0, 1.32, 0.07), parent=wg, ink=0.004)
+    obj('crown', g_box(w_, 0.22, 0.2), WOOD, (0, RH - 0.11, 0.1), parent=wg, ink=0.006)
+obj('ceiling', g_plane(RW, RD), mat_toon('#efe2c8', 0.8), (0, RH, 0), (P2, 0, 0), OF, ink=0)
+for k in range(3): obj('coffer', g_box(RW - 1.2 - k * 1.6, 0.06, RD - 1.2 - k * 1.6), mat_toon(['#e5d3b0', '#efe2c8', '#d9a83a'][k], 0.6), (0, RH - 0.03 - k * 0.04, -0.3), parent=OF, ink=0.004)
+obj('rose', g_cyl(0.5, 0.35, 0.08, 24), GOLD, (0, RH - 0.15, -1.2), parent=OF, ink=0.003)
+# tall windows with mullions, snowy Kremlin skyline outside, velvet curtains, radiators below
+for x in (-3.4, 3.4):
+    wn = grp('window', (x, 0, BZ + 0.05), parent=OF)
+    obj('view', g_plane(1.7, 2.7), mat_sky('skyline'), (0, 2.55, 0.0), parent=wn, ink=0, shadow=False)
+    obj('frame', beams([((-0.85, 1.2, 0.05), (0.85, 1.2, 0.05)), ((-0.85, 3.9, 0.05), (0.85, 3.9, 0.05)), ((-0.85, 1.2, 0.05), (-0.85, 3.9, 0.05)), ((0.85, 1.2, 0.05), (0.85, 3.9, 0.05)),
+                       ((0, 1.2, 0.05), (0, 3.9, 0.05)), ((-0.85, 2.55, 0.05), (0.85, 2.55, 0.05)), ((-0.85, 3.2, 0.05), (0.85, 3.2, 0.05))], 0.05), mat_toon('#efe6d2'), parent=wn, ink=0.004)
+    obj('sill', g_box(2.0, 0.08, 0.35), mat_toon('#efe6d2'), (0, 1.16, 0.15), parent=wn, ink=0.006)
+    for s in (-1, 1):
+        cg = grp('curtain', (s * 1.15, 0, 0.18), parent=wn)
+        for k in range(5): obj('fold', g_cyl(0.09, 0.11, 3.5, 10), VELVET, (s * k * 0.08, 2.35, 0.03 * (k % 2)), parent=cg, ink=0.004, smooth=True)
+        obj('tie', g_torus(0.2, 0.03, 16, 6), GOLD, (s * 0.15, 1.8, 0.1), (P2, 0, 0), cg, ink=0)
+    obj('pelmet', g_box(2.8, 0.45, 0.25), VELVET, (0, 4.1, 0.2), parent=wn, ink=0.008)
+    obj('trim', g_box(2.85, 0.07, 0.27), GOLD, (0, 3.88, 0.2), parent=wn, ink=0)
+    obj('radiator', beams([((-0.7 + i * 0.1, 0.25, 0.25), (-0.7 + i * 0.1, 0.95, 0.25)) for i in range(15)], 0.04, 8), mat_toon('#d9d2c2'), parent=wn, ink=0.003)
+    lamp(OF, x, 2.6, BZ - 1.2, energy=220, col=(0.6, 0.7, 1.0), r=1.0)
+# wall calendar between the windows (the "NOV 7 ★ 40" hero prop)
+CAL = grp('calendar', (0, 2.45, BZ + 0.06), parent=OF)
+obj('cal', g_plane(0.85, 1.06), mat_tex('calendar', unlit=True), (0, 0, 0.012), parent=CAL, ink=0)
+obj('calb', g_box(0.9, 1.12, 0.02), mat_toon('#5a3420'), parent=CAL, ink=0.004)
+obj('nail', g_sphere(0.025, 8, 6), GOLD, (0, 0.6, 0.02), parent=CAL, ink=0)
+CALPAGES = [obj('page', g_plane(0.85, 1.06), mat_toon('#f4efe2'), (0, 0, 0.02 + k * 0.002), parent=CAL, ink=0.003) for k in range(3)]
+for pg in CALPAGES: pg.hide_render = True
+# fireplace on the left wall, map above it
+FP = grp('fireplace', (-RW / 2 + 0.05, 0, -0.8), (0, P2, 0), OF)
+obj('surround', g_box(2.4, 1.5, 0.4), mat_toon('#cdbfa6', 0.5), (0, 0.75, 0.2), parent=FP, ink=0.012)
+obj('mantel', g_box(2.8, 0.14, 0.6), mat_toon('#d6ccb8', 0.4), (0, 1.55, 0.3), parent=FP, ink=0.008)
+obj('box', g_box(1.3, 0.95, 0.12), mat_toon('#1d1512'), (0, 0.55, 0.36), parent=FP, ink=0.006)
+for i in range(3): obj('log', g_cyl(0.08, 0.08, 0.9, 10), mat_toon('#5a3420'), (0, 0.15 + i * 0.05, 0.45), (0, 0, P2 + (i - 1) * 0.3), FP, ink=0.004)
+FIRE = []
+for i in range(5): FIRE.append(obj('flame', g_cone(0.13 - 0.01 * (i % 2), 0.5, 10), mat_emit(['#ffb14a', '#ff7a2a', '#ffd46a'][i % 3], 6.0), (-0.36 + i * 0.18, 0.42, 0.45), parent=FP, ink=0, shadow=False))
+FIRELIGHT = lamp(FP, 0, 0.5, 0.9, energy=120, col=(1.0, 0.55, 0.25), r=0.4)
+obj('map', g_plane(2.2, 1.4), mat_tex('worldmap', unlit=True), (0, 2.7, 0.06), parent=FP, ink=0.006)
+for x in (-1.0, 1.0): obj('candle', g_cyl(0.035, 0.035, 0.3, 10), mat_toon('#f4efe2'), (x, 1.77, 0.35), parent=FP, ink=0.003); obj('cfl', g_cone(0.03, 0.08, 8), mat_emit('#ffd46a', 6), (x, 1.98, 0.35), parent=FP, ink=0, shadow=False)
+obj('mclock', g_rbox(0.45, 0.35, 0.18, 0.05, 2), GOLD, (0, 1.8, 0.35), parent=FP, ink=0.004)
+# big desk: leather top, drawers, brass handles; props on top
+DK = grp('desk', (0, 0, -1.5), parent=OF)
+obj('top', g_rbox(2.8, 0.1, 1.3, 0.03, 2), WOOD, (0, 0.82, 0), parent=DK, ink=0.01)
+obj('leather', g_box(2.3, 0.012, 0.9), mat_toon('#2f5a3a', 0.8), (0, 0.876, 0), parent=DK, ink=0)
+for s in (-1, 1):
+    obj('ped', g_box(0.8, 0.78, 1.1), WOOD2, (s * 0.92, 0.39, 0), parent=DK, ink=0.01)
+    for k in range(3): obj('drawer', g_box(0.66, 0.2, 0.02), WOOD, (s * 0.92, 0.17 + k * 0.24, 0.56), parent=DK, ink=0.004); obj('handle', g_box(0.14, 0.03, 0.03), GOLD, (s * 0.92, 0.17 + k * 0.24, 0.58), parent=DK, ink=0)
+obj('modesty', g_box(1.04, 0.6, 0.05), WOOD2, (0, 0.5, -0.4), parent=DK, ink=0.006)
+lmp = grp('bankerlamp', (-0.9, 0.88, -0.2), parent=DK)
+obj('base', g_cyl(0.11, 0.13, 0.04, 16), GOLD, (0, 0.02, 0), parent=lmp, ink=0.003); obj('stem', g_cyl(0.015, 0.015, 0.38, 8), GOLD, (0, 0.2, 0), parent=lmp, ink=0)
+obj('shade', g_cyl(0.06, 0.2, 0.14, 20, caps=False), mat_toon('#1f7a4a', 0.2, 0.6, '#3fae6a', 0.5), (0, 0.42, 0), parent=lmp, ink=0.004)
+obj('bulb', g_sphere(0.04, 8, 6), mat_emit('#fff1c4', 8), (0, 0.37, 0), parent=lmp, ink=0, shadow=False)
+lamp(lmp, 0, 0.3, 0.1, energy=60, col=(1.0, 0.85, 0.6), r=0.1)
+for i, col in enumerate(('#1c1a1e', '#b52a32', '#ece4cf')):
+    ph = grp('phone', (0.6 + i * 0.32, 0.88, -0.3 + (i % 2) * 0.12), (0, -0.3 + i * 0.2, 0), DK)
+    obj('body', g_rbox(0.22, 0.1, 0.2, 0.03, 2), mat_toon(col, 0.3), (0, 0.05, 0), parent=ph, ink=0.004)
+    obj('dial', g_cyl(0.06, 0.06, 0.01, 16), mat_toon('#d8d2c4'), (0, 0.1, 0.03), (0.5, 0, 0), ph, ink=0)
+    obj('hand', g_tube([(-0.11, 0.13, 0), (-0.06, 0.15, 0), (0.06, 0.15, 0), (0.11, 0.13, 0)], 0.025, 8), mat_toon(col, 0.3), parent=ph, ink=0.003)
+TEA = grp('tea', (0.25, 0.88, 0.25), parent=DK)
+obj('glass', g_cyl(0.045, 0.04, 0.13, 14), mat_toon('#a8481e', 0.1, 0.6), (0, 0.075, 0), parent=TEA, ink=0.003)
+obj('holder', g_cyl(0.05, 0.045, 0.1, 14, caps=False), GOLD, (0, 0.05, 0), parent=TEA, ink=0.003)
+obj('hhandle', g_torus(0.035, 0.008, 12, 6, math.pi), GOLD, (0.06, 0.07, 0), (P2, 0, -P2), TEA, ink=0)
+for k in range(4): obj('papers', g_box(0.34, 0.012, 0.44), mat_toon('#f1ecdf'), (-0.35 + k * 0.02, 0.89 + k * 0.012, 0.15), (0, 0.1 * k - 0.1, 0), DK, ink=0.002)
+TOY = grp('toyrocket', (0.0, 0.88, 0.05), parent=DK)
+obj('tbody', lathe([(0.0, 0.0), (0.04, 0.02), (0.045, 0.06), (0.045, 0.24), (0.03, 0.3), (0.0, 0.35)], 16), mat_toon('#e9e6dc', 0.3), parent=TOY, ink=0.003)
+obj('tband', g_cyl(0.047, 0.047, 0.03, 16), mat_toon('#c63a2f'), (0, 0.18, 0), parent=TOY, ink=0)
+for k in range(3): obj('tfin', g_box(0.004, 0.07, 0.06), mat_toon('#c63a2f'), (math.cos(k * 2.09) * 0.045, 0.05, -math.sin(k * 2.09) * 0.045), (0, k * 2.09, 0), TOY, ink=0.002)
+obj('nameplate', g_box(0.4, 0.07, 0.04), GOLD, (0, 0.92, 0.5), (-0.4, 0, 0), DK, ink=0.003)
+obj('inkwell', g_cyl(0.05, 0.05, 0.06, 12), mat_toon('#1c2a4a', 0.2), (-0.45, 0.91, -0.35), parent=DK, ink=0.003)
+obj('pen', g_cyl(0.008, 0.008, 0.18, 6), mat_toon('#1c1a1e'), (-0.45, 0.98, -0.35), (0.3, 0, 0.2), DK, ink=0)
+# chairs
+def armchair(parent, loc, ry, col='#6b2a24', h=1.3):
+    c_ = grp('chair', loc, (0, ry, 0), parent)
+    obj('seat', g_rbox(0.75, 0.18, 0.7, 0.06, 2), mat_toon(col, 0.5), (0, 0.48, 0), parent=c_, ink=0.008)
+    obj('back', g_rbox(0.75, h - 0.5, 0.16, 0.06, 2), mat_toon(col, 0.5), (0, 0.5 + (h - 0.5) / 2, -0.3), parent=c_, ink=0.008)
+    for s in (-1, 1): obj('arm', g_rbox(0.12, 0.25, 0.66, 0.04, 2), mat_toon(col, 0.5), (s * 0.38, 0.68, 0), parent=c_, ink=0.006)
+    for sx in (-1, 1):
+        for sz in (-1, 1): obj('leg', g_cyl(0.03, 0.025, 0.4, 8), WOOD, (sx * 0.3, 0.2, sz * 0.28), parent=c_, ink=0.003)
+    for k in range(5): obj('stud', g_sphere(0.018, 6, 4), GOLD, (-0.3 + k * 0.15, 0.5 + h - 0.55, -0.21), parent=c_, ink=0)
+armchair(OF, (0, 0, -2.75), 0.0, '#3a2a22', 1.7)
+armchair(OF, (-1.1, 0, 0.3), math.pi + 0.35); armchair(OF, (1.1, 0, 0.3), math.pi - 0.35)
+# grandfather clock with a swinging pendulum
+GC = grp('gclock', (-5.2, 0, BZ + 0.45), (0, 0.4, 0), OF)
+obj('case', g_rbox(0.6, 2.3, 0.4, 0.04, 2), WOOD, (0, 1.15, 0), parent=GC, ink=0.01)
+obj('hood', g_rbox(0.72, 0.6, 0.46, 0.06, 2), WOOD2, (0, 2.55, 0), parent=GC, ink=0.01)
+obj('face', g_cyl(0.24, 0.24, 0.02, 32), mat_toon('#f4efe2'), (0, 2.55, 0.23), (P2, 0, 0), GC, ink=0.003)
+def g_hand(L_):
+    bm = g_box(0.02, L_, 0.01); bmesh.ops.translate(bm, vec=(0, L_ / 2 - 0.02, 0), verts=bm.verts); return bm
+HANDS = [obj('hand', g_hand(L_), mat_toon('#1c1a1e'), (0, 2.55, 0.25), parent=GC, ink=0) for L_ in (0.2, 0.14)]
+obj('window', g_box(0.36, 1.2, 0.02), mat_toon('#2a1d16', 0.2, 0.6), (0, 1.25, 0.2), parent=GC, ink=0.003)
+PEND = grp('pend', (0, 1.85, 0.21), parent=GC)
+obj('rod', g_box(0.02, 0.9, 0.01), GOLD, (0, -0.45, 0), parent=PEND, ink=0); obj('bob', g_cyl(0.1, 0.1, 0.02, 20), GOLD, (0, -0.9, 0), (P2, 0, 0), PEND, ink=0.003)
+# bookshelves + door + coat rack on the right wall
+RWg = grp('rwall', (RW / 2 - 0.05, 0, 0), (0, -P2, 0), OF)
+for zc in (-2.6, -1.0):
+    sh = grp('bookcase', (zc, 0, 0.3), parent=RWg)
+    obj('carc', g_box(1.5, 3.2, 0.5), WOOD, (0, 1.6, 0), parent=sh, ink=0.01)
+    for k in range(5):
+        obj('shelf', g_box(1.38, 0.04, 0.42), WOOD2, (0, 0.35 + k * 0.62, 0.05), parent=sh, ink=0.003)
+        x_ = -0.62
+        while x_ < 0.6:
+            bw = RNG.uniform(0.05, 0.1); bh = RNG.uniform(0.32, 0.5)
+            obj('book', g_box(bw, bh, 0.28), mat_toon(RNG.choice(['#8e1f24', '#1f3a6b', '#2f5a3a', '#d9a83a', '#5a3420', '#e9e0cf'])), (x_ + bw / 2, 0.37 + k * 0.62 + bh / 2, 0.08), (0, 0, RNG.uniform(-0.05, 0.05)), sh, ink=0.002); x_ += bw + 0.008
+DOOR = grp('door', (2.6, 0, 0.05), parent=RWg)
+obj('leaf', g_box(1.1, 2.4, 0.06), WOOD2, (0, 1.2, 0), parent=DOOR, ink=0.008)
+for y_ in (0.6, 1.7): obj('dpanel', g_box(0.8, 0.8, 0.03), WOOD, (0, y_, 0.04), parent=DOOR, ink=0.003)
+obj('knob', g_sphere(0.05, 10, 8), GOLD, (0.42, 1.1, 0.07), parent=DOOR, ink=0.002)
+obj('dframe', g_box(1.4, 2.6, 0.04), WOOD, (0, 1.3, -0.02), parent=DOOR, ink=0.006)
+obj('poster', g_plane(0.75, 1.0), mat_tex('poster40', unlit=True), (0.8, 2.3, 0.06), parent=RWg, ink=0.004)
+CR = grp('coatrack', (4.6, 0, 2.5), parent=OF)
+obj('cpole', g_cyl(0.03, 0.04, 1.9, 8), WOOD, (0, 0.95, 0), parent=CR, ink=0.004)
+obj('cfoot', g_cyl(0.25, 0.25, 0.05, 12), WOOD, (0, 0.03, 0), parent=CR, ink=0.004)
+obj('coat', g_rbox(0.5, 1.0, 0.25, 0.1, 2), mat_toon('#3a3d48', 0.8), (0.05, 1.35, 0), parent=CR, ink=0.006)
+obj('hat', lathe([(0.0, 0.0), (0.22, 0.0), (0.22, 0.02), (0.12, 0.03), (0.12, 0.14), (0.0, 0.16)], 18), mat_toon('#2a2428'), (0, 1.9, 0), parent=CR, ink=0.004)
+# globe, flags, plant, chandelier
+GL = grp('globe', (4.0, 0, -3.2), parent=OF)
+obj('gstand', g_cyl(0.05, 0.25, 0.8, 12), WOOD, (0, 0.4, 0), parent=GL, ink=0.005)
+obj('gring', g_torus(0.36, 0.015, 32, 6), GOLD, (0, 1.12, 0), (0, 0, 0.4), GL, ink=0)
+GLOBE = obj('gball', g_sphere(0.33, 24, 16), mat_tex('worldmap'), (0, 1.12, 0), (0, 0, 0.4), GL, ink=0.004, smooth=True)
+for i, x in enumerate((-5.3, 5.3)):
+    fl = grp('flagstand', (x, 0, BZ + 0.6), parent=OF)
+    obj('fpole', g_cyl(0.025, 0.025, 2.6, 8), GOLD, (0, 1.3, 0), parent=fl, ink=0.003); obj('ftop', g_cone(0.05, 0.15, 8), GOLD, (0, 2.65, 0), parent=fl, ink=0)
+    obj('fcloth', g_box(0.04, 1.3, 0.9), VELVET, (0, 1.9, 0.45), (0, 0, 0.08), fl, ink=0.006)
+PL = grp('plant', (-4.6, 0, 2.6), parent=OF)
+obj('pot', lathe([(0.0, 0.0), (0.22, 0.0), (0.3, 0.45), (0.32, 0.5), (0.0, 0.5)], 18), mat_toon('#b5523e'), parent=PL, ink=0.006)
+for k in range(9): obj('leaf', g_sphere(0.28, 10, 8), mat_toon(['#3f8a45', '#2f6f3a', '#57a050'][k % 3]), (math.cos(k * 0.7) * 0.25, 0.9 + (k % 4) * 0.28, math.sin(k * 0.7) * 0.25), parent=PL, ink=0.005, smooth=True).scale = (1.0, 0.6, 1.0)
+CH = grp('chandelier', (0, RH - 0.9, -1.2), parent=OF)
+obj('chain', g_cyl(0.015, 0.015, 0.9, 6), GOLD, (0, 0.45, 0), parent=CH, ink=0)
+obj('chring', g_torus(0.6, 0.03, 32, 6), GOLD, (0, 0, 0), (P2, 0, 0), CH, ink=0.003)
+for k in range(8):
+    a = k * math.pi / 4; obj('cbulb', g_sphere(0.06, 8, 6), mat_emit('#fff1c4', 6), (math.cos(a) * 0.6, 0.1, math.sin(a) * 0.6), parent=CH, ink=0, shadow=False)
+    obj('crystal', g_octa(0.035), mat_toon('#e8f4ff', 0.05, 0.9), (math.cos(a + 0.4) * 0.5, -0.18, math.sin(a + 0.4) * 0.5), parent=CH, ink=0)
+CHL = lamp(CH, 0, -0.35, 0, energy=380, col=(1.0, 0.88, 0.68), r=0.6)
+
+def anim_office(f):
+    t = f / 30.0
+    for pg in CALPAGES: pg.hide_render = True
+    PEND.rotation_euler = (0, 0, 0.22 * math.sin(t * math.pi))                       # 1 s tick
+    HANDS[0].rotation_euler = (0, 0, -t * 0.105); HANDS[1].rotation_euler = (0, 0, -t * 0.009)
+    for i, fl in enumerate(FIRE): fl.scale = (1, 0.75 + 0.35 * abs(math.sin(t * 7.3 + i * 1.9)) + 0.15 * math.sin(t * 13 + i), 1)
+    FIRELIGHT.data.energy = 110 + 30 * math.sin(t * 9) + 15 * math.sin(t * 23)
+    GLOBE.rotation_euler = (0, t * 0.3, 0.4)
+    # tea steam: 3 small puffs rising from the glass
+    tea = Vector((120 + 0.25, 0.88 + 0.16, -1.5 + 0.25))
+    for i, p in enumerate(PUFFS[:4]):
+        o, m, (r0, r1, r2) = p['o'], p['m'], p['r']; age = (t * 0.45 + i / 4) % 1.0
+        o.location = (tea.x - 120 + 0.03 * math.sin(t * 2 + i), tea.y + age * 0.32, tea.z + 0.02 * math.cos(t * 2 + i)); s_ = 0.006 + age * 0.018
+        o.scale = (s_, s_ * 1.4, s_); set_alpha(m, 0.25 * (1 - age)); o.hide_render = False
+ANIM = {'pad': anim_pad, 'office': anim_office}
+def animate_sets(f, setname):
+    sun.rotation_euler = (math.radians(74), 0, math.radians(155)) if setname == 'pad' else (math.radians(45), 0, math.radians(-30))
+    for o_ in FXG.children_recursive: o_.hide_render = True
+    if setname in ANIM: ANIM[setname](f)
