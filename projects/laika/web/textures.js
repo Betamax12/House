@@ -17,6 +17,28 @@ const board = (w, h, bg, edge, lines, opt = {}) => C(w, h, (g) => {
   if (opt.rust) for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(150,70,30,${0.1 + rnd() * 0.2})`; g.beginPath(); g.arc(rnd() * w, h * (rnd() < 0.5 ? 0.92 : 0.08), 4 + rnd() * 18, 0, 7); g.fill(); }
 });
 export const TEXTURES = {
+  corrugated: () => C(512, 512, (g, w, h) => { for (let x = 0; x < w; x += 16) { const gr = g.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, '#7f8f8a'); gr.addColorStop(0.5, '#a9b7b0'); gr.addColorStop(1, '#6f7d78'); g.fillStyle = gr; g.fillRect(x, 0, 16, h); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(150,80,40,${0.1 + rnd() * 0.2})`; g.fillRect(rnd() * w, rnd() * h, 4 + rnd() * 20, 20 + rnd() * 120); }
+    g.fillStyle = '#5a5f5c'; for (let y = 0; y < h; y += 128) for (let x = 8; x < w; x += 32) { g.beginPath(); g.arc(x, y + 6, 3, 0, 7); g.fill(); } }),
+  blueprint: () => C(1024, 720, (g, w, h) => { g.fillStyle = '#1f4f9a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,0.15)'; g.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.strokeStyle = '#eaf2ff'; g.lineWidth = 5; g.beginPath(); g.moveTo(260, 620); g.lineTo(260, 300); g.lineTo(330, 140); g.lineTo(400, 300); g.lineTo(400, 620); g.closePath(); g.stroke();   // capsule
+    g.beginPath(); g.arc(330, 450, 50, 0, 7); g.stroke(); g.font = 'bold 26px sans-serif'; g.fillStyle = '#eaf2ff'; g.fillText('DOG', 300, 458);
+    g.lineWidth = 8; for (const y of [560, 420, 280]) { g.beginPath(); g.moveTo(520, y); g.lineTo(520, y - 110); g.stroke(); g.beginPath(); g.moveTo(500, y - 85); g.lineTo(520, y - 115); g.lineTo(540, y - 85); g.stroke(); }  // UP arrows
+    g.font = 'bold 44px "Arial Black", Impact, sans-serif'; g.fillText('UP', 560, 330);
+    g.setLineDash([16, 12]); g.lineWidth = 6; g.strokeRect(650, 380, 320, 220); g.setLineDash([]);
+    g.font = 'bold 40px "Arial Black", Impact, sans-serif'; g.fillText('WAY BACK:', 680, 470); g.font = 'bold 90px "Arial Black", Impact, sans-serif'; g.fillStyle = '#ffd84a'; g.fillText('???', 720, 575);
+    g.fillStyle = '#eaf2ff'; g.font = 'bold 34px sans-serif'; g.fillText('ОБЪЕКТ ПС-2 · SHEET 1 OF 1', 40, 60); g.strokeStyle = '#eaf2ff'; g.lineWidth = 3; g.strokeRect(20, 20, w - 40, h - 40); }),
+  plaid: () => C(256, 256, (g, w, h) => { g.fillStyle = '#b7322e'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(30,40,80,0.55)'; for (let k = 0; k < 4; k++) { g.fillRect(k * 64 + 10, 0, 22, h); g.fillRect(0, k * 64 + 10, w, 22); }
+    g.fillStyle = 'rgba(240,200,80,0.6)'; for (let k = 0; k < 4; k++) { g.fillRect(k * 64 + 44, 0, 5, h); g.fillRect(0, k * 64 + 44, w, 5); } }),
+  drum: () => C(512, 256, (g, w, h) => { g.fillStyle = '#d9dde2'; g.fillRect(0, 0, w, h); g.fillStyle = '#7d8590'; for (let y = 18; y < h; y += 24) for (let x = 10 + (y % 48 ? 12 : 0); x < w; x += 24) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
+ }),
+  laundry: () => board(640, 300, '#f4efe2', '#2b1f1c', [['TYPE:', 90, '#2b1f1c'], ['LAUNDRY', 110, '#c63a2f']]),
+  sign_deadline: () => board(1024, 360, '#f2c94a', '#2b1f1c', [['DEADLINE:', 110, '#2b1f1c'], ['YESTERDAY', 120, '#c63a2f']], { rust: true }),
+  chalk: () => C(1024, 600, (g, w, h) => { g.fillStyle = '#2f4a3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a5a34'; g.lineWidth = 24; g.strokeRect(0, 0, w, h);
+    g.fillStyle = 'rgba(240,240,230,0.9)'; g.font = '44px "Comic Sans MS", cursive'; g.fillText('4 weeks = 28 days', 60, 110); g.fillText('28 days - sleep = 28 days', 60, 190);
+    g.fillText('rocket ✓   dog ✓   return ?', 60, 290); g.font = '90px "Comic Sans MS", cursive'; g.fillStyle = 'rgba(255,220,120,0.95)'; g.fillText('∫ panic dt', 420, 470);
+    for (let i = 0; i < 80; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.06})`; g.fillRect(rnd() * w, rnd() * h, rnd() * 80, 3); } }),
   damask: () => C(512, 512, (g, w, h) => { g.fillStyle = '#9e2b2b'; g.fillRect(0, 0, w, h);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const cx = x * 128 + (y % 2) * 64 + 32, cy = y * 128 + 64; g.fillStyle = '#b8403a';
       g.beginPath(); g.ellipse(cx, cy, 22, 40, 0, 0, 7); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 26, cy + 10, 14, 24, s * 0.6, 0, 7); g.fill(); }

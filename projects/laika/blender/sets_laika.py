@@ -4,7 +4,7 @@ SETS = {}; SET_X = {}; SET_LOOK = {}
 RNG = random.Random(1957)
 
 # ---------- helpers ----------
-def lathe(prof, seg=32):
+def lathe(prof, seg=32, caps=True):
     """prof = [(radius, y), ...] bottom to top -> closed surface of revolution around Y with UVs (u around, v up)."""
     bm = bmesh.new(); uv = bm.loops.layers.uv.new(); rings = []
     for r, y in prof: rings.append([bm.verts.new((math.cos(j / seg * 2 * math.pi) * r, y, -math.sin(j / seg * 2 * math.pi) * r)) for j in range(seg)])
@@ -13,7 +13,7 @@ def lathe(prof, seg=32):
         for j in range(seg):
             f = bm.faces.new([rings[i][j], rings[i][(j + 1) % seg], rings[i + 1][(j + 1) % seg], rings[i + 1][j]])
             for l, (a, b) in zip(f.loops, [(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)]): l[uv].uv = (a / seg, b / (n - 1))
-    for ring, rev in ((rings[0], True), (rings[-1], False)):
+    for ring, rev in ((rings[0], True), (rings[-1], False)) if caps else ():
         if ring[0].co.xz.length > 1e-4: bm.faces.new(list(reversed(ring)) if rev else ring)
     return bm
 def beams(segs, r=0.08, seg=4):
@@ -386,6 +386,140 @@ def anim_office(f):
         o.location = (tea.x - 120 + 0.03 * math.sin(t * 2 + i), tea.y + age * 0.32, tea.z + 0.02 * math.cos(t * 2 + i)); s_ = 0.006 + age * 0.018
         o.scale = (s_, s_ * 1.4, s_); set_alpha(m, 0.25 * (1 - age)); o.hide_render = False
 ANIM = {'pad': anim_pad, 'office': anim_office}
+
+# ================================================================== DESIGN-BUREAU WORKSHOP (hangar, Oct 1957) ==================================================================
+SET_X['shop'] = 240; SH = grp('set_shop', (240, 0, 0)); SETS['shop'] = SH
+SET_LOOK['shop'] = ('#b8c8d0', 0.45, 0.6, (0.85, 0.92, 1.0))
+HW, HD, HH = 22.0, 16.0, 9.0
+STEEL = mat_toon('#4f5d6a', 0.5); SILVER = mat_toon('#c9ccd2', 0.25, 0.6); YEL = mat_toon('#e8b83a', 0.5)
+obj('floor', g_plane(HW, HD), mat_tex('concrete', rep=(3, 2), rough=0.8), (0, 0, 0), (-P2, 0, 0), SH, ink=0)
+for k in (-1, 1): obj('line', g_box(HW - 2, 0.01, 0.12), YEL, (0, 0.006, k * 4.5), parent=SH, ink=0)
+for nm, w_, loc, ry in (('wb', HW, (0, 0, -HD / 2), 0.0), ('wl', HD, (-HW / 2, 0, 0), P2), ('wr', HD, (HW / 2, 0, 0), -P2), ('wf', HW, (0, 0, HD / 2), math.pi)):
+    wg = grp(nm, loc, (0, ry, 0), SH)
+    obj('sheet', g_plane(w_, HH), mat_tex('corrugated', rep=(w_ / 3, HH / 3)), (0, HH / 2, 0), parent=wg, ink=0)
+    for i in range(int(w_ / 4) + 1): obj('col', g_box(0.3, HH, 0.3), STEEL, (-w_ / 2 + i * 4, HH / 2, 0.15), parent=wg, ink=0.008)
+    obj('kick', g_box(w_, 0.5, 0.1), mat_toon('#8a8f86'), (0, 0.25, 0.05), parent=wg, ink=0.004)
+obj('roof', g_plane(HW, HD), mat_toon('#3a4048', 0.8), (0, HH, 0), (P2, 0, 0), SH, ink=0)
+for k in range(5):
+    z = -6 + k * 3; obj('truss', beams([((-HW / 2, HH - 0.2, z), (HW / 2, HH - 0.2, z)), ((-HW / 2, HH - 1.4, z), (HW / 2, HH - 1.4, z))] +
+                 [((-HW / 2 + i * 1.1, HH - 1.4, z), (-HW / 2 + (i + 1) * 1.1, HH - 0.2, z)) for i in range(20)], 0.06), STEEL, parent=SH, ink=0.005)
+    if k % 2 == 0: obj('skylight', g_plane(6, 1.6), mat_emit('#cfe4ff', 2.0), (0, HH - 0.02, z + 1.5), (P2, 0, 0), SH, ink=0, shadow=False)
+# overhead crane: rails, bridge, trolley, chain, hook
+obj('rails', beams([((-HW / 2, 7.2, -5), (HW / 2, 7.2, -5)), ((-HW / 2, 7.2, 3), (HW / 2, 7.2, 3))], 0.15), YEL, parent=SH, ink=0.006)
+CRANE = grp('crane', (0, 7.2, 0), parent=SH)
+obj('bridge', g_box(0.6, 0.6, 8.6), YEL, (0, 0.1, -1), parent=CRANE, ink=0.01)
+obj('stripe', g_box(0.62, 0.15, 8.62), mat_toon('#2b2a2e'), (0, 0.1, -1), parent=CRANE, ink=0)
+obj('trolley', g_box(1.0, 0.5, 1.0), mat_toon('#c63a2f'), (0, -0.45, -1.2), parent=CRANE, ink=0.008)
+obj('chain', g_cyl(0.03, 0.03, 3.2, 6), mat_toon('#2b2a2e'), (0, -2.3, -1.2), parent=CRANE, ink=0)
+obj('hook', g_torus(0.18, 0.04, 16, 6, math.pi * 1.4), mat_toon('#2b2a2e'), (0, -4.05, -1.2), (0, 0, 0.6), CRANE, ink=0.003)
+# the capsule (Sputnik-2-ish cone) on its stand, in scaffolding, a panel off
+CAP = grp('capsule', (0, 0, -1.2), parent=SH)
+obj('stand', g_cyl(1.4, 1.5, 0.6, 32), STEEL, (0, 0.3, 0), parent=CAP, ink=0.01)
+obj('cbody', lathe([(1.05, 0.6), (1.05, 1.8), (0.85, 2.9), (0.62, 3.6), (0.4, 4.1), (0.0, 4.25)], 36), SILVER, parent=CAP, ink=0.02)
+for y_ in (1.2, 2.3, 3.2): obj('seam', g_torus([1.06, 0.95, 0.72][[1.2, 2.3, 3.2].index(y_)], 0.02, 36, 6), mat_toon('#7d8590'), (0, y_, 0), (P2, 0, 0), CAP, ink=0)
+obj('hatch', g_box(0.9, 0.9, 0.06), mat_toon('#1c1a1e'), (0, 1.35, 1.0), (0.05, 0, 0), CAP, ink=0.006)      # open hatch hole
+obj('panel_off', g_box(0.9, 0.9, 0.04), SILVER, (1.7, 0.6, 1.4), (-1.2, 0.4, 0), CAP, ink=0.006)
+obj('sph', g_sphere(0.3, 20, 14), mat_toon('#e9eef4', 0.15, 0.8), (0, 4.45, 0), parent=CAP, ink=0.004, smooth=True)
+obj('ants', beams([((0, 4.45, 0), (math.cos(a) * 1.4, 2.9, -math.sin(a) * 1.4)) for a in (0.6, 2.2, 3.8, 5.4)], 0.012, 6), mat_toon('#d8dde4'), parent=CAP, ink=0)
+obj('stencil', g_plane(0.9, 0.22), mat_tex('sign_pad', unlit=True), (0, 2.5, 0.92), (-0.2, 0, 0), CAP, ink=0)
+SC = mat_toon('#8a8f86')
+for s in (-1, 1):
+    obj('scaff', lattice(1.2, 2.2, 3.6, 1.2, 0.035), SC, (s * 2.2, 0, 0), parent=CAP, ink=0.003)
+    obj('plank', g_box(1.4, 0.06, 2.4), mat_toon('#a8743f'), (s * 2.2, 2.4, 0), parent=CAP, ink=0.004)
+# washing-machine drum dog cabin in a cradle, with the plaid dog bed + squeaky toy inside
+DRUM = grp('drum', (2.9, 0.0, 1.6), (0, -0.5, 0), SH)
+obj('cradle', g_box(1.4, 0.7, 1.4), mat_toon('#6f7a46'), (0, 0.35, 0), parent=DRUM, ink=0.008)
+obj('shell', lathe([(0.6, -0.6), (0.6, 0.6)], 36, caps=False), mat_tex('drum', rough=0.3), (0, 1.3, 0), (P2, 0, 0), DRUM, ink=0.012)
+obj('back', g_cyl(0.6, 0.6, 0.02, 36), mat_toon('#9aa2ac', 0.3), (0, 1.3, -0.6), (P2, 0, 0), DRUM, ink=0)
+obj('rim', g_torus(0.6, 0.05, 36, 8), mat_toon('#7d8590', 0.3), (0, 1.3, 0.6), parent=DRUM, ink=0.004)
+obj('label', g_plane(0.5, 0.24), mat_tex('laundry', unlit=True), (0, 1.915, 0.22), (-1.4, 0, 0), DRUM, ink=0.003)
+BED = grp('dogbed', (0, 0.82, 0), parent=DRUM)
+obj('cushion', g_box(0.7, 0.12, 0.8), mat_toon('#b7322e', 0.9), (0, 0.06, 0), parent=BED, ink=0.004)
+obj('bolster', g_torus(0.33, 0.07, 20, 8), mat_toon('#2a3d6b'), (0, 0.13, 0), parent=BED, ink=0.004).scale = (1.0, 1.2, 1.0)
+for k in range(3):
+    obj('stripe', g_box(0.71, 0.005, 0.05), mat_toon('#2a3d6b'), (0, 0.123, -0.25 + k * 0.25), parent=BED, ink=0)
+    obj('stripe', g_box(0.05, 0.005, 0.81), mat_toon('#f2c94a'), (-0.22 + k * 0.22, 0.124, 0), parent=BED, ink=0)
+TOYB = obj('squeaky', g_sphere(0.06, 10, 8), mat_toon('#f2c94a'), (0.15, 0.2, 0.15), parent=BED, ink=0.003, smooth=True)
+# workbenches with tools along the left wall
+def bench(parent, x, z, ry=P2):
+    b_ = grp('bench', (x, 0, z), (0, ry, 0), parent)
+    obj('top', g_box(2.6, 0.1, 0.9), mat_toon('#8a5a34'), (0, 0.9, 0), parent=b_, ink=0.008)
+    for sx in (-1, 1):
+        for sz in (-1, 1): obj('leg', g_box(0.08, 0.9, 0.08), STEEL, (sx * 1.2, 0.45, sz * 0.38), parent=b_, ink=0.004)
+    obj('shelfb', g_box(2.5, 0.05, 0.8), mat_toon('#6b4a2a'), (0, 0.3, 0), parent=b_, ink=0.004)
+    obj('vise', g_box(0.25, 0.2, 0.3), mat_toon('#2f5a8a'), (0.9, 1.05, 0.2), parent=b_, ink=0.004)
+    obj('pegboard', g_box(2.6, 1.3, 0.04), mat_toon('#c9a978'), (0, 1.75, -0.43), parent=b_, ink=0.004)
+    for i in range(6):
+        obj('wrench', g_box(0.04, 0.35 + 0.05 * (i % 3), 0.015), mat_toon('#9aa2ac', 0.3), (-1.0 + i * 0.18, 1.8, -0.4), parent=b_, ink=0.002)
+        obj('saw' if i % 2 else 'ham', g_box(0.2, 0.06, 0.02), mat_toon(['#c63a2f', '#2f5a8a'][i % 2]), (0.3 + i * 0.12, 2.15 - (i % 3) * 0.3, -0.4), parent=b_, ink=0.002)
+    obj('toolbox', g_rbox(0.5, 0.25, 0.25, 0.03, 2), mat_toon('#c63a2f'), (-0.6, 1.08, 0.1), parent=b_, ink=0.004)
+    obj('hammer', g_cyl(0.02, 0.02, 0.35, 6), mat_toon('#8a5a34'), (0.2, 0.97, 0.2), (0, 0, P2), b_, ink=0.002)
+    obj('head', g_box(0.06, 0.12, 0.06), mat_toon('#3c3f46'), (0.38, 0.97, 0.2), parent=b_, ink=0.002)
+    return b_
+for z in (-4.0, -0.5, 3.0): bench(SH, -HW / 2 + 0.6, z)
+# blueprint wall + chalkboard + deadline sign on the back wall; drafting tables
+BPW = grp('bpwall', (-5.0, 0, -HD / 2 + 0.32), parent=SH)
+BLUEPRINT = obj('blueprint', g_plane(2.9, 2.04), mat_tex('blueprint', unlit=True), (0, 2.4, 0.02), parent=BPW, ink=0.004)
+for x_, y_ in ((-1.4, 3.38), (1.4, 3.38), (-1.4, 1.42), (1.4, 1.42)): obj('pin', g_sphere(0.04, 8, 6), mat_toon('#c63a2f'), (x_, y_, 0.05), parent=BPW, ink=0)
+obj('chalk', g_plane(3.0, 1.75), mat_tex('chalk', unlit=True), (4.0, 2.4, 0.02), parent=BPW, ink=0.006)
+sign('sign_deadline', 3.0, 1.05, (8.5, 5.0, -HD / 2 + 0.2), 0.0, SH, post=False)
+for i, x in enumerate((-5.5, 0.8)):
+    dt = grp('drafting', (x, 0, -5.6), (0, 0.1 * (i - 0.5), 0), SH)
+    obj('dtop', g_box(1.6, 0.04, 1.1), mat_toon('#e9e0cf'), (0, 1.1, 0), (0.45, 0, 0), dt, ink=0.006)
+    obj('dpaper', g_plane(1.3, 0.9), mat_tex('blueprint', unlit=True), (0, 1.13, 0.02), (0.45 - P2, 0, 0), dt, ink=0)
+    obj('dleg', g_box(0.1, 1.0, 0.1), STEEL, (0, 0.5, 0), parent=dt, ink=0.004); obj('dfoot', g_box(1.0, 0.06, 0.6), STEEL, (0, 0.03, 0), parent=dt, ink=0.004)
+    obj('stool', g_cyl(0.2, 0.2, 0.06, 14), mat_toon('#c63a2f'), (0.3, 0.75, 0.8), parent=dt, ink=0.004); obj('sleg', g_cyl(0.03, 0.05, 0.72, 8), STEEL, (0.3, 0.36, 0.8), parent=dt, ink=0.003)
+# gas bottles, crates, barrels, cable spools, sheet-metal stack, ladder
+for i in range(7):
+    col = ['#3f8a45', '#2f5a8a', '#c63a2f', '#3f8a45', '#e0b03a', '#2f5a8a', '#3f8a45'][i]
+    gb = grp('gas', (7.6 + (i % 4) * 0.42, 0, -6.6 + (i // 4) * 0.45), parent=SH)
+    obj('cyl', lathe([(0.0, 0.0), (0.17, 0.0), (0.17, 1.35), (0.12, 1.5), (0.04, 1.56), (0.0, 1.56)], 16), mat_toon(col, 0.4), parent=gb, ink=0.005)
+    obj('valve', g_cyl(0.035, 0.035, 0.1, 8), GOLD, (0, 1.6, 0), parent=gb, ink=0)
+for i in range(9):
+    x, z = RNG.uniform(-9, 9.5), RNG.uniform(-6.8, 6.5)
+    if abs(x) < 4 and -4 < z < 3.5: continue
+    (crate if i % 2 else barrel)(SH, x, z, *(() if i % 2 == 0 else (RNG.uniform(0.8, 1.2),)))
+for i in range(3): obj('spool', g_cyl(0.5, 0.5, 0.45, 20), mat_toon('#8a5a34'), (-7.5 + i * 1.2, 0.5, 6.2), (P2, 0, 0), SH, ink=0.006); obj('wire', g_cyl(0.35, 0.35, 0.46, 20), mat_toon('#c66a2a', 0.3), (-7.5 + i * 1.2, 0.5, 6.2), (P2, 0, 0), SH, ink=0)
+for k in range(8): obj('sheetmetal', g_box(2.2, 0.03, 1.1), SILVER, (6.5, 0.05 + k * 0.035, 4.6), (0, 0.04 * k, 0), SH, ink=0.002)
+obj('ladder', beams([((-0.25, 0, 0), (-0.25, 3.2, 0.6)), ((0.25, 0, 0), (0.25, 3.2, 0.6))] + [((-0.25, 0.35 * i, 0.066 * i), (0.25, 0.35 * i, 0.066 * i)) for i in range(1, 9)], 0.03), mat_toon('#a8743f'), (9.8, 0, 1.2), (0, -P2, 0), SH, ink=0.003)
+# hanging lamps (swing), wall fans (spin), welding sparks, pigeons in the rafters
+HLAMPS = []
+for (x, z) in ((-4.5, -3), (0, -3), (4.5, -3), (-4.5, 2.5), (4.5, 2.5)):
+    hl = grp('hlamp', (x, HH - 1.4, z), parent=SH); HLAMPS.append(hl)
+    obj('cord', g_cyl(0.01, 0.01, 2.6, 6), mat_toon('#1c1a1e'), (0, -1.3, 0), parent=hl, ink=0)
+    obj('shade', g_cone(0.45, 0.35, 20), mat_toon('#2f6f5a', 0.3), (0, -2.65, 0), parent=hl, ink=0.006)
+    obj('bulb', g_sphere(0.09, 10, 8), mat_emit('#fff4d6', 8), (0, -2.85, 0), parent=hl, ink=0, shadow=False)
+    lamp(hl, 0, -3.0, 0, energy=260, col=(1.0, 0.92, 0.78), r=0.2)
+FANS = []
+for (x, z, ry) in ((-HW / 2 + 0.3, 5.5, P2), (HW / 2 - 0.3, -2.5, -P2)):
+    fg = grp('fan', (x, 4.2, z), (0, ry, 0), SH)
+    obj('cage', g_torus(0.6, 0.03, 32, 6), STEEL, (0, 0, 0.25), parent=fg, ink=0.003); obj('hub', g_sphere(0.12, 10, 8), STEEL, (0, 0, 0.2), parent=fg, ink=0.003)
+    bl = grp('blades', (0, 0, 0.22), parent=fg); FANS.append(bl)
+    for k in range(4): obj('blade', g_box(0.16, 0.55, 0.02), mat_toon('#c9ccd2'), (math.cos(k * P2) * 0.3, math.sin(k * P2) * 0.3, 0), (0, 0.3, k * P2 + P2), bl, ink=0.002)
+WELD = Vector((-1.6, 1.0, 0.2))                # weld point on the capsule stand
+WELDLIGHT = lamp(SH, WELD.x, WELD.y + 0.2, WELD.z + 0.4, energy=0, col=(0.6, 0.8, 1.0), r=0.05)
+PIGEONS = []
+for i in range(5):
+    pg_ = grp('pigeon', (-8 + i * 3.7, HH - 1.3, -6 + (i % 3) * 3), (0, RNG.random() * 6, 0), SH); PIGEONS.append(pg_)
+    obj('pb', g_sphere(0.16, 10, 8), mat_toon('#8a93a6'), (0, 0.12, 0), parent=pg_, ink=0.004, smooth=True).scale = (1.3, 1.0, 1.0)
+    obj('ph', g_sphere(0.08, 8, 6), mat_toon('#5f6a80'), (0.2, 0.26, 0), parent=pg_, ink=0.003, smooth=True)
+    obj('pbk', g_cone(0.025, 0.07, 6), mat_toon('#e0b03a'), (0.3, 0.25, 0), (0, 0, -P2), pg_, ink=0)
+
+def anim_shop(f):
+    t = f / 30.0
+    for i, hl in enumerate(HLAMPS): hl.rotation_euler = (0.04 * math.sin(t * 1.3 + i), 0, 0.04 * math.sin(t * 1.1 + i * 2))
+    for bl in FANS: bl.rotation_euler = (0, 0, t * 9.0)
+    for i, pg_ in enumerate(PIGEONS): pg_.children[1].location = (0.2, 0.26 + 0.03 * max(0, math.sin(t * 5 + i * 1.7)), 0.03 * math.sin(t * 3 + i))
+    on = (math.sin(t * 2.1) > -0.2)                           # welder works in bursts
+    WELDLIGHT.data.energy = (600 + 400 * math.sin(f * 2.7)) if on else 0
+    for i, a in enumerate(AMB):                                # sparks spray from the weld point
+        o, k = a['o'], a['k']; age = (t * 1.6 + k / 6.0) % 1.0
+        dx, dz = math.cos(k * 3.1), math.sin(k * 2.3)
+        o.location = (WELD.x + dx * age * 1.2, WELD.y + age * 0.9 - 2.2 * age * age, WELD.z + 0.3 + abs(dz) * age * 0.9)
+        o.scale = (0.025 * (1 - age),) * 3; o.hide_render = not on
+    TOYB.location = (0.15, 0.2 + 0.03 * abs(math.sin(t * 4)), 0.15)
+ANIM['shop'] = anim_shop
+
 def animate_sets(f, setname):
     sun.rotation_euler = (math.radians(74), 0, math.radians(155)) if setname == 'pad' else (math.radians(45), 0, math.radians(-30))
     for o_ in FXG.children_recursive: o_.hide_render = True
