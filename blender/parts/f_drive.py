@@ -28,12 +28,12 @@ def apply(f, st):
         o.active_material.node_tree.nodes['IMG'].image = IMG_CACHE[path]; used.add(path)
     for j in range(len(st['actors']), len(CARDS)): show(CARDS[j], False)
     return used
-if DEMO:   # no browser export: a slow orbit over each example set, 3 stills each
-    FRAMES = []
+if DEMO:   # no browser export: a slow orbit over each example set, --demo-n frames each (default 3 stills)
+    FRAMES = []; DN = max(1, int(arg('--demo-n', '3')))
     for k, (name, x0) in enumerate(SET_X.items()):
-        for j, u in enumerate((0.0, 0.5, 1.0)):
-            a = math.radians(-25 + 50 * u)
-            FRAMES.append({'f': k * 3 + j, 'sid': name, 'set': name, 'actors': [], 'dof': {'focus': 7, 'cinf': 0},
+        for j in range(DN):
+            u = j / max(DN - 1, 1); a = math.radians(-25 + 50 * u)
+            FRAMES.append({'f': k * DN + j, 'sid': name, 'set': name, 'actors': [], 'dof': {'focus': 7, 'cinf': 0},
                            'cam': {'pos': [x0 + 7 * math.sin(a), 2.0, 7 * math.cos(a) - 1], 'look': [x0, 1.4, -3], 'fov': 50, 'roll': 0}})
     FR = [fr['f'] for fr in FRAMES]
 import time

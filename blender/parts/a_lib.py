@@ -2,7 +2,7 @@
 # The 3D world is built from simple shapes in three.js Y-up coordinates (under ROOT) so the camera plan from the browser
 # drops straight in. Characters stay 2D cards; everything else is real 3D.
 # Run (after build.py):  blender -b -P scene.py -- --data data --out frames --frames 0-449 [--engine EEVEE|CYCLES|WORKBENCH] [--scale 1.0] [--samples 16] [--resume]
-#              demo:     blender -b -P scene.py -- --demo --out demo        (no browser export needed: renders 3 stills of the example set)
+#              demo:     blender -b -P scene.py -- --demo --out demo [--demo-n 3]  (no browser export needed: an orbit of each example set, N frames each)
 import bpy, bmesh, json, math, os, sys, random
 from mathutils import Vector, Quaternion, Matrix
 
