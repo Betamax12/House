@@ -10,7 +10,7 @@ CS = 1.3
 IMG_CACHE = {}
 def apply(f, st):
     setname = st.get('set') or st['sid']
-    for k_, g_ in SETS.items(): show(g_, k_ == setname)
+    for k_, g_ in SETS.items(): show(g_, g_ == SETS[setname])      # several set names may share one group (e.g. a day and a night look)
     for o_ in NOCEIL: o_.hide_render = True
     c_, s_, e_, col_ = SET_LOOK[setname]; bg.inputs[0].default_value = hexc(c_); bg.inputs[1].default_value = s_; sun.data.energy = e_; sun.data.color = col_
     sx = SET_X[setname]; fill.location = (sx, -9, 4); FXG.location = (sx, 0, 0)

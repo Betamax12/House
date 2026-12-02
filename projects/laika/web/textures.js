@@ -17,6 +17,17 @@ const board = (w, h, bg, edge, lines, opt = {}) => C(w, h, (g) => {
   if (opt.rust) for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(150,70,30,${0.1 + rnd() * 0.2})`; g.beginPath(); g.arc(rnd() * w, h * (rnd() < 0.5 ? 0.92 : 0.08), 4 + rnd() * 18, 0, 7); g.fill(); }
 });
 export const TEXTURES = {
+  snowroad: () => C(1024, 1024, (g, w, h) => { g.fillStyle = '#8f8a86'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 40) for (let x = (y / 40 % 2) * 22; x < w; x += 44) { const v = 120 + rnd() * 40; g.fillStyle = `rgb(${v},${v - 6},${v - 10})`; g.beginPath(); g.ellipse(x + 20, y + 20, 19, 17, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(245,248,255,${0.5 + rnd() * 0.5})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 110, 10 + rnd() * 50, rnd() * 3, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(90,85,80,0.35)'; g.lineWidth = 14; for (const y of [380, 430, 600, 650]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + (rnd() - 0.5) * 10); g.stroke(); } }),
+  snow: () => C(512, 512, (g, w, h) => { g.fillStyle = '#eef3fb'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(200,214,235,0.5)' : 'rgba(255,255,255,0.9)'; g.fillRect(rnd() * w, rnd() * h, 3, 3); }
+    for (let i = 0; i < 25; i++) { g.strokeStyle = 'rgba(170,185,210,0.5)'; g.lineWidth = 6; g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.lineTo(x + 40, y + 6); g.stroke(); } }),
+  stucco: () => C(512, 512, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.05})`; g.fillRect(rnd() * w, rnd() * h, 3, 3); }
+    g.strokeStyle = 'rgba(0,0,0,0.08)'; g.lineWidth = 3; for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }),
+  sign_bread: () => board(1024, 300, '#2f5a3a', '#e0b04a', [['ХЛЕБ · BREAD', 140, '#f6e7b8']]),
+  sign_news: () => board(1024, 260, '#c63a2f', '#f0c75a', [['ГАЗЕТЫ · NEWSPAPERS', 110, '#fff6dc']]),
+  poster_strays: () => board(640, 900, '#f2e6c4', '#c63a2f', [['WANTED:', 90, '#c63a2f'], ['ONE DOG.', 100, '#2b1f1c'], ['MUST BE', 70, '#2b1f1c'], ['SMALL,', 70, '#2b1f1c'], ['CALM,', 70, '#2b1f1c'], ['FREE.', 90, '#c63a2f'], ['— SPACE DEPT.', 46, '#2b1f1c']]),
   corrugated: () => C(512, 512, (g, w, h) => { for (let x = 0; x < w; x += 16) { const gr = g.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, '#7f8f8a'); gr.addColorStop(0.5, '#a9b7b0'); gr.addColorStop(1, '#6f7d78'); g.fillStyle = gr; g.fillRect(x, 0, 16, h); }
     for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(150,80,40,${0.1 + rnd() * 0.2})`; g.fillRect(rnd() * w, rnd() * h, 4 + rnd() * 20, 20 + rnd() * 120); }
     g.fillStyle = '#5a5f5c'; for (let y = 0; y < h; y += 128) for (let x = 8; x < w; x += 32) { g.beginPath(); g.arc(x, y + 6, 3, 0, 7); g.fill(); } }),
@@ -110,3 +121,20 @@ export const TEXTURES = {
   sign_pad: () => board(1024, 300, '#3a4a6a', '#e8e2d0', [['PAD 1 · TYURATAM', 110, '#f3efe4']]),
   poster40: () => board(768, 1024, '#c63a2f', '#f0c75a', [['★', 220, '#f0c75a'], ['40', 260, '#f8f1dc'], ['YEARS OF', 90, '#f8f1dc'], ['REVOLUTION', 90, '#f8f1dc'], ['1917 – 1957', 80, '#f0c75a']]),
 };
+
+// front pages: masthead, giant headline, a smiling-dog cartoon, columns
+const front = (head) => C(640, 860, (g, w, h) => { g.fillStyle = '#f3eedf'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#c63a2f'; g.font = 'bold 110px "Times New Roman", serif'; g.textAlign = 'center'; g.fillText('ПРАВДА', w / 2, 110);
+  g.fillStyle = '#2b1f1c'; g.fillRect(30, 130, w - 60, 6); g.font = 'bold 22px serif'; g.fillText('No. 307 · 4 NOVEMBER 1957 · 20 KOPECKS', w / 2, 168);
+  let s = 96; g.font = `900 ${s}px "Arial Black", Impact, sans-serif`; const words = head.split(' '); const lines = []; let cur = '';
+  for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; g.font = `900 ${s}px "Arial Black", Impact, sans-serif`; if (g.measureText(t).width > w - 70 && cur) { lines.push(cur); cur = wd; } else cur = t; } lines.push(cur);
+  lines.forEach((l, i) => g.fillText(l, w / 2, 270 + i * 100));
+  const y0 = 270 + lines.length * 100 - 30; g.fillStyle = '#e6dcc4'; g.fillRect(60, y0, 260, 230); g.strokeStyle = '#2b1f1c'; g.lineWidth = 4; g.strokeRect(60, y0, 260, 230);
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(190, y0 + 110, 70, 0, 7); g.fill(); g.stroke();             // smiling dog cartoon
+  g.fillStyle = '#b9773f'; g.beginPath(); g.arc(160, y0 + 95, 26, 0, 7); g.fill(); g.fillStyle = '#2b1f1c'; for (const x of [165, 215]) { g.beginPath(); g.ellipse(x, y0 + 100, 6, 9, 0, 0, 7); g.fill(); }
+  g.lineWidth = 6; g.beginPath(); g.arc(190, y0 + 125, 30, 0.2, Math.PI - 0.2); g.stroke(); for (const s2 of [-1, 1]) { g.beginPath(); g.moveTo(190 + s2 * 40, y0 + 50); g.lineTo(190 + s2 * 66, y0 + 4); g.lineTo(190 + s2 * 72, y0 + 62); g.fill(); }
+  g.fillStyle = '#8a8478'; for (let c = 0; c < 2; c++) for (let i = 0; i < 26; i++) g.fillRect(c ? 350 : 60, y0 + (c ? 0 : 250) + i * 14, c ? 230 : 260, 6);
+});
+TEXTURES.paper_great = () => front('LAIKA: DOING GREAT!');
+TEXTURES.paper_calm = () => front('LAIKA IS CALM!');
+TEXTURES.paper_eating = () => front('LAIKA IS EATING!');

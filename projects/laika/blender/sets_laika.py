@@ -520,6 +520,164 @@ def anim_shop(f):
     TOYB.location = (0.15, 0.2 + 0.03 * abs(math.sin(t * 4)), 0.15)
 ANIM['shop'] = anim_shop
 
+# ================================================================== MOSCOW STREET, WINTER (day: stray + kiosk; night: ending) ==================================================================
+SET_X['street'] = 360; ST = grp('set_street', (360, 0, 0)); SETS['street'] = ST
+SET_LOOK['street'] = ('#c9d6ea', 0.9, 1.6, (0.92, 0.95, 1.0))                   # overcast snowy day
+SETS['street_night'] = ST; SET_X['street_night'] = 360
+SET_LOOK['street_night'] = ('#2f4a9a', 0.7, 0.35, (0.6, 0.7, 1.0))            # saturated readable blue night
+SNOWM = mat_tex('snow', rep=(1, 1), rough=0.9); SNOWC = mat_toon('#eef3fb', 0.9)
+obj('road', g_plane(90, 9), mat_tex('snowroad', rep=(9, 1)), (0, 0, 0), (-P2, 0, 0), ST, ink=0)
+for z in (-5.6, 5.6):
+    obj('walk', g_box(90, 0.16, 3.2), mat_tex('snow', rep=(30, 1)), (0, 0.08, z), parent=ST, ink=0.006)
+    obj('curb', g_box(90, 0.2, 0.2), mat_toon('#9a948c'), (0, 0.1, z - math.copysign(1.6, z)), parent=ST, ink=0.006)
+for z in (-1.9, -0.6, 0.6, 1.9): obj('rail', g_box(90, 0.03, 0.08), mat_toon('#5a5652', 0.3, 0.6), (0, 0.016, z), parent=ST, ink=0)
+for i in range(12): obj('drift', g_sphere(1, 12, 8), SNOWC, (-40 + i * 7.3, 0.05, -4.1 + (i % 2) * 8.2), parent=ST, ink=0.006, smooth=True).scale = (1.4, 0.25, 0.5)
+FACADES = ['#e8c26a', '#e7a08a', '#9fc7b4', '#efe1b8', '#c9a3c9', '#e8c26a', '#a9c4e0']
+LITWIN = []
+def building(parent, x, z, w, floors, col, face=1, shop=None, seed=0):
+    rr = random.Random(seed); fh = 3.0; h = floors * fh + 0.8
+    b_ = grp('bldg', (x, 0, z), (0, 0 if face > 0 else math.pi, 0), parent)
+    obj('wall', g_box(w, h, 6), mat_toon(col, 0.8), (0, h / 2, -3), parent=b_, ink=0.012)
+    obj('plinth', g_box(w + 0.1, 1.0, 6.05), mat_toon('#8a7f74'), (0, 0.5, -3), parent=b_, ink=0.008)
+    for k in range(1, floors): obj('band', g_box(w + 0.1, 0.14, 0.18), mat_toon('#f4ede0'), (0, k * fh + 0.4, 0.06), parent=b_, ink=0.004)
+    obj('cornice', g_box(w + 0.5, 0.45, 0.6), mat_toon('#f4ede0'), (0, h - 0.1, 0.1), parent=b_, ink=0.008)
+    obj('roofsnow', g_box(w + 0.6, 0.18, 6.4), SNOWC, (0, h + 0.2, -3), parent=b_, ink=0.006)
+    obj('roof', g_box(w + 0.3, 1.4, 5.0), mat_toon('#5a5f6a'), (0, h + 0.8, -3.2), (0.0, 0, 0), b_, ink=0.008)
+    obj('roofsnow2', g_box(w + 0.35, 0.15, 5.05), SNOWC, (0, h + 1.55, -3.2), parent=b_, ink=0.004)
+    for cx in (-w / 3, w / 4):
+        obj('chim', g_box(0.6, 1.4, 0.6), mat_toon('#9a5a44'), (cx, h + 2.0, -3.5), parent=b_, ink=0.006); obj('chsnow', g_box(0.66, 0.1, 0.66), SNOWC, (cx, h + 2.75, -3.5), parent=b_, ink=0.003)
+    ncol = max(2, int(w / 1.9))
+    for fl in range(floors):
+        for c in range(ncol):
+            wx = -w / 2 + (c + 0.5) * w / ncol; wy = fl * fh + 1.6
+            if fl == 0 and shop: continue
+            wg = grp('win', (wx, wy, 0.02), parent=b_)
+            lit = rr.random() < 0.45
+            gm = mat_emit(rr.choice(['#ffd98a', '#ffe9b8', '#ffc670']), 1.6) if lit else mat_toon('#3a4a7a', 0.15, 0.7)
+            gl = obj('glass', g_plane(0.9, 1.5), gm, (0, 0, 0.01), parent=wg, ink=0, shadow=False)
+            if lit: LITWIN.append(gl)
+            obj('frame', beams([((-0.5, -0.78, 0.04), (0.5, -0.78, 0.04)), ((-0.5, 0.78, 0.04), (0.5, 0.78, 0.04)), ((-0.5, -0.78, 0.04), (-0.5, 0.78, 0.04)), ((0.5, -0.78, 0.04), (0.5, 0.78, 0.04)), ((0, -0.78, 0.04), (0, 0.78, 0.04)), ((-0.5, 0.3, 0.04), (0.5, 0.3, 0.04))], 0.04), mat_toon('#f4ede0'), parent=wg, ink=0.003)
+            obj('sill', g_box(1.2, 0.08, 0.25), mat_toon('#f4ede0'), (0, -0.84, 0.12), parent=wg, ink=0.003); obj('sillsnow', g_box(1.15, 0.07, 0.22), SNOWC, (0, -0.77, 0.13), parent=wg, ink=0.002)
+            obj('lintel', g_box(1.25, 0.18, 0.12), mat_toon('#f4ede0'), (0, 0.92, 0.06), parent=wg, ink=0.003)
+            if fl >= 1 and rr.random() < 0.25:
+                obj('balc', g_box(1.6, 0.12, 0.8), mat_toon('#d8cfbf'), (0, -0.95, 0.4), parent=wg, ink=0.004); obj('bsnow', g_box(1.55, 0.1, 0.75), SNOWC, (0, -0.85, 0.4), parent=wg, ink=0.002)
+                obj('brail', beams([((-0.8, -0.85, 0.8), (0.8, -0.85, 0.8)), ((-0.8, -0.3, 0.8), (0.8, -0.3, 0.8))] + [((-0.8 + i * 0.2, -0.85, 0.8), (-0.8 + i * 0.2, -0.3, 0.8)) for i in range(9)], 0.02), mat_toon('#2b2a2e'), parent=wg, ink=0.002)
+    if not shop:
+        obj('door', g_box(1.3, 2.2, 0.1), mat_toon('#5a3420'), (w * 0.15, 1.1 + 0.05, 0.05), parent=b_, ink=0.006)
+        obj('canopy', g_box(1.8, 0.12, 0.8), mat_toon('#2b2a2e'), (w * 0.15, 2.45, 0.4), parent=b_, ink=0.004); obj('csnow', g_box(1.75, 0.1, 0.75), SNOWC, (w * 0.15, 2.55, 0.4), parent=b_, ink=0.002)
+    return b_
+# back row (faces +z) and front row (faces -z)
+xs = -36.0; i = 0
+while xs < 36:
+    w_ = [8.5, 7.0, 9.5, 7.5][i % 4]
+    building(ST, xs + w_ / 2, -7.2, w_, 4 + (i % 2), FACADES[i % len(FACADES)], 1, shop=(i == 4), seed=i); xs += w_ + 0.2; i += 1
+xs = -36.0; i = 0
+while xs < 36:
+    w_ = [7.5, 9.0, 8.0][i % 3]
+    building(ST, xs + w_ / 2, 7.2, w_, 4, FACADES[(i + 3) % len(FACADES)], -1, seed=100 + i); xs += w_ + 0.2; i += 1
+# the bakery shopfront (building #4 on the back row: x ~ -1.3 .. 7)
+BK = grp('bakery', (-0.2, 0, -7.15), parent=ST)
+obj('shopwin', g_plane(5.0, 2.0), mat_emit('#ffcf7a', 1.8), (0, 1.6, 0.03), parent=BK, ink=0, shadow=False)
+for k in range(7): obj('loaf', g_sphere(0.18, 10, 8), mat_toon('#c98a3e'), (-1.8 + k * 0.6, 1.0, 0.25), parent=BK, ink=0.004, smooth=True).scale = (1.4, 0.7, 0.8)
+obj('shelfb', g_box(5.0, 0.06, 0.4), mat_toon('#8a5a34'), (0, 0.85, 0.2), parent=BK, ink=0.003)
+obj('mull', beams([((x_, 0.6, 0.06), (x_, 2.6, 0.06)) for x_ in (-2.5, -0.8, 0.8, 2.5)] + [((-2.5, 2.6, 0.06), (2.5, 2.6, 0.06)), ((-2.5, 0.6, 0.06), (2.5, 0.6, 0.06))], 0.06), mat_toon('#2f5a3a'), parent=BK, ink=0.004)
+sign('sign_bread', 4.6, 1.1, (0, 3.25, 0.1), 0.0, BK, post=False)
+obj('awning', g_box(5.4, 0.1, 1.3), mat_toon('#c63a2f'), (0, 2.85, 0.65), (0.35, 0, 0), BK, ink=0.006)
+for k in range(9): obj('stripe', g_box(0.3, 0.11, 1.31), mat_toon('#f4efe2'), (-2.4 + k * 0.6, 2.85, 0.65), (0.35, 0, 0), BK, ink=0)
+obj('bdoor', g_box(1.0, 2.2, 0.08), mat_toon('#2f5a3a'), (3.1, 1.1, 0.05), parent=BK, ink=0.005)
+lamp(BK, 0, 1.6, 1.2, energy=180, col=(1.0, 0.8, 0.5), r=1.0)
+# bins by the bakery (Laika's sniffing spot), poster, bench, snowman, trees, lamps
+for k in range(2):
+    bn = grp('bin', (-4.4 + k * 0.9, 0.16, -6.2), parent=ST)
+    obj('can', lathe([(0.0, 0.0), (0.33, 0.0), (0.38, 0.85), (0.0, 0.85)], 18), mat_toon(['#5d7a4a', '#7d8590'][k], 0.5), parent=bn, ink=0.006)
+    obj('lid', g_cyl(0.42, 0.42, 0.05, 18), mat_toon('#4a4f58'), (0.05, 0.9, 0), (0, 0, 0.15 * k), bn, ink=0.004); obj('lsnow', g_cyl(0.4, 0.4, 0.06, 18), SNOWC, (0.05, 0.95, 0), (0, 0, 0.15 * k), bn, ink=0.002)
+for k in range(4): obj('trash', g_box(0.2, 0.05, 0.14), mat_toon(['#f1ecdf', '#c98a3e', '#c63a2f', '#f1ecdf'][k]), (-4.7 + k * 0.35, 0.2, -5.6 + (k % 2) * 0.2), (0, k, 0), ST, ink=0.002)
+obj('fishbone', beams([((-3.8, 0.19, -5.3), (-3.4, 0.19, -5.3))] + [((-3.75 + i * 0.08, 0.19, -5.3), (-3.75 + i * 0.08 - 0.04, 0.19, -5.18)) for i in range(5)] + [((-3.75 + i * 0.08, 0.19, -5.3), (-3.75 + i * 0.08 - 0.04, 0.19, -5.42)) for i in range(5)], 0.008), mat_toon('#f4efe2'), parent=ST, ink=0)
+obj('poster', g_plane(1.1, 1.55), mat_tex('poster_strays', unlit=True), (-6.6, 2.0, -7.1), parent=ST, ink=0.004)
+for x in (-24, -12, 12, 24):
+    lp = grp('slamp', (x, 0.16, -4.3), parent=ST)
+    obj('post', g_cyl(0.07, 0.1, 4.2, 10), mat_toon('#2b2a33'), (0, 2.1, 0), parent=lp, ink=0.005)
+    obj('arm', g_box(0.8, 0.08, 0.08), mat_toon('#2b2a33'), (0.35, 4.1, 0), parent=lp, ink=0.003)
+    obj('globe', g_sphere(0.24, 12, 10), mat_emit('#fff1c4', 3.0), (0.7, 3.85, 0), parent=lp, ink=0.004, shadow=False)
+    obj('cap', g_cone(0.3, 0.2, 12), mat_toon('#2b2a33'), (0.7, 4.15, 0), parent=lp, ink=0.003); obj('capsnow', g_cone(0.28, 0.12, 12), SNOWC, (0.7, 4.26, 0), parent=lp, ink=0)
+for k, x in enumerate((-18, -7.5, 9, 18, 30)):
+    tr = grp('tree', (x, 0.16, -5.0 + (k % 2) * 10), parent=ST)
+    br = [((0, 0, 0), (0, 3.2, 0))] + [((0, 1.6 + j * 0.4, 0), (math.cos(j * 2.4) * (1.4 - j * 0.15), 2.6 + j * 0.45, math.sin(j * 2.4) * (1.4 - j * 0.15))) for j in range(6)]
+    obj('branches', beams(br, 0.07, 6), mat_toon('#4a3428'), parent=tr, ink=0.004)
+    for (a_, b_) in br[1:]: obj('bsnow', g_sphere(0.16, 8, 6), SNOWC, b_, parent=tr, ink=0.003, smooth=True).scale = (1.4, 0.5, 1.4)
+SNOWMAN = grp('snowman', (7.8, 0.16, -5.0), parent=ST)
+for r_, y_ in ((0.5, 0.45), (0.36, 1.15), (0.26, 1.65)): obj('ball', g_sphere(r_, 16, 12), SNOWC, (0, y_, 0), parent=SNOWMAN, ink=0.008, smooth=True)
+obj('nose', g_cone(0.05, 0.25, 8), mat_toon('#f08a2a'), (0, 1.65, 0.35), (P2, 0, 0), SNOWMAN, ink=0.002)
+for s_ in (-1, 1): obj('eye', g_sphere(0.035, 6, 6), mat_toon('#1c1a1e'), (s_ * 0.09, 1.72, 0.23), parent=SNOWMAN, ink=0)
+obj('smhat', lathe([(0.0, 0.0), (0.3, 0.0), (0.3, 0.03), (0.18, 0.04), (0.18, 0.3), (0.0, 0.3)], 16), mat_toon('#4a4038'), (0, 1.86, 0), (0, 0, 0.15), SNOWMAN, ink=0.004)
+obj('scarf', g_torus(0.25, 0.06, 18, 8), mat_toon('#c63a2f'), (0, 1.42, 0), parent=SNOWMAN, ink=0.003)
+obj('sarms', beams([((-0.3, 1.2, 0), (-0.9, 1.6, 0)), ((0.3, 1.2, 0), (0.85, 1.4, 0.1))], 0.03, 5), mat_toon('#4a3428'), parent=SNOWMAN, ink=0.002)
+BENCH = grp('bench', (14.5, 0.16, -6.4), parent=ST)
+for k in range(3): obj('slat', g_box(2.0, 0.06, 0.14), mat_toon('#2f5a3a'), (0, 0.5, -0.2 + k * 0.17), parent=BENCH, ink=0.003)
+for k in range(2): obj('bslat', g_box(2.0, 0.14, 0.06), mat_toon('#2f5a3a'), (0, 0.75 + k * 0.2, -0.32), parent=BENCH, ink=0.003)
+for s_ in (-1, 1): obj('bleg', g_box(0.08, 0.5, 0.5), mat_toon('#2b2a2e'), (s_ * 0.85, 0.25, -0.05), parent=BENCH, ink=0.003)
+obj('bsnow', g_box(1.9, 0.08, 0.5), SNOWC, (0, 0.57, 0), parent=BENCH, ink=0.002)
+# the newspaper kiosk (shots 3, 23-26)
+KI = grp('kiosk', (4.8, 0.16, -5.2), (0, -0.25, 0), ST)
+obj('booth', g_box(2.6, 2.4, 1.8), mat_toon('#2f6f5a', 0.5), (0, 1.2, 0), parent=KI, ink=0.01)
+obj('kwin', g_plane(1.8, 1.0), mat_emit('#ffe2a8', 1.2), (0, 1.5, 0.91), parent=KI, ink=0, shadow=False)
+obj('counter', g_box(2.4, 0.08, 0.6), mat_toon('#8a5a34'), (0, 0.95, 1.15), parent=KI, ink=0.004)
+obj('kroof', g_box(3.2, 0.25, 2.4), mat_toon('#c63a2f'), (0, 2.55, 0.1), parent=KI, ink=0.008); obj('krsnow', g_box(3.1, 0.12, 2.3), SNOWC, (0, 2.74, 0.1), parent=KI, ink=0.003)
+sign('sign_news', 2.6, 0.62, (0, 3.05, 0.95), 0.0, KI, post=False)
+PAPERS = []
+for k, nm in enumerate(('paper_great', 'paper_calm', 'paper_eating', 'paper_great', 'paper_calm')):
+    pp = obj('front', g_plane(0.5, 0.67), mat_tex(nm, unlit=True), (-1.05 + k * 0.52, 1.75 if k < 3 else 0.62, 0.93 if k < 3 else 0.92), (0, 0, (k - 2) * 0.03), KI, ink=0.003); PAPERS.append(pp)
+for k in range(6): obj('stack', g_box(0.5, 0.25, 0.4), mat_toon('#f1ecdf'), (-1.0 + (k % 3) * 0.55, 1.1 + (k // 3) * 0.26, 1.2), (0, 0.1 * k, 0), KI, ink=0.003)
+obj('urn', lathe([(0.0, 0.0), (0.22, 0.0), (0.26, 0.4), (0.2, 0.55), (0.06, 0.62), (0.0, 0.62)], 16), GOLD, (1.4, 0.99, 1.2), parent=KI, ink=0.004)
+URN = Vector((4.8 + 1.4, 0.16 + 1.65, -5.2 + 1.2))
+# tram on overhead wire, laundry line, pigeons, falling snow
+for x in range(-36, 40, 12):
+    obj('wpole', g_cyl(0.08, 0.1, 6.5, 8), mat_toon('#2b2a33'), (x, 3.25, -4.0), parent=ST, ink=0.004)
+    obj('span', g_cyl(0.015, 0.015, 4.2, 4), mat_toon('#1c1a1e'), (x, 6.2, -2.0), (P2, 0, 0), ST, ink=0)
+obj('wire', g_cyl(0.012, 0.012, 90, 4), mat_toon('#1c1a1e'), (0, 6.1, -1.25), (0, 0, P2), ST, ink=0)
+TRAM = grp('tram', (0, 0, -1.25), parent=ST)
+obj('tbody', g_rbox(11, 2.4, 2.4, 0.3, 3), mat_toon('#c63a2f', 0.5), (0, 1.75, 0), parent=TRAM, ink=0.014)
+obj('tband', g_box(11.05, 0.9, 2.42), mat_toon('#f1e6c8', 0.5), (0, 2.35, 0), parent=TRAM, ink=0)
+for k in range(8):
+    for s_ in (-1, 1): obj('twin', g_plane(0.95, 0.7), mat_emit('#ffe2a8', 1.2), (-4.5 + k * 1.28, 2.35, s_ * 1.22), (0, 0 if s_ > 0 else math.pi, 0), TRAM, ink=0, shadow=False)
+obj('troof', g_box(10.6, 0.25, 2.2), mat_toon('#8a8f86'), (0, 3.05, 0), parent=TRAM, ink=0.006); obj('trsnow', g_box(10.4, 0.1, 2.1), SNOWC, (0, 3.22, 0), parent=TRAM, ink=0.002)
+obj('panto', beams([((-0.6, 3.2, 0), (0, 4.8, 0)), ((0.6, 3.2, 0), (0, 4.8, 0)), ((-0.5, 4.8, 0), (0.5, 4.8, 0))], 0.03), mat_toon('#2b2a33'), parent=TRAM, ink=0.002)
+for x_ in (-3.5, 3.5):
+    for s_ in (-1, 1): tire(TRAM, (x_, 0.4, s_ * 1.1), R_=0.35, white=False)
+obj('tlight', g_sphere(0.16, 10, 8), mat_emit('#fff1c4', 4), (5.55, 1.2, 0), parent=TRAM, ink=0.003, shadow=False)
+LINE_CLOTHES = []
+obj('cline', g_cyl(0.008, 0.008, 6.5, 4), mat_toon('#2b2a2e'), (-14.0, 7.6, -6.4), (0, 0, P2), ST, ink=0)
+for k in range(6):
+    cl = obj('cloth', g_plane(0.6, 0.8), mat_toon(['#f4efe2', '#2f6fb0', '#c63a2f', '#f2c94a', '#3f8a45', '#f4efe2'][k], 0.9), (-16.6 + k * 1.0, 7.18, -6.4), parent=ST, ink=0.003); LINE_CLOTHES.append(cl)
+SPIGEONS = []
+for k in range(5):
+    pg_ = grp('spigeon', (-2.5 + k * 0.7, 0.16, -4.6 + (k % 2) * 0.4), (0, k * 1.3, 0), ST); SPIGEONS.append(pg_)
+    obj('pb', g_sphere(0.13, 10, 8), mat_toon('#8a93a6'), (0, 0.15, 0), parent=pg_, ink=0.004, smooth=True).scale = (1.3, 1.0, 1.0)
+    obj('ph', g_sphere(0.07, 8, 6), mat_toon('#5f6a80'), (0.16, 0.27, 0), parent=pg_, ink=0.003, smooth=True)
+    obj('pbk', g_cone(0.02, 0.06, 6), mat_toon('#e0b03a'), (0.24, 0.26, 0), (0, 0, -P2), pg_, ink=0)
+FLAKEM = mat_emit('#ffffff', 1.2)
+FLAKES = [merged('flakes', [(g_octa(0.018 + RNG.random() * 0.02), (RNG.uniform(-18, 18), RNG.uniform(0, 14), RNG.uniform(-8, 10))) for _ in range(700)], FLAKEM, ST, ink=0) for _ in range(2)]
+for fk in FLAKES: fk.visible_shadow = False
+
+def anim_street(f, night=False):
+    t = f / 30.0
+    for k, fk in enumerate(FLAKES): fk.location = (0.3 * math.sin(t * 0.7 + k), -((t * 1.1 + k * 7.0) % 14.0) + (7.0 if k else 0.0) + 3.5, 0)
+    TRAM.location = (-40 + (t * 3.0) % 80, 0, -1.25)
+    for k, cl in enumerate(LINE_CLOTHES): cl.rotation_euler = (0.35 * math.sin(t * 2.3 + k), 0, 0.08 * math.sin(t * 3.1 + k))
+    for k, pg_ in enumerate(SPIGEONS):
+        peck = max(0.0, math.sin(t * 4 + k * 1.9)); pg_.children[1].location = (0.16 + 0.05 * peck, 0.27 - 0.12 * peck, 0)
+        pg_.location = (-2.5 + k * 0.7 + 0.2 * math.sin(t * 0.5 + k), 0.16, pg_.location[2])
+    SNOWMAN.rotation_euler = (0, 0.03 * math.sin(t * 0.8), 0)
+    for i, p in enumerate(PUFFS[:3]):                         # tea-urn steam at the kiosk
+        o, m, _ = p['o'], p['m'], p['r']; age = (t * 0.5 + i / 3) % 1.0
+        o.location = (URN.x - 360 + 0.05 * math.sin(t + i), URN.y + age * 0.6, URN.z); s_ = 0.03 + age * 0.08; o.scale = (s_, s_, s_); set_alpha(m, 0.35 * (1 - age)); o.hide_render = False
+    for i, p in enumerate(PUFFS[3:9]):                        # chimney smoke drifting
+        o, m, (r0, r1, r2) = p['o'], p['m'], p['r']; age = (t * 0.18 + r0) % 1.0; cx = -20 + i * 7.5
+        o.location = (cx + age * 2.5, 18.5 + age * 4, -10.2); s_ = 0.4 + age * 1.3; o.scale = (s_, s_ * 0.8, s_); set_alpha(m, 0.5 * (1 - age)); o.hide_render = False
+ANIM['street'] = anim_street
+ANIM['street_night'] = lambda f: anim_street(f, True)
+
+
 def animate_sets(f, setname):
     sun.rotation_euler = (math.radians(74), 0, math.radians(155)) if setname == 'pad' else (math.radians(45), 0, math.radians(-30))
     for o_ in FXG.children_recursive: o_.hide_render = True
