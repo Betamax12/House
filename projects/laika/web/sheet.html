@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="2400" height="1200"></canvas>
+<script src="sheet_cast.js"></script>
+<script type="module">
+import * as T from './toon.js';
+const c = document.getElementById('c'), g = c.getContext('2d');
+g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 2400, 1200);
+g.fillStyle = '#2b1f1c'; g.font = 'bold 44px sans-serif'; g.fillText('LAIKA: cast design sheet', 40, 70);
+const C = window.CAST;
+const slots = [
+  ['laika', {expr:'grin', wag:0.6}], ['laika', {expr:'smile', walk:0.25, ears:'back', look:0.5}], ['laika', {expr:'nervous', sit:true, ears:'back'}],
+  ['premier', {expr:'smirk', R:'point'}], ['premier', {expr:'angry', L:'hip', R:'hip'}],
+  ['engineer', {expr:'shock', L:'up', R:'up'}], ['doctor', {expr:'smile', R:'wave'}], ['seller', {expr:'beam', R:'holdUp', propR:'paper'}],
+  ['kidA', {expr:'laugh', L:'up', R:'wave'}], ['kidB', {expr:'grin', R:'thumb'}], ['scientist', {expr:'stern', R:'point'}],
+];
+const row1 = 6, cw = 2400 / row1;
+slots.forEach(([k, opts], i) => {
+  const o = C[k], r = i < row1 ? 0 : 1, col = r ? i - row1 : i, x = r ? cw * 0.5 + col * cw * 1.04 : cw * (col + 0.5), y = r ? 1110 : 590;
+  g.save(); g.translate(x, y);
+  if (o.kind === 'dog') { g.scale(0.85, 0.85); T.dog(g, o, opts); } else { g.scale(0.62, 0.62); T.rick(g, o, { weight: o.weight || 1, ...opts }); }
+  g.restore();
+  g.fillStyle = '#2b1f1c'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(o.name, x, y + 40 > 1190 ? 1188 : y + 40);
+});
+window.done = true;
+</script></body></html>
