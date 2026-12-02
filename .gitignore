@@ -12,3 +12,4 @@ blender/node_modules
 projects/*/web/toon.js
 projects/*/data/
 projects/*/check/
+projects/*/scene.py
