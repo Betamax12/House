@@ -17,6 +17,18 @@ const board = (w, h, bg, edge, lines, opt = {}) => C(w, h, (g) => {
   if (opt.rust) for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(150,70,30,${0.1 + rnd() * 0.2})`; g.beginPath(); g.arc(rnd() * w, h * (rnd() < 0.5 ? 0.92 : 0.08), 4 + rnd() * 18, 0, 7); g.fill(); }
 });
 export const TEXTURES = {
+  floral: () => C(512, 512, (g, w, h) => { g.fillStyle = '#cfe0c4'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8cfae'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 22, h);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const cx = x * 128 + 64 + (y % 2) * 32, cy = y * 128 + 64; for (let k = 0; k < 5; k++) { g.fillStyle = '#e79a8a'; g.beginPath(); g.ellipse(cx + Math.cos(k * 1.256) * 14, cy + Math.sin(k * 1.256) * 14, 11, 8, k * 1.256, 0, 7); g.fill(); }
+      g.fillStyle = '#f2c94a'; g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fill(); g.strokeStyle = '#6f9a5a'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy + 18); g.quadraticCurveTo(cx + 20, cy + 40, cx + 6, cy + 60); g.stroke(); } }),
+  planks: () => C(512, 512, (g, w, h) => { for (let x = 0; x < w; x += 64) { g.fillStyle = ['#a8743f', '#9b6a3e', '#b07c44', '#8f5f36'][(x / 64) % 4]; g.fillRect(x, 0, 64, h);
+      g.strokeStyle = '#5a3a20'; g.lineWidth = 3; g.strokeRect(x, 0, 64, h); const cut = rnd() * h; g.beginPath(); g.moveTo(x, cut); g.lineTo(x + 64, cut); g.stroke();
+      for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(80,50,25,0.25)'; g.lineWidth = 1.5; g.beginPath(); const yy = rnd() * h; g.moveTo(x + 6, yy); g.quadraticCurveTo(x + 32, yy + 20, x + 58, yy); g.stroke(); } } }),
+  drawing: () => C(512, 400, (g, w, h) => { g.fillStyle = '#fbf8ee'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    g.strokeStyle = '#2f6fb0'; g.lineWidth = 10; g.beginPath(); g.moveTo(330, 330); g.lineTo(330, 140); g.lineTo(370, 60); g.lineTo(410, 140); g.lineTo(410, 330); g.stroke();   // crayon rocket
+    g.strokeStyle = '#f08a2a'; g.beginPath(); g.moveTo(345, 345); g.lineTo(370, 390); g.lineTo(395, 345); g.stroke();
+    g.strokeStyle = '#b9773f'; g.lineWidth = 9; g.beginPath(); g.arc(150, 230, 60, 0, 7); g.stroke(); g.beginPath(); g.moveTo(110, 185); g.lineTo(100, 120); g.lineTo(140, 175); g.stroke(); g.beginPath(); g.moveTo(190, 185); g.lineTo(200, 120); g.lineTo(160, 175); g.stroke();
+    g.fillStyle = '#2b1f1c'; for (const x of [130, 170]) { g.beginPath(); g.arc(x, 220, 7, 0, 7); g.fill(); } g.strokeStyle = '#c63a2f'; g.lineWidth = 6; g.beginPath(); g.arc(150, 245, 22, 0.2, Math.PI - 0.2); g.stroke();
+    g.fillStyle = '#c63a2f'; g.font = 'bold 70px "Comic Sans MS", cursive'; g.fillText('LAIKA', 40, 90); g.fillStyle = '#f2c94a'; g.font = '70px sans-serif'; g.fillText('★', 260, 90); }),
   snowroad: () => C(1024, 1024, (g, w, h) => { g.fillStyle = '#8f8a86'; g.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 40) for (let x = (y / 40 % 2) * 22; x < w; x += 44) { const v = 120 + rnd() * 40; g.fillStyle = `rgb(${v},${v - 6},${v - 10})`; g.beginPath(); g.ellipse(x + 20, y + 20, 19, 17, 0, 0, 7); g.fill(); }
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(245,248,255,${0.5 + rnd() * 0.5})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 110, 10 + rnd() * 50, rnd() * 3, 0, 7); g.fill(); }

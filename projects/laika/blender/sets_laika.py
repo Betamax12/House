@@ -677,6 +677,116 @@ def anim_street(f, night=False):
 ANIM['street'] = anim_street
 ANIM['street_night'] = lambda f: anim_street(f, True)
 
+# ================================================================== DOCTOR'S APARTMENT (cosy evening) ==================================================================
+SET_X['flat'] = 480; FL = grp('set_flat', (480, 0, 0)); SETS['flat'] = FL
+SET_LOOK['flat'] = ('#f0d8b0', 0.5, 0.4, (1.0, 0.9, 0.75))
+AW, AD, AH = 9.0, 7.0, 3.2; ABZ = -3.5
+obj('floor', g_plane(AW, AD), mat_tex('planks', rep=(3, 2), rough=0.5), (0, 0, 0), (-P2, 0, 0), FL, ink=0)
+for nm, w_, loc, ry in (('wb', AW, (0, 0, ABZ), 0.0), ('wl', AD, (-AW / 2, 0, 0), P2), ('wr', AD, (AW / 2, 0, 0), -P2), ('wf', AW, (0, 0, -ABZ), math.pi)):
+    wg = grp(nm, loc, (0, ry, 0), FL)
+    obj('paper', g_plane(w_, AH), mat_tex('floral', rep=(w_ / 1.4, AH / 1.4)), (0, AH / 2, 0), parent=wg, ink=0)
+    obj('skirt', g_box(w_, 0.16, 0.05), mat_toon('#6b4a2a'), (0, 0.08, 0.03), parent=wg, ink=0.004)
+    obj('picrail', g_box(w_, 0.06, 0.06), mat_toon('#6b4a2a'), (0, AH - 0.35, 0.03), parent=wg, ink=0.003)
+obj('ceiling', g_plane(AW, AD), mat_toon('#f4ecd8', 0.8), (0, AH, 0), (P2, 0, 0), FL, ink=0)
+# Soviet wall rug above the sofa (left of the back wall), sofa, cat
+obj('wallrug', g_plane(2.6, 1.7), mat_tex('rug'), (-2.2, 1.75, ABZ + 0.03), parent=FL, ink=0.004)
+SOFA = grp('sofa', (-2.2, 0, ABZ + 0.55), parent=FL)
+obj('sseat', g_rbox(2.4, 0.4, 0.85, 0.08, 2), mat_toon('#5a7a9a', 0.8), (0, 0.42, 0), parent=SOFA, ink=0.008)
+obj('sback', g_rbox(2.4, 0.6, 0.25, 0.08, 2), mat_toon('#4f6d8a', 0.8), (0, 0.85, -0.32), parent=SOFA, ink=0.008)
+for s_ in (-1, 1): obj('sarm', g_rbox(0.25, 0.5, 0.85, 0.08, 2), mat_toon('#4f6d8a', 0.8), (s_ * 1.25, 0.55, 0), parent=SOFA, ink=0.006)
+for k in range(2): obj('pillow', g_rbox(0.5, 0.4, 0.15, 0.06, 2), mat_toon(['#e8b83a', '#c63a2f'][k]), (-0.8 + k * 1.5, 0.82, -0.18), (0.2, 0, 0.2 - 0.4 * k), SOFA, ink=0.004)
+for k in range(4): obj('sleg', g_cyl(0.04, 0.03, 0.22, 8), mat_toon('#3a2a1e'), ((-1.1, 1.1)[k % 2], 0.11, (-0.35, 0.35)[k // 2]), parent=SOFA, ink=0.002)
+CAT = grp('cat', (0.6, 0.62, 0.05), parent=SOFA)
+obj('cbody', g_sphere(0.2, 12, 10), mat_toon('#e08a3a'), (0, 0.1, 0), parent=CAT, ink=0.005, smooth=True).scale = (1.5, 0.8, 0.9)
+obj('chead', g_sphere(0.13, 12, 10), mat_toon('#e08a3a'), (0.3, 0.2, 0.05), parent=CAT, ink=0.004, smooth=True)
+for s_ in (-1, 1): obj('cear', g_cone(0.05, 0.09, 6), mat_toon('#e08a3a'), (0.3, 0.33, 0.05 + s_ * 0.07), parent=CAT, ink=0.002)
+CATTAIL = grp('ctail', (-0.28, 0.12, 0), parent=CAT); obj('tail', g_tube([(0, 0, 0), (-0.15, 0.05, 0.05), (-0.25, 0.18, 0.1), (-0.22, 0.3, 0.12)], 0.035, 6), mat_toon('#e08a3a'), parent=CATTAIL, ink=0.003)
+for k in range(3): obj('cstripe', g_box(0.04, 0.12, 0.3), mat_toon('#b5602a'), (-0.15 + k * 0.12, 0.2, 0), parent=CAT, ink=0)
+# tiled stove (kachelofen) with glowing fire door, right of centre
+STV = grp('stove', (2.2, 0, ABZ + 0.45), parent=FL)
+obj('tiles', g_rbox(1.3, 2.6, 0.9, 0.05, 2), mat_toon('#f1ead8', 0.3, 0.4), (0, 1.3, 0), parent=STV, ink=0.01)
+for r_ in range(7):
+    for c_ in range(4): obj('tile', g_box(0.28, 0.32, 0.02), mat_toon(['#3f7fb0', '#f1ead8'][(r_ + c_) % 2], 0.25, 0.4), (-0.45 + c_ * 0.3, 0.3 + r_ * 0.34, 0.46), parent=STV, ink=0.002)
+obj('stcap', g_box(1.45, 0.15, 1.0), mat_toon('#d9a83a', 0.3, 0.6), (0, 2.65, 0), parent=STV, ink=0.004)
+obj('firedoor', g_box(0.4, 0.32, 0.04), mat_toon('#2b2a2e'), (0, 0.55, 0.48), parent=STV, ink=0.003)
+STOVEGLOW = obj('glow', g_box(0.3, 0.12, 0.02), mat_emit('#ff8a3d', 6), (0, 0.55, 0.505), parent=STV, ink=0, shadow=False)
+STOVELIGHT = lamp(STV, 0, 0.5, 0.9, energy=60, col=(1.0, 0.55, 0.25), r=0.3)
+# window with snowy night + plant, curtains
+AWIN = grp('awin', (0.0, 0, ABZ + 0.04), parent=FL)
+obj('aview', g_plane(1.4, 1.6), mat_sky('skyline'), (0, 1.75, 0), parent=AWIN, ink=0, shadow=False)
+obj('aframe', beams([((-0.7, 0.95, 0.05), (0.7, 0.95, 0.05)), ((-0.7, 2.55, 0.05), (0.7, 2.55, 0.05)), ((-0.7, 0.95, 0.05), (-0.7, 2.55, 0.05)), ((0.7, 0.95, 0.05), (0.7, 2.55, 0.05)), ((0, 0.95, 0.05), (0, 2.55, 0.05)), ((-0.7, 2.0, 0.05), (0.7, 2.0, 0.05))], 0.04), mat_toon('#f4efe2'), parent=AWIN, ink=0.003)
+obj('asill', g_box(1.7, 0.06, 0.3), mat_toon('#f4efe2'), (0, 0.92, 0.15), parent=AWIN, ink=0.003)
+obj('apot', g_cyl(0.1, 0.08, 0.16, 12), mat_toon('#b5523e'), (0.45, 1.03, 0.15), parent=AWIN, ink=0.003)
+for k in range(5): obj('aleaf', g_sphere(0.08, 8, 6), mat_toon('#3f8a45'), (0.45 + math.cos(k * 1.3) * 0.07, 1.18 + k * 0.03, 0.15 + math.sin(k * 1.3) * 0.07), parent=AWIN, ink=0.002, smooth=True)
+ACURT = []
+for s_ in (-1, 1):
+    cg = grp('acurt', (s_ * 0.85, 0, 0.12), parent=AWIN); ACURT.append(cg)
+    for k in range(4): obj('afold', g_cyl(0.06, 0.07, 1.9, 8), mat_toon('#f2e6c4', 0.9), (s_ * k * 0.06, 1.75, 0.02 * (k % 2)), parent=cg, ink=0.003, smooth=True)
+lamp(FL, 0, 1.8, ABZ - 1.0, energy=90, col=(0.6, 0.7, 1.0), r=0.8)
+# cuckoo clock above the stove
+CK = grp('cuckoo', (3.6, 2.2, ABZ + 0.05), parent=FL)
+obj('house', g_box(0.4, 0.45, 0.2), mat_toon('#6b4a2a'), (0, 0, 0.1), parent=CK, ink=0.004)
+obj('croof', g_box(0.5, 0.06, 0.25), mat_toon('#3a2a1e'), (0, 0.26, 0.1), (0, 0, 0.3), CK, ink=0.002); obj('croof2', g_box(0.5, 0.06, 0.25), mat_toon('#3a2a1e'), (0, 0.26, 0.1), (0, 0, -0.3), CK, ink=0.002)
+obj('cface', g_cyl(0.12, 0.12, 0.01, 20), mat_toon('#f4efe2'), (0, -0.02, 0.21), (P2, 0, 0), CK, ink=0.002)
+CPEND = grp('cpend', (0, -0.22, 0.12), parent=CK); obj('crod', g_box(0.01, 0.45, 0.01), GOLD, (0, -0.22, 0), parent=CPEND, ink=0); obj('cbob', g_cyl(0.05, 0.05, 0.01, 12), GOLD, (0, -0.45, 0), (P2, 0, 0), CPEND, ink=0)
+for s_ in (-1, 1): obj('pinecone', g_cyl(0.025, 0.03, 0.12, 8), mat_toon('#5a3420'), (s_ * 0.1, -0.6 - 0.1 * s_, 0.1), parent=CK, ink=0.002)
+# fridge with the kids' drawing, dining table with teapot and toys, radio, standard lamp, door with coats
+FR_ = grp('fridge', (AW / 2 - 0.45, 0, -1.6), (0, -P2, 0), FL)
+obj('fbody', g_rbox(0.8, 1.5, 0.7, 0.12, 3), mat_toon('#f4f1ea', 0.25, 0.5), (0, 0.75, 0), parent=FR_, ink=0.008)
+obj('fhandle', g_box(0.05, 0.25, 0.06), mat_toon('#c9ccd2', 0.2, 0.7), (0.3, 1.05, 0.37), parent=FR_, ink=0.002)
+obj('fbadge', g_box(0.3, 0.05, 0.01), GOLD, (0, 1.35, 0.355), parent=FR_, ink=0)
+obj('drawing', g_plane(0.42, 0.33), mat_tex('drawing', unlit=True), (-0.05, 0.95, 0.36), (0, 0, 0.06), FR_, ink=0.002)
+obj('magnet', g_sphere(0.025, 8, 6), mat_toon('#c63a2f'), (-0.05, 1.11, 0.37), parent=FR_, ink=0)
+TB = grp('table', (1.0, 0, 0.6), parent=FL)
+obj('ttop', g_cyl(0.65, 0.65, 0.05, 28), mat_toon('#8a5a34'), (0, 0.75, 0), parent=TB, ink=0.006)
+obj('cloth', g_cyl(0.7, 0.72, 0.1, 28, caps=False), mat_toon('#f4efe2'), (0, 0.72, 0), parent=TB, ink=0.004); obj('clothtop', g_cyl(0.69, 0.69, 0.01, 28), mat_toon('#f4efe2'), (0, 0.78, 0), parent=TB, ink=0)
+obj('tleg', g_cyl(0.06, 0.1, 0.72, 10), mat_toon('#6b4a2a'), (0, 0.36, 0), parent=TB, ink=0.003)
+obj('teapot', lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.08), (0.12, 0.16), (0.05, 0.19), (0.0, 0.2)], 16), mat_toon('#2f6fb0', 0.2, 0.5), (0.15, 0.79, 0.05), parent=TB, ink=0.003)
+obj('spout', g_tube([(0.27, 0.86, 0.05), (0.33, 0.92, 0.05), (0.37, 0.96, 0.05)], 0.02, 6), mat_toon('#2f6fb0'), parent=TB, ink=0.002)
+for k in range(3): obj('cup', g_cyl(0.045, 0.035, 0.07, 12), mat_toon('#f4efe2'), (-0.3 + k * 0.2, 0.82, -0.3 + 0.1 * k), parent=TB, ink=0.002)
+for k in range(2): obj('chairf', g_box(0.42, 0.05, 0.42), mat_toon('#8a5a34'), (-0.85 + 1.7 * k, 0.45, 0.2), parent=TB, ink=0.004); obj('chairb', g_box(0.42, 0.5, 0.05), mat_toon('#8a5a34'), (-0.85 + 1.7 * k, 0.72, 0.2 + (0.21 if k == 0 else -0.21)), parent=TB, ink=0.004)
+LETTERS = ['#c63a2f', '#2f6fb0', '#f2c94a', '#3f8a45', '#e08a3a', '#c9a3c9']
+for k in range(6): obj('block', g_box(0.14, 0.14, 0.14), mat_toon(LETTERS[k]), (-1.3 + (k % 3) * 0.16, 0.07 + (k // 3) * 0.14, 1.4), (0, k * 0.4, 0), FL, ink=0.003)
+TRAIN = grp('toytrain', (-0.6, 0, 1.9), (0, 0.4, 0), FL)
+for k in range(3):
+    obj('car', g_box(0.3, 0.16, 0.16), mat_toon(['#c63a2f', '#2f6fb0', '#3f8a45'][k]), (-k * 0.34, 0.12, 0), parent=TRAIN, ink=0.003)
+    for s_ in (-1, 1): obj('w', g_cyl(0.04, 0.04, 0.02, 10), mat_toon('#2b2a2e'), (-k * 0.34 + s_ * 0.09, 0.04, 0.09), (P2, 0, 0), TRAIN, ink=0)
+obj('chim', g_cyl(0.035, 0.035, 0.1, 8), mat_toon('#2b2a2e'), (0.08, 0.25, 0), parent=TRAIN, ink=0.002)
+BALL = obj('ball', g_sphere(0.12, 16, 12), mat_toon('#d9332e', 0.3), (0.3, 0.12, 1.6), parent=FL, ink=0.004, smooth=True)
+obj('ballstripe', g_torus(0.121, 0.015, 24, 6), mat_toon('#f4efe2'), (0.3, 0.12, 1.6), (0.4, 0, 0.3), FL, ink=0)
+RAD = grp('radio', (-4.0, 0, -1.0), (0, P2, 0), FL)
+obj('rtable', g_box(0.7, 0.75, 0.45), mat_toon('#6b4a2a'), (0, 0.375, 0), parent=RAD, ink=0.004)
+obj('rbody', g_rbox(0.6, 0.4, 0.3, 0.06, 2), mat_toon('#8a5a34', 0.3), (0, 0.95, 0), parent=RAD, ink=0.004)
+obj('rgrill', g_plane(0.3, 0.25), mat_toon('#e9d9b0', 0.8), (-0.1, 0.97, 0.155), parent=RAD, ink=0.002)
+obj('rdial', g_cyl(0.06, 0.06, 0.01, 14), mat_emit('#ffd98a', 1.5), (0.18, 0.97, 0.155), (P2, 0, 0), RAD, ink=0)
+SL = grp('stdlamp', (-3.8, 0, 1.6), parent=FL)
+obj('spole', g_cyl(0.025, 0.025, 1.6, 8), GOLD, (0, 0.8, 0), parent=SL, ink=0.002); obj('sfoot', g_cyl(0.2, 0.22, 0.04, 14), GOLD, (0, 0.02, 0), parent=SL, ink=0.002)
+obj('sshade', g_cyl(0.18, 0.32, 0.35, 20, caps=False), mat_toon('#f2c94a', 0.6, 0.1, '#f2c94a', 0.6), (0, 1.7, 0), parent=SL, ink=0.004)
+lamp(SL, 0, 1.6, 0, energy=200, col=(1.0, 0.85, 0.6), r=0.3)
+ADOOR = grp('adoor', (-AW / 2 + 0.05, 0, 1.8), (0, P2, 0), FL)
+obj('dleaf', g_box(0.95, 2.1, 0.05), mat_toon('#8a5a34'), (0, 1.05, 0.02), parent=ADOOR, ink=0.006)
+obj('dknob', g_sphere(0.04, 8, 6), GOLD, (0.38, 1.0, 0.07), parent=ADOOR, ink=0)
+for k in range(3): obj('hook', g_sphere(0.03, 6, 6), GOLD, (-1.0 + k * 0.25, 1.8, 0.04), parent=ADOOR, ink=0)
+obj('acoat', g_rbox(0.4, 0.8, 0.18, 0.08, 2), mat_toon('#4a4f58'), (-1.0, 1.45, 0.1), parent=ADOOR, ink=0.004)
+obj('scarfh', g_box(0.12, 0.6, 0.04), mat_toon('#c63a2f'), (-0.75, 1.5, 0.1), parent=ADOOR, ink=0.003)
+obj('ushanka', g_sphere(0.15, 12, 8), mat_toon('#6b5a48'), (-0.5, 1.82, 0.12), parent=ADOOR, ink=0.003, smooth=True)
+obj('frug', g_cyl(1.4, 1.4, 0.01, 32), mat_toon('#c95a3a', 0.9), (0.2, 0.005, 0.8), parent=FL, ink=0.003).scale = (1.0, 1.0, 0.7)
+for k in range(4): obj('frug_ring', g_torus(1.15 - k * 0.25, 0.04, 32, 4), mat_toon(['#f2c94a', '#2f5a3a', '#f4efe2', '#2f5a3a'][k]), (0.2, 0.012, 0.8), (P2, 0, 0), FL, ink=0).scale = (1.0, 0.7, 1.0)
+CEILL = grp('ceillamp', (0.5, AH - 0.5, 0), parent=FL)
+obj('ccord', g_cyl(0.01, 0.01, 0.5, 4), mat_toon('#1c1a1e'), (0, 0.25, 0), parent=CEILL, ink=0)
+obj('cshade', g_cyl(0.12, 0.4, 0.25, 20, caps=False), mat_toon('#f2a65a', 0.6, 0.1, '#f2a65a', 0.5), (0, -0.1, 0), parent=CEILL, ink=0.004)
+lamp(CEILL, 0, -0.3, 0, energy=220, col=(1.0, 0.85, 0.6), r=0.4)
+
+def anim_flat(f):
+    t = f / 30.0
+    CPEND.rotation_euler = (0, 0, 0.3 * math.sin(t * 2 * math.pi * 0.8))
+    CATTAIL.rotation_euler = (0, 0.4 * math.sin(t * 2.2), 0.2 * math.sin(t * 1.3))
+    CAT.children[0].scale = (1.5, 0.8 + 0.03 * math.sin(t * 3), 0.9)              # breathing
+    STOVELIGHT.data.energy = 55 + 15 * math.sin(t * 7) + 8 * math.sin(t * 17)
+    for k, cg in enumerate(ACURT): cg.rotation_euler = (0.03 * math.sin(t * 1.2 + k), 0, 0)
+ANIM['flat'] = anim_flat
+
+
 
 def animate_sets(f, setname):
     sun.rotation_euler = (math.radians(74), 0, math.radians(155)) if setname == 'pad' else (math.radians(45), 0, math.radians(-30))
