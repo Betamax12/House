@@ -164,7 +164,7 @@ obj('ant', beams([((1.5, 3.2, 0), (1.5, 9, 0)), ((1.5, 8, 0), (2.6, 8.6, 0)), ((
 for i in range(14): obj('sand', g_sphere(0.45, 10, 6), mat_toon('#b9a676', 0.95), (-4.5 + i * 0.7, 0.25 + (i % 2) * 0.35, 3.7), parent=BUN, ink=0.006, smooth=True).scale = (1.0, 0.45, 0.6)
 
 # fuel trailers, crates, barrels, cable runs, signs, flags: no empty floor
-for k, (x, z, ry) in enumerate(((-17, 8, 0.3), (-20, -6, -0.2), (15, 12, 0.1))):
+for k, (x, z, ry) in enumerate(((-17, 8, 0.3), (-20, -6, -0.2), (25, 15, 0.1))):
     tr = grp('fuel', (x, 0, z), (0, ry, 0), PAD)
     obj('tank', lathe([(0.0, -3.2), (1.0, -3.0), (1.1, -2.6), (1.1, 2.6), (1.0, 3.0), (0.0, 3.2)], 24), mat_toon(['#d8d4c8', '#7fa36b', '#d8d4c8'][k], 0.4), (0, 1.75, 0), (0, 0, P2), tr, ink=0.015)
     obj('frame', g_box(6.4, 0.25, 1.4), mat_toon('#2c2a33'), (0, 0.6, 0), parent=tr, ink=0.008)
@@ -228,7 +228,7 @@ def anim_pad(f):
         if burn > 0:
             age = ((f - ig) * 0.03 + r0) % 1.0; ang = r1 * 6.283
             o.location = (math.cos(ang) * (2 + age * 22), 0.8 + age * 5 + r2 * 2, -1 - math.sin(ang) * (2 + age * 18)); s_ = 1.2 + age * 4.5
-            o.scale = (s_, s_ * 0.8, s_); set_alpha(m, 0.9 * (1 - age) * lens_fade(o.location, s_))
+            o.scale = (s_, s_ * 0.8, s_); set_alpha(m, 0.9 * (1 - age) * lens_fade(o.location, s_) * clamp((f - ig) / 18.0))   # exhaust builds up after ignition (no whiteout on frame 0)
         else:
             vx, vy, vz = VENTS[i % 3]; age = (t * 0.25 + r0) % 1.0
             o.location = (vx + r1 * 0.6, vy + age * 4.0, vz + r2 * 0.6); s_ = 0.3 + age * 1.1; o.scale = (s_, s_, s_); set_alpha(m, 0.55 * (1 - age) * lens_fade(o.location, s_))
