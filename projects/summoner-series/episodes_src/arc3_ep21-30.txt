@@ -1,160 +1,170 @@
-#! ARC 3 — THE BROTHER BEHIND THE MASK (EP21-30)
-## EP21 | Contract With The Sea
-HOOK: A tidal wave was ten seconds from a city of fifty thousand. He asked the monster that made it for help.
-01 | A mountain-high tidal wave races toward a coastal city, camera skimming the water ahead of it | CITIZEN: "A wave! A giant wave! Get to high ground!"
-02 | {ARIN} hands unconscious {MIRA} to {PIP} on the turtle shell | ARIN: "Keep her safe. No matter what."
-03 | {ARIN} runs straight up {THALASS}'s scaly body toward its head as the serpent thrashes | LYRA: "He's climbing a Calamity. Again!"
-04 | {THALASS} snaps at him with huge jaws; {NIL} shields him with an ink wall that cracks | NIL: "Faster, master! It bites harder than iron!"
-05 | {ARIN} reaches the serpent's forehead, where a broken white chain is lodged in its scales, glowing painfully | ARIN: "Wait... you're in pain. That chain is hurting you."
-06 | {ARIN} grabs the chain with burned hands and pulls; Thalass roars, sea spraying everywhere | ARIN: "I'll take the chain out. Then you decide."
-07 | Chain shatters into white dust; {THALASS}'s eyes change from red to calm blue | SFX: a chain shattering like glass, the serpent's roar softening into a low hum
-08 | Arin presses his palm to its scales; a silver circle spreads | ARIN: "Help me. Stop the wave."
-09 | {THALASS} dives and rises in front of the tidal wave, opening its fins; the wave splits in two around the city | CITIZEN: "The sea... it's splitting in half!"
-10 | Citizens on the city walls stare, then cheer as water rains gently over them like mist | CROWD: "We're alive! We're all alive!"
-11 | On the beach, {MIRA} wakes up, sits up slowly; her eyes are glowing silver | ARIN: "Mira? Mira, can you hear me?"
-12 | {MIRA} speaks with {MALCOR}'s deep echoing voice, smiling unnaturally | MIRA: "Hello again, little brother."
+#! ARC 3 — THE BROTHER BEHIND THE MASK
+## EP21 | Asking The Sea
+HOOK: A tidal wave was ten seconds from fifty thousand people. He asked the monster that made it for help.
+@ The Coast of Port Merrow
+01 | A mountain-high wave races toward a harbor city / people on the walls screaming | CITIZEN: "Get to high ground! RUN!"
+02 | Arin runs straight up Thalass's scaly body as it thrashes | LYRA: "He's climbing a Calamity. Again!"
+03 | Thalass snaps its huge jaws / Nil throws up an ink wall that cracks | NIL: "Faster, master!"
+04 | On its forehead: a white chain jammed into the scales, glowing / Thalass flinches in pain | ARIN: "You're hurting. Just like Ferrum."
+05 | He grabs the chain with burned hands and pulls / sea spray explodes | ARIN: "I'll take it out. Then you decide."
+06 | The chain shatters to dust / Thalass's red eyes turn calm blue | SFX: glass-like shattering, a roar softening to a hum
+07 | Arin presses his palm to its scales; a silver circle spreads | ARIN: "Please. Stop the wave."
+08 | Thalass dives and rises in front of the wave, fins open / the wave splits around the city | CITIZEN: "The sea is splitting in half!"
+09 | Mist rains on the cheering people on the walls | CROWD: "We're alive! We're all alive!"
+10 | On the beach, Mira wakes / Arin runs to her and kneels | ARIN: "Mira? Can you hear me?"
+11 | Close-up: Mira's eyes open — glowing silver | SFX: a low eerie hum
+12 | She smiles unnaturally and speaks with Malcor's deep voice | MIRA: "Hello again, little brother."
 CLIFF: Malcor speaks through Mira's mouth.
 
-## EP22 | The Voice Inside Mira
-HOOK: His sister woke up. But someone else was talking with her mouth.
-01 | {MIRA} stands with jerky movements, silver eyes, chains of light curling around her arms | ARIN: "Mira... that's not you, is it?"
-02 | {LYRA} raises her blade; {ARIN} steps between them | ARIN: "Don't! She's still in there!"
-03 | {MIRA} laughs in Malcor's voice | MIRA: "Every gate needs a Vale, Arin. Hers. Yours. Mine."
-04 | {ARIN} freezes | ARIN: "Yours? What do you mean, yours?"
-05 | {MIRA}'s hand shoots out; light chains wrap around Arin's chest, lifting him off the ground | ARIN: "Mira... stop... it's me!"
-06 | {NIL} bites into the chain; it doesn't break, sparks fly | NIL: "It's anchored in her soul. I can't break it... but I can eat it."
-07 | {NIL} leaps into Mira's shadow and disappears; Mira screams | NIL: "Hold on, Mira. I'm coming in."
-08 | Inside a dark dreamscape, {NIL} chases a glowing white chain through Mira's memories — a cozy family house, three siblings laughing at a dinner table | MIRA: "Three of us... there were three of us."
-09 | {NIL} bites the chain apart; the dreamscape shatters like glass | NIL: "Got you!"
-10 | {MIRA} collapses into Arin's arms, her eyes normal again, crying | MIRA: "Arin... I saw him. In the dark."
-11 | {ARIN} holds her, confused | ARIN: "Saw who?"
-12 | {MIRA} grabs his collar, eyes wide | MIRA: "Our big brother. Arin... why don't you remember Cassian?"
+## EP22 | Three Siblings At The Table
+HOOK: His sister woke up. Someone else was talking with her mouth. And she remembered a brother he'd never heard of.
+@ The Black Sand Coast
+01 | Mira stands with jerky movements / chains of light curl around her arms | ARIN: "Mira... that's not you."
+02 | Lyra raises her blade; Arin steps in front of it | ARIN: "Don't! She's still in there!"
+03 | Mira laughs in Malcor's voice | MIRA: "Every gate needs a Vale, Arin. Hers. Yours. Mine."
+04 | Light chains wrap Arin's chest and lift him off the sand | ARIN: "Mira... it's me!"
+05 | Nil bites the chain; it doesn't break | NIL: "It's anchored in her soul. I'll go in."
+06 | Nil leaps into Mira's shadow and vanishes / Mira screams | SFX: a scream, a deep splash
+07 | Inside a dream: a warm candle-lit kitchen / three siblings laughing at a dinner table with Ellen | MIRA: "Three of us... there were three of us."
+08 | Nil chases a glowing white chain through the memory / it bites the chain apart / the dream shatters like glass | NIL: "Got you!"
+09 | Mira collapses into Arin's arms, crying, eyes normal | MIRA: "Arin... I saw him. In the dark."
+10 | Arin holds her, confused | ARIN: "Saw who?"
+11 | Mira grabs his collar / close-up of her eyes | MIRA: "Our big brother. Why don't you remember Cassian?"
+12 | Arin's face goes blank / slowly he looks at Nil / Nil looks away | ARIN-V: "Brother? I never had a brother."
 CLIFF: They had an older brother — and Arin has no memory of him.
 
-## EP23 | The Forgotten Brother
+## EP23 | The Burned Face
 HOOK: He grew up in a house with a brother for twelve years. He can't remember a single day of it.
-01 | A ruined countryside house in tall grass under storm clouds; the squad walks up the path | MIRA: "Our home. Nobody's lived here for ten years."
-02 | {ARIN} pushes open the creaking door; dust falls; family portrait on the wall has one face burned out | ARIN: "Why is one face burned away?"
-03 | {MIRA} touches the burned spot | MIRA: "That was Cassian. Seven years older than you."
-04 | {ARIN} clutches his head, flashes of a smiling older boy | ARIN: "I don't... I can't see his face."
-05 | {LYRA} finds a hidden floorboard with a silver sigil carved on it | LYRA: "Arin. This is your mark."
-06 | {ARIN} touches it; the floorboard opens revealing a letter sealed with a blank silver circle | LYRA: "It has your name on it, Arin."
-07 | Letter unfolds glowing; ghostly writing: IF YOU READ THIS, NIL KEPT ITS PROMISE | ARIN: "How does this letter know about Nil?"
-08 | {ARIN} slowly turns to look at {NIL}, who is backing away, ears flat | ARIN: "Nil. What promise?"
-09 | {NIL} looks at the floor, its glow dimming | NIL: "Master... I didn't want you to find out like this."
-10 | {ARIN} kneels to its level, voice cracking | ARIN: "Tell me. Now."
-11 | Wind blows open every window; the house's shadows swirl around {NIL} | NIL: "I ate your memories of Cassian. Because he ordered me to."
-12 | Close-up of {ARIN}'s shocked face as distant war horns sound and white wings fill the sky outside | LYRA: "Wings outside. Seraphs! They found us!"
-CLIFF: Nil confesses it erased Cassian from Arin's memory on Cassian's orders.
+@ Ashmarket — The Old Vale House
+01 | A ruined slum house in the rain / the squad walks up the muddy path | MIRA: "Nobody's lived here since Mom passed."
+02 | The door creaks open / dust falls / a family portrait on the wall with one face burned away | ARIN: "Why is one face burned out?"
+03 | Mira touches the burned spot | MIRA: "That was Cassian. Seven years older than you."
+04 | Arin clutches his head / flashes of a smiling older brother's blurry face | ARIN: "I can't see his face..."
+05 | Flashback, warm tint: Ellen sewing by candlelight, two boys and a girl asleep around her / she smiles at the oldest one | ELLEN: "Cassian, watch over your brother for me."
+06 | Present: Lyra finds a loose floorboard carved with a blank silver circle / a letter underneath | LYRA: "Arin. It has your name on it."
+07 | The letter unfolds, glowing ghostly words | ARIN: "If you read this... Nil kept its promise."
+08 | Arin slowly turns to Nil / Nil backs away, ears flat | ARIN: "Nil. What promise?"
+09 | Nil's glow dims / close-up of its sad eyes | NIL: "I didn't want you to find out like this."
+10 | Arin kneels to its level, voice breaking | ARIN: "Tell me. Now."
+11 | Wind blows the windows open / shadows swirl around Nil | NIL: "I ate your memories of Cassian. Because he ordered me to."
+12 | War horns outside / white wings fill the stormy sky | LYRA: "Seraphs! They found us!"
+CLIFF: Nil confesses it erased Cassian from Arin's memory — on Cassian's orders.
 
-## EP24 | Solenne Turns White
-HOOK: Her phoenix had protected her for ten years. Today it attacked her.
-01 | {SERAPHS} crash through the roof of the old house in a storm of white feathers and splinters | PIP: "The roof! They tore the roof off!"
-02 | {LYRA} summons {SOLENNE}; the phoenix blasts the first knight back | LYRA: "Solenne! Burn them!"
-03 | A Seraph captain raises a glowing white chain and hurls it around Solenne's neck | LYRA: "Solenne, watch out! The chain!"
-04 | {SOLENNE}'s golden flames turn white marble from the neck down, screeching | LYRA: "No... Solenne! You're turning to stone!"
-05 | {LYRA} screams and runs at the captain, swinging her blade | LYRA: "Let her GO!"
-06 | Marble {SOLENNE} turns and slams Lyra with a wing; she crashes through a wall, scraped, bruised | LYRA: "Solenne... why?"
-07 | {ARIN} and {DORIAN} fight Seraphs side by side, lightning and shadow, sweat and dust | DORIAN: "Zero! We need to leave! Now!"
-08 | {ARIN} looks at {NIL}, hesitates — trust broken | NIL: "Master! Let me help you!"
-09 | That hesitation: a Seraph blade slashes Arin's shoulder, a thin crimson streak through his coat | ARIN: "Argh!"
-10 | {NIL} explodes in rage into a giant shadow wave, sweeping every Seraph away | NIL: "Hate me later. Live now."
-11 | Marble {SOLENNE} flies away carrying {LYRA}'s sword toward a fortress floating in the clouds | LYRA: "Solenne! Come back! Please!"
-12 | {LYRA} kneels in the ruins, empty-handed, her sigil cracked and dark on her palm | LYRA: "My sigil... it's broken. I'm... Rank Zero now."
-CLIFF: Lyra loses her summon and her rank in one strike.
+## EP24 | Solenne Turns To Stone
+HOOK: Her phoenix had protected her for ten years. Today it struck her.
+@ Ashmarket — The Old Vale House
+01 | Seraphs tear the roof off the house in a storm of feathers and splinters | PIP: "They tore the roof off!"
+02 | Lyra summons Solenne; the phoenix blasts the first knight away | LYRA: "Solenne! Burn them!"
+03 | A Seraph captain throws a glowing chain around Solenne's neck | LYRA: "Solenne, watch out!"
+04 | Solenne's flames turn to white marble from the neck down, screeching | LYRA: "No... you're turning to stone!"
+05 | Marble Solenne turns and slams Lyra with a wing / she crashes through a wall, scraped and bruised | LYRA: "Solenne... why?"
+06 | Arin and Dorian fight Seraphs side by side, dust and sparks | DORIAN: "We need to leave! Now!"
+07 | Arin looks at Nil and hesitates / close-up of broken trust in his eyes | NIL: "Master! Let me help!"
+08 | That second costs him: a Seraph blade slashes his shoulder, a thin red line through his coat | ARIN: "Argh!"
+09 | Nil explodes into a giant shadow wave and sweeps every Seraph away | NIL: "Hate me later. Live now."
+10 | Marble Solenne flies off toward a dark fortress in the clouds | LYRA: "Come back! Please!"
+11 | Lyra kneels in the ruins / close-up of her palm: her sigil cracked and dark | LYRA: "My sigil... it's broken."
+12 | She laughs through tears and looks at Arin | LYRA: "Guess I'm Rank Zero now too."
+CLIFF: Lyra loses her phoenix and her rank in one strike.
 
 ## EP25 | The Turtle Was Never Small
-HOOK: Everyone laughed at the healer's tiny turtle. It turns out it's older than the kingdom.
-01 | Night camp in a canyon; {LYRA} sits alone staring at her broken sigil; fire crackling | SFX: crackling campfire, night insects, wind through the canyon
-02 | {ARIN} sits beside her | ARIN: "I was Rank Zero for a long time. It's not the end."
-03 | {LYRA} smirks weakly through tears | LYRA: "Yeah. And look how much trouble you became."
-04 | Ground shakes; a huge Hollow hunting beast with porcelain armor charges into the canyon | DORIAN: "Hunting beast! Incoming!"
-05 | {ARIN} tries to summon but his sigil flickers weakly — exhausted | ARIN: "Come on... summon! Why won't it work?"
-06 | Beast swipes; {PIP} stands in front of everyone, shaking, holding his little turtle | PIP: "Get behind me! I mean it! Probably!"
-07 | The turtle's eyes glow green; it grows rapidly — bigger than a house, then a hill | DORIAN: "How big is that turtle getting?!"
-08 | The giant ancient turtle, moss and ruins on its shell, blocks the beast; the beast shatters against its shell | SFX: a huge crash, armor shattering, rocks raining into the canyon
-09 | {PIP} gapes, glasses falling off | PIP: "Since when can you do that, Shelly?!"
-10 | Turtle speaks in an ancient, slow voice, glowing runes on its shell | TURTLE: "Since before your kingdom had a name, young one. I am Old Shell, guardian of the gates."
-11 | Old Shell turns its huge eye to {ARIN} | TURTLE: "The fortress in the sky moves at moonrise. It carries your brother. And the third key."
-12 | The moon rises; a massive fortress on a floating mountain emerges from the clouds, dark chains hanging, shadow covering the canyon | PIP: "Guys... the moon is rising. Right now."
+HOOK: Everyone laughed at the healer's tiny turtle. It's older than the kingdom.
+@ The Red Canyon
+01 | Night camp in a canyon / Lyra alone, staring at her broken sigil by the fire | SFX: crackling fire, night insects, wind
+02 | Arin sits beside her | ARIN: "I was Rank Zero my whole life. It's not the end."
+03 | Lyra smirks through tears | LYRA: "Yeah. And look how much trouble you became."
+04 | The ground shakes; a huge armored Hollow hunting beast charges into the canyon | DORIAN: "Incoming!"
+05 | Arin's sigil flickers weakly / nothing comes | ARIN: "Come on... why won't it work?"
+06 | Pip steps in front of everyone, shaking, holding his little turtle | PIP: "Get behind me! I mean it! Probably!"
+07 | The turtle's eyes glow green; it grows bigger than a house, then a hill | DORIAN: "How big is that turtle getting?!"
+08 | The beast shatters against {SHELL}'s shell like a wave on a cliff | SFX: a massive crash, armor shattering
+09 | Pip gapes, glasses falling off | PIP: "Since when can you do that, Shelly?!"
+10 | The turtle speaks slowly, runes glowing | TURTLE: "Since before your kingdom had a name. I am Old Shell, guardian of the gates."
+11 | Its huge eye turns to Arin | TURTLE: "The fortress in the sky moves at moonrise. It carries your brother."
+12 | The moon rises; a massive fortress on a floating mountain emerges from the clouds above them | PIP: "Guys... the moon is rising. Right now."
 CLIFF: The Sky Fortress appears directly above them.
 
-## EP26 | Climb Into The Storm
-HOOK: The fortress was hidden inside a storm that destroys anything that flies. So they flew anyway.
-01 | The floating fortress surrounded by a wall of black thunderclouds, lightning everywhere | DORIAN: "The fortress is inside that storm."
-02 | {DORIAN} looks up, {VEX} crackling | DORIAN: "Vex can fly through lightning. Not through THAT."
-03 | {ARIN} summons {FERRUM}, who catches Old Shell's shell like a platform and throws it upward | ARIN: "Ferrum! Throw us!"
-04 | The giant turtle shell with the squad on top hurtles into the storm, wind tearing at them | PIP: "WHY AM I ALWAYS THROWN?!"
-05 | Inside the storm: lightning bolts smash the shell; {PIP} clings on screaming | PIP: "THIS IS NOT MEDICALLY SAFE!"
-06 | Two giant eyes of lightning open inside the clouds | LYRA: "The storm... it has eyes!"
-07 | {ZEPHRA} emerges, the clouds forming wings that span the sky | ARIN: "The fortress isn't hiding in a storm. It's hiding inside a Calamity!"
-08 | {ZEPHRA} screeches; a lightning bolt as wide as a tower strikes the shell | PIP: "Lightning! Big lightning! HUGE lightning!"
-09 | {ARIN} is blasted off the shell, falling through the storm, coat torn, red streak on his temple | ARIN: "Aaaah!"
-10 | {LYRA} reaches out, misses his hand by an inch | LYRA: "ARIN!"
-11 | {ARIN} spins downward; {NIL} follows, screaming his name | NIL: "MASTER!"
-12 | Arin, falling, opens his eyes; they glow silver; he flips and dives TOWARD Zephra's open beak | ARIN: "If I'm falling... I'm falling forward."
-CLIFF: Arin dives straight into the storm Calamity's mouth.
+## EP26 | Into The Storm's Mouth
+HOOK: The fortress hides inside a storm that destroys anything that flies. So he dove into the storm's mouth.
+@ The Endless Storm
+01 | The floating fortress wrapped in black thunderclouds / lightning everywhere | DORIAN: "Vex can fly through lightning. Not through that."
+02 | Ferrum catches Old Shell's shell like a platform and hurls it upward with the squad on top | ARIN: "Ferrum! Throw us!"
+03 | The shell hurtles into the storm / wind tearing at them / Pip clinging on | PIP: "WHY AM I ALWAYS THROWN?!"
+04 | Two giant eyes of lightning open inside the clouds | LYRA: "The storm has eyes!"
+05 | {ZEPHRA} emerges, clouds forming wings across the sky | ARIN: "It's not hiding in a storm. It's hiding inside a Calamity!"
+06 | A lightning bolt as wide as a tower strikes the shell | SFX: a deafening thunderclap
+07 | Arin is blasted off the shell, falling through the storm | LYRA: "ARIN!"
+08 | Lyra reaches out and misses his hand by an inch / close-up of their fingers | NIL: "MASTER!"
+09 | Arin spins down through the clouds, a red trickle on his temple | ARIN-V: "Everyone I love keeps falling away from me. Not this time."
+10 | His eyes glow silver; he flips and dives TOWARD Zephra's beak | ARIN: "If I'm falling, I'm falling forward."
+11 | He flies into the beak; darkness | SFX: wind suddenly cut to silence
+12 | Inside: a vast silent space with floating raindrops, each one showing a chained memory | ARIN: "It's so quiet in here."
+CLIFF: Arin is inside the storm Calamity.
 
-## EP27 | Inside The Storm
-HOOK: He flew into a Calamity's mouth on purpose. What he found inside changed everything.
-01 | Arin flies into Zephra's beak; darkness, then a vast calm space inside the storm with floating rain drops | ARIN: "It's so quiet in here."
-02 | The rain drops show reflections — memories of Zephra chained by Seraphs, screaming | ARIN: "Every raindrop... is a memory of being chained."
-03 | A giant white chain runs through the center of the storm heart, pulsing | ARIN: "Another one of Malcor's chains."
-04 | {ARIN} grabs it; electricity rips through his body; he holds on, gritting teeth | ARIN: "I broke two of these. I can break three."
-05 | Chain resists; a projection of {MALCOR} forms from the lightning | MALCOR: "Stop collecting my pets, little brother."
-06 | {ARIN} faces the projection, eyes blazing | ARIN: "If you're really my brother... take that mask off."
-07 | Projection laughs and lunges; Arin swings his fist straight through it, shattering the image | ARIN: "Get out of my way!"
-08 | {NIL} appears beside him, and together they bite and pull the chain | NIL: "Together, master!"
-09 | Chain explodes; the whole storm heart turns from black to brilliant blue | NIL: "Look, master! The storm's turning blue!"
-10 | Outside, {ZEPHRA} spreads wings and carries the squad up to the fortress gate on her back | DORIAN: "She's carrying us up herself!"
-11 | {ARIN} rides on Zephra's head, three silver circles glowing on his sigil | PIP: "Three Calamities. And he's still Rank Zero on paper."
-12 | The fortress gates open; a gigantic cannon made of chained angels turns toward the distant capital city | LYRA: "That cannon... it's aimed at the capital!"
+## EP27 | Punching Lightning
+HOOK: Inside a living storm, a projection of the masked man told him to stop. He punched it.
+@ Inside Zephra
+01 | Floating raindrops show memories of Zephra chained by Seraphs, screaming | ARIN: "Every raindrop is a memory of chains."
+02 | A giant white chain runs through the storm's heart, pulsing | ARIN: "Another one of Malcor's."
+03 | Arin grabs it; electricity rips through him; he holds on, teeth gritted | ARIN: "I broke three of these. I can break four."
+04 | A projection of Malcor forms from the lightning | MALCOR: "Stop collecting my pets, little brother."
+05 | Arin faces the projection, eyes blazing | ARIN: "If you're really my brother, take off the mask."
+06 | The projection lunges; Arin swings his fist through it and shatters the image | ARIN: "Get out of my way!"
+07 | Nil appears beside him; together they bite and pull the chain | NIL: "Together, master!"
+08 | The chain explodes / the storm's heart turns brilliant blue | NIL: "Look! It's turning blue!"
+09 | Outside, Zephra spreads her wings and carries the squad up on her back | DORIAN: "She's carrying us up herself!"
+10 | Arin stands on Zephra's head / close-up: three circles glowing in his sigil | PIP: "Three Calamities. And he's still Rank Zero on paper."
+11 | The fortress gates open / inside, a gigantic cannon made of chained angels turns | LYRA: "That cannon... it's aimed at the capital!"
+12 | The cannon begins charging with a rising whine | SFX: a rising electric whine, alarms ringing
 CLIFF: The fortress cannon is charging to destroy the capital.
 
-## EP28 | The Hale Family Secret
-HOOK: The man running the Hollow's war machine was the father who disowned him.
-01 | Squad storms the fortress courtyard, marble Seraphs everywhere, alarms of ringing bells | DORIAN: "Push through! Get to the cannon!"
-02 | {DORIAN} freezes, staring at a commander in gold armor on the cannon platform | DORIAN: "Father?"
-03 | {HALE} looks down from the cannon platform | LORD HALE: "You were supposed to bring the Vale boy in chains, Dorian."
-04 | {DORIAN} clenches his fists, the chain mark on his arm glowing | DORIAN: "You put this leash on me. Your own son."
-05 | Lord Hale summons a giant golden lion armored in porcelain | DORIAN: "My father... is the Hollow's general."
-06 | {DORIAN} turns to Arin | DORIAN: "Go stop the cannon. This one's mine."
-07 | {DORIAN} and {VEX} clash with the golden lion, lightning against gold, the platform breaking | DORIAN: "Vex! Strike!"
-08 | Lion slams Dorian down; his chain leash burns brighter; he screams | DORIAN: "Aaargh! The leash!"
-09 | {DORIAN}, bruised, a red streak on his brow, grips the burning chain mark and tears it off his own arm in a burst of sparks | DORIAN: "I'm done being a Hale!"
-10 | {VEX}'s feathers turn fully silver, glowing; it crashes into the lion with a thunderclap | LYRA: "Vex... is turning silver!"
-11 | Lord Hale is thrown off the platform, caught by Seraphs, retreating, furious | LORD HALE: "You'll regret choosing the zero!"
-12 | Cannon finishes charging, the light blinding; {ARIN} is still fifty meters away running | ARIN: "No, no, no! It's charged!"
-CLIFF: Dorian frees himself, but the cannon fires before Arin reaches it.
+## EP28 | What His Father Bought
+HOOK: The Hollow's general was the father who put a leash on his own son. Then the son learned what else his father bought.
+@ The Sky Fortress — Cannon Deck
+01 | The squad storms the courtyard / bells ringing / Seraphs everywhere | DORIAN: "Get to the cannon!"
+02 | Dorian freezes, staring at a commander on the cannon platform: Lord Hale | DORIAN: "Father?"
+03 | Hale looks down coldly | HALE: "You were supposed to bring the Vale boy in chains."
+04 | Hale summons a golden lion in porcelain armor / it roars | HALE: "And this time I'll take his summon too. Just like I took his mother's."
+05 | Dorian slowly turns to Arin / close-up of his face, the truth landing | DORIAN: "Vex... was your mother's?"
+06 | Arin just nods / Vex lowers its head, looking at Arin | ARIN: "She sold it to pay for my school. She didn't survive the winter."
+07 | Dorian's hands shake / he turns back to his father | DORIAN: "Go stop the cannon, Arin. This one's mine."
+08 | Vex and the golden lion clash, lightning against gold, the platform breaking | SFX: a lion roar, a griffin screech, thunder
+09 | The lion slams Dorian down; the leash on his arm burns red; he screams | DORIAN: "Aaargh!"
+10 | Dorian, a red line on his brow, grips the burning leash and tears it off his own arm in sparks | DORIAN: "I'm done being a Hale!"
+11 | Vex's feathers turn fully silver, glowing; it smashes the lion into gold dust / Hale flees | HALE: "You'll regret choosing the slum rat!"
+12 | The cannon is fully charged, blinding white / Arin still fifty meters away | ARIN: "No, no, no!"
+CLIFF: The cannon fires before Arin can reach it.
 
 ## EP29 | Phoenix Reborn
-HOOK: She lost her phoenix. So she made a deal with a Calamity instead.
-01 | The angel cannon fires a beam of white light toward the capital, the sky splitting | SFX: a deafening blast, a white beam splitting the sky
-02 | {THALASS} rises from a silver circle in the sky and takes the beam on its body, scales cracking | ARIN: "Thalass! Block it!"
-03 | Inside, marble {SOLENNE} swoops at {LYRA} with white flames | LYRA: "Solenne. It's me. It's just me."
-04 | {LYRA} doesn't run; she spreads her arms | LYRA: "I'm not fighting you. Come home."
-05 | Marble Solenne crashes into her, pinning her; Lyra hugs its neck, a scrape across her cheek | LYRA: "I know you're in there. I'm not letting go."
-06 | A roar shakes the fortress; {IGNAR}, the free fire Calamity, crashes through the wall | LYRA: "Ignar?! The Calamity Arin freed!"
-07 | {IGNAR} looks at {LYRA} and lowers its huge burning head | IGNAR: "The boy freed me. I owe him. You will do."
-08 | {IGNAR} breathes magma fire onto Solenne; the marble melts away; golden flames return, now with black smoke wings | SFX: roaring flames, marble cracking and melting, a phoenix screech
-09 | {SOLENNE} reborn, larger, golden flame mixed with Ignar's magma; Lyra's sigil reforms, glowing red | LYRA: "Solenne... you're back."
-10 | {LYRA} flies out on reborn {SOLENNE} and slashes the cannon in half with a wave of fire | LYRA: "Burn, Solenne! Cut it in half!"
-11 | The capital is saved; the beam dies; Thalass sinks back exhausted into the silver circle | DORIAN: "The capital's still standing. Barely."
-12 | Throne room doors swing open on their own; {MALCOR} sits waiting on a throne, {MIRA}'s hairpin in his hand | MALCOR: "Come in, Arin. Let's finally talk as brothers."
+HOOK: She lost her phoenix. So she asked a Calamity for help.
+@ The Sky Fortress
+01 | The cannon fires a white beam toward the distant capital / the sky splits | SFX: a deafening blast
+02 | Thalass rises from a silver circle in the sky and takes the beam on its body / scales crack | ARIN: "Thalass! Block it!"
+03 | Inside, marble Solenne swoops at Lyra with white fire | LYRA: "Solenne. It's me."
+04 | Lyra doesn't run; she spreads her arms | LYRA: "I'm not fighting you. Come home."
+05 | Solenne pins her / Lyra hugs its neck, a scrape across her cheek | LYRA: "I know you're in there."
+06 | A wall explodes / Ignar, the Calamity Arin freed, crashes in | LYRA: "Ignar?!"
+07 | Ignar lowers its burning head to Lyra | IGNAR: "The boy freed me. I owe him. You will do."
+08 | Ignar breathes magma onto Solenne / the marble melts away / golden flames return with black smoke wings | SFX: roaring fire, marble melting, a phoenix screech
+09 | Close-up: Lyra's sigil reforms, glowing red-gold | LYRA: "Solenne... you're back."
+10 | Lyra flies out on the reborn phoenix and slashes the cannon in half with a wall of fire | LYRA: "Cut it in half!"
+11 | The beam dies / the capital stands / Thalass sinks back into the silver circle, exhausted | DORIAN: "The capital's still standing. Barely."
+12 | Throne room doors open on their own / Malcor waits on a throne, Mira's hairpin in his hand | MALCOR: "Come in, Arin. Let's talk as brothers."
 CLIFF: Malcor waits in the throne room — holding Mira's hairpin.
 
 ## EP30 | Behind The Mask
-HOOK: For months, nobody saw the face behind the mask. Today, it breaks.
-01 | Long throne room of white marble, {ARIN} walks forward slowly, {NIL} at his side, chandeliers swinging | SFX: echoing footsteps, chandeliers creaking, a cold wind
-02 | {MALCOR} stands, dropping the hairpin | MALCOR: "Don't worry. Mira is safe. For now."
-03 | {ARIN} charges; they collide in the center, shadow vs white chains, the shockwave shattering every window | ARIN: "Enough talking!"
-04 | Fast exchange of blows, Arin's fist meeting Malcor's palm, sparks, the camera spinning around them | SFX: rapid impacts, cracking stone, whooshing blows
-05 | {MALCOR} knocks Arin into a pillar; it cracks; Arin coughs, red streak at the lip | MALCOR: "You fight exactly like I taught you."
-06 | {ARIN} stands, confused, furious | ARIN: "You never taught me anything!"
-07 | {ARIN} summons all three — {FERRUM}'s fist, {THALASS}'s water, {ZEPHRA}'s lightning — fused into one strike | ARIN: "Iron! Sea! Storm! All at once!"
-08 | Massive strike hits Malcor's mask head-on; the explosion fills the throne room with light | SFX: a massive explosion, glass shattering, a ringing silence
-09 | Smoke clears; the porcelain mask cracks along every gold line | SFX: porcelain cracking slowly, piece by piece
-10 | Mask falls in pieces, revealing {CASSIAN}, smiling sadly | ARIN: "No... that face..."
-11 | {ARIN}'s memories rush back in flashes: Cassian teaching Arin to spar with wooden sticks, both laughing in a sunny field | ARIN: "Cassian... I remember. I remember you."
-12 | {CASSIAN} raises his palm, the blank sigil glowing, and {NIL} starts sliding toward him against its will | CASSIAN: "Hello, little brother. Now give me back my summon."
-CLIFF: Malcor is Cassian — and Nil was originally his summon.
+HOOK: Nobody had ever seen the face behind the mask. Today, it breaks.
+@ The Sky Fortress — Throne Room
+01 | A long white marble throne room / Arin walks forward slowly / chandeliers swinging | SFX: echoing footsteps, cold wind
+02 | Malcor stands and drops the hairpin | MALCOR: "Mira is safe. For now."
+03 | Arin charges; they collide in the center; every window shatters | ARIN: "Enough talking!"
+04 | A blur of blows, fist against palm, sparks, the camera spinning | SFX: rapid impacts, cracking stone
+05 | Malcor knocks Arin into a pillar / Arin coughs, red at the lip | MALCOR: "You fight exactly like I taught you."
+06 | Arin stands, furious | ARIN: "You never taught me anything!"
+07 | Ferrum's fist, Thalass's water and Zephra's lightning fuse into one strike | ARIN: "Iron! Sea! Storm!"
+08 | Direct hit on the mask / the room fills with light | SFX: a massive explosion, a ringing silence
+09 | Smoke clears; the mask cracks along every gold line | SFX: porcelain cracking slowly
+10 | It falls in pieces: {CASSIAN} smiles sadly | ARIN: "No... that face..."
+11 | Warm flashback: Cassian teaching Arin to spar with wooden sticks, laughing in a sunny field, Ellen watching from the doorway | CASSIAN: "Keep your guard up, little brother!"
+12 | Present: Cassian raises his palm; Nil starts sliding toward him against its will | CASSIAN: "Hello, little brother. Now give me back my summon."
+CLIFF: Malcor is Cassian — and Nil was his first.

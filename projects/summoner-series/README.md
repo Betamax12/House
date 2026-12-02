@@ -8,15 +8,21 @@ The blank sigil turns out to be the only mark that can bond with the twelve seal
 - Ready-to-paste prompts: `Claude/EP01.md` … `Claude/EP50.md` (or `Claude/ALL_EPISODES.md`).
   Each clip has the full character description, the dialogue/narration line and the style + safety line, so every prompt stands alone.
 
+## Style (matched to the reference video)
+- **Photoreal live-action fantasy**, not anime. Marble-and-glass academy with blue light lines, dragons in the sky, gritty Ashmarket slums.
+- **3 fast shots per 10 s clip** (`[00-03s] [03-07s] [07-10s]`). Lots of extreme close-ups (boots, palms, fists, eyes, a red trickle at the lip), with a low angle on the bully and a high angle on the victim.
+- **Slow, emotional storytelling:** one main scene per episode. Humiliation escalates, then the hero's **inner voice** explains the family sacrifice over a tinted flashback (warm gold = happy past, cold blue = loss), and the episode ends on a decision or reveal.
+- **No narrator.** Only the characters' voices, sound effects, and Arin's own inner voice (marked `ARIN-V` in the source; his lips don't move).
+- **Text is added in the editor, not by Gemini** (Veo garbles text): location cards, character name cards with a role line, and burned-in subtitles.
+  Each `EPxx.md` lists the exact times for the cards, and `Claude/srt/EPxx.srt` holds the subtitles. Import that file into CapCut.
+
 ## How to use it with Gemini (Veo, 10 s)
-1. **Make the character reference images first** (prompts below) with Gemini image generation. Save them.
-2. For every clip, use **image-to-video / "Ingredients" / "Frames to video"** with that character's reference image attached, then paste the clip prompt.
-   This keeps faces identical across 600 clips. Text alone will drift.
-3. For tight continuity, take the **last frame** of the previous clip as the starting frame of the next one when they're in the same location.
-4. **There is no narrator.** Every clip is either a character speaking (Veo voices the quoted line) or sound effects only. Each prompt ends with "No narrator, no voice-over". The story is told through the dialogue, and the hook line is text on screen.
-5. Burn the **Hook** text on screen for the first 3 s of each episode in your editor, and put a big "TO BE CONTINUED" over clip 12.
-6. Aspect ratio defaults to vertical 9:16. For 16:9: `python3 build_prompts.py --aspect 16:9`.
-7. Want to change a line? Edit `episodes_src/*.txt` (compact form, `{ARIN}` = character token) and rerun `python3 build_prompts.py`.
+1. **Make the character reference images first.** Use this template with each description in `build_prompts.py`: *"Photorealistic full-body cinematic character portrait, front view, neutral background: [description]."*
+2. For each clip, use image-to-video / "Ingredients" with that character's reference attached, then paste the prompt.
+3. When the location stays the same, use the last frame of a clip as the first frame of the next one.
+4. Edit: put the clips in order (12 per episode), import the `.srt`, then add the location card and name cards at the times listed under "Edit notes".
+5. Aspect ratio defaults to 9:16. For 16:9: `python3 build_prompts.py --aspect 16:9`.
+6. To change something, edit `episodes_src/*.txt` and rerun `python3 build_prompts.py`.
 
 ## Keeping the blood and fighting without getting blocked
 Gemini allows intense **fantasy** combat. What it blocks is realistic gore, real-world weapons used on people, and minors in danger. So the series is built like this:
@@ -32,7 +38,7 @@ Gemini allows intense **fantasy** combat. What it blocks is realistic gore, real
 ## Cast (locked descriptions, already inside every prompt)
 | Character | Role |
 |---|---|
-| **Arin Vale** (21) | Hero. Rank Zero, blank sigil. Stubborn, protective. |
+| **Arin Vale** (21) | Hero from the Ashmarket slums. Rank Zero, blank sigil. His mother Ellen sold her griffin Vex to House Hale to pay his school fee, and faded that winter. |
 | **Nil / Nihilus** | Cat-sized ink fox, secretly the colossal Wolf of the Empty Sky. |
 | **Lyra Thorn** (21) | Proud fire summoner, rival turned partner. Phoenix **Solenne**. |
 | **Dorian Hale** (22) | Bully → traitor → redeemed ally. Lightning griffin **Vex**. |

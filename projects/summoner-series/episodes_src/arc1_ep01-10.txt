@@ -1,160 +1,171 @@
-#! ARC 1 — THE EMPTY SIGIL (EP01-10)
-## EP01 | The Empty Sigil
-HOOK: Every summoner gets a monster. He got a blank mark... and the academy laughed.
-01 | Fast push-in through a roaring crowded stone amphitheater as {ARIN} slams his bandaged palm onto a giant glowing summoning circle; the circle flickers, then goes completely dark | CORVIN: "Next cadet. Arin Vale. Place your hand on the circle."
-02 | Crowd of cadets in uniforms points and laughs, camera whips between laughing faces, {DORIAN} smirks with arms crossed on the front row | DORIAN: "A blank sigil? Even a rat would be embarrassed for you."
-03 | Close-up of {ARIN}'s left palm as the bandage unravels, revealing a pale silver circle with no symbols inside, his hand trembling | ARIN: "No symbols... nothing. Please, not nothing."
-04 | {DORIAN} raises his arm and {VEX} explodes out of a golden circle behind him with a thunderclap, crowd cheers, camera tilts up dramatically | CROWD: "Rank S! Rank S! Dorian! Dorian!"
-05 | {CORVIN} stands at a podium and lowers his monocle, studying Arin with a strange quiet expression while confetti-like sparks fall | CORVIN: "Arin Vale. Rank Zero. You are assigned to the Ash Dormitory."
-06 | Rainy night, {ARIN} walks alone across a stone courtyard toward a crumbling dark tower, camera tracks low beside his boots splashing puddles | SFX: heavy rain, thunder rumbling, boots splashing in puddles, a distant crow cawing
-07 | Inside a dusty candle-lit room, {ARIN} sits on a broken bed staring at his blank palm; a drop of ink suddenly falls from the ceiling onto it | SFX: deep silence, a single drip echoing, a low eerie hum rising from the palm
-08 | The ink bubbles and forms {NIL}, who blinks up at Arin and yawns; Arin falls backward off the bed in shock | ARIN: "You're... my summon? You're the size of a cat!"
-09 | Three bullies in white uniforms kick open the door, laughing, holding glowing sparking summoning cards; camera whips to the doorway | DORIAN: "Heard the zero got a pet. Let's see it squeal."
-10 | Bullies' summons, snarling wolves made of blue fire, leap at {ARIN}; he shields {NIL} with his body, his coat tearing, a thin crimson streak across his cheek | ARIN: "Hit me all you want. You're not touching him!"
-11 | {NIL}'s white eyes ignite; the room's shadows rise like black waves; the fire wolves freeze mid-air and crack like glass | DORIAN: "Wait... why are the shadows moving?!"
-12 | Extreme close-up of {NIL}'s eyes as an enormous silhouette of {NILTRUE} looms over the whole tower behind the window, bullies frozen in terror | NIL: "Who... dares... touch my summoner?"
-CLIFF: Nil's true silhouette appears over the tower — and the bullies see it.
+#! ARC 1 — THE EMPTY SIGIL
+## EP01 | The Bird That Used To Be Hers
+HOOK: The griffin that won the ceremony used to belong to his mother. The rich boy bought it.
+@ Highspire Academy — Awakening Plaza
+01 | Epic aerial drone shot over a fantasy city of white marble and glass towers with glowing blue light lines, dragons gliding past the camera / the camera dives toward a vast circular plaza with a giant glowing summoning ring / a silver griffin bursts out of the ring in a storm of blue lightning as cadets gasp | SFX: wind, distant dragon cries, a thunderclap, a crowd gasping
+02 | Low angle: {DORIAN} walks down the marble stairs with the griffin {VEX} landing behind him, students bowing / close-up of his gold griffin pin catching the sun / a ring of cadets in black uniforms applauding | CROWD: "Hale! Hale! Rank S!"
+03 | High angle: at the bottom of the stairs, {ARIN} climbs up alone, out of place in his worn hood / close-up of his bandaged left hand trembling / he glances up at the griffin, his eyes wet | ARIN-V: "That griffin's name is Vex. Ten years ago, it was my mother's."
+04 | {DORIAN} stops on the step above Arin, blocking him / extreme close-up of Dorian's cold smile / Arin keeps his eyes down | DORIAN: "Ashmarket trash. Who let you up the stairs?"
+05 | Dorian's friends laugh behind him / Dorian grabs Arin's bandaged wrist and lifts it up for everyone to see / close-up of the dirty bandage | DORIAN: "No sigil? Just a rag? What are you going to summon, lice?"
+06 | Dorian shoves him; Arin tumbles down three marble steps / he lands hard on the plaza floor / extreme close-up: a thin red trickle at the corner of his lip | SFX: body hitting marble, students laughing, a camera shutter click
+07 | Low angle from the ground: a polished black boot steps on Arin's bandaged hand / close-up of Arin's jaw clenching / Dorian leans down | DORIAN: "Say it. Say House Hale owns everything your family ever had."
+08 | Warm golden-tinted flashback: {ELLEN} in a small candle-lit slum room signs a parchment for a noble in gold armor / Vex, younger, lowers its head as chains of light pull it away from her | ARIN-V: "Mom sold her bond with Vex to House Hale. To pay my entrance fee."
+09 | Flashback, cold blue tint: Ellen coughing in bed in winter, frost on the window / young adult Arin holding her hand / her hand slowly going still in his | ARIN-V: "Without her summon, she faded in one winter. Her life paid for my place on these stairs."
+10 | Back to present: Arin, cheek against the marble, slowly raises his eyes / Vex behind Dorian lowers its head and looks at Arin with sad eyes / Dorian notices and frowns | ARIN: "...House Hale owns nothing that's mine."
+11 | Dorian kicks dust at him and walks away laughing / Arin stands, wipes his lip, walks onto the glowing ring / he slams his palm down; the whole circle flickers, then goes completely dark | CROWD: "Nothing! He summoned nothing! Rank Zero!"
+12 | Laughter echoes; Arin stares at his dark palm / extreme close-up: a single drop of black ink rises UP out of the dead circle and falls into his bandage / Arin's pupils shrink; nobody else saw it | SFX: laughter fading into silence, a single echoing drip, a low heartbeat
+CLIFF: The circle "failed" — but a drop of living ink just crawled into his hand.
 
-## EP02 | Who Saw The Shadow
-HOOK: Three bullies saw the giant shadow. By morning, none of them could remember it.
-01 | Morning, academy bell tower rings, camera dives down to three bullies standing frozen in the courtyard staring at nothing with blank eyes | CADET: "Look at them! They've been standing there all night... smiling!"
-02 | {GARRAN} snaps his fingers in front of a bully's face; the bully blinks and stammers, students gather around whispering | GARRAN: "What happened last night? Speak!" 
-03 | {ARIN} walks past the crowd with hood up, {NIL} hidden inside his coat peeking out with glowing eyes | ARIN: "They don't remember anything. Nil... what did you do?"
-04 | Inside his coat, {NIL} whispers, close-up of its tiny smoky face grinning with sharp teeth | NIL: "Relax, master. I just ate the memory. It tasted like cowardice."
-05 | Combat class arena with sand floor, {GARRAN} points at Arin, the class turns, {DORIAN} cracks his knuckles | GARRAN: "Rank Zero. You spar with Hale. Today."
-06 | {LYRA} leans against a pillar watching, arms crossed, eyes narrowed with interest | LYRA: "This is cruel. Even for this place."
-07 | {DORIAN} summons {VEX}, who crashes into the arena with lightning; Arin is blasted backward across the sand, camera shakes on impact | CADET: "One hit! He flew across the whole arena!"
-08 | {ARIN} pushes himself up on shaking arms, torn sleeve, red streak at the corner of his mouth, crowd laughing | DORIAN: "Stay down, zero. You're embarrassing the floor."
-09 | {NIL} slips out of Arin's coat onto the sand; the whole class bursts into laughter at the tiny ink fox | DORIAN: "That's your summon? A kitten made of ink?"
-10 | {VEX} dives with lightning claws; {NIL} opens its tiny mouth and swallows the entire lightning bolt, sparks swirling into its body | CADET: "It... it ate the lightning!"
-11 | Silence; {NIL} burps a small bolt of blue lightning back that knocks Vex out of the air in a burst of feathers | NIL: "Too salty."
-12 | {CORVIN} watching from a high balcony grips the railing, his monocle cracking, and whispers in shock | CORVIN: "That creature... it was sealed three hundred years ago."
-CLIFF: The headmaster recognizes Nil — as something that was sealed for 300 years.
+## EP02 | Something In The Ash Dorm
+HOOK: They sent the Rank Zero to the dorm where failures disappear. That night, something answered him.
+@ Highspire — The Ash Dormitory
+01 | Rain-soaked night, a crumbling black tower behind the glittering academy / Arin walks toward it carrying one small bag / close-up of his wet boots in puddles reflecting blue lights | SFX: heavy rain, distant thunder, boots splashing
+02 | Inside: a dusty room, a broken bed, one candle / Arin sits and unwraps the bandage / close-up: a pale silver circle on his palm with nothing inside it | ARIN-V: "Every summoner's sigil has a name written inside. Mine is blank."
+03 | The candle flickers sideways with no wind / close-up of the black ink droplet still sitting on his palm, trembling / it begins to bubble | SFX: candle sputtering, a soft wet bubbling
+04 | The ink pulls itself up into the shape of {NIL} / it blinks its glowing white eyes and yawns / Arin falls backward off the bed | ARIN: "What— what ARE you?"
+05 | Nil hops onto his chest, sniffs his face / close-up of Arin's shocked half-laugh / Nil curls up on the blank sigil like it's a bed | NIL: "Yours. Obviously. You called."
+06 | The door slams open: three of Dorian's friends in black uniforms, one holding a glowing summoning card / Arin quickly hides Nil inside his hood | CADET: "Lord Hale says the rat needs a lesson."
+07 | A wolf of blue fire jumps out of the card and pins Arin to the wall / fire crackles near his face / another cadet laughs, filming with a glowing crystal | CADET: "Show us your summon, Rank Zero! Oh wait—"
+08 | They punch him in the stomach; he folds / he wraps both arms around his hood to protect Nil / close-up of his bruised face, eyes shut | ARIN: "Hit me. Just leave it alone."
+09 | Inside the hood, close-up of Nil's eyes slowly igniting white / the candle flame turns black | NIL: "They hurt you."
+10 | Every shadow in the room stands up from the floor like black water / the fire wolf freezes mid-snarl and cracks like glass / the cadets back into the wall | CADET: "The shadows— why are the shadows moving?!"
+11 | The cadets' own shadows wrap around their ankles / they scream as they're dragged into the dark corridor / the door slams by itself | SFX: screaming, dragging, a door slamming, then silence
+12 | Lightning flash: through the window, a colossal silhouette of {NILTRUE} towers over the whole dormitory / Arin turns slowly toward it / Nil, small again, licks its paw innocently | NIL: "Don't worry. They won't remember."
+CLIFF: Three cadets vanished into the dark — and a giant shadow wolf stands over the tower.
 
-## EP03 | The Sealed Name
-HOOK: The headmaster called him in at midnight... and locked the door behind him.
-01 | Spiral staircase in a dark tower, {ARIN} climbs fast while torches flare blue one by one as he passes | SFX: footsteps echoing on stone stairs, torches igniting one by one with a whoosh
-02 | Huge circular office full of floating books; {CORVIN} turns a key and the massive door seals with glowing chains | CORVIN: "Sit down, boy. And keep that creature where I can see it."
-03 | {CORVIN} pulls down an ancient map showing twelve black gates around a continent, each glowing faintly | CORVIN: "Long ago, twelve Calamities nearly ended the world. We sealed them behind twelve gates."
-04 | Painting on the wall comes alive: giant monsters burning cities, and a lone summoner with a blank silver sigil raising his hand | CORVIN: "Only one summoner ever bonded with a Calamity. His sigil was blank. Just like yours."
-05 | {NIL} hops onto the desk and stares at the painting, its eyes dimming sadly | NIL: "I remember him. He tasted like rain."
-06 | {CORVIN} leans close, monocle glinting, very serious | CORVIN: "If anyone learns what you carry, they'll come for you. Pretend to be weak."
-07 | Window behind them: a black crow with porcelain white eyes watches from the ledge, then flies off | SFX: wind howling, a crow's wings flapping, glass tapping softly
-08 | Crow lands on the outstretched hand of {MALCOR} on a rooftop under the moon, the gold cracks of the mask glowing | MALCOR: "The empty sigil has awakened. Begin the harvest."
-09 | Back in the office, {ARIN} clenches his fist, the blank sigil glowing silver for a moment | ARIN: "Pretend to be weak? I've been doing that my whole life."
-10 | Arin walks out; in the corridor {LYRA} steps from the shadows blocking his path | LYRA: "Midnight meetings with the headmaster? What are you, Rank Zero?"
-11 | {LYRA} summons {SOLENNE}, the corridor fills with golden fire, she points a flaming blade at Arin | LYRA: "Show me what that fox really is. Or burn."
-12 | {NIL}'s shadow stretches across the entire corridor wall, growing into giant jaws behind Lyra, who doesn't see it | NIL: "Master... can I eat this one?"
-CLIFF: Lyra corners Arin, and Nil's shadow opens its jaws behind her.
+## EP03 | Lightning For Breakfast
+HOOK: In front of the whole class, the rich boy's Rank-S griffin attacked his tiny fox. The fox ate the lightning.
+@ Highspire — Combat Arena
+01 | Morning: three cadets stand frozen in the courtyard, smiling blankly / {GARRAN} snaps his fingers at them / they blink, confused | GARRAN: "What happened to you three last night?"
+02 | The cadets look at each other, lost / Arin walks past with his hood up / inside the hood, Nil's eyes glow | ARIN-V: "They remember nothing. Nil ate the memory."
+03 | Sand arena, class in a circle / Garran points his iron gauntlet at Arin / Dorian steps forward, smiling | GARRAN: "Rank Zero. You spar with Hale. Now."
+04 | Low angle on Dorian as Vex lands behind him in a crack of thunder / high angle on Arin alone, wind blowing sand | DORIAN: "Let's see what Ashmarket is worth."
+05 | Vex's lightning blast hits Arin's chest / he flies backward across the sand / slow motion: sand spraying, his hood flying off | SFX: thunderclap, impact, crowd groan
+06 | Arin on his hands and knees / close-up: a red trickle from his lip drips onto the sand / the class laughing | DORIAN: "Stay down. Like your mother should have."
+07 | Close-up of Arin's eyes changing — anger / Nil slips out of his collar onto the sand / the class bursts out laughing at the tiny fox | CROWD: "A kitten? HIS SUMMON IS A KITTEN?"
+08 | Vex screeches and dives with a lightning bolt / Nil opens its tiny mouth / the entire bolt pours into it like water down a drain | SFX: electric roar suddenly sucked into silence
+09 | Dead silence / Dorian's face drops / Nil burps a tiny blue spark | NIL: "Too salty."
+10 | Nil spits the lightning back; it hits Vex mid-air / Vex crashes into the sand in a burst of feathers / Dorian stumbles back | DORIAN: "Impossible..."
+11 | Arin walks to fallen Vex and gently touches its head / Vex leans into his hand like it remembers him / close-up of Dorian's jealous, furious face | ARIN: "You remember her, don't you?"
+12 | High balcony: {CORVIN} grips the railing, his monocle cracks / he whispers to himself, pale | CORVIN: "That creature was sealed three hundred years ago."
+CLIFF: The headmaster recognizes Nil as something sealed for 300 years.
 
-## EP04 | Fire Versus Shadow
-HOOK: She attacked the weakest cadet in the academy. It was the worst mistake of her life.
-01 | {SOLENNE} dives screaming through the corridor, flames rolling along stone walls, camera rides behind the phoenix | LYRA: "Solenne! Burn him down!"
-02 | {ARIN} grabs {NIL} and rolls under the fire, embers raining, his coat smoking | ARIN: "No eating! Just... defend!"
-03 | {NIL} spreads into a wall of black ink; the flames crash against it and vanish like water into sand | LYRA: "My fire... it's being swallowed!"
-04 | {LYRA} steps back in disbelief, her blade flickering | LYRA: "Impossible. Solenne's flame melts steel."
-05 | {LYRA} charges with her blade, sparks flying; {ARIN} blocks barehanded with silver light around his palm, shockwave cracks the floor | ARIN: "I said... I don't want to fight!"
-06 | Close-up of their faces inches apart, sweat, embers floating, a thin red line on Arin's knuckles | ARIN: "I don't want to fight you."
-07 | Floor collapses from the shockwave; both plunge into a hidden chamber below, camera falls with them | SFX: stone cracking, a loud rumble, both screaming as they fall
-08 | Dark underground hall lit by glowing blue runes; they land in dust coughing, {SOLENNE} lighting the room | LYRA: "Where... are we? This isn't on any map."
-09 | Camera pans across walls covered in carved images of twelve monsters and one blank-sigil summoner | ARIN: "Twelve monsters... and a summoner with my mark."
-10 | A huge stone door at the end with a silver blank circle; Arin's palm starts glowing in rhythm with it | LYRA: "Arin... that door has your sigil on it."
-11 | {LYRA} grabs his wrist trying to stop him; he presses his palm to the door anyway | LYRA: "Don't touch it, you idiot!"
-12 | The door groans open; two giant molten-orange eyes open in the darkness and a massive iron hand smashes through | SFX: a massive metal groan, grinding iron, a roar that shakes dust from the ceiling
-CLIFF: A giant iron hand bursts out of the sealed vault.
+## EP04 | The Headmaster's Locked Door
+HOOK: The headmaster called him in at midnight. Then he locked the door with chains.
+@ Highspire — The Headmaster's Tower
+01 | Spiral stone staircase, torches igniting blue one by one as Arin climbs / close-up of Nil peeking from his hood / a huge carved door opens by itself | SFX: footsteps echoing, torches whooshing alight
+02 | Circular office full of floating books and star maps / {CORVIN} turns a key; glowing chains wrap the door / Arin turns nervously | CORVIN: "Sit. And keep that creature where I can see it."
+03 | Corvin pulls down an ancient map: twelve black gates around a continent / close-up of his wrinkled finger tracing them | CORVIN: "Twelve Calamities nearly ended this world. We sealed them behind twelve gates."
+04 | A painting on the wall comes alive: monsters burning cities / a lone figure raising a hand with a blank silver sigil | CORVIN: "Only one summoner ever bonded with a Calamity. His sigil was blank. Like yours."
+05 | Nil jumps onto the desk and stares at the painting / its eyes dim sadly / Arin looks at it, surprised | NIL: "I remember him. He smelled like rain."
+06 | Corvin leans in, monocle glinting / close-up of Arin swallowing | CORVIN: "If anyone learns what you carry, they will come for you. Pretend to be weak."
+07 | Arin laughs bitterly / close-up of his scarred knuckles | ARIN: "Pretend? I've been weak my whole life. That part's easy."
+08 | Outside the window: a black crow with white porcelain eyes watches / it flies off into the moonlight | SFX: wings flapping, glass tapping
+09 | Rooftop under the moon: the crow lands on the gloved hand of {MALCOR} / gold cracks in the mask glow | MALCOR: "The empty sigil has woken. Begin the harvest."
+10 | Arin walks out into a dark corridor / {LYRA} steps from behind a pillar and blocks his way, arms crossed | LYRA: "Midnight meetings with the headmaster. What are you really, Rank Zero?"
+11 | Lyra raises her hand; {SOLENNE} bursts into the corridor, flames rolling along the ceiling / heat ripples / Arin shields his face | LYRA: "Show me what that fox is. Or burn."
+12 | Behind Lyra, Nil's shadow stretches across the entire wall into giant jaws / Lyra doesn't see it / close-up of Nil's tiny grin | NIL: "Master... can I eat this one?"
+CLIFF: Lyra corners him — and Nil's shadow opens its jaws behind her.
 
-## EP05 | The Iron Calamity
-HOOK: Under the academy sleeps a giant made of iron. And it just woke up hungry.
-01 | {FERRUM} rises from the darkness, plates grinding, molten seams glowing, camera tilts up and up | LYRA: "That thing is taller than the towers!"
-02 | {LYRA} and {ARIN} sprint as an iron fist slams down behind them, shockwave throwing them forward | LYRA: "RUN!"
-03 | {SOLENNE} blasts fire into Ferrum's face; it doesn't even flinch, the flames slide off | LYRA: "Nothing! Not even a scratch!"
-04 | Ferrum swats Solenne out of the air; Lyra screams as the phoenix crashes into the wall in a burst of embers | LYRA: "SOLENNE!"
-05 | {LYRA} kneels, scraped and bruised, dust in her hair, as the iron giant's shadow covers her | LYRA: "Is this... how it ends?"
-06 | {ARIN} slides in front of her, arms spread, his tiny figure against the colossal giant | ARIN: "Hey! Big guy! Over here!"
-07 | {FERRUM}'s fist plunges down; {NIL} leaps up and grows, ink claws catching the fist in mid-air, ground cracking | NIL: "Heavy... so heavy... but I've got it!"
-08 | {NIL} strains, smoky body cracking; Arin's sigil blazes silver, light shooting up his arm | NIL: "Master! Talk to it! It wants a contract!"
-09 | {ARIN} runs up Ferrum's arm while it thrashes, leaping between iron plates as sparks fly | ARIN: "Okay, big guy. I'm coming up."
-10 | Arin slams his glowing palm on Ferrum's forehead; a silver circle spreads across the giant's face | ARIN: "I'm not asking you to obey. I'm asking you to fight WITH me!"
-11 | Ferrum freezes; its molten eyes turn silver; it kneels slowly, shaking the entire vault | LYRA: "It's... kneeling to you?"
-12 | Footsteps; vault entrance fills with torchlight as {GARRAN} and a squad of armored guards burst in, weapons raised | GARRAN: "By order of the academy, Arin Vale, you are under arrest."
+## EP05 | The Door Under The Academy
+HOOK: She attacked the weakest cadet in the school. They both fell into a room that isn't on any map.
+@ Highspire — West Corridor
+01 | Solenne dives through the corridor, fire rolling along the walls / Arin rolls under it, embers on his hood / close-up of Nil on his shoulder | ARIN: "No eating! Just defend!"
+02 | Nil spreads into a wall of black ink / the fire crashes into it and vanishes like water into sand / Lyra's eyes widen | LYRA: "Solenne's fire melts steel..."
+03 | Lyra charges with a burning blade / Arin catches the blade with his bare palm in a burst of silver light / the shockwave cracks the floor | SFX: blade ringing, a deep boom, stone cracking
+04 | Close-up: their faces inches apart, embers floating / a thin red line across Arin's knuckles | ARIN: "I don't want to fight you."
+05 | The floor gives way / both fall in slow motion with debris / they hit dust below | LYRA: "Aaah!"
+06 | Underground hall lit by blue runes / Lyra coughs, Solenne's glow lighting the dark / they stand back to back | LYRA: "Where are we? This isn't on any map."
+07 | Camera slides along carved walls: twelve monsters and one blank-sigil summoner / close-up of Arin touching the carving | ARIN: "Twelve Calamities..."
+08 | A massive stone door at the end with a silver blank circle / Arin's palm glows in rhythm with it / Lyra grabs his wrist | LYRA: "Don't. Touch. It."
+09 | Arin looks at her, then at his glowing hand / he presses his palm to the door anyway / dust falls from the ceiling | ARIN-V: "Mom gave her life so I could be someone. I'm not walking away from the first door that opens for me."
+10 | The door groans open into darkness / cold wind blows out / Lyra lifts Solenne's flame higher | SFX: grinding stone, a long breath of cold wind
+11 | Two giant molten-orange eyes open in the dark / the floor shakes / Lyra steps back | LYRA: "Arin... RUN."
+12 | A colossal iron hand smashes through the doorway toward the camera / close-up of Arin frozen in its shadow | SFX: iron screeching, a roar that shakes the hall
+CLIFF: A giant iron hand bursts out of the sealed door.
+
+## EP06 | Climbing The Iron Calamity
+HOOK: Under the academy sleeps a giant made of iron. It woke up, and the Rank Zero climbed it.
+@ Highspire — The Sealed Vault
+01 | {FERRUM} rises from the dark, plates grinding, molten seams glowing / the camera tilts up and up / dust pours like waterfalls | LYRA: "It's taller than the towers!"
+02 | An iron fist slams down behind them / the shockwave throws them forward / they sprint | SFX: massive impact, stone exploding
+03 | Solenne blasts fire into Ferrum's face / the flames slide off / Ferrum swats the phoenix into a wall | LYRA: "SOLENNE!"
+04 | Lyra on her knees, dust in her hair, scraped forehead / Ferrum's shadow covers her / close-up of her terrified eyes | LYRA: "Is this how it ends?"
+05 | Arin slides in front of her, arms spread / tiny against the giant | ARIN: "Hey! Big guy! Over here!"
+06 | The fist plunges down / Nil grows to the size of a horse and catches it with ink claws / the floor craters | NIL: "Heavy... but I've got it!"
+07 | Arin's sigil blazes / Nil strains, cracks spreading across its smoky body | NIL: "Master! Talk to it! Something is hurting it!"
+08 | Arin runs up Ferrum's arm, leaping between plates as sparks fly / close-up of his gloved hands gripping hot iron | ARIN-V: "Everyone has been chaining it. Just like they chained Vex."
+09 | On Ferrum's forehead, a white chain is jammed into the iron, glowing / Arin grabs it, palms smoking | ARIN: "I'm not here to own you. I'm here to set you free."
+10 | He rips the chain out / Ferrum roars, the whole vault shaking / Arin hangs on | SFX: chain shattering like glass, a deep roar
+11 | Ferrum's eyes turn silver; it slowly kneels / Lyra stares, mouth open / Arin slides down onto its knee | LYRA: "It's... kneeling. To you."
+12 | Torchlight floods the vault / {GARRAN} and armored guards with spears surround them | GARRAN: "Arin Vale. You are under arrest."
 CLIFF: Arin tames a Calamity — and is arrested on the spot.
 
-## EP06 | The Trial
-HOOK: He saved the academy from a monster. They put him in chains for it.
-01 | Grand hall trial, {ARIN} in glowing chains at center, nobles on high balconies shouting, camera circles him fast | ELDER: "Arin Vale, you stand accused of waking a Calamity!"
-02 | {DORIAN} stands among the nobles, smug, next to his father, an older nobleman in gold armor | DORIAN: "Lock the Rank Zero away before he destroys us all."
-03 | {LYRA} bursts through the doors, bandage on her arm, shouting | LYRA: "He saved my life! The thing attacked US!"
-04 | Nobles laugh; a council elder slams a gavel causing a shockwave of light | ELDER: "Silence! Nobody believes the word of a Rank Zero!"
-05 | {CORVIN} rises slowly, the room goes silent | CORVIN: "Then let the trial be by combat. Arin fights the champion of this council."
-06 | Hall doors open; a seven-foot knight in black armor with a glowing red visor marches in dragging a greatsword that sparks on the floor | CROWD: "Champion! Champion! Forty wins!"
-07 | Arena below the hall; Arin's chains drop; he flexes his bruised wrists, {NIL} on his shoulder | NIL: "Can I use the big one?"
-08 | {ARIN} shakes his head, grins slightly | ARIN: "No. They want a monster. Let's show them a summoner."
-09 | Black knight swings; Arin dodges by inches, the greatsword splitting a stone pillar behind him | ARIN: "Whoa! That was a pillar!"
-10 | {NIL} turns into an ink blade in Arin's hand; they clash, black sparks and red sparks exploding | NIL: "Hold me tight, master. I'm sharp now."
-11 | Arin's ink blade shatters the knight's greatsword into pieces; the knight falls to one knee | CROWD: "He... he beat the champion!"
-12 | Knight's helmet cracks open revealing glowing gold cracks underneath — a smaller porcelain mask like Malcor's | ARIN: "That mask... who sent you?"
-CLIFF: The council's champion wears the enemy's mask — the council is infiltrated.
+## EP07 | Trial By Champion
+HOOK: He saved a girl from a monster. The council wants him locked away forever for it.
+@ Royal Hall of Judgment
+01 | Grand hall, nobles on high balconies shouting / Arin in glowing chains at the center / the camera circles him | SFX: angry crowd shouting, a gavel banging
+02 | {HALE} stands up on the highest balcony beside Dorian / close-up of his golden mask on his belt | HALE: "Lock the Ashmarket boy away before he wakes another one."
+03 | Arin looks up at Hale / close-up of Arin's jaw tightening | ARIN-V: "Lord Hale. The man who bought my mother's summon. And watched her fade."
+04 | Lyra bursts through the doors with a bandaged arm / guards stop her | LYRA: "He saved my life! That thing attacked US!"
+05 | {CORVIN} rises; silence falls | CORVIN: "Then let the gods decide. Trial by combat. Against the council's champion."
+06 | The doors open: a seven-foot knight in black armor with a red glowing visor drags a greatsword that sparks on marble | HALE: "Forty fights. Zero losses."
+07 | Arena under the hall; chains drop off Arin / Nil hops onto his shoulder | NIL: "Can I use the big one?"
+08 | Arin cracks his neck / close-up of a small grin | ARIN: "No. They want a monster. Let's show them a summoner."
+09 | The knight swings; Arin dodges by an inch; a marble pillar splits in half behind him / dust and sparks | SFX: a huge swing, stone splitting, crowd gasping
+10 | Nil melts into Arin's hand as a black ink sword / they clash; black and red sparks explode | NIL: "Hold me tight. I'm sharp now."
+11 | The ink sword shatters the greatsword / the knight falls to one knee / the crowd falls silent | CROWD: "He beat the champion..."
+12 | The knight's helmet cracks open; underneath, a porcelain mask with gold cracks / the armor collapses — empty / Arin turns to stare up at Lord Hale | ARIN: "Who sent you?"
+CLIFF: The champion was an empty suit wearing the enemy's mask — someone on the council is a traitor.
 
-## EP07 | Mask In The Council
-HOOK: The knight wasn't human. And someone on the council knew it.
-01 | Close-up of the cracked porcelain mask; it crumbles into ash and the knight's armor collapses, empty inside | ARIN: "It's empty. There was never anyone inside."
-02 | Nobles scream and push back from the balconies in panic, papers flying | ELDER: "Guards! Guards! Protect the council!"
-03 | {CORVIN} raises his staff, a blue barrier slams over the hall doors | CORVIN: "Nobody leaves this hall."
-04 | Camera pans across nervous faces; one elder in grey robes slowly slides his hand into his sleeve | LYRA: "Arin... why is that elder smiling?"
-05 | Grey elder throws black chains of light toward {ARIN}; Arin is yanked off his feet across the arena | ARIN: "Argh! Chains!"
-06 | {LYRA} cuts one chain with a flaming blade, sparks spraying | LYRA: "Not today, old man!"
-07 | Grey elder tears off his face like paper, revealing a porcelain mask with gold cracks underneath | CORVIN: "A Hollow. Right here in my council."
-08 | Hollow summons three chained marble angels that crash through the ceiling glass | LYRA: "Angels? Since when do the Hollow have angels?"
-09 | {ARIN} summons {FERRUM}'s giant iron arm through a silver circle, smashing the angels into the wall | ARIN: "Ferrum! Just the arm!"
-10 | The Hollow flees through a shadow portal laughing | HOLLOW: "The master already has what he came for."
-11 | {CORVIN} turns pale, staring at an empty glass case where a glowing black key used to be | CORVIN: "The Key of the First Gate... it's gone."
-12 | Far away, {MALCOR} holds the glowing black key up to the moon over a ruined city, and a giant gate begins to crack open | MALCOR: "One gate down. Eleven to go."
-CLIFF: Malcor stole the key and opens the first Calamity gate.
+## EP08 | The Key Is Gone
+HOOK: Someone inside the royal council works for the masked man. And he just stole the key to the first Calamity.
+@ Royal Hall of Judgment
+01 | The empty armor crumbles to ash / nobles scream and push back / papers fly | CROWD: "Hollow! The Hollow are here!"
+02 | Corvin raises his staff; a blue barrier seals the doors | CORVIN: "Nobody leaves this hall."
+03 | The camera pans across nervous faces / one grey-robed elder smiles, sliding his hand into his sleeve | LYRA: "Arin... why is that elder smiling?"
+04 | The elder throws chains of white light / they whip around Arin and yank him off his feet | ARIN: "Argh!"
+05 | Lyra cuts the chain with a flaming blade / sparks spray across the floor | LYRA: "Not today, old man!"
+06 | The elder tears his face away like paper; a porcelain mask underneath / three {SERAPHS} crash through the glass roof | SFX: glass raining down, marble wings beating
+07 | Arin summons Ferrum's giant iron arm through a silver circle / it smashes the Seraphs into the wall | ARIN: "Ferrum! Just the arm!"
+08 | The masked elder flees through a shadow portal, laughing | VOICE: "The master already has what he came for."
+09 | Corvin turns pale at an empty glass case / close-up: an outline in velvet where a black key used to be | CORVIN: "The Key of the First Gate... it's gone."
+10 | Far away: Malcor on a cliff holds the black key to the moon / a ruined city below | MALCOR: "One gate. Eleven to go."
+11 | Back in the hall, Dorian quietly slips out a side door / close-up of a porcelain mask in his inner pocket | SFX: a door clicking shut
+12 | The sky over the Ashen Valley splits with red light / a giant crack opens in the clouds | SFX: a deep tearing sound across the sky
+CLIFF: Malcor opens the first gate — and Dorian is hiding a Hollow mask.
 
-## EP08 | Rank Zero Squad
-HOOK: The academy needed a team to stop a Calamity. They sent the three weakest cadets.
-01 | War room, giant map with a red glowing gate, {CORVIN} slams a staff on the table | CORVIN: "The First Gate is opening in the Ashen Valley. We need a team."
-02 | Elite cadets step back; nobody volunteers; {DORIAN} looks away | SFX: awkward silence, a chair creaking, someone coughing
-03 | {ARIN} steps forward, {NIL} on his head | ARIN: "I'll go."
-04 | {LYRA} steps next to him, flipping her braid | LYRA: "Someone has to keep him alive."
-05 | {PIP} falls through the door face-first; everyone stares | SFX: a loud crash, papers scattering, a squeaky gasp
-06 | {PIP} salutes nervously | PIP: "I-I'm the medic! Mostly! Sometimes!"
-07 | {ARIN}, {LYRA} and {PIP} ride giant stone wolves summoned by Ferrum's power across a burning red valley, camera flying beside them | LYRA: "The Ashen Valley. Stay close, both of you."
-08 | Ruined village, smoke, flames, scorched walls, villagers running past them crying | VILLAGER: "Run! The sky is burning! Everyone run!"
-09 | A giant crack in the sky above the valley leaks red light; shadow creatures pour out like rain | PIP: "Is it... raining monsters?"
-10 | {ARIN}, {LYRA} and {PIP} stand back to back, surrounded by hundreds of glowing-eyed shadow beasts | PIP: "So... this is a bad time to say I can't fight?"
-11 | {LYRA} launches {SOLENNE} into a firestorm; {ARIN} slams {NIL} claws into the ground making shadow spikes erupt | LYRA: "Keep fighting! Don't let them through!"
-12 | Beasts suddenly stop and part; {DORIAN} walks through them calmly wearing a porcelain mask in his hand | DORIAN: "Sorry, zero. The Hollow pays better."
-CLIFF: Dorian walks out of the monster horde — he has joined the enemy.
+## EP09 | Rank Zero Squad
+HOOK: A Calamity gate is opening. The elite refused to go. So they sent the three weakest cadets.
+@ Highspire — War Room
+01 | Giant war table with a glowing red gate on the map / Corvin slams his staff | CORVIN: "The First Gate opens over the Ashen Valley. Who will go?"
+02 | The elite cadets look away / silence / someone coughs | SFX: awkward silence, a chair creaking
+03 | Arin steps forward, Nil on his head / Lyra steps beside him, flipping her braid | LYRA: "Someone has to keep him alive."
+04 | The door bursts open; {PIP} falls in face-first, papers flying / he jumps up and salutes | PIP: "I'm the medic! Mostly! Sometimes!"
+@ The Ashen Valley
+05 | Wide: the three ride stone wolves across a red burning valley / smoke on the horizon | LYRA: "Stay close, both of you."
+06 | A ruined village, scorched walls / villagers run past them crying | ARIN-V: "Ashmarket looked like this the winter Mom died. Nobody came for us either."
+07 | A red crack in the sky leaks shadow creatures falling like rain | PIP: "Is it... raining monsters?"
+08 | Back to back, surrounded by glowing-eyed shadow beasts / Lyra's fire and Nil's shadow spikes explode outward | LYRA: "Don't let them through!"
+09 | The beasts suddenly stop and part / footsteps in the ash | SFX: silence, slow footsteps crunching
+10 | {DORIAN} walks through the monsters calmly, a porcelain mask in his hand / Vex behind him, its feathers turning black | DORIAN: "Sorry, Ashmarket. The Hollow pays better."
+11 | He puts on the mask; the gold cracks glow / red lightning crawls over his arms | LYRA: "You traitor!"
+12 | Black Vex dives; red lightning blasts Pip into the rocks / his glasses shatter / Arin catches him | ARIN: "PIP!"
+CLIFF: Dorian has joined the Hollow — and he just struck Pip down.
 
-## EP09 | Dorian's Betrayal
-HOOK: The noble who mocked him for years just showed his true face. And it's worse than anyone guessed.
-01 | {DORIAN} puts on the porcelain mask; gold cracks ignite; {VEX} turns pitch black with red lightning | PIP: "Dorian's griffin... it's turning black!"
-02 | {LYRA} shouts, fire swirling around her | LYRA: "You traitor! Your family swore to protect this kingdom!"
-03 | {DORIAN} laughs, red lightning crawling across his arms | DORIAN: "My family swore to the winning side. Always."
-04 | Black {VEX} dives; red lightning blasts the ground; Pip is thrown into rocks, glasses cracked | PIP: "Ahh!"
-05 | {ARIN} catches Pip, sets him gently down, his eyes turning silver with rage | ARIN: "You hurt someone who can't fight back. Again."
-06 | Flashback in grey tones to their first academy year: {DORIAN} shoving Arin into the mud while other cadets laugh | DORIAN: "In the mud where you belong, zero!"
-07 | Back to present: {ARIN} walks forward slowly as black ink rises from the ground around him like smoke | ARIN: "I'm not that cadet anymore, Dorian."
-08 | {DORIAN} fires a giant red lightning spear; {NIL} rises and splits it in half with one claw | NIL: "Old lightning. Still salty."
-09 | {ARIN} closes distance in one dash and punches Dorian with an iron gauntlet formed from {FERRUM}'s power; mask cracks | ARIN: "This one's for every cadet you pushed in the mud!"
-10 | {DORIAN} flies back through a burning wall, groaning, mask half shattered, red streak on his chin | DORIAN: "You... were hiding THIS?"
-11 | Before Arin can reach him, the sky gate pulses; a massive red eye opens inside the crack | LYRA: "The gate... it has an eye!"
-12 | A voice booms as a colossal burning claw reaches out of the sky gate toward them | PIP: "Something's coming through! Something HUGE!"
-CLIFF: The sky gate opens and a burning Calamity reaches out.
-
-## EP10 | The Burning Gate
-HOOK: A Calamity crawled out of the sky. And a Rank Zero cadet walked toward it.
-01 | {IGNAR} pulls itself out of the sky crack, raining embers | PIP: "The forests are igniting! Everything is burning!"
-02 | {DORIAN} crawls away and vanishes in a shadow portal, laughing | DORIAN: "Have fun, zero!"
-03 | {LYRA} raises {SOLENNE} but the phoenix shrinks away from the giant flame beast in fear | LYRA: "Solenne is afraid... she's never been afraid."
-04 | {ARIN} walks forward alone, coat burning at the edges, eyes glowing silver | LYRA: "Arin! Get back here! You'll burn!"
-05 | Ignar roars; a fire wave rolls over the valley; {FERRUM} rises fully from a silver circle, shielding everyone | ARIN: "Ferrum! Hold the line!"
-06 | Ferrum's iron body glows white-hot as the fire wave hits; plates begin melting | ARIN: "Ferrum... you're melting! Hold on!"
-07 | {NIL} leaps onto Arin's shoulder | NIL: "Master, its contract is too strong. Someone is holding its chain."
-08 | Camera follows a glowing chain from Ignar's neck up into the sky gate, where {MALCOR} stands inside holding it | ARIN: "There. The masked man is holding its chain."
-09 | {ARIN} sprints up Ferrum's back and leaps into the air toward the chain, silver light trailing | LYRA: "Has he lost his mind?! He jumped!"
-10 | Arin grabs the chain; it burns his hands; he screams but holds on, silver light spreading along it | ARIN: "If you can hold a Calamity... so can I!"
-11 | Chain shatters; Ignar roars free and flies away into the clouds; {MALCOR} tilts his head, amused | MALCOR: "Interesting. You broke my leash."
-12 | {MALCOR} removes one glove revealing a blank silver sigil on his own palm, identical to Arin's; Arin freezes mid-fall | ARIN: "That's... that's my sigil."
-CLIFF: Malcor reveals the exact same blank sigil as Arin.
+## EP10 | The Same Sigil
+HOOK: He broke the masked man's leash on a Calamity. Then the masked man showed him his palm.
+@ The Ashen Valley
+01 | Arin lays Pip down gently / close-up of Arin's eyes turning silver / ink rises from the ground like smoke | ARIN: "You hurt someone who can't fight back. Again."
+02 | Grey-toned flashback, first academy year: Dorian shoving Arin into mud while cadets laugh | DORIAN: "In the mud where you belong, Ashmarket!"
+03 | Present: Arin walks forward through red lightning, coat burning at the edges / Dorian backs up | ARIN: "I'm not that cadet anymore."
+04 | One punch with Ferrum's iron gauntlet / Dorian's mask cracks / he flies through a burning wall | SFX: an iron impact, a wall exploding
+05 | The sky gate opens an eye / {IGNAR} pulls itself out, raining embers on the valley | PIP: "Something huge is coming through!"
+06 | Ignar roars; a fire wave rolls over the valley / Ferrum rises fully and shields everyone, plates glowing white-hot | ARIN: "Ferrum! Hold the line!"
+07 | Close-up: a glowing chain from Ignar's neck up into the sky gate / Malcor stands inside holding it | NIL: "Someone's holding its leash."
+08 | Arin runs up Ferrum's back and leaps into the sky / slow motion, silver light trailing | LYRA: "He jumped! He actually jumped!"
+09 | He grabs the chain; it burns his hands / he screams and holds on | ARIN: "If you can hold a Calamity... so can I!"
+10 | The chain shatters; Ignar flies free into the clouds / Malcor tilts his head | MALCOR: "Interesting. You broke my leash."
+11 | Malcor slowly removes his glove / extreme close-up: a blank silver sigil on his palm, identical to Arin's | SFX: a single deep bell toll
+12 | Arin, falling through the sky, stares at it / close-up of his own palm next to the memory of Malcor's / his eyes widen | ARIN: "That's... my sigil."
+CLIFF: The masked villain has the exact same blank sigil as Arin.

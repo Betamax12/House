@@ -1,160 +1,172 @@
-#! ARC 5 — THE WAR OF TWELVE GATES (EP41-50)
-## EP41 | Eleven Calamities Loose
-HOOK: Eleven Calamities are loose. The kingdom has one summoner who can talk to them.
-01 | Map of the kingdom on a war table with eleven glowing red points, camera sweeping over it | CORVIN: "Eleven Calamities. Free at the same time."
-02 | Montage: a giant sand scorpion over a desert, a crystal golem in mountains, shadow crows over a harbor | MESSENGER: "The desert, the mountains, the harbor... everything is burning!"
-03 | War council room; nobles shouting at each other; {HALE}'s seat is empty | ELDER: "Where is Lord Hale? He's vanished!"
-04 | {CORVIN} enters, leaning on a staff, bandaged | CORVIN: "There is only one person they will listen to."
-05 | All heads turn to {ARIN} standing at the door, {NIL} cat-sized again on his shoulder | ELDER: "The traitor? Here? The Rank Zero?!"
-06 | A noble stands angrily | ELDER: "We will not beg the Vale boy!"
-07 | {NIL} yawns; a shadow briefly grows behind it the size of the whole hall; the noble sits down | NIL: "You were saying?"
-08 | {ARIN} slams his written sigil on the war table, silver light spreading over the map | ARIN: "I don't need your permission. I need your soldiers to protect people while I go to the gates."
-09 | {CORVIN} smiles and bows; then the whole council slowly bows | CORVIN: "The council bows to you, Arin Vale."
-10 | Outside, {MIRA} runs up, out of breath, her palm glowing green | MIRA: "Arin! My sigil changed. I think I can heal what the chains broke."
-11 | Alarm bells ring; a soldier bursts in, a scrape on his forehead | SOLDIER: "Lord Hale! He's leading the Hollow army to the Academy!"
-12 | Academy on the hill, students on the walls; on the horizon, an army of thousands of porcelain masks marches under a black sky | LYRA: "The Academy... it's full of cadets."
+#! ARC 5 — THE WAR OF TWELVE GATES
+## EP41 | The Council Bows
+HOOK: Eleven Calamities are loose. The council that hunted him had to beg him for help.
+@ The Capital — War Council
+01 | A war table map with eleven glowing red points / the camera sweeps over it | CORVIN: "Eleven Calamities. Free at the same time."
+02 | Montage: a sand scorpion over a desert, a crystal golem in the mountains, shadow crows over a harbor | MESSENGER: "Everything is burning!"
+03 | Nobles shout at each other / Lord Hale's seat is empty | ELDER: "Where is Lord Hale? He's vanished!"
+04 | Corvin, bandaged, leans on his staff | CORVIN: "There is only one person they will listen to."
+05 | Heads turn: Arin at the door, Nil cat-sized on his shoulder | ELDER: "The traitor? The slum boy?"
+06 | A noble stands angrily | ELDER: "We will not beg an Ashmarket rat!"
+07 | Nil yawns; a shadow the size of the hall flickers behind it; the noble sits down | NIL: "You were saying?"
+08 | Arin slams his written sigil on the table; silver light spreads over the map | ARIN: "I don't need your permission. Protect the people. I'll go to the gates."
+09 | Corvin bows; slowly the whole council bows | CORVIN: "The council bows to you, Arin Vale."
+10 | Mira runs in, her palm glowing green | MIRA: "Arin! My sigil changed. I think I can heal what the chains broke."
+11 | Arin hugs her / close-up of his eyes shut | ARIN-V: "Mom, I kept my promise. She's safe."
+12 | A soldier bursts in with a scrape on his forehead | SOLDIER: "Lord Hale is leading the Hollow army to the Academy!"
 CLIFF: The Hollow army marches on the Academy full of cadets.
 
 ## EP42 | The Headmaster's Last Stand
-HOOK: The old headmaster hadn't summoned in forty years. Everyone forgot why they were afraid of him.
-01 | Academy walls; terrified cadets with small glowing summons line the battlements | CADET: "Ten thousand of them... and two hundred of us."
-02 | {HALE} on his golden lion at the front of the army raises his sword | HALE: "Burn the Academy. Leave nothing."
-03 | Gates open; {CORVIN} walks out alone, slow, leaning on his staff | CADET: "The headmaster! He's going out alone!"
-04 | Cadets on the walls gasp | CADET: "Headmaster! Come back!"
-05 | {CORVIN} removes his monocle and drops his staff | CORVIN: "It has been forty years, old friend. Wake up."
-06 | The sky splits; a gigantic owl made of stars and constellations descends behind Corvin, wings covering the horizon | CADET: "The Celestial Owl Astrael! It's real!"
-07 | The owl beats its wings; the first ten ranks of Hollow soldiers are blown into the air like leaves | SFX: a mighty wing beat, a hurricane of wind, soldiers screaming as they fly
-08 | {HALE} charges with Seraphs; Corvin fights, beard flying, staff of starlight flashing | CORVIN: "Is that all, Hale? I've fought worse before breakfast!"
-09 | {CORVIN} is hit by a Seraph chain, staggers, a red streak down his temple | CORVIN: "Ugh... forty years is a long time."
-10 | {HALE} wraps Corvin in white chains; the star owl fades | HALE: "The old relic falls."
-11 | Cadets scream; {ARIN} lands in front of the gates riding {NILTRUE} with {LYRA} and {DORIAN} beside him | ARIN: "Sorry we're late, Headmaster."
-12 | {HALE} grins, pressing a blade near Corvin's chest | HALE: "Not late at all. Surrender... or he falls first."
-CLIFF: Hale holds Corvin hostage at the Academy gates.
+HOOK: The old headmaster hadn't summoned in forty years. Everyone forgot why they used to fear him.
+@ Highspire — The Academy Walls
+01 | Terrified cadets with small summons line the walls / an army of ten thousand masks below | CADET: "Ten thousand of them. Two hundred of us."
+02 | Hale on his lion raises his sword | HALE: "Burn the Academy."
+03 | The gates open; Corvin walks out alone, slow, leaning on his staff | CADET: "Headmaster! Come back!"
+04 | He drops his monocle and staff | CORVIN: "Forty years, old friend. Wake up."
+05 | The sky splits; a gigantic owl made of stars descends behind him | CADET: "The Celestial Owl! It's real!"
+06 | One wing beat; the front ranks are blown away like leaves | SFX: a hurricane of wind, soldiers screaming
+07 | Corvin fights Seraphs, beard flying, a staff of starlight flashing | CORVIN: "I've fought worse before breakfast!"
+08 | A Seraph chain catches him; he staggers, red at the temple | CORVIN: "Forty years is a long time..."
+09 | Hale wraps Corvin in white chains; the owl fades | HALE: "The old relic falls."
+10 | Hale presses a blade toward Corvin's chest / cadets scream | HALE: "Who's next?"
+11 | A shadow covers the battlefield: Arin arrives on Nihilus with Lyra and Dorian | ARIN: "Sorry we're late, Headmaster."
+12 | Hale grins, the blade still at Corvin | HALE: "Not late at all. Surrender, or he falls first."
+CLIFF: Hale holds the headmaster hostage.
 
-## EP43 | The Clockwork Moth
-HOOK: He had one second to save the headmaster. So he stole more time.
-01 | Close-up of Hale's blade over Corvin; time feels heavy; Arin's eyes flick around | SFX: a single heartbeat, a ticking clock slowing down
-02 | A golden gear falls from the sky and lands at Arin's feet, ticking | SFX: a golden gear clinking on stone, ticking loudly
-03 | {MORROW} descends from a broken gate in the clouds, golden clockwork wings ticking loudly | ARIN: "A Calamity... made of clocks."
-04 | {MORROW} speaks, voice like a thousand clocks | MORROW: "Summoner without chains. I have watched you. Ask."
-05 | {ARIN} reaches up | ARIN: "Give me ten seconds."
-06 | {MORROW} flaps once; the whole battlefield freezes — arrows, sparks, dust in midair | SFX: every sound stops at once, only a soft ticking remains
-07 | {ARIN} walks between frozen soldiers, takes Hale's blade away, and carries Corvin to safety | ARIN: "Ten seconds. Let's go, Headmaster."
-08 | Time resumes; {HALE} swings an empty hand, stunned | HALE: "What—?!"
-09 | Hollow army gasps as Corvin appears behind the Academy walls in Mira's arms, healing light around him | MIRA: "Headmaster! Hold still, I've got you!"
-10 | {MORROW} lands on Arin's shoulder, small now, ticking | MORROW: "A gift. And a warning."
-11 | {MORROW}'s wings show a vision: the Twelfth Gate, Arin lying motionless before it under a black sun | ARIN: "Wait... is that me?"
-12 | {ARIN} stares at the vision of his own defeat as Morrow whispers | MORROW: "In every future I see... you do not come home."
-CLIFF: The time Calamity shows Arin falling at the Twelfth Gate in every future.
+## EP43 | Ten Stolen Seconds
+HOOK: He had one second to save the headmaster. So he borrowed ten from a Calamity of time.
+@ Highspire — The Academy Gates
+01 | Close-up: Hale's blade, Corvin's face, Arin's eyes darting | SFX: a heartbeat, a clock slowing
+02 | A golden gear falls from the sky and lands at Arin's feet, ticking | SFX: a gear clinking, loud ticking
+03 | {MORROW} descends from a broken gate in the clouds | ARIN: "A Calamity made of clocks..."
+04 | Morrow speaks like a thousand clocks | MORROW: "Summoner without chains. Ask."
+05 | Arin reaches up | ARIN: "Ten seconds."
+06 | Morrow flaps once; the whole battlefield freezes — arrows, sparks, dust | SFX: every sound stops, soft ticking
+07 | Arin walks between frozen soldiers, takes Hale's blade, carries Corvin away | ARIN: "Let's go, Headmaster."
+08 | Time resumes; Hale swings an empty hand | HALE: "What—?!"
+09 | Corvin is behind the walls in Mira's arms, healing light around him | MIRA: "I've got you!"
+10 | Morrow lands on Arin's shoulder, small, ticking | MORROW: "A gift. And a warning."
+11 | Morrow's wings show a vision: Arin lying still before the Twelfth Gate under a black sun | ARIN: "Is that... me?"
+12 | Arin stares at the vision of himself / Morrow whispers | MORROW: "In every future I see, you do not come home."
+CLIFF: Every possible future ends with Arin falling at the Twelfth Gate.
 
-## EP44 | Silver Lightning
-HOOK: His father put a leash on him. Today, the son finally bites back.
-01 | Battlefield outside the Academy; {DORIAN} steps forward alone toward {HALE} | DORIAN: "Father! I'm right here!"
-02 | {HALE} laughs, the golden lion snarling | HALE: "My son. Come back to beg?"
-03 | {DORIAN} raises his scarred arm where the leash used to be | DORIAN: "I came to give you back what's yours."
-04 | {VEX} fully silver, lightning wings stretched wide, screeches | DORIAN: "Silver Vex. No chains."
-05 | Golden lion and silver griffin clash in the air, gold sparks and blue lightning, the camera whirling | SFX: a lion's roar, a griffin's screech, a thunderclap
-06 | {HALE} throws white chains; {DORIAN} cuts them with a lightning blade | DORIAN: "Your chains don't work on me anymore."
-07 | {DORIAN} takes a strike to the shoulder, crimson streak, but keeps advancing | DORIAN: "Is that all you've got, Father?"
-08 | {VEX} strikes the lion with a thunderbolt; the lion collapses into golden dust | HALE: "No... my lion!"
-09 | {DORIAN} pins his father to the ground with a lightning sword pointed at him; Hale's mask shatters | DORIAN: "Surrender."
-10 | {HALE} looks up, face terrified, not at Dorian but at the sky | HALE: "You fool. I'm not your enemy. None of us are."
-11 | {HALE} grabs his son's collar, whispering desperately | HALE: "Cassian isn't controlling the gates anymore. Something is controlling HIM."
-12 | Hollow soldiers all at once drop their weapons and stare at the sky as their masks turn completely black | SOLDIER: "The masks... they're turning black!"
-CLIFF: Hale reveals something is controlling Cassian — and all masks turn black.
+## EP44 | The Son Bites Back
+HOOK: His father put a leash on him and bought a dying woman's summon. Today, the son paid it back.
+@ Highspire — The Battlefield
+01 | Dorian walks to the front alone, Vex silver behind him | DORIAN: "Father!"
+02 | Hale laughs; his lion snarls | HALE: "Come back to beg?"
+03 | Dorian raises his scarred arm where the leash was | DORIAN: "I came to return what you stole."
+04 | Lion and griffin clash in the air, gold sparks and blue lightning | SFX: a roar, a screech, a thunderclap
+05 | Hale throws chains; Dorian cuts them with a lightning blade | DORIAN: "Your chains don't work on me anymore."
+06 | A strike to his shoulder, a thin red line; he keeps walking | DORIAN: "Is that all, Father?"
+07 | Vex blasts the lion into golden dust | HALE: "No!"
+08 | Dorian pins his father down, the lightning blade pointed at him; Hale's mask shatters | DORIAN: "Surrender."
+09 | Dorian turns to Arin and kneels, holding Vex's reins out to him | DORIAN: "She was your mother's. I'm sorry. For all of it."
+10 | Arin closes Dorian's hand around the reins / Vex nuzzles both of them | ARIN: "She chose you now. Just take care of her."
+11 | Hale grabs his son's collar, looking terrified — at the sky | HALE: "Fool. Cassian isn't controlling the gates anymore. Something is controlling HIM."
+12 | Every Hollow soldier drops their weapon; their masks turn black at once | SOLDIER: "The masks... they're turning black!"
+CLIFF: Something is controlling Cassian — and every mask turns black.
 
-## EP45 | The Black Masks
-HOOK: Ten thousand soldiers stopped fighting at the same moment. Then they all turned around.
-01 | Thousands of Hollow soldiers with black masks turn in perfect unison, eerily silent | SFX: ten thousand boots stepping in perfect unison, eerie silence
-02 | They walk past the Academy, ignoring it, marching toward the horizon | LYRA: "They're not attacking. They're leaving."
-03 | {LYRA} on reborn {SOLENNE} flies above them | LYRA: "They're all walking toward the edge of the world. Toward the Twelfth Gate."
-04 | A Seraph Commander, giant, with six marble wings, blocks Lyra in the sky | LYRA: "Out of my way, Commander!"
-05 | Commander speaks with a voice not its own, deep and hungry | COMMANDER: "The feast is ready. Do not interrupt."
-06 | {LYRA} and {SOLENNE} clash with the commander, white blades vs magma fire, sparks raining | LYRA: "Solenne! Higher!"
-07 | {LYRA} is struck, sliding back in the air, a thin red line on her arm | LYRA: "Solenne... time to show them what Ignar gave you."
-08 | {SOLENNE}'s flames turn to magma; it dives straight through the commander, melting its wings | LYRA: "Calamity fire! Burn through!"
-09 | The commander falls, its marble face cracking, black smoke leaking out | LYRA: "What's coming out of the cracks?"
-10 | The black smoke forms a mouth with too many teeth, laughing | VOICE: "Arin Vale... come and feed me."
-11 | Back at the Academy, {ARIN} hears the voice in his head, clutching his sigil | ARIN: "It knows my name."
-12 | On the horizon, the black Twelfth Gate opens slightly, and the sun begins to dim as if something is eating its light | PIP: "Guys... why is the sun going out?"
-CLIFF: The thing behind the Twelfth Gate calls Arin and starts eating the sun.
+## EP45 | The Sun Goes Dark
+HOOK: Ten thousand soldiers stopped fighting at the same moment. Then the sun started going out.
+@ Highspire — The Battlefield
+01 | Ten thousand black-masked soldiers turn in perfect unison, silent | SFX: boots stepping in unison, eerie silence
+02 | They march past the Academy toward the horizon | LYRA: "They're not attacking. They're leaving."
+03 | Lyra on Solenne flies above them | LYRA: "They're heading for the Twelfth Gate."
+04 | A giant six-winged Seraph Commander blocks her in the sky | COMMANDER: "The feast is ready. Do not interrupt."
+05 | Fire against marble above the clouds, sparks raining | LYRA: "Solenne! Higher!"
+06 | Lyra is struck, sliding back, a thin red line on her arm | LYRA: "Time to show them what Ignar gave you."
+07 | Solenne's flames turn to magma; it dives through the commander, melting its wings | LYRA: "Burn through!"
+08 | The commander falls; black smoke leaks from its cracks | LYRA: "What's coming out of it?"
+09 | The smoke forms a mouth full of teeth, laughing | VOICE: "Arin Vale... come and feed me."
+10 | At the Academy, Arin hears the voice and clutches his sigil | ARIN: "It knows my name."
+11 | On the horizon, the Twelfth Gate opens slightly | SFX: a deep grinding, a low hum
+12 | The sun dims as if something is eating its light / everyone looks up | PIP: "Guys... why is the sun going out?"
+CLIFF: The thing behind the Twelfth Gate calls Arin by name and starts eating the sun.
 
 ## EP46 | Every Calamity Answers
-HOOK: Eleven Calamities. He asked them all to fight beside him. One said no.
-01 | A dark high cliff under a dimming sun; {ARIN} stands with his palm raised, {NILTRUE} beside him | ARIN: "To every Calamity. Hear me."
-02 | Silver circles open across the sky one after another | ARIN: "I won't chain you. I'm asking. Will you fight with me?"
-03 | {FERRUM} rises from the ground, {THALASS} from the sea, {ZEPHRA} from the clouds | SFX: iron grinding, ocean waves roaring, thunder booming
-04 | {MORROW} appears in golden gears, the sand scorpion and crystal golem arrive, bowing | MORROW: "We have heard you, summoner."
-05 | The cliff fills with colossal beasts, the camera rising to show them all around Arin | DORIAN: "Ten Calamities... behind one Rank Zero."
-06 | A wall of fire erupts; {IGNAR} lands, but does not bow | SFX: a wall of fire erupting, a deep defiant roar
-07 | {IGNAR} glares at Arin | IGNAR: "Your brother was right, boy. You cannot win."
-08 | {ARIN} walks up to the giant fire beast without fear | ARIN: "Then tell me what he knew."
-09 | {IGNAR}'s flames show a vision: a world being swallowed by a black sun with teeth | IGNAR: "The Devourer ate the first summoner's world. We were made to fight it. And we lost."
-10 | Vision: {CASSIAN} at the gate ten years ago, the black sun whispering to him | IGNAR: "Your brother wasn't trying to rule the world. He was trying to save it."
-11 | {ARIN} closes his eyes, understanding | ARIN: "He opened the gates to free you. To build an army."
-12 | The vision turns real: far away {CASSIAN} screams as black smoke pours into his eyes and mouth at the Twelfth Gate | ARIN: "Cassian! NO!"
-CLIFF: Arin learns Cassian's true motive — just as the Devourer takes over his body.
+HOOK: He asked eleven Calamities to fight beside him. Ten said yes. One told him the truth.
+@ The Cliffs of Last Light
+01 | Under a fading sun, Arin raises his palm, Nihilus beside him | ARIN: "To every Calamity. Hear me."
+02 | Silver circles open across the sky one after another | ARIN: "I won't chain you. Will you fight with me?"
+03 | Ferrum rises from the ground, Thalass from the sea, Zephra from the clouds | SFX: iron grinding, waves roaring, thunder
+04 | Morrow, the sand scorpion and the crystal golem arrive and bow | MORROW: "We have heard you, summoner."
+05 | The camera rises to reveal colossal beasts all around Arin | DORIAN: "Ten Calamities behind a Rank Zero."
+06 | A wall of fire: Ignar lands but does not bow | SFX: fire erupting, a defiant roar
+07 | Ignar glares | IGNAR: "Your brother was right, boy. You cannot win."
+08 | Arin walks up to the fire beast without fear | ARIN: "Then tell me what he knew."
+09 | Ignar's flames show a vision: a world swallowed by a black sun with teeth | IGNAR: "The Devourer ate the first summoner's world. We were made to fight it. We lost."
+10 | Vision: Cassian at the gate ten years ago, the black sun whispering to him | IGNAR: "Your brother wasn't trying to rule the world. He was trying to save it."
+11 | Arin closes his eyes / close-up of a tear | ARIN-V: "He erased himself from my memory... so I'd never follow him into this."
+12 | Far away, Cassian screams as black smoke pours into his eyes at the Twelfth Gate | ARIN: "Cassian! NO!"
+CLIFF: Arin learns Cassian's real reason — as the Devourer takes his body.
 
 ## EP47 | Devoured
 HOOK: His brother spent ten years trying to stop a monster. Today the monster wore his face.
-01 | At the edge of the world, a black gate the size of a mountain range; {CASSIAN} floats before it, eyes completely black | SFX: a deep hum from the gate, wind howling at the edge of the world
-02 | {CASSIAN} speaks with two voices — his own and a deep inhuman one | CASSIAN: "Little brother... run... it wants you..."
-03 | {CASSIAN}'s face twists; the inhuman voice takes over | CASSIAN: "Your brother's body is mine. Yours will be dessert."
-04 | {ARIN} arrives on {NILTRUE}, ten Calamities and the army of summoners behind him, banners waving | LYRA: "The largest army the world has ever seen."
-05 | {LYRA}, {DORIAN}, {PIP}, {MIRA}, {CORVIN} line up beside Arin | DORIAN: "So, zero. Got a plan?"
-06 | {ARIN} grins nervously | ARIN: "Step one: save my brother. Step two: don't get eaten."
-07 | {CASSIAN} raises his arm; the black masked army attacks in a giant wave | DORIAN: "Here they come! Ten thousand of them!"
-08 | Massive battle: Calamities against masked army, fire, water, lightning, iron, earth shaking, camera flying over it | ARIN: "Everyone! FIGHT!"
-09 | {ARIN} rides straight through the chaos toward Cassian | ARIN: "Cassian! I'm coming for you!"
-10 | {CASSIAN} fires a black beam; {NILTRUE} takes it, its smoky body tearing | NIL: "Master... keep going!"
-11 | {ARIN} leaps from Nil to Cassian and grabs his brother's shoulders mid-air | ARIN: "Cassian! Fight it! I remember now! I remember everything!"
-12 | For a second Cassian's eyes clear, tears falling — then the gate behind him opens fully, and a giant black sun with teeth rises | SFX: a world-shaking roar, a deep grinding of the gate, light vanishing
-CLIFF: The Devourer fully emerges from the Twelfth Gate.
+@ The Edge of the World — The Twelfth Gate
+01 | A black gate the size of a mountain range / Cassian floats before it, eyes fully black | SFX: a deep hum, wind howling
+02 | Cassian speaks in two voices | CASSIAN: "Little brother... run... it wants you..."
+03 | His face twists; the inhuman voice takes over | CASSIAN: "Your brother is mine. You will be dessert."
+04 | Arin arrives on Nihilus; ten Calamities and an army of summoners behind him | LYRA: "The largest army the world has ever seen."
+05 | Lyra, Dorian, Pip, Mira and Corvin line up beside Arin | DORIAN: "Got a plan, Ashmarket?"
+06 | Arin grins nervously | ARIN: "Step one: save my brother. Step two: don't get eaten."
+07 | Cassian raises his arm; the black-masked army charges | DORIAN: "Here they come!"
+08 | The biggest battle in history: Calamities against the masked army, fire, water, lightning, iron | ARIN: "FIGHT!"
+09 | Arin rides straight through the chaos toward Cassian | ARIN: "Cassian! I'm coming!"
+10 | Cassian fires a black beam; Nihilus takes it, its smoky body tearing | NIL: "Keep going, master!"
+11 | Arin leaps and grabs his brother's shoulders mid-air | ARIN: "I remember now! The wooden swords! The field! Mom laughing! I remember everything!"
+12 | Cassian's eyes clear for one second, tears falling — then the gate opens fully and a black sun with teeth rises | SFX: a world-shaking roar, light vanishing
+CLIFF: The Devourer comes through.
 
 ## EP48 | The Black Sun
 HOOK: The Devourer ate a whole world once. It just opened its mouth again.
-01 | A gigantic black sun with a ring of teeth rises over the battlefield, pulling clouds into it | LYRA: "It's a sun... that eats."
-02 | The sky dims; light bends into its mouth; trees and rocks are pulled into the air | PIP: "Everything's falling up! Hold on to something!"
-03 | {FERRUM} anchors the army, iron hands digging into the earth | ARIN: "Ferrum! Hold the army down!"
-04 | {THALASS} and {ZEPHRA} attack together, a tidal storm crashing into the black sun | ARIN: "Thalass! Zephra! Together!"
-05 | The black sun simply swallows the attack, growing larger | DORIAN: "It ate the attack! It's getting bigger!"
-06 | {LYRA} and {SOLENNE} burn bright, Dorian and {VEX} strike lightning — all swallowed | LYRA: "Nothing's working!"
-07 | {CORVIN} raises his starry owl one last time to shield the army; the shield cracks | CORVIN: "Arin! Whatever you're going to do... do it now!"
-08 | {ARIN} looks at {NILTRUE}, wounded, smoke leaking from its torn body | ARIN: "Nil... I need you one more time."
-09 | {NILTRUE} smiles with starlit eyes | NIL: "Always, master."
-10 | {NILTRUE} charges straight into the Devourer's mouth with Arin on its back, light streaking behind them | ARIN: "Let's go, Nil!"
-11 | Inside darkness: Nil is torn away from Arin by black currents, howling, vanishing | ARIN: "NIL! NO!"
-12 | {ARIN} floats alone in total darkness, sigil flickering, the voice laughing around him | VOICE: "Now you are truly empty."
+@ The Edge of the World
+01 | A gigantic black sun ringed with teeth rises, pulling clouds into it | LYRA: "It's a sun... that eats."
+02 | Light bends into its mouth; trees and rocks lift into the air | PIP: "Everything's falling up!"
+03 | Ferrum anchors the army, iron hands dug into the earth | ARIN: "Ferrum! Hold them down!"
+04 | Thalass and Zephra crash a tidal storm into the black sun | ARIN: "Together!"
+05 | It swallows the attack and grows | DORIAN: "It's getting bigger!"
+06 | Solenne's fire and Vex's lightning: swallowed | LYRA: "Nothing's working!"
+07 | Corvin raises his star owl to shield the army; the shield cracks | CORVIN: "Arin! Whatever you're going to do, do it now!"
+08 | Arin looks at wounded Nihilus, smoke leaking from its body | ARIN: "Nil... one more time."
+09 | Nihilus smiles with starlit eyes | NIL: "Always, master."
+10 | They charge straight into the Devourer's mouth, light streaking behind them | ARIN: "GO!"
+11 | Inside the dark, black currents rip Nil away, howling | ARIN: "NIL! NO!"
+12 | Arin floats alone in total darkness, sigil flickering | VOICE: "Now you are truly empty."
 CLIFF: Nil is swallowed and Arin is alone inside the Devourer.
 
 ## EP49 | Two Brothers In The Dark
 HOOK: Inside the monster that eats worlds, he found the one person he came for.
-01 | {ARIN} drifts through an endless black void, broken pieces of other worlds floating — castles, oceans, cities | ARIN: "Whole worlds... swallowed..."
-02 | A faint light ahead; {CASSIAN}, chained by black roots, half-buried in a wall of darkness | ARIN: "Cassian!"
-03 | {ARIN} swims to him, tearing at the black roots with bare hands, his fingers cut, red streaks | ARIN: "I'm getting you out!"
-04 | {CASSIAN} opens tired eyes | CASSIAN: "You idiot. You came in here?"
-05 | {ARIN} laughs through tears | ARIN: "You taught me. Never leave family behind."
-06 | Black roots pull back; the Devourer's giant eye opens around them | VOICE: "Two Vales. A feast."
-07 | {CASSIAN} breaks free and stands beside Arin, sigils glowing on both palms | CASSIAN: "Ten years I fought this thing alone. Not anymore."
-08 | The brothers fight shadow creatures together, back to back, silver and black light combining | CASSIAN: "Just like the old days, little brother!"
-09 | They push forward; {CASSIAN} is struck and falls to a knee | CASSIAN: "Arin, listen. A blank sigil can make one last contract. With anything."
-10 | {ARIN} realizes, eyes wide | ARIN: "Even... with the Devourer?"
-11 | {CASSIAN} nods grimly | CASSIAN: "Contract it. Seal it inside a sigil. But whoever holds it... never wakes up."
-12 | Both brothers look at their glowing palms, then at each other, as the giant eye opens wider | ARIN: "Then one of us... isn't coming home."
-CLIFF: One of the brothers must seal the Devourer inside himself — forever.
+@ Inside the Devourer
+01 | Arin drifts through a void of swallowed worlds: castles, oceans, cities floating | ARIN: "Whole worlds... swallowed."
+02 | Ahead, Cassian chained by black roots in a wall of darkness | ARIN: "Cassian!"
+03 | Arin tears at the roots with bare hands, fingers scraped | ARIN: "I'm getting you out!"
+04 | Cassian opens tired eyes | CASSIAN: "You idiot. You came in here?"
+05 | Arin laughs through tears | ARIN: "Mom told you to watch over me. She told me to watch over you too."
+06 | The roots pull back; a giant eye opens around them | VOICE: "Two Vales. A feast."
+07 | Cassian breaks free and stands beside Arin, sigils glowing on both palms | CASSIAN: "Ten years I fought this alone. Not anymore."
+08 | The brothers fight shadow creatures back to back, silver and black light combining | CASSIAN: "Just like the old days!"
+09 | Cassian is struck and falls to one knee | CASSIAN: "Listen. A blank sigil can make one last contract. With anything."
+10 | Arin's eyes widen | ARIN: "Even with the Devourer?"
+11 | Cassian nods grimly | CASSIAN: "Seal it inside a sigil. But whoever holds it never wakes up."
+12 | The brothers look at their glowing palms, then at each other, as the eye opens wider | ARIN: "Then one of us isn't coming home."
+CLIFF: One brother must seal the Devourer inside himself forever.
 
 ## EP50 | The Unwritten Summoner
 HOOK: The weakest summoner in history made the last contract the world would ever need.
-01 | {ARIN} raises his palm toward the giant eye; {CASSIAN} grabs his wrist | CASSIAN: "No. This is my debt. I opened the gates."
-02 | {ARIN} shakes his head; outside, all ten Calamities glow and send streams of light into the black sun | MORROW: "Summoner. Take our power. All of it."
-03 | Streams of silver, fire, water and lightning flood the darkness around the brothers | ARIN: "Then we pay it together."
-04 | Both brothers press their palms together; two sigils merge into one huge silver circle | ARIN: "Together, brother!"
-05 | The circle wraps around the Devourer's eye; it screams; darkness cracks into light | SFX: an ear-splitting scream, darkness cracking like glass, blinding light
-06 | {NIL} reappears, cat-sized, glowing white, leaping into the circle as its anchor | NIL: "I'll hold it. That's what I was made for."
-07 | {CASSIAN} pushes Arin backward out of the circle with a sad smile | CASSIAN: "Live, little brother. Teach them better than I did."
-08 | {ARIN} reaches for him, screaming, as he's thrown out into daylight | ARIN: "CASSIAN!"
-09 | Outside, the black sun collapses into a tiny glowing silver seed; the real sun shines again; the army cheers | CROWD: "The sun! The sun is back!"
-10 | {ARIN} lands on the grass; the seed floats into his palm; a cat-sized {NIL} curls up beside him, sleepy but alive | ARIN: "Welcome home, Nil."
-11 | One year later: {ARIN}, now an instructor in a grey coat, faces a hall of nervous new cadets; one has a blank sigil and is being laughed at | ARIN: "Laugh all you want. The blank ones are the dangerous ones."
-12 | The silver seed in Arin's palm pulses; a faint voice whispers; far above the academy, a thirteenth gate nobody knew existed cracks open in the sky | CASSIAN: "Arin... there was never just one Devourer."
-CLIFF: Series finale — a hidden Thirteenth Gate opens, setting up Season 2.
+@ Inside the Devourer
+01 | Arin raises his palm to the eye; Cassian grabs his wrist | CASSIAN: "No. This is my debt."
+02 | Outside, ten Calamities send streams of light into the black sun | MORROW: "Summoner. Take our power. All of it."
+03 | Silver, fire, water and lightning flood the darkness around the brothers | ARIN: "Then we pay it together."
+04 | The brothers press their palms together; two sigils merge into one huge silver circle | ARIN: "Together, brother!"
+05 | The circle wraps the Devourer's eye; darkness cracks into light | SFX: an ear-splitting scream, darkness cracking like glass
+06 | Nil reappears, cat-sized, glowing, and leaps into the circle as its anchor | NIL: "I'll hold it. That's what I was made for."
+07 | Cassian pushes Arin out of the circle with a sad smile | CASSIAN: "Live, little brother. Teach them better than I did."
+08 | Arin reaches for him, screaming, as he's thrown into daylight | ARIN: "CASSIAN!"
+@ The Edge of the World — Dawn
+09 | The black sun collapses into a tiny silver seed; the real sun returns; the army cheers | CROWD: "The sun is back!"
+10 | Arin lands in the grass; the seed floats into his palm; a sleepy cat-sized Nil curls beside him | ARIN: "Welcome home, Nil."
+@ Highspire Academy — One Year Later
+11 | Arin, now an instructor, walks past a nervous cadet with a bandaged hand being laughed at on the marble stairs / he stops and helps him up | ARIN: "Laugh all you want. The blank ones are the dangerous ones."
+12 | The silver seed in his palm pulses / far above the academy, a thirteenth gate nobody knew existed cracks open | CASSIAN: "Arin... there was never just one Devourer."
+CLIFF: A hidden Thirteenth Gate opens — Season 2.
