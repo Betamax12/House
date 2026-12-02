@@ -17,6 +17,30 @@ const board = (w, h, bg, edge, lines, opt = {}) => C(w, h, (g) => {
   if (opt.rust) for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(150,70,30,${0.1 + rnd() * 0.2})`; g.beginPath(); g.arc(rnd() * w, h * (rnd() < 0.5 ? 0.92 : 0.08), 4 + rnd() * 18, 0, 7); g.fill(); }
 });
 export const TEXTURES = {
+  chart: () => C(1280, 720, (g, w, h) => { g.fillStyle = '#f4f6fa'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f3a6b'; g.fillRect(0, 0, w, 90);
+    g.fillStyle = '#fff'; g.font = 'bold 48px Arial, sans-serif'; g.fillText('SPUTNIK-2 · CABIN TEMPERATURE', 40, 62);
+    g.strokeStyle = '#2b1f1c'; g.lineWidth = 4; g.beginPath(); g.moveTo(140, 140); g.lineTo(140, 620); g.lineTo(1200, 620); g.stroke();
+    g.font = '28px Arial, sans-serif'; g.fillStyle = '#2b1f1c'; for (let k = 0; k <= 7; k++) { g.fillText(k + ' h', 140 + k * 140 - 14, 660); }
+    for (let k = 0; k <= 4; k++) { g.fillText((15 + k * 7) + '°C', 40, 620 - k * 110 + 8); g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 2; g.beginPath(); g.moveTo(140, 620 - k * 110); g.lineTo(1200, 620 - k * 110); g.stroke(); }
+    g.strokeStyle = '#d0302a'; g.lineWidth = 10; g.beginPath(); g.moveTo(140, 560); [[280, 540], [420, 470], [560, 360], [700, 220], [840, 150]].forEach(([x, y]) => g.lineTo(x, y)); g.stroke();
+    g.fillStyle = '#d0302a'; g.beginPath(); g.arc(840, 150, 16, 0, 7); g.fill();
+    g.setLineDash([14, 10]); g.strokeStyle = '#2b1f1c'; g.lineWidth = 4; g.beginPath(); g.moveTo(840, 150); g.lineTo(840, 620); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#d0302a'; g.font = 'bold 64px "Arial Black", Impact, sans-serif'; g.fillText('~5 H', 870, 260);
+    g.fillStyle = '#7d8590'; g.font = 'italic 26px Arial'; g.fillText('telemetry, declassified', 900, 700); }),
+  banner_wsc: () => board(2048, 300, '#1f3a6b', '#e0b04a', [['WORLD SPACE CONGRESS · HOUSTON 2002', 150, '#f4f6fa']]),
+  sign_exit: () => C(256, 128, (g, w, h) => { g.fillStyle = '#1f8a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 72px Arial'; g.textAlign = 'center'; g.fillText('EXIT', w / 2, 92); }),
+  carpet: () => C(512, 512, (g, w, h) => { g.fillStyle = '#245a66'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f6f7a'; for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x + 32, y + 6); g.lineTo(x + 58, y + 32); g.lineTo(x + 32, y + 58); g.lineTo(x + 6, y + 32); g.fill(); }
+    g.fillStyle = '#e0b04a'; for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) { g.beginPath(); g.arc(x + 32, y + 32, 5, 0, 7); g.fill(); } }),
+  asphalt: () => C(1024, 1024, (g, w, h) => { g.fillStyle = '#4a4a4f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6000; i++) { const v = 50 + rnd() * 60; g.fillStyle = `rgb(${v},${v},${v + 4})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+    g.fillStyle = '#f4f1e6'; for (let k = 0; k < 5; k++) g.fillRect(100 + k * 200, 80, 14, 420);
+    g.fillStyle = '#f2c94a'; for (let k = 0; k < 10; k++) g.fillRect(40 + k * 100, 620, 60, 14);
+    for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(20,20,25,${0.2 + rnd() * 0.3})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 30 + rnd() * 60, 14 + rnd() * 30, rnd() * 3, 0, 7); g.fill(); }
+    g.strokeStyle = '#2a2a2e'; g.lineWidth = 3; for (let i = 0; i < 10; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (rnd() - 0.5) * 60; y += (rnd() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); } }),
+  sign_free: () => board(1024, 400, '#2f6fb0', '#f4f1e6', [['FREE', 150, '#f4f1e6'], ['PARKING', 120, '#f2c94a']]),
+  sign_temp: () => C(512, 900, (g, w, h) => { g.fillStyle = '#2b2a2e'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5a3a'; g.font = 'bold 190px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.fillText('110°', w / 2, 300);
+    g.fillStyle = '#ffd84a'; g.font = 'bold 120px "Arial Black", Impact, sans-serif'; g.fillText('F', w / 2, 450); g.fillStyle = '#ff5a3a'; g.font = 'bold 70px Arial'; g.fillText('JULY 14', w / 2, 600); g.fillText('12:00', w / 2, 700); }),
+  sign_icecream: () => board(1024, 300, '#f2a6c4', '#fff', [['ICE CREAM', 140, '#c63a2f']]),
+  sign_shop: () => board(2048, 300, '#c63a2f', '#f4f1e6', [['SUPERMARKET', 170, '#f4f1e6']]),
   stencil_sp2: () => board(1024, 260, '#d9dde4', '#c63a2f', [['СПУТНИК-2', 150, '#c63a2f']]),
   earth: () => C(2048, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a6fc0'); gr.addColorStop(0.5, '#1f5fb0'); gr.addColorStop(1, '#2a6fc0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const land = [[340, 300, 230, 150, '#5aa04a'], [420, 600, 110, 220, '#6aa84f'], [1000, 280, 180, 120, '#7aa84a'], [1060, 520, 160, 230, '#c9a86a'], [1450, 260, 380, 150, '#5f9a48'], [1600, 640, 120, 80, '#c9a86a'], [1150, 220, 260, 70, '#7ab05a']];

@@ -867,6 +867,169 @@ def anim_cabin(f):
     FANB.rotation_euler = (0, 0, t * (14 * (1 - heat) + 2 * heat * (1 + math.sin(t * 5))))
 ANIM['cabin'] = anim_cabin
 
+# ================================================================== WORLD SPACE CONGRESS, HOUSTON 2002 ==================================================================
+SET_X['hall'] = 840; HA = grp('set_hall', (840, 0, 0)); SETS['hall'] = HA
+SET_LOOK['hall'] = ('#3a4070', 0.9, 0.0, (1.0, 1.0, 1.0))
+LW_, LD_, LH_ = 18.0, 20.0, 7.5
+obj('floor', g_plane(LW_, LD_), mat_tex('carpet', rep=(6, 7), rough=0.95), (0, 0, 0), (-P2, 0, 0), HA, ink=0)
+ACW = mat_toon('#5a3a2a', 0.7); ACW2 = mat_toon('#6b4a34', 0.7)
+for nm, w_, loc, ry in (('wb', LW_, (0, 0, -LD_ / 2), 0.0), ('wl', LD_, (-LW_ / 2, 0, 0), P2), ('wr', LD_, (LW_ / 2, 0, 0), -P2), ('wf', LW_, (0, 0, LD_ / 2), math.pi)):
+    wg = grp(nm, loc, (0, ry, 0), HA)
+    obj('wall', g_plane(w_, LH_), mat_toon('#3a3048', 0.8), (0, LH_ / 2, 0), parent=wg, ink=0)
+    for i in range(int(w_ / 1.6)): obj('acoustic', g_rbox(1.3, 3.0, 0.1, 0.04, 2), ACW if i % 2 else ACW2, (-w_ / 2 + 0.8 + i * 1.6, 3.2, 0.06), parent=wg, ink=0.004)
+    obj('wsconce', g_box(w_, 0.12, 0.12), GOLD, (0, 5.0, 0.07), parent=wg, ink=0.002)
+obj('ceiling', g_plane(LW_, LD_), mat_toon('#22202c'), (0, LH_, 0), (P2, 0, 0), HA, ink=0)
+# stage, curtains, screen, banner, lectern, panel table, flags
+obj('stage', g_box(14, 0.9, 5.0), mat_toon('#2b2a33'), (0, 0.45, -7.4), parent=HA, ink=0.012)
+obj('stagelip', g_box(14.1, 0.12, 0.2), GOLD, (0, 0.92, -4.92), parent=HA, ink=0.003)
+for k in range(3): obj('step', g_box(2.0, 0.3, 0.35), mat_toon('#2b2a33'), (5.5, 0.15 + k * 0.3, -4.6 + 0.35 * (2 - k) - 0.35), parent=HA, ink=0.004)
+for s_ in (-1, 1):
+    cg = grp('curtain', (s_ * 6.2, 0.9, -9.6), parent=HA)
+    for k in range(9): obj('fold', g_cyl(0.18, 0.2, 6.2, 10), mat_toon('#1f3a8a', 0.85), (s_ * k * 0.17, 3.1, 0.06 * (k % 2)), parent=cg, ink=0.004, smooth=True)
+obj('valance', g_box(14.2, 0.9, 0.4), mat_toon('#1f3a8a', 0.85), (0, LH_ - 0.5, -9.5), parent=HA, ink=0.006)
+SCREEN = obj('screen', g_plane(7.2, 4.05), mat_tex('chart', unlit=True), (0, 3.9, -9.75), parent=HA, ink=0.006)
+obj('screenframe', g_box(7.5, 4.3, 0.06), mat_toon('#1c1a1e'), (0, 3.9, -9.8), parent=HA, ink=0.004)
+obj('banner', g_plane(10, 1.46), mat_tex('banner_wsc', unlit=True), (0, LH_ - 0.5, -9.28), parent=HA, ink=0.004)
+LECT = grp('lectern', (-4.2, 0.9, -6.0), (0, 0.35, 0), HA)
+obj('lbody', lathe([(0.0, 0.0), (0.45, 0.0), (0.4, 1.05), (0.0, 1.05)], 4), mat_toon('#6b4a34', 0.5), (0, 0, 0), (0, math.pi / 4, 0), LECT, ink=0.008)
+obj('ltop', g_box(0.8, 0.06, 0.55), mat_toon('#5a3a2a'), (0, 1.1, 0), (0.25, 0, 0), LECT, ink=0.004)
+obj('lseal', g_cyl(0.18, 0.18, 0.02, 20), GOLD, (0, 0.6, 0.38), (P2 - 0.05, 0, 0), LECT, ink=0.002)
+obj('laptop', g_box(0.36, 0.02, 0.25), mat_toon('#9aa2ac', 0.3), (0, 1.16, 0.02), (0.25, 0, 0), LECT, ink=0.002)
+obj('lscreen', g_box(0.36, 0.24, 0.015), mat_toon('#2b2a33'), (0, 1.29, -0.12), (-0.2, 0, 0), LECT, ink=0.002)
+obj('lglow', g_plane(0.32, 0.2), mat_emit('#9fc8ff', 1.5), (0, 1.29, -0.11), (-0.2, 0, 0), LECT, ink=0, shadow=False)
+obj('mic', g_tube([(0.1, 1.12, 0.1), (0.15, 1.3, 0.15), (0.12, 1.45, 0.25)], 0.012, 6), mat_toon('#1c1a1e'), parent=LECT, ink=0)
+obj('micb', g_sphere(0.035, 8, 6), mat_toon('#2b2a33'), (0.12, 1.47, 0.27), parent=LECT, ink=0)
+PT = grp('paneltable', (2.4, 0.9, -7.2), parent=HA)
+obj('ptop', g_box(4.0, 0.06, 0.9), mat_toon('#f4f6fa'), (0, 0.75, 0), parent=PT, ink=0.004)
+obj('pskirt', g_box(4.0, 0.7, 0.04), mat_toon('#1f3a6b'), (0, 0.4, 0.44), parent=PT, ink=0.004)
+for k in range(4):
+    obj('jug' if k == 1 else 'glass', g_cyl(0.05, 0.04, 0.14, 12) if k != 1 else lathe([(0.0, 0.0), (0.09, 0.0), (0.1, 0.18), (0.06, 0.26), (0.0, 0.26)], 14), mat_toon('#cfe8ff', 0.05, 0.9), (-1.4 + k * 0.9, 0.85, 0.1), parent=PT, ink=0.002)
+    obj('nameplate', g_box(0.4, 0.12, 0.02), mat_toon('#f4efe2'), (-1.4 + k * 0.9, 0.84, 0.35), (-0.3, 0, 0), PT, ink=0.002)
+    obj('pchair', g_rbox(0.55, 1.0, 0.1, 0.05, 2), mat_toon('#2b2a33'), (-1.4 + k * 0.9, 0.5, -0.6), parent=PT, ink=0.004)
+FLAGC = [['#b22234', '#f4f6fa', '#3c3b6e'], ['#f4f6fa', '#1f5fb0', '#d0302a'], ['#d0302a', '#f4f6fa', '#d0302a'], ['#1f3a8a', '#f2c94a', '#1f3a8a'], ['#3f8a45', '#f4f6fa', '#d0302a']]
+for i, cols in enumerate(FLAGC):
+    fg = grp('flag', (-6.6 + i * 0.6, 0.9, -8.6), parent=HA)
+    obj('fpole', g_cyl(0.02, 0.02, 2.6, 8), GOLD, (0, 1.3, 0), parent=fg, ink=0.002)
+    for k, c in enumerate(cols): obj('fband', g_box(0.03, 0.3, 0.75), mat_toon(c), (0, 2.35 - k * 0.3, 0.38), (0, 0, 0.08), fg, ink=0.002)
+for s_ in (-1, 1):
+    pl = grp('plant', (s_ * 6.8, 0.9, -5.4), parent=HA)
+    obj('pot', g_cyl(0.25, 0.2, 0.5, 14), mat_toon('#e0d8c8'), (0, 0.25, 0), parent=pl, ink=0.004)
+    for k in range(7): obj('frond', g_sphere(0.3, 10, 8), mat_toon(['#3f8a45', '#2f6f3a'][k % 2]), (math.cos(k) * 0.25, 0.8 + (k % 3) * 0.25, math.sin(k) * 0.25), parent=pl, ink=0.004, smooth=True).scale = (1.0, 0.5, 1.0)
+# audience seating rows (cards sit in them), aisle, projector + beam, exit signs, stage rig lights
+SEATM = mat_toon('#8a1f2a', 0.8)
+for r_ in range(7):
+    for c_ in range(16):
+        x = -7.5 + c_ * 1.0 + (0.8 if c_ >= 8 else 0)
+        if x > 7.6: continue
+        z = -2.6 + r_ * 1.4; seat = grp('seat', (x, 0.15 * r_, z), parent=HA)
+        obj('sb', g_rbox(0.7, 0.5, 0.12, 0.05, 2), SEATM, (0, 0.85, 0.3), parent=seat, ink=0.003, share='seatback')
+        obj('ss', g_rbox(0.7, 0.12, 0.5, 0.05, 2), SEATM, (0, 0.45, 0.05), parent=seat, ink=0.003, share='seatseat')
+    obj('riser', g_box(LW_, 0.15 * r_ + 0.01, 1.4), mat_tex('carpet', rep=(6, 1)), (0, (0.15 * r_) / 2, -2.6 + r_ * 1.4), parent=HA, ink=0.003)
+PROJ = grp('projector', (0.4, 0.15 * 4 + 0.9, 3.0), parent=HA)
+obj('pbody', g_rbox(0.5, 0.18, 0.4, 0.04, 2), mat_toon('#2b2a33'), (0, 0, 0), parent=PROJ, ink=0.003)
+obj('plens', g_cyl(0.07, 0.07, 0.08, 12), mat_toon('#1c1a1e', 0.1, 0.9), (0, 0, -0.24), (P2, 0, 0), PROJ, ink=0.002)
+obj('pstand', g_cyl(0.03, 0.05, 1.5, 8), mat_toon('#2b2a33'), (0, -0.8, 0), parent=PROJ, ink=0.002)
+BEAMM = mat_fade('#cfe4ff', emit=True); set_alpha(BEAMM, 0.06)
+bv = Vector((0, 3.9, -9.7)) - Vector((0.4, 0.15 * 4 + 0.9, 3.0)); bl_ = bv.length
+BEAM = obj('beam', g_cone(1.9, bl_, 24, open_end=True), BEAMM, (0.4 + bv.x / 2, 0.15 * 4 + 0.9 + bv.y / 2, 3.0 + bv.z / 2), (0, 0, 0), HA, ink=0, shadow=False)
+BEAM.rotation_mode = 'QUATERNION'; BEAM.rotation_quaternion = (-bv).to_track_quat('Y', 'Z')
+for (x, z, ry) in ((-LW_ / 2 + 0.05, 6.0, P2), (LW_ / 2 - 0.05, 6.0, -P2)): obj('exit', g_plane(0.6, 0.3), mat_emit('#ffffff', 1.0) if False else mat_tex('sign_exit', unlit=True), (x, 2.6, z), (0, ry, 0), HA, ink=0.003)
+obj('truss', beams([((-7, 6.6, -4.4), (7, 6.6, -4.4)), ((-7, 6.2, -4.4), (7, 6.2, -4.4))] + [((-7 + i, 6.2, -4.4), (-6 + i, 6.6, -4.4)) for i in range(14)], 0.04), mat_toon('#2b2a33'), parent=HA, ink=0.002)
+for k in range(5):
+    sp = grp('spotcan', (-5 + k * 2.5, 6.0, -4.4), parent=HA)
+    obj('can', g_cyl(0.16, 0.2, 0.4, 12), mat_toon('#1c1a1e'), (0, 0, 0), (0.8, 0, 0), sp, ink=0.003)
+    obj('lensg', g_cyl(0.15, 0.15, 0.01, 12), mat_emit('#fff4d6', 4), (0, -0.16, -0.18), (0.8, 0, 0), sp, ink=0, shadow=False)
+STAGESPOT = []
+for (x, e) in ((-4.2, 3500), (2.4, 2200), (0, 1500)):
+    L_ = bpy.data.lights.new('sspot', 'SPOT'); L_.energy = e; L_.spot_size = math.radians(35); L_.spot_blend = 0.5; L_.color = (1.0, 0.95, 0.85); L_.shadow_soft_size = 0.3
+    lo = bpy.data.objects.new('sspot', L_); S.collection.objects.link(lo); lo.parent = HA; lo.location = (x, 6.0, -2.5)
+    tgt = Vector((x, 1.6 - 6.0, -6.6 + 2.5)); lo.rotation_mode = 'QUATERNION'; lo.rotation_quaternion = tgt.to_track_quat('-Z', 'Y'); STAGESPOT.append(lo)
+lamp(HA, 0, 6.5, 4.0, energy=1100, col=(0.8, 0.85, 1.0), r=3.0)
+lamp(HA, 0, 5.5, -3.0, energy=700, col=(1.0, 0.92, 0.8), r=3.0)
+FLASHES = [lamp(HA, -5 + k * 4, 2.2, 1.5 + k, energy=0, col=(1, 1, 1), r=0.1) for k in range(3)]
+def anim_hall(f):
+    t = f / 30.0
+    for i, a in enumerate(AMB):                       # dust motes drifting in the projector beam
+        o, k = a['o'], a['k']; u = ((t * 0.05 + k / 6.0) % 1.0)
+        p_ = Vector((0.4, 1.5, 3.0)) + bv * u + Vector((0.3 * math.sin(k * 3 + t), 0.3 * math.cos(k * 2 + t * 0.7), 0.2 * math.sin(k + t)))
+        o.location = (p_.x, p_.y, p_.z); o.scale = (0.012,) * 3; o.hide_render = False
+    for k, L_ in enumerate(FLASHES): L_.data.energy = 2500 if (f + k * 37) % 71 < 2 else 0
+ANIM['hall'] = anim_hall
+
+# ================================================================== JULY PARKING LOT (the analogy) ==================================================================
+SET_X['lot'] = 960; LO = grp('set_lot', (960, 0, 0)); SETS['lot'] = LO
+SET_LOOK['lot'] = ('#9fd0ff', 1.0, 3.6, (1.0, 0.92, 0.7))
+obj('ground', g_plane(80, 60), mat_tex('asphalt', rep=(8, 6), rough=0.9), (0, 0, 0), (-P2, 0, 0), LO, ink=0)
+SKYL = mat_sky('skyday') if False else mat_toon('#9fd0ff')
+obj('kerb', g_box(40, 0.25, 0.4), mat_toon('#d8d2c4'), (0, 0.12, -9.0), parent=LO, ink=0.006)
+obj('grass', g_box(40, 0.1, 3.0), mat_toon('#6aae4a', 0.9), (0, 0.05, -10.7), parent=LO, ink=0.004)
+SHOP = grp('shop', (0, 0, -16), parent=LO)
+obj('sbody', g_box(26, 6.5, 6), mat_toon('#f1e6c8', 0.8), (0, 3.25, 0), parent=SHOP, ink=0.012)
+obj('sfascia', g_box(26.3, 1.2, 0.4), mat_toon('#c63a2f'), (0, 5.9, 3.1), parent=SHOP, ink=0.008)
+obj('ssign', g_plane(12, 1.0), mat_tex('sign_shop', unlit=True), (0, 5.9, 3.31), parent=SHOP, ink=0)
+for k in range(6): obj('swin', g_plane(3.2, 2.6), mat_toon('#7fb4d9', 0.1, 0.8), (-10 + k * 4, 1.9, 3.01), parent=SHOP, ink=0.004)
+for k in range(5): obj('swmull', g_box(0.12, 2.7, 0.08), mat_toon('#2b2a2e'), (-8 + k * 4, 1.9, 3.05), parent=SHOP, ink=0.002)
+obj('sdoor', g_box(2.2, 2.6, 0.06), mat_toon('#aed4ef', 0.1, 0.8), (6.0, 1.3, 3.04), parent=SHOP, ink=0.004)
+for k in range(4): obj('sac', g_box(1.2, 0.7, 0.8), mat_toon('#c9ccd2'), (-10 + k * 6, 6.9, 1.0), parent=SHOP, ink=0.006)
+TSIGN = grp('thermosign', (-9.5, 0, -10.0), parent=LO)
+obj('tpole', g_cyl(0.12, 0.12, 6, 10), mat_toon('#9aa2ac'), (0, 3, 0), parent=TSIGN, ink=0.004)
+obj('tbox', g_box(1.8, 3.1, 0.3), mat_toon('#3c3f46'), (0, 6.5, 0), parent=TSIGN, ink=0.008)
+obj('tface', g_plane(1.6, 2.8), mat_tex('sign_temp', unlit=True), (0, 6.5, 0.16), parent=TSIGN, ink=0)
+sign('sign_free', 2.2, 0.9, (8.5, 2.2, -8.6), -0.2, LO)
+CARG = grp('carg', (0.0, 0, -2.5), parent=LO)
+CAR2, WHEELS2 = make_car(CARG, body='#e8823a', roof='#f6efe0', loc=(0, 0, 0), ry=0.0)
+CARFL = []
+for s_ in (-1, 1):
+    nz = grp('booster', (s_ * 0.6, 0.55, -2.4), parent=CARG)
+    obj('nozzle', lathe([(0.18, 0.0), (0.28, -0.35), (0.3, -0.4)], 16), mat_toon('#3c3f46', 0.3), (0, 0, 0), (P2, 0, 0), nz, ink=0.003)
+    fl = obj('cflame', g_cone(0.3, 1.8, 14), mat_emit('#ffb14a', 9.0), (0, 0, -1.3), (-P2, 0, 0), nz, ink=0, shadow=False); fl.hide_render = True; CARFL.append(fl)
+    nz.hide_render = True; CARFL.append(nz)
+for k in range(5):
+    cg_ = grp('cloud', (-30 + k * 15, 18 + (k % 2) * 4, -45), parent=LO)
+    for j in range(4): obj('puff', g_sphere(2.6 - j * 0.4, 14, 10), mat_toon('#ffffff', 0.9), (j * 2.2 - 3.3, 0.5 * (j % 2), 0), parent=cg_, ink=0.012, smooth=True)
+for k, (x, z, c) in enumerate(((-6, -3.5, '#2f6fb0'), (6, -2.0, '#3f8a45'), (12, -4.0, '#c9ccd2'))):
+    cg_ = grp('ocar', (x, 0, z), parent=LO); make_car(cg_, body=c, roof='#f6efe0', loc=(0, 0, 0), ry=0.0)
+ICT = grp('icetruck', (-12.5, 0, 2.5), (0, 0.5, 0), LO)
+obj('ibody', g_rbox(5.5, 2.6, 2.3, 0.2, 3), mat_toon('#f6efe0', 0.5), (0, 1.75, 0), parent=ICT, ink=0.012)
+obj('ibelt', g_box(5.55, 0.4, 2.32), mat_toon('#f2a6c4'), (0, 1.3, 0), parent=ICT, ink=0)
+obj('iwin', g_box(1.8, 1.0, 0.04), mat_toon('#2b2a33'), (0.5, 2.1, 1.17), parent=ICT, ink=0.003)
+obj('isign', g_plane(2.8, 0.82), mat_tex('sign_icecream', unlit=True), (0.5, 3.35, 0.3), (-0.3, 0, 0), ICT, ink=0)
+obj('icone', g_cone(0.4, 1.0, 14), mat_toon('#d9a35a'), (-1.8, 3.4, 0), (math.pi, 0, 0), ICT, ink=0.006)
+obj('iscoop', g_sphere(0.45, 14, 10), mat_toon('#f2a6c4'), (-1.8, 4.05, 0), parent=ICT, ink=0.006, smooth=True)
+for x_ in (-1.7, 1.7):
+    for s_ in (-1, 1): tire(ICT, (x_, 0.42, s_ * 1.05), R_=0.42)
+SPR = grp('sprinkler', (5.5, 0.1, -10.5), parent=LO)
+obj('shead', g_cyl(0.06, 0.08, 0.25, 10), mat_toon('#3f8a45'), (0, 0.12, 0), parent=SPR, ink=0.002)
+DROPS = [obj('drop', g_sphere(0.05, 8, 6), mat_toon('#9fd8ff', 0.05, 0.8), parent=SPR, ink=0.002, smooth=True, share='drop') for _ in range(24)]
+for k in range(4):
+    tr = grp('ltree', (-15 + k * 10, 0.1, -11.2), parent=LO)
+    obj('trunk', g_cyl(0.15, 0.2, 2.4, 8), mat_toon('#6b4a2a'), (0, 1.2, 0), parent=tr, ink=0.004)
+    for j in range(3): obj('crown', g_sphere(1.2 - j * 0.2, 14, 10), mat_toon(['#4f9a45', '#5aae4f', '#3f8a3a'][j]), (0.3 * (j - 1), 2.8 + j * 0.6, 0.2 * j), parent=tr, ink=0.008, smooth=True)
+for k in range(3):
+    cart = grp('cart', (3.5 + k * 0.7, 0, -6.5), (0, 0.15 * k, 0), LO)
+    obj('basket', lattice(0.6, 0.9, 0.5, 0.25, 0.012), mat_toon('#c9ccd2'), (0, 0.4, 0), parent=cart, ink=0)
+    obj('handle', g_cyl(0.02, 0.02, 0.6, 6), mat_toon('#c63a2f'), (0, 1.05, 0.45), (0, 0, P2), cart, ink=0)
+for k in range(3): obj('cone', g_cone(0.22, 0.6, 12), mat_toon('#f08a2a'), (-3 + k * 1.2, 0.3, 4.0), parent=LO, ink=0.004); obj('cband', g_cyl(0.13, 0.15, 0.1, 12), mat_toon('#f4f1e6'), (-3 + k * 1.2, 0.35, 4.0), parent=LO, ink=0)
+SHIM = []
+for k in range(4):
+    m_ = mat_fade('#ffffff'); set_alpha(m_, 0.05)
+    SHIM.append(obj('shimmer', g_plane(30, 0.6), m_, (0, 0.3 + k * 0.15, -6 + k * 1.5), (0, 0, 0), LO, ink=0, shadow=False))
+CAR_LAUNCH = {'f0': 10 ** 9}
+if os.environ.get('LAIKA_CARLAUNCH'): CAR_LAUNCH['f0'] = int(os.environ['LAIKA_CARLAUNCH'])
+def anim_lot(f):
+    t = f / 30.0
+    sun.rotation_euler = (math.radians(20), 0, math.radians(30))
+    for k, sh in enumerate(SHIM): sh.location = (0.4 * math.sin(t * 3 + k), 0.3 + k * 0.15 + 0.03 * math.sin(t * 5 + k), -6 + k * 1.5)
+    for k, d in enumerate(DROPS):
+        a = t * 2.0 + k * 0.26; u = (t * 1.2 + k / 24.0) % 1.0
+        d.location = (math.cos(a) * 3.0 * u, 0.25 + 3.0 * u - 3.4 * u * u, math.sin(a) * 3.0 * u)
+    lt = max(0.0, f - CAR_LAUNCH['f0']) / 30.0
+    for o_ in CARFL: o_.hide_render = lt <= 0
+    CARG.location = (0.0, 0.5 * 12.0 * lt * lt, -2.5 - 3.0 * lt * lt)
+    CARG.rotation_euler = (min(0.6, lt * 0.8), 0, 0)
+ANIM['lot'] = anim_lot
+
+
 
 
 
