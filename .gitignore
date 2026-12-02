@@ -8,3 +8,7 @@ out/
 *.mp4
 __pycache__/
 blender/scene.py
+blender/node_modules
+projects/*/web/toon.js
+projects/*/data/
+projects/*/check/
