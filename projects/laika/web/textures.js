@@ -17,6 +17,28 @@ const board = (w, h, bg, edge, lines, opt = {}) => C(w, h, (g) => {
   if (opt.rust) for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(150,70,30,${0.1 + rnd() * 0.2})`; g.beginPath(); g.arc(rnd() * w, h * (rnd() < 0.5 ? 0.92 : 0.08), 4 + rnd() * 18, 0, 7); g.fill(); }
 });
 export const TEXTURES = {
+  stencil_sp2: () => board(1024, 260, '#d9dde4', '#c63a2f', [['СПУТНИК-2', 150, '#c63a2f']]),
+  earth: () => C(2048, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a6fc0'); gr.addColorStop(0.5, '#1f5fb0'); gr.addColorStop(1, '#2a6fc0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const land = [[340, 300, 230, 150, '#5aa04a'], [420, 600, 110, 220, '#6aa84f'], [1000, 280, 180, 120, '#7aa84a'], [1060, 520, 160, 230, '#c9a86a'], [1450, 260, 380, 150, '#5f9a48'], [1600, 640, 120, 80, '#c9a86a'], [1150, 220, 260, 70, '#7ab05a']];
+    for (const [x, y, rx, ry, c] of land) { g.fillStyle = c; for (let k = 0; k < 7; k++) { g.beginPath(); g.ellipse(x + (rnd() - 0.5) * rx, y + (rnd() - 0.5) * ry, rx * (0.4 + rnd() * 0.5), ry * (0.4 + rnd() * 0.5), rnd() * 3, 0, 7); g.fill(); } }
+    g.fillStyle = '#f4f8ff'; g.fillRect(0, 0, w, 70); g.fillRect(0, h - 80, w, 80);
+    g.fillStyle = 'rgba(255,255,255,0.08)'; for (let i = 0; i < 400; i++) g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 6, 2); }),
+  clouds: () => C(2048, 1024, (g, w, h) => { g.clearRect(0, 0, w, h);
+    for (let i = 0; i < 140; i++) { const x = rnd() * w, y = 120 + rnd() * (h - 240), n = 3 + Math.floor(rnd() * 5); g.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let k = 0; k < n; k++) { g.beginPath(); g.ellipse(x + k * 22, y + (rnd() - 0.5) * 12, 18 + rnd() * 26, 10 + rnd() * 12, 0, 0, 7); g.fill(); } } }),
+  space: () => C(1024, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0a1030'); gr.addColorStop(1, '#1a2458'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 700; i++) { const r = rnd(); g.fillStyle = `rgba(${r < 0.2 ? '255,230,200' : r < 0.4 ? '200,220,255' : '255,255,255'},${0.4 + rnd() * 0.6})`; const s = rnd() < 0.08 ? 3 : rnd() < 0.3 ? 2 : 1; g.fillRect(rnd() * w, rnd() * h, s, s); }
+    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(140,110,220,0.06)'; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 200, 80, rnd() * 3, 0, 7); g.fill(); } }),
+  quilt: () => C(256, 256, (g, w, h) => { g.fillStyle = '#d9cfa8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a89a70'; g.lineWidth = 4;
+    for (let k = -1; k < 5; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64 + 128, h); g.stroke(); g.beginPath(); g.moveTo(k * 64 + 128, 0); g.lineTo(k * 64, h); g.stroke(); }
+    g.fillStyle = '#8a7c58'; for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } }),
+  dials: () => C(1024, 384, (g, w, h) => { g.fillStyle = '#3c3f46'; g.fillRect(0, 0, w, h);
+    const dial = (x, y, r, a, lab) => { g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#2b1f1c'; g.lineWidth = 6; g.stroke();
+      g.strokeStyle = '#c63a2f'; g.lineWidth = 10; g.beginPath(); g.arc(x, y, r * 0.8, -0.4, 0.3); g.stroke();
+      g.strokeStyle = '#2b1f1c'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); g.stroke();
+      g.fillStyle = '#f4efe2'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.fillText(lab, x, y + r + 40); };
+    dial(150, 160, 95, -0.2, 'ТЕМП'); dial(400, 160, 95, -2.0, 'O₂'); dial(650, 160, 95, -1.0, 'ДАВЛ');
+    g.fillStyle = '#2b1f1c'; g.fillRect(810, 60, 170, 240); for (let k = 0; k < 6; k++) { g.fillStyle = ['#ff4a3a', '#ffd84a', '#5ad06a'][k % 3]; g.beginPath(); g.arc(855 + (k % 2) * 80, 110 + Math.floor(k / 2) * 70, 18, 0, 7); g.fill(); } }),
   floral: () => C(512, 512, (g, w, h) => { g.fillStyle = '#cfe0c4'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8cfae'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 22, h);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const cx = x * 128 + 64 + (y % 2) * 32, cy = y * 128 + 64; for (let k = 0; k < 5; k++) { g.fillStyle = '#e79a8a'; g.beginPath(); g.ellipse(cx + Math.cos(k * 1.256) * 14, cy + Math.sin(k * 1.256) * 14, 11, 8, k * 1.256, 0, 7); g.fill(); }
       g.fillStyle = '#f2c94a'; g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fill(); g.strokeStyle = '#6f9a5a'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy + 18); g.quadraticCurveTo(cx + 20, cy + 40, cx + 6, cy + 60); g.stroke(); } }),

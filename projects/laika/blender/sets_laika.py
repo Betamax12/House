@@ -421,7 +421,7 @@ obj('hatch', g_box(0.9, 0.9, 0.06), mat_toon('#1c1a1e'), (0, 1.35, 1.0), (0.05, 
 obj('panel_off', g_box(0.9, 0.9, 0.04), SILVER, (1.7, 0.6, 1.4), (-1.2, 0.4, 0), CAP, ink=0.006)
 obj('sph', g_sphere(0.3, 20, 14), mat_toon('#e9eef4', 0.15, 0.8), (0, 4.45, 0), parent=CAP, ink=0.004, smooth=True)
 obj('ants', beams([((0, 4.45, 0), (math.cos(a) * 1.4, 2.9, -math.sin(a) * 1.4)) for a in (0.6, 2.2, 3.8, 5.4)], 0.012, 6), mat_toon('#d8dde4'), parent=CAP, ink=0)
-obj('stencil', g_plane(0.9, 0.22), mat_tex('sign_pad', unlit=True), (0, 2.5, 0.92), (-0.2, 0, 0), CAP, ink=0)
+obj('stencil', g_plane(0.9, 0.23), mat_tex('stencil_sp2', unlit=True), (0, 2.5, 0.92), (-0.2, 0, 0), CAP, ink=0)
 SC = mat_toon('#8a8f86')
 for s in (-1, 1):
     obj('scaff', lattice(1.2, 2.2, 3.6, 1.2, 0.035), SC, (s * 2.2, 0, 0), parent=CAP, ink=0.003)
@@ -785,6 +785,88 @@ def anim_flat(f):
     STOVELIGHT.data.energy = 55 + 15 * math.sin(t * 7) + 8 * math.sin(t * 17)
     for k, cg in enumerate(ACURT): cg.rotation_euler = (0.03 * math.sin(t * 1.2 + k), 0, 0)
 ANIM['flat'] = anim_flat
+
+# ================================================================== ORBIT (capsule over Earth) ==================================================================
+def g_usphere(r, seg=48, rings=24):
+    return lathe([(math.sin(i / rings * math.pi) * r, -math.cos(i / rings * math.pi) * r) for i in range(rings + 1)], seg, caps=False)
+SET_X['orbit'] = 600; OB = grp('set_orbit', (600, 0, 0)); SETS['orbit'] = OB
+SET_LOOK['orbit'] = ('#0b1430', 0.25, 2.6, (1.0, 0.97, 0.9))
+obj('spacedome', g_usphere(330, 48, 24), mat_sky('space'), (0, 0, 0), parent=OB, ink=0, shadow=False)
+OSTARS = merged('ostars', [(g_octa(0.4 + RNG.random() * 0.7), (math.cos(a_) * math.cos(b_) * 300, math.sin(b_) * 300, math.sin(a_) * math.cos(b_) * 300))
+                           for a_, b_ in ((RNG.uniform(0, 6.283), RNG.uniform(-1.2, 1.4)) for _ in range(500))], mat_emit('#ffffff', 5.0), OB, ink=0)
+OSTARS.visible_shadow = False
+EARTHG = grp('earth', (0, -47, -12), parent=OB)
+EARTH = obj('earth', g_usphere(40, 96, 48), mat_tex('earth', rough=0.6), (0, 0, 0), (0.4, 0, 0.2), EARTHG, ink=0.004, smooth=True)
+CLOUDS = obj('clouds', g_usphere(40.35, 96, 48), mat_tex('clouds', alpha=True, rough=0.9), (0, 0, 0), (0.4, 0, 0.2), EARTHG, ink=0, smooth=True, shadow=False)
+ATM = mat_fade('#8fc8ff'); set_alpha(ATM, 0.07)
+obj('atmo', g_usphere(41.6, 96, 48), ATM, parent=EARTHG, ink=0, smooth=True, shadow=False)
+obj('sundisc', g_sphere(9, 24, 16), mat_emit('#fff6d8', 12.0), (230, 70, -200), parent=OB, ink=0, shadow=False, smooth=True)
+CAPO = grp('capsule_o', (0, 0, 0), parent=OB)
+obj('obody', lathe([(1.05, -1.6), (1.05, -0.4), (0.85, 0.7), (0.62, 1.4), (0.4, 1.9), (0.0, 2.05)], 36), mat_toon('#d9dde4', 0.2, 0.7), parent=CAPO, ink=0.02)
+for y_, r_ in ((-1.0, 1.06), (0.1, 0.95), (1.0, 0.72)): obj('oseam', g_torus(r_, 0.02, 36, 6), mat_toon('#7d8590'), (0, y_, 0), (P2, 0, 0), CAPO, ink=0)
+obj('osph', g_sphere(0.3, 20, 14), mat_toon('#eef2f8', 0.1, 0.9), (0, 2.25, 0), parent=CAPO, ink=0.004, smooth=True)
+obj('oants', beams([((0, 2.25, 0), (math.cos(a) * 2.8, 0.2, -math.sin(a) * 2.8)) for a in (0.6, 2.2, 3.8, 5.4)], 0.015, 6), mat_toon('#e8ecf2'), parent=CAPO, ink=0)
+obj('port_ring', g_torus(0.3, 0.06, 28, 8), mat_toon('#7d8590', 0.3, 0.6), (0, -0.55, 1.07), parent=CAPO, ink=0.004)
+obj('port_hole', g_cyl(0.3, 0.3, 0.02, 28), mat_toon('#1c2040', 0.1, 0.8), (0, -0.55, 1.05), (P2, 0, 0), CAPO, ink=0)
+obj('ostencil', g_plane(0.9, 0.23), mat_tex('stencil_sp2', unlit=True), (0, 0.35, 0.93), (-0.25, 0, 0), CAPO, ink=0)
+obj('obase', g_cyl(1.07, 1.07, 0.2, 36), mat_toon('#5a5f6a'), (0, -1.65, 0), parent=CAPO, ink=0.006)
+for o_ in CAPO.children_recursive:                      # the capsule never shadows the planet (scale cheat)
+    if o_.type == 'MESH':
+        for i_, m_ in enumerate(o_.data.materials):
+            if m_ and m_ != INK:
+                m2 = m_.copy(); m2.shadow_method = 'NONE'; o_.data.materials[i_] = m2
+GLINT = obj('glint', g_octa(0.12), mat_emit('#ffffff', 8.0), (0.6, 0.9, 0.7), parent=CAPO, ink=0, shadow=False)
+def anim_orbit(f):
+    t = f / 30.0
+    EARTH.rotation_euler = (0.4, t * 0.05, 0.2); CLOUDS.rotation_euler = (0.4, t * 0.065, 0.2)
+    CAPO.rotation_euler = (0.08 * math.sin(t * 0.4), t * 0.12, 0.05 * math.sin(t * 0.3))
+    GLINT.scale = (max(0.0, math.sin(t * 2.5)) ** 4,) * 3
+    sun.rotation_euler = (math.radians(50), 0, math.radians(25))
+ANIM['orbit'] = anim_orbit
+
+# ================================================================== CAPSULE INTERIOR (cutaway cabin) ==================================================================
+SET_X['cabin'] = 720; CB = grp('set_cabin', (720, 0, 0)); SETS['cabin'] = CB
+SET_LOOK['cabin'] = ('#2a2f4a', 0.3, 0.0, (1.0, 1.0, 1.0))
+CBR = 0.85
+shell = obj('cshell', lathe([(CBR, -0.8), (CBR, 0.8)], 40, caps=False), mat_tex('quilt', rep=(6, 2)), (0, CBR, 0), (P2, 0, 0), CB, ink=0)
+obj('crim', g_torus(CBR, 0.05, 40, 8), mat_toon('#9aa2ac', 0.3), (0, CBR, 0.8), parent=CB, ink=0.006)
+obj('crim2', g_torus(CBR + 0.06, 0.04, 40, 8), mat_toon('#d9dde4', 0.3), (0, CBR, 0.8), parent=CB, ink=0.004)
+obj('outer', lathe([(CBR + 0.1, -0.85), (CBR + 0.1, 0.8)], 40, caps=False), mat_toon('#d9dde4', 0.2, 0.7), (0, CBR, 0), (P2, 0, 0), CB, ink=0.01)
+obj('cback', g_cyl(CBR, CBR, 0.02, 40), mat_toon('#5a5f6a'), (0, CBR, -0.8), (P2, 0, 0), CB, ink=0)
+obj('panel', g_plane(0.9, 0.34), mat_tex('dials', unlit=True), (0.15, CBR + 0.28, -0.78), parent=CB, ink=0.003)
+obj('cport', g_circle(0.2, 28), mat_sky('earth'), (-0.45, CBR + 0.15, -0.785), parent=CB, ink=0)
+obj('cportring', g_torus(0.2, 0.035, 28, 6), mat_toon('#9aa2ac', 0.3), (-0.45, CBR + 0.15, -0.775), parent=CB, ink=0.003)
+CFLOOR = obj('cfloor', g_box(1.4, 0.06, 1.5), mat_toon('#7d8590'), (0, 0.22, 0), parent=CB, ink=0.004)
+CBED = grp('cbed', (0, 0.26, -0.1), parent=CB)
+obj('cushion', g_box(0.8, 0.1, 0.9), mat_toon('#b7322e', 0.9), (0, 0.05, 0), parent=CBED, ink=0.004)
+for k in range(3):
+    obj('stripe', g_box(0.81, 0.005, 0.05), mat_toon('#2a3d6b'), (0, 0.103, -0.3 + k * 0.3), parent=CBED, ink=0)
+    obj('stripe', g_box(0.05, 0.005, 0.91), mat_toon('#f2c94a'), (-0.25 + k * 0.25, 0.104, 0), parent=CBED, ink=0)
+obj('tray', g_box(0.3, 0.06, 0.18), mat_toon('#9aa2ac', 0.3), (0.5, 0.32, -0.5), parent=CB, ink=0.003)
+for k in range(3): obj('jelly', g_box(0.07, 0.06, 0.07), mat_toon('#e8b83a', 0.1, 0.6), (0.42 + k * 0.08, 0.38, -0.5), parent=CB, ink=0.002)
+WARN = obj('warn', g_sphere(0.07, 12, 8), mat_emit('#ff3b2f', 6.0), (0.0, 2 * CBR - 0.08, -0.3), parent=CB, ink=0.002, shadow=False)
+WARNL = lamp(CB, 0, 2 * CBR - 0.25, -0.2, energy=40, col=(1.0, 0.25, 0.2), r=0.1)
+lamp(CB, 0.2, CBR + 0.4, 0.4, energy=35, col=(1.0, 0.9, 0.75), r=0.2)
+TH = grp('thermo', (-0.62, CBR + 0.25, -0.45), (0, 0.6, 0), CB)
+obj('ttube', g_cyl(0.035, 0.035, 0.6, 12), mat_toon('#eef4fa', 0.05, 0.9), (0, 0, 0), parent=TH, ink=0.003)
+obj('tbulb', g_sphere(0.06, 12, 8), mat_toon('#e0302a'), (0, -0.32, 0), parent=TH, ink=0.002)
+THCOL = grp('tcol', (0, -0.3, 0.0), parent=TH); obj('tred', g_box(0.03, 1.0, 0.03), mat_emit('#ff3b2f', 1.5), (0, 0.5, 0), parent=THCOL, ink=0, shadow=False)
+for k in range(6): obj('tick', g_box(0.05, 0.008, 0.01), mat_toon('#2b1f1c'), (0.04, -0.2 + k * 0.08, 0.03), parent=TH, ink=0)
+FANC = grp('cfan', (0.55, CBR + 0.55, -0.6), parent=CB)
+obj('fring', g_torus(0.13, 0.015, 20, 6), mat_toon('#5a5f6a'), parent=FANC, ink=0.002)
+FANB = grp('fblades', (0, 0, 0.01), parent=FANC)
+for k in range(3): obj('fb', g_box(0.05, 0.11, 0.01), mat_toon('#c9ccd2'), (math.cos(k * 2.09) * 0.06, math.sin(k * 2.09) * 0.06, 0), (0, 0, k * 2.09 + P2), FANB, ink=0)
+CABIN_HEAT = {'f0': 10 ** 9, 'f1': 10 ** 9 + 1}   # frames over which the thermometer climbs (set by the story)
+if os.environ.get('LAIKA_HEAT'): CABIN_HEAT['f0'], CABIN_HEAT['f1'] = map(int, os.environ['LAIKA_HEAT'].split(','))
+def anim_cabin(f):
+    t = f / 30.0
+    heat = clamp((f - CABIN_HEAT['f0']) / max(1, CABIN_HEAT['f1'] - CABIN_HEAT['f0']))
+    THCOL.scale = (1, 0.25 + 0.3 * heat + 0.02 * math.sin(t * 9), 1)
+    on = (math.sin(t * (6 + 10 * heat)) > 0)
+    WARN.hide_render = not on; WARNL.data.energy = 40 if on else 0
+    FANB.rotation_euler = (0, 0, t * (14 * (1 - heat) + 2 * heat * (1 + math.sin(t * 5))))
+ANIM['cabin'] = anim_cabin
+
 
 
 

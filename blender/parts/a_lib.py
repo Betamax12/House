@@ -182,9 +182,12 @@ def obj(name, bm, mats, loc=(0, 0, 0), rot=(0, 0, 0), parent=None, ink=0.012, sh
     if ink:
         md = o.modifiers.new('ink', 'SOLIDIFY'); md.thickness = ink * INKX; md.offset = 1.0; md.use_flip_normals = True; md.use_rim = False
         md.material_offset = len(me.materials) - 1
-    if not shadow:
+    if not shadow:   # Blender 4.2+: object flag; Blender < 4.2 EEVEE: shadows are per material
         try: o.visible_shadow = False
         except Exception: pass
+        for m in me.materials:
+            try: m.shadow_method = 'NONE'
+            except Exception: pass
     return o
 def mesh_from(bm, name='tmp'): return bm
 R = random.Random(11).random
