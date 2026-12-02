@@ -6,14 +6,18 @@ export const dog = (g, o = {}, opts = {}) => {
   const { expr = "neutral", look = 0, wag = 0, ears = "up", headTilt = 0, sit = false } = opts;
   const coat = o.coat ?? "#f8f6f2", patch = o.patch ?? "#b9773f", LEG = 11.5;
   const legTop = -92, bodyCy = -132, hx = 92, hy = sit ? -262 : -222;
+  const bust = !!opts.bust;
   // tail (behind): a curled brush stroke that swings with wag
+  if (!bust) {
   const tb = [-104, bodyCy - 22], tc = [-150 - wag * 10, bodyCy - 70 + Math.abs(wag) * 8], te = [-128 + wag * 34, bodyCy - 108];
   limbStroke(g, qc(tb, tc, te, 12), 26, 14, FC); limbStroke(g, qc(tb, tc, te, 12), 15, 6, coat);
+  }
   // legs: far pair first (darker), near pair after the body
   const leg = (x, ph, near) => { const up = Math.max(0, Math.sin(2 * Math.PI * ph)) * 22, sw = Math.sin(2 * Math.PI * ph) * 12;
     const fx = x + sw, fy = -6 - up; limbStroke(g, qc([x, legTop], [x + sw * 0.4, (legTop + fy) / 2], [fx, fy], 8), LEG * (near ? 1.05 : 0.95), LEG * 0.9, near ? FC : "#4a3530");
     ell(g, fx + 9, fy + 1, 17, 9, near ? FC : "#4a3530", 0); };
   const w = opts.walk ?? null, ph = (k) => (w == null ? 0 : w + k);
+  if (!bust) {
   if (sit) { leg(52, 0, false); } else { leg(-58, ph(0.5), false); leg(58, ph(0), false); }
   // body: a fat horizontal pill with a tan saddle patch, harness on top
   const body = sup(-6, bodyCy, 112, 62, 2.4, 2.1, 72);
@@ -27,6 +31,7 @@ export const dog = (g, o = {}, opts = {}) => {
   inkRing(g, body, 11, 0.35, Math.PI * 0.5, FC);
   if (sit) { leg(70, 0, true); limbStroke(g, qc([-60, bodyCy + 30], [-40, -20], [-20, -8], 8), LEG * 1.2, LEG, FC); ell(g, -8, -6, 19, 9, FC, 0); }
   else { leg(-40, ph(0), true); leg(76, ph(0.5), true); }
+  } else { for (const x of [40, 130]) ell(g, x, hy + 112, 22, 14, coat, 8); }
   // collar
   if (o.collar) { line(g, qc([hx - 66, hy + 70], [hx - 10, hy + 98], [hx + 50, hy + 74]), 13, FC); line(g, qc([hx - 66, hy + 70], [hx - 10, hy + 98], [hx + 50, hy + 74]), 7, o.collar); }
   // head (slightly smaller than a person's), ears, muzzle, face
@@ -49,6 +54,12 @@ export const dog = (g, o = {}, opts = {}) => {
 // Premier's medal + newspaper prop, same ink.
 PROPS.paper = (g, x, y) => { P(g, [[x - 40, y - 52], [x + 40, y - 58], [x + 44, y + 50], [x - 38, y + 54]]); fillLine(g, "#f1ecdf", 4, FC);
   g.fillStyle = "#2a2226"; g.fillRect(x - 32, y - 46, 66, 12); for (let i = 0; i < 6; i++) line(g, [[x - 30, y - 22 + i * 12], [x + 34, y - 24 + i * 12]], 3, "#9a948a"); };
+
+PROPS.net = (g, x, y) => { line(g, [[x, y], [x + 10, y - 150]], 8, '#6b4a2a'); ell(g, x + 14, y - 200, 46, 52, null, 7);
+  g.save(); g.beginPath(); g.ellipse(x + 14, y - 200, 46, 52, 0, 0, Math.PI * 2); g.clip(); for (let k = -4; k <= 4; k++) { line(g, [[x - 40 + k * 12, y - 260], [x + 60 + k * 12, y - 140]], 2, '#8a7c58'); line(g, [[x - 40 + k * 12, y - 140], [x + 60 + k * 12, y - 260]], 2, '#8a7c58'); } g.restore(); };
+PROPS.icecream = (g, x, y) => { P(g, [[x - 16, y - 18], [x + 16, y - 18], [x, y + 30]]); fillLine(g, '#d9a35a', 4, FC); ell(g, x, y - 30, 22, 20, '#f2a6c4', 4); ell(g, x - 4, y - 50, 15, 13, '#f4efe2', 4); };
+PROPS.toyrocket = (g, x, y) => { P(g, [[x - 12, y + 20], [x - 12, y - 40], [x, y - 66], [x + 12, y - 40], [x + 12, y + 20]]); fillLine(g, '#ece8dc', 4, FC); g.fillStyle = '#c63a2f'; g.fillRect(x - 12, y - 18, 24, 10);
+  for (const s of [-1, 1]) { P(g, [[x + s * 12, y + 4], [x + s * 26, y + 26], [x + s * 12, y + 20]]); fillLine(g, '#c63a2f', 3, FC); } };
 
 export const CAST = {
   laika:    { name: 'Laika', kind: 'dog', coat: '#f8f6f2', patch: '#b9773f', harness: '#c9473c', collar: '#3d6fb5' },

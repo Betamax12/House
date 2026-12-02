@@ -64,6 +64,7 @@ def barrel(parent, x, z, col='#3f6f8f', y=0.0, lying=False):
     for k in (0.2, 0.66): obj('hoop', g_torus(0.295, 0.018, 24, 6), mat_toon('#2c2a33'), (0, (k - 0.43) if lying else k, 0), (P2, 0, 0), b_, ink=0)
     return b_
 STARS = []
+NOV3PAGE = None
 
 # ================================================================== LAUNCH PAD (pre-dawn, Nov 3 1957) ==================================================================
 SET_X['pad'] = 0; PAD = grp('set_pad', (0, 0, 0)); SETS['pad'] = PAD
@@ -103,6 +104,8 @@ for k in range(4):
         ang = n * P2 + 0.4; obj('noz', lathe([(0.32, 1.6), (0.22, 2.4), (0.18, 3.0)], 16), GREY, (math.cos(ang) * 0.45, 0, -math.sin(ang) * 0.45), parent=b_, ink=0.01)
 for n in range(4):
     ang = n * P2 + 0.785; obj('cnoz', lathe([(0.34, 1.5), (0.24, 2.4), (0.2, 3.0)], 16), GREY, (math.cos(ang) * 0.5, 0, -math.sin(ang) * 0.5), parent=ROCKET, ink=0.01)
+obj('noseport', g_torus(0.42, 0.07, 28, 8), mat_toon('#7d8590', 0.3, 0.6), (0, 31.6, 1.02), parent=ROCKET, ink=0.004)
+obj('noseglass', g_cyl(0.42, 0.42, 0.02, 28), mat_toon('#1c2040', 0.1, 0.8), (0, 31.6, 0.99), (P2, 0, 0), ROCKET, ink=0)
 FLAMES = []
 fm = mat_emit('#ffb14a', 9.0); fm2 = mat_emit('#fff1b0', 14.0)
 for k in range(5):
@@ -151,6 +154,11 @@ BUN = grp('bunker', (18, 0, -6), (0, -0.5, 0), PAD)
 obj('dome', g_rbox(9, 3.2, 6, 0.6, 3), mat_toon('#8d8a7e'), (0, 1.6, 0), parent=BUN, ink=0.02)
 for i in range(4): obj('slit', g_box(1.3, 0.28, 0.1), mat_emit('#ffd98a', 3.0), (-3 + i * 2, 2.1, 3.01), parent=BUN, ink=0.005, shadow=False)
 obj('door', g_box(1.2, 2.0, 0.12), mat_toon('#4b5a3e'), (3.6, 1.0, 3.02), parent=BUN, ink=0.008)
+N3 = grp('nov3post', (12.0, 0, 4.0), parent=PAD)
+obj('n3post', g_box(0.12, 1.5, 0.12), mat_toon('#4a4038'), (0, 0.75, -0.08), parent=N3, ink=0.004)
+obj('n3board', g_box(0.8, 0.95, 0.05), mat_toon('#5a3420'), (0, 1.6, -0.04), parent=N3, ink=0.006)
+obj('nov3cal', g_plane(0.6, 0.75), mat_tex('nov3', unlit=True), (0, 1.6, 0.0), parent=N3, ink=0.003)
+NOV3PAGE = obj('nov3page', g_plane(0.6, 0.75), mat_tex('nov3', unlit=True), (0, 1.6, 0.02), parent=N3, ink=0.003)
 obj('peri', g_cyl(0.12, 0.12, 2.0, 10), mat_toon('#3c3f46'), (-2, 4.2, 0.5), parent=BUN, ink=0.006)
 obj('ant', beams([((1.5, 3.2, 0), (1.5, 9, 0)), ((1.5, 8, 0), (2.6, 8.6, 0)), ((1.5, 8, 0), (0.4, 8.6, 0))], 0.04), mat_toon('#2c2a33'), parent=BUN, ink=0.004)
 for i in range(14): obj('sand', g_sphere(0.45, 10, 6), mat_toon('#b9a676', 0.95), (-4.5 + i * 0.7, 0.25 + (i % 2) * 0.35, 3.7), parent=BUN, ink=0.006, smooth=True).scale = (1.0, 0.45, 0.6)
@@ -205,7 +213,8 @@ def anim_pad(f):
         for c in b_.children: c.rotation_euler = (0, 0, c.rotation_euler[2] if c.name.startswith('bb') else math.copysign(0.35 + 0.5 * math.sin(t * 9 + i), c.location[0]))
     for i, fl in enumerate(FLAGS): fl.rotation_euler = (0, 0.25 * math.sin(t * 2.2 + i), 0.05 * math.sin(t * 3.1 + i))
     for o_ in STARS: o_.rotation_euler = (0, 0, 0)
-    ig, lf = LAUNCH['ignite'], LAUNCH['lift']
+    ig, lf = FXS.get('ignite', LAUNCH['ignite']), FXS.get('lift', LAUNCH['lift'])
+    if NOV3PAGE: t3 = FXS.get('nov3', 0.0); NOV3PAGE.location = (-2.5 * t3, 1.6 + 2.8 * t3, 0.02 - 2.0 * t3); NOV3PAGE.rotation_euler = (t3 * 2, t3 * 5, t3 * 3); NOV3PAGE.hide_render = t3 >= 0.99
     burn = clamp((f - ig) / 12.0); rise = max(0.0, f - lf) / 30.0
     ROCKET.location = (0, 0.5 * 9.0 * rise * rise + 2.0 * rise, -1)
     for fg in FLAMES:
@@ -373,7 +382,11 @@ CHL = lamp(CH, 0, -0.35, 0, energy=380, col=(1.0, 0.88, 0.68), r=0.6)
 
 def anim_office(f):
     t = f / 30.0
-    for pg in CALPAGES: pg.hide_render = True
+    TOY.hide_render = FXS.get('toyhide', 0) > 0
+    pgt = FXS.get('pages', 0.0)
+    for k, pg in enumerate(CALPAGES):
+        u = clamp(pgt * 3 - k); pg.hide_render = not (0 < u < 1)
+        pg.location = (0.3 * u, 0.5 * u, 0.02 + k * 0.002 + 0.6 * u); pg.rotation_euler = (-u * 2.5, u * 0.6, u * 0.8)
     PEND.rotation_euler = (0, 0, 0.22 * math.sin(t * math.pi))                       # 1 s tick
     HANDS[0].rotation_euler = (0, 0, -t * 0.105); HANDS[1].rotation_euler = (0, 0, -t * 0.009)
     for i, fl in enumerate(FIRE): fl.scale = (1, 0.75 + 0.35 * abs(math.sin(t * 7.3 + i * 1.9)) + 0.15 * math.sin(t * 13 + i), 1)
@@ -518,6 +531,7 @@ def anim_shop(f):
         o.location = (WELD.x + dx * age * 1.2, WELD.y + age * 0.9 - 2.2 * age * age, WELD.z + 0.3 + abs(dz) * age * 0.9)
         o.scale = (0.025 * (1 - age),) * 3; o.hide_render = not on
     TOYB.location = (0.15, 0.2 + 0.03 * abs(math.sin(t * 4)), 0.15)
+    dr = M_smooth(FXS.get('drum', 0.0)); DRUM.location = (2.9 - 1.6 * dr, 0.25 * math.sin(dr * math.pi), 1.6 - 0.8 * dr)
 ANIM['shop'] = anim_shop
 
 # ================================================================== MOSCOW STREET, WINTER (day: stray + kiosk; night: ending) ==================================================================
@@ -662,7 +676,8 @@ for fk in FLAKES: fk.visible_shadow = False
 def anim_street(f, night=False):
     t = f / 30.0
     for k, fk in enumerate(FLAKES): fk.location = (0.3 * math.sin(t * 0.7 + k), -((t * 1.1 + k * 7.0) % 14.0) + (7.0 if k else 0.0) + 3.5, 0)
-    TRAM.location = (-40 + (t * 3.0) % 80, 0, -1.25)
+    tx = FXS.get('tram', -999); TRAM.location = (tx, 0, -1.25); TRAM.hide_render = tx < -100
+    for o_ in TRAM.children_recursive: o_.hide_render = TRAM.hide_render
     for k, cl in enumerate(LINE_CLOTHES): cl.rotation_euler = (0.35 * math.sin(t * 2.3 + k), 0, 0.08 * math.sin(t * 3.1 + k))
     for k, pg_ in enumerate(SPIGEONS):
         peck = max(0.0, math.sin(t * 4 + k * 1.9)); pg_.children[1].location = (0.16 + 0.05 * peck, 0.27 - 0.12 * peck, 0)
@@ -784,6 +799,28 @@ def anim_flat(f):
     CAT.children[0].scale = (1.5, 0.8 + 0.03 * math.sin(t * 3), 0.9)              # breathing
     STOVELIGHT.data.energy = 55 + 15 * math.sin(t * 7) + 8 * math.sin(t * 17)
     for k, cg in enumerate(ACURT): cg.rotation_euler = (0.03 * math.sin(t * 1.2 + k), 0, 0)
+
+FLYP = [obj('flypaper', g_plane(0.42, 0.56), mat_tex(['paper_great', 'paper_calm', 'paper_eating'][k % 3], unlit=True), (0, -5, 0), parent=ST, ink=0.003) for k in range(12)]
+STARG = grp('shootingstar', (0, -50, 0), parent=ST)
+obj('head', g_sphere(0.5, 12, 8), mat_emit('#fff4d6', 14.0), parent=STARG, ink=0, shadow=False, smooth=True)
+for k in range(14): obj('trail', g_sphere(0.44 - k * 0.028, 10, 8), mat_emit(['#fff1c4', '#ffd98a', '#ffb14a', '#ff8a3d', '#ff6a3a', '#e8503a', '#c63a2f'][k // 2], 9.0 - k * 0.5), (-(k + 1) * 0.38, (k + 1) * 0.12, 0), parent=STARG, ink=0, shadow=False, smooth=True)
+def street_fx(f):
+    t = f / 30.0; pt = FXS.get('papers', -1.0)
+    for k, pp in enumerate(FLYP):
+        if pt < 0: pp.hide_render = True; continue
+        pp.hide_render = False; u = (pt * 1.3 + k / 12.0) % 1.0; a_ = k * 2.4 + t * 1.5
+        pp.location = (4.8 + math.cos(a_) * (0.8 + 2.5 * u), 1.5 + 4.0 * u + 0.4 * math.sin(t * 3 + k), -3.4 + math.sin(a_) * (0.6 + 1.5 * u))
+        pp.rotation_euler = (t * 3 + k, t * 2 + k * 0.7, t * 1.3)
+    st_ = FXS.get('star', -1.0)
+    STARG.hide_render = st_ < 0
+    if st_ >= 0: STARG.location = (32, 27 - 8 * st_, 7 - 16 * st_); STARG.rotation_euler = (0, P2, 0.45); STARG.scale = (3, 3, 3)
+_anim_street_orig = anim_street
+def anim_street(f, night=False):
+    _anim_street_orig(f, night); street_fx(f)
+    for o_ in STARG.children_recursive: o_.hide_render = STARG.hide_render
+ANIM['street'] = anim_street
+ANIM['street_night'] = lambda f: anim_street(f, True)
+
 ANIM['flat'] = anim_flat
 
 # ================================================================== ORBIT (capsule over Earth) ==================================================================
@@ -815,11 +852,18 @@ for o_ in CAPO.children_recursive:                      # the capsule never shad
         for i_, m_ in enumerate(o_.data.materials):
             if m_ and m_ != INK:
                 m2 = m_.copy(); m2.shadow_method = 'NONE'; o_.data.materials[i_] = m2
+FALLGLOW = mat_emit('#ff8a3d', 6.0)
+FALLG = obj('fallglow', g_sphere(1.6, 20, 14), FALLGLOW, (0, -1.0, 0), parent=CAPO, ink=0, shadow=False, smooth=True)
+COUNTER = obj('counter', g_plane(2.4, 0.98), mat_tex('counter', unlit=True), (2.4, 1.6, 0.6), (0, -0.4, 0), OB, ink=0.006)
 GLINT = obj('glint', g_octa(0.12), mat_emit('#ffffff', 8.0), (0.6, 0.9, 0.7), parent=CAPO, ink=0, shadow=False)
 def anim_orbit(f):
     t = f / 30.0
     EARTH.rotation_euler = (0.4, t * 0.05, 0.2); CLOUDS.rotation_euler = (0.4, t * 0.065, 0.2)
-    CAPO.rotation_euler = (0.08 * math.sin(t * 0.4), t * 0.12, 0.05 * math.sin(t * 0.3))
+    rot = FXS.get('caprot', 1)
+    CAPO.rotation_euler = (0.08 * math.sin(t * 0.4) * rot, t * 0.12 * rot, 0.05 * math.sin(t * 0.3) * rot)
+    fall = FXS.get('fall', 0.0); CAPO.location = (0, -fall * 9.0, -fall * 4.0)
+    FALLG.hide_render = fall <= 0; FALLG.scale = (0.6 + fall * 0.8, 1.2 + fall * 1.6, 0.6 + fall * 0.8)
+    cpop = FXS.get('counter', 0.0); COUNTER.hide_render = cpop <= 0; COUNTER.scale = (max(0.01, M_smooth(cpop) * (1 + 0.15 * math.sin(cpop * 9) * (1 - cpop))),) * 3
     GLINT.scale = (max(0.0, math.sin(t * 2.5)) ** 4,) * 3
     sun.rotation_euler = (math.radians(50), 0, math.radians(25))
 ANIM['orbit'] = anim_orbit
@@ -860,7 +904,7 @@ CABIN_HEAT = {'f0': 10 ** 9, 'f1': 10 ** 9 + 1}   # frames over which the thermo
 if os.environ.get('LAIKA_HEAT'): CABIN_HEAT['f0'], CABIN_HEAT['f1'] = map(int, os.environ['LAIKA_HEAT'].split(','))
 def anim_cabin(f):
     t = f / 30.0
-    heat = clamp((f - CABIN_HEAT['f0']) / max(1, CABIN_HEAT['f1'] - CABIN_HEAT['f0']))
+    heat = FXS.get('heat', clamp((f - CABIN_HEAT['f0']) / max(1, CABIN_HEAT['f1'] - CABIN_HEAT['f0'])))
     THCOL.scale = (1, 0.25 + 0.3 * heat + 0.02 * math.sin(t * 9), 1)
     on = (math.sin(t * (6 + 10 * heat)) > 0)
     WARN.hide_render = not on; WARNL.data.energy = 40 if on else 0
@@ -1023,7 +1067,7 @@ def anim_lot(f):
     for k, d in enumerate(DROPS):
         a = t * 2.0 + k * 0.26; u = (t * 1.2 + k / 24.0) % 1.0
         d.location = (math.cos(a) * 3.0 * u, 0.25 + 3.0 * u - 3.4 * u * u, math.sin(a) * 3.0 * u)
-    lt = max(0.0, f - CAR_LAUNCH['f0']) / 30.0
+    lt = FXS.get('carlaunch', max(0.0, f - CAR_LAUNCH['f0']) / 30.0)
     for o_ in CARFL: o_.hide_render = lt <= 0
     CARG.location = (0.0, 0.5 * 12.0 * lt * lt, -2.5 - 3.0 * lt * lt)
     CARG.rotation_euler = (min(0.6, lt * 0.8), 0, 0)

@@ -8,7 +8,9 @@ for o_ in FXG.children_recursive: o_.hide_render = True          # FX start hidd
 NOCEIL = [o for o in S.objects if o.name.startswith('NOCEIL')]   # ceilings stay open so the camera can look in
 CS = 1.3
 IMG_CACHE = {}
+FXS = {}          # per-frame story events for the sets (frames.json 'fx'), read by animate_sets
 def apply(f, st):
+    FXS.clear(); FXS.update(st.get('fx') or {})
     setname = st.get('set') or st['sid']
     for k_, g_ in SETS.items(): show(g_, g_ == SETS[setname])      # several set names may share one group (e.g. a day and a night look)
     for o_ in NOCEIL: o_.hide_render = True

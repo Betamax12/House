@@ -17,6 +17,10 @@ const board = (w, h, bg, edge, lines, opt = {}) => C(w, h, (g) => {
   if (opt.rust) for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(150,70,30,${0.1 + rnd() * 0.2})`; g.beginPath(); g.arc(rnd() * w, h * (rnd() < 0.5 ? 0.92 : 0.08), 4 + rnd() * 18, 0, 7); g.fill(); }
 });
 export const TEXTURES = {
+  nov3: () => C(400, 500, (g, w, h) => { g.fillStyle = '#f4efe2'; g.fillRect(0, 0, w, h); g.fillStyle = '#c63a2f'; g.fillRect(0, 0, w, 120);
+    g.fillStyle = '#fff'; g.font = 'bold 70px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.fillText('НОЯБРЬ', w / 2, 90);
+    g.fillStyle = '#2b1f1c'; g.font = 'bold 300px "Arial Black", Impact, sans-serif'; g.fillText('3', w / 2, 420); }),
+  counter: () => board(1024, 420, '#1c2040', '#ffd84a', [['ORBIT Nº', 110, '#ffd84a'], ['2,570', 200, '#f4f6fa']]),
   chart: () => C(1280, 720, (g, w, h) => { g.fillStyle = '#f4f6fa'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f3a6b'; g.fillRect(0, 0, w, 90);
     g.fillStyle = '#fff'; g.font = 'bold 48px Arial, sans-serif'; g.fillText('SPUTNIK-2 · CABIN TEMPERATURE', 40, 62);
     g.strokeStyle = '#2b1f1c'; g.lineWidth = 4; g.beginPath(); g.moveTo(140, 140); g.lineTo(140, 620); g.lineTo(1200, 620); g.stroke();
