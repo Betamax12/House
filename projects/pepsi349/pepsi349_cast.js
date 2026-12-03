@@ -27,6 +27,10 @@ PROPS.placard = (g, x, y, o = {}) => {
 // TV news microphone: PROPS.mic(g, x, y)
 PROPS.mic = (g, x, y) => { line(g, [[x, y + 10], [x + 4, y - 34]], 9, "#2a2a30"); ell(g, x + 5, y - 46, 13, 15, "#4a4a52", 4); };
 
+// 500-peso bill held in a hand: PROPS.peso(g, x, y)
+PROPS.peso = (g, x, y) => { P(g, [[x - 46, y - 26], [x + 46, y - 30], [x + 48, y + 22], [x - 44, y + 26]]); fillLine(g, '#d9c27a', 4, FC);
+  ell(g, x - 18, y - 2, 13, 15, '#b9a35a', 2.5); g.fillStyle = '#5a4a1a'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText('500', x + 18, y + 8); g.textAlign = 'start'; };
+
 export const CAST = {
   rosa:   { name: 'Aling Rosa (store owner)', outfit: 'apron', top: '#e0607a', hairStyle: 'bun', hair: '#2a1d16', glasses: 'round', weight: 1.08 },
   boyet:  { name: 'Boyet (cap hunter)', kid: true, outfit: 'tee', top: '#2f8fd0', hairStyle: 'spiky', hair: '#1d1512' },
