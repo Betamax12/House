@@ -1,0 +1,23 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="2400" height="1250"></canvas>
+<script src="sheet_cast.js"></script>
+<script type="module">
+import * as T from './toon.js';
+const c = document.getElementById('c'), g = c.getContext('2d');
+g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 2400, 1250);
+g.fillStyle = '#2b1f1c'; g.font = 'bold 44px sans-serif'; g.fillText('PEPSI 349: cast design sheet (all new)', 40, 70);
+const C = window.CAST;
+const slots = [
+  ['rosa', {expr:'beam', R:'holdUp', propR:'sodabottle'}], ['rosa', {expr:'shock', L:'mouth', R:'mouth'}],
+  ['boyet', {expr:'grin', R:'holdUp', propR:'cap349'}], ['boyet', {expr:'laugh', L:'up', R:'up'}],
+  ['lola', {expr:'think', R:'chin'}], ['lola', {expr:'angry', L:'hip', R:'point'}],
+  ['anchor', {expr:'smile', R:'hold', propR:'mic'}], ['exec', {expr:'smirk', R:'point'}], ['exec', {expr:'nervous', L:'up', R:'up'}],
+  ['dado', {expr:'angry', R:'holdUp', propR:'placard'}], ['dado', {expr:'shock', L:'up', R:'wave'}], ['judge', {expr:'stern', R:'point'}],
+];
+const per = 6, cw = 2400 / per;
+slots.forEach(([k, opts], i) => {
+  const o = C[k], r = Math.floor(i / per), col = i % per, x = cw * (col + 0.5), y = r ? 1170 : 600;
+  g.save(); g.translate(x, y); g.scale(r ? 0.6 : 0.62, r ? 0.6 : 0.62); T.rick(g, o, { weight: o.weight || 1, ...opts }); g.restore();
+  g.fillStyle = '#2b1f1c'; g.font = 'bold 24px sans-serif'; g.textAlign = 'center'; g.fillText(o.name, x, r ? 1225 : y + 40);
+});
+window.done = true;
+</script></body></html>

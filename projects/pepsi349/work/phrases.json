@@ -1,0 +1,400 @@
+{
+ "duration": 73.926438,
+ "frames30": 2218,
+ "source": "silence-align (cost 3.31)",
+ "segments": [
+  [
+   0.0,
+   3.02596
+  ],
+  [
+   3.31038,
+   4.2595
+  ],
+  [
+   4.61998,
+   7.08773
+  ],
+  [
+   7.42563,
+   11.2648
+  ],
+  [
+   11.4419,
+   13.3246
+  ],
+  [
+   13.627,
+   15.398
+  ],
+  [
+   15.6412,
+   18.1084
+  ],
+  [
+   18.3128,
+   20.4888
+  ],
+  [
+   20.7188,
+   22.5712
+  ],
+  [
+   22.7862,
+   24.2317
+  ],
+  [
+   24.3917,
+   26.6372
+  ],
+  [
+   26.866,
+   28.0674
+  ],
+  [
+   28.3137,
+   29.235
+  ],
+  [
+   29.3813,
+   30.1834
+  ],
+  [
+   30.5166,
+   31.9067
+  ],
+  [
+   32.0717,
+   33.2256
+  ],
+  [
+   33.6335,
+   34.03
+  ],
+  [
+   34.4175,
+   34.9225
+  ],
+  [
+   35.2792,
+   35.7788
+  ],
+  [
+   36.1094,
+   37.5209
+  ],
+  [
+   37.7144,
+   38.4537
+  ],
+  [
+   38.6506,
+   39.726
+  ],
+  [
+   40.0202,
+   40.2766
+  ],
+  [
+   40.4881,
+   41.39
+  ],
+  [
+   41.6225,
+   42.5612
+  ],
+  [
+   42.7164,
+   43.15
+  ],
+  [
+   43.4095,
+   46.7439
+  ],
+  [
+   47.032,
+   49.3172
+  ],
+  [
+   49.7238,
+   50.2721
+  ],
+  [
+   50.4707,
+   51.0208
+  ],
+  [
+   51.324,
+   54.5687
+  ],
+  [
+   54.8644,
+   56.5509
+  ],
+  [
+   56.7856,
+   58.0356
+  ],
+  [
+   58.2394,
+   60.7255
+  ],
+  [
+   60.9834,
+   62.0075
+  ],
+  [
+   62.2214,
+   63.4725
+  ],
+  [
+   63.7366,
+   64.522
+  ],
+  [
+   64.8422,
+   65.8247
+  ],
+  [
+   65.9992,
+   67.6338
+  ],
+  [
+   67.8588,
+   68.9142
+  ],
+  [
+   69.2464,
+   71.4493
+  ],
+  [
+   71.8301,
+   72.1664
+  ],
+  [
+   72.5278,
+   72.9075
+  ],
+  [
+   73.319,
+   73.5652
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "[storytelling] Pepsi once ran a bottle-cap contest that worked so well...",
+   "s": 0.0,
+   "e": 3.026
+  },
+  {
+   "text": "they made it longer.",
+   "s": 3.31,
+   "e": 4.26
+  },
+  {
+   "text": "[beat] And those five extra weeks cost them millions.",
+   "s": 4.62,
+   "e": 7.088
+  },
+  {
+   "text": "[quick] You see, in 1992, Pepsi is getting crushed by Coke in the Philippines.",
+   "s": 7.426,
+   "e": 11.265
+  },
+  {
+   "text": "So they hide a number under every cap.",
+   "s": 11.442,
+   "e": 13.325
+  },
+  {
+   "text": "Each night, the TV news reads one out.",
+   "s": 13.627,
+   "e": 15.398
+  },
+  {
+   "text": "Match it, and you win up to one million pesos.",
+   "s": 15.641,
+   "e": 18.108
+  },
+  {
+   "text": "That's more than most families earn in ten years.",
+   "s": 18.313,
+   "e": 20.489
+  },
+  {
+   "text": "The whole country catches cap fever.",
+   "s": 20.719,
+   "e": 22.571
+  },
+  {
+   "text": "Kids fish caps out of gutters.",
+   "s": 22.786,
+   "e": 24.232
+  },
+  {
+   "text": "Grandmas dig through the trash like it's a jewelry store.",
+   "s": 24.392,
+   "e": 26.637
+  },
+  {
+   "text": "Sales explode.",
+   "s": 26.866,
+   "e": 28.067
+  },
+  {
+   "text": "So Pepsi says,",
+   "s": 28.314,
+   "e": 29.235
+  },
+  {
+   "text": "\"Let's keep it going!\"",
+   "s": 29.381,
+   "e": 30.183
+  },
+  {
+   "text": "[building] Then, on May 25th,",
+   "s": 30.517,
+   "e": 31.907
+  },
+  {
+   "text": "the anchor reads the number.",
+   "s": 32.072,
+   "e": 33.226
+  },
+  {
+   "text": "[beat] Three...",
+   "s": 33.633,
+   "e": 34.03
+  },
+  {
+   "text": "four...",
+   "s": 34.417,
+   "e": 34.922
+  },
+  {
+   "text": "nine.",
+   "s": 35.279,
+   "e": 35.779
+  },
+  {
+   "text": "One street screams.",
+   "s": 36.109,
+   "e": 37.521
+  },
+  {
+   "text": "Then the next street.",
+   "s": 37.714,
+   "e": 38.454
+  },
+  {
+   "text": "Then the whole city.",
+   "s": 38.651,
+   "e": 39.726
+  },
+  {
+   "text": "[stunned] Wait...",
+   "s": 40.02,
+   "e": 40.277
+  },
+  {
+   "text": "how many winners?",
+   "s": 40.488,
+   "e": 41.39
+  },
+  {
+   "text": "About eight hundred thousand.",
+   "s": 41.623,
+   "e": 43.15
+  },
+  {
+   "text": "349 had also been printed on caps that were never supposed to win.",
+   "s": 43.41,
+   "e": 46.744
+  },
+  {
+   "text": "[wry] Pepsi points at a tiny security code on the cap.",
+   "s": 47.032,
+   "e": 49.317
+  },
+  {
+   "text": "\"Wrong code.",
+   "s": 49.724,
+   "e": 50.272
+  },
+  {
+   "text": "Not a winner.\"",
+   "s": 50.471,
+   "e": 51.021
+  },
+  {
+   "text": "It's like a lottery ticket that says \"void\" in letters too small to read.",
+   "s": 51.324,
+   "e": 54.569
+  },
+  {
+   "text": "They offer five hundred pesos instead.",
+   "s": 54.864,
+   "e": 56.551
+  },
+  {
+   "text": "That's about eighteen dollars.",
+   "s": 56.786,
+   "e": 58.036
+  },
+  {
+   "text": "Four hundred eighty-six thousand people take it.",
+   "s": 58.239,
+   "e": 60.725
+  },
+  {
+   "text": "The rest march.",
+   "s": 60.983,
+   "e": 62.008
+  },
+  {
+   "text": "Pepsi trucks get torched.",
+   "s": 62.221,
+   "e": 63.472
+  },
+  {
+   "text": "People die.",
+   "s": 63.737,
+   "e": 64.522
+  },
+  {
+   "text": "[hushed] Fourteen years later,",
+   "s": 64.842,
+   "e": 65.825
+  },
+  {
+   "text": "the Supreme Court finally rules...",
+   "s": 65.999,
+   "e": 67.634
+  },
+  {
+   "text": "Pepsi owes them nothing.",
+   "s": 67.859,
+   "e": 68.914
+  },
+  {
+   "text": "And some people still keep that cap in a drawer.",
+   "s": 69.246,
+   "e": 71.449
+  },
+  {
+   "text": "[whispers] Three.",
+   "s": 71.83,
+   "e": 72.166
+  },
+  {
+   "text": "Four.",
+   "s": 72.528,
+   "e": 72.907
+  },
+  {
+   "text": "Nine.",
+   "s": 73.319,
+   "e": 73.565
+  }
+ ]
+}
