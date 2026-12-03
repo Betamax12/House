@@ -121,6 +121,9 @@ export const TEXTURES = {
   drum: () => C(512, 256, (g, w, h) => { g.fillStyle = '#d9dde2'; g.fillRect(0, 0, w, h); g.fillStyle = '#7d8590'; for (let y = 18; y < h; y += 24) for (let x = 10 + (y % 48 ? 12 : 0); x < w; x += 24) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
  }),
   laundry: () => board(640, 300, '#f4efe2', '#2b1f1c', [['TYPE:', 90, '#2b1f1c'], ['LAUNDRY', 110, '#c63a2f']]),
+  banner_plan: () => board(2048, 300, '#c63a2f', '#f2c94a', [['5-YEAR PLAN  →  4 WEEKS!', 150, '#f6e7b8']]),
+  poster_nodogs: () => board(600, 800, '#f4efe2', '#c63a2f', [['ВНИМАНИЕ!', 84, '#c63a2f'], ['NO DOGS', 96, INK], ['IN THE', 70, INK], ['WORKSHOP', 76, INK]], { rust: true }),
+  poster_faster: () => board(600, 800, '#e8b83a', INK, [['WORK', 120, INK], ['FASTER,', 104, '#c63a2f'], ['COMRADE!', 90, INK]]),
   sign_deadline: () => board(1024, 360, '#f2c94a', '#2b1f1c', [['DEADLINE:', 110, '#2b1f1c'], ['YESTERDAY', 120, '#c63a2f']], { rust: true }),
   chalk: () => C(1024, 600, (g, w, h) => { g.fillStyle = '#2f4a3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a5a34'; g.lineWidth = 24; g.strokeRect(0, 0, w, h);
     g.fillStyle = 'rgba(240,240,230,0.9)'; g.font = '44px "Comic Sans MS", cursive'; g.fillText('4 weeks = 28 days', 60, 110); g.fillText('28 days - sleep = 28 days', 60, 190);

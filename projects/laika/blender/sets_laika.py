@@ -1233,10 +1233,54 @@ def _lot_detail(f):
 ANIM['lot'] = _lot_detail
 
 
+# ---- workshop: wall dressing where the cameras look (back-left wall, left wall) + floor clutter around the capsule
+sign('banner_plan', 7.0, 1.0, (-5.5, 6.2, -HD / 2 + 0.2), 0.0, SH, post=False)
+sign('poster_nodogs', 0.9, 1.2, (-8.6, 2.2, -HD / 2 + 0.2), 0.05, SH, post=False)
+sign('poster_faster', 0.9, 1.2, (-HW / 2 + 0.2, 2.3, -2.5), P2, SH, post=False)
+sign('poster_nodogs', 0.9, 1.2, (-HW / 2 + 0.2, 2.1, 1.5), P2, SH, post=False)
+for k in range(6):                                                                          # stacked sheet-metal and pipe racks on the left wall
+    obj('pipe', g_cyl(0.06, 0.06, 4.0, 10), mat_toon(['#c9ccd2', '#c63a2f', '#4f5d6a'][k % 3], 0.35, 0.5), (-HW / 2 + 0.6, 0.5 + (k // 3) * 0.16, -1.0 + (k % 3) * 0.16), (P2, 0, 0), SH, ink=0.003)
+for k in range(3): obj('rackarm', g_box(0.8, 0.06, 0.06), STEEL, (-HW / 2 + 0.4, 0.42 + k * 0.4, -1.0), (0, P2, 0), SH, ink=0.003)
+OILM = mat_toon('#2b2a2e', 0.05, 0.6)
+obj('drippan', g_box(0.9, 0.06, 0.6), mat_toon('#6d7a86', 0.4, 0.5), (-2.4, 0.03, 1.4), (0, 0.3, 0), SH, ink=0.004)
+obj('oil', g_circle(0.6, 24), OILM, (-2.1, 0.008, 1.9), (-P2, 0, 0.4), SH, ink=0).scale = (1.4, 0.7, 1)
+for k in range(5): obj('chalkx', g_box(0.5, 0.004, 0.05), mat_toon('#f4efe2', 0.9), (0.8 + (k % 2) * 0.1, 0.006, 2.6 + k * 0.02), (0, 0.8 * (1 if k % 2 else -1), 0), SH, ink=0)   # chalk X marks
+for k in range(40):                                                                         # bolts, nuts, shavings
+    x_, z_ = DRNG.uniform(-3.2, 4.0), DRNG.uniform(0.3, 3.8)
+    if any(abs(x_ - ax) < 0.45 and abs(z_ - az) < 0.45 for ax, az in ((-1.3, -0.1), (1.9, -0.2), (2.3, 1.5), (2.9, 0.9), (2.9, 1.9))): continue
+    if k % 3 == 0: obj('nut', g_cyl(0.035, 0.035, 0.025, 6), mat_toon('#9aa2ac', 0.3, 0.7), (x_, 0.013, z_), (0, DRNG.random(), 0), SH, ink=0)
+    elif k % 3 == 1: obj('bolt', g_cyl(0.012, 0.012, 0.12, 6), mat_toon('#9aa2ac', 0.3, 0.7), (x_, 0.012, z_), (P2, DRNG.random() * 3, 0), SH, ink=0)
+    else: obj('shaving', g_torus(0.04, 0.006, 10, 4, math.pi * 1.5), mat_toon('#d8dde4', 0.2, 0.8), (x_, 0.01, z_), (DRNG.random(), DRNG.random() * 3, 0), SH, ink=0)
+cpts_ = [(-HW / 2 + 1, 0.03, 3.0)]                                                           # a welding cable snaking across the floor
+for k in range(9): cpts_.append((cpts_[-1][0] + 1.0, 0.03, 3.0 + 0.5 * math.sin(k * 1.3)))
+obj('wcable', g_tube(cpts_, 0.03, 6), mat_toon('#1c1a1e'), parent=SH, ink=0.003)
+tb_ = grp('blueprintroll', (-1.9, 0.05, 2.9), (0, 0.6, 0), SH)
+obj('roll', g_cyl(0.05, 0.05, 0.7, 12), mat_toon('#2f5fa0', 0.8), (0, 0, 0), (0, 0, P2), tb_, ink=0.003)
+obj('rollend', g_circle(0.05, 12), mat_toon('#f4efe2'), (0.351, 0, 0), (0, P2, 0), tb_, ink=0)
+for k in range(2): barrel(SH, -6.0 + k * 0.7, -6.6, ['#c63a2f', '#3f6f8f'][k], lying=(k == 1))
+for k in range(3): crate(SH, 5.8 + k * 0.9, -6.9, 1.0, '#6f7a46', 0.2 * k)
+
+# ---- atmospheric haze (RULEBOOK 49 / docs/08: distance fades into set-coloured haze; interiors stay clear)
+_W = bpy.context.scene.world; _wnt = _W.node_tree
+_wout = [n_ for n_ in _wnt.nodes if n_.type == 'OUTPUT_WORLD'][0]
+HAZE = _wnt.nodes.new('ShaderNodeVolumePrincipled'); _wnt.links.new(HAZE.outputs[0], _wout.inputs['Volume'])
+HAZE.inputs['Color'].default_value = (1, 1, 1, 1); HAZE.inputs['Density'].default_value = 0.0
+try:
+    S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 260.0; S.eevee.volumetric_tile_size = '8'; S.eevee.volumetric_samples = 32
+except Exception: pass
+SET_HAZE = {'pad': (0.010, '#f2c4b0'), 'street': (0.016, '#d6e0ee'), 'street_night': (0.012, '#3a55a0'), 'lot': (0.006, '#fff0c8'),
+            'shop': (0.012, '#c8d6e0'), 'hall': (0.018, '#9aa8c8'), 'office': (0.0, '#ffffff'), 'flat': (0.0, '#ffffff'), 'orbit': (0.0, '#ffffff'), 'cabin': (0.0, '#ffffff')}
+def set_haze(setname):
+    d_, col_ = SET_HAZE.get(setname, (0.0, '#ffffff')); c_ = hexc(col_)
+    HAZE.inputs['Density'].default_value = d_
+    HAZE.inputs['Emission Color'].default_value = c_; HAZE.inputs['Emission Strength'].default_value = d_ * 0.9   # fades to the haze colour, never to black
+
+
 
 
 
 def animate_sets(f, setname):
     sun.rotation_euler = (math.radians(74), 0, math.radians(155)) if setname == 'pad' else (math.radians(45), 0, math.radians(-30))
     for o_ in FXG.children_recursive: o_.hide_render = True
+    set_haze(setname)
     if setname in ANIM: ANIM[setname](f)
