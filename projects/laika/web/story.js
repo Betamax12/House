@@ -59,7 +59,7 @@ const CAM = {
   s09: [K(435, [123.6, 1.6, 2.6], [121.0, 1.45, -1.6], 46, 2, 'easeOut'), K(488, [124.1, 1.7, 3.3], [121.0, 1.45, -1.6], 50, -1)],   // pull back to the whole panicking group
   s10: [K(501, [122.5, 1.65, -2.3], [120.75, 1.45, -3.85], 42, -2, 'easeOut', [[123.2, 1.7, -0.6]]), K(563, [122.2, 1.6, -2.6], [120.75, 1.45, -3.85], 40, 2)],
   s11: [K(564, [236.4, 1.3, 2.2], [239.4, 1.0, -0.6], 50, -2), K(590, [237.1, 1.4, 2.7], [239.7, 1.0, -0.5], 50, 1)],
-  s12: [K(603, [242.6, 1.55, 3.3], [241.5, 1.2, 0.8], 40, 1.5, 'easeOut'), K(659, [243.9, 1.85, 4.7], [241.4, 1.15, 0.8], 48, -1)],   // pull back as the drum slides in
+  s12: [K(603, [243.0, 1.6, 3.7], [241.8, 1.25, 0.9], 42, 1.5, 'easeOut'), K(659, [243.9, 1.85, 4.7], [241.4, 1.15, 0.8], 48, -1)],   // pull back as the drum slides in
   s13: [K(670, [241.7, 1.95, 2.6], [241.3, 1.1, 0.9], 36, -1.5, 'easeOut'), K(689, [241.6, 1.9, 2.4], [241.3, 1.1, 0.9], 34, 1)],
   s14: [K(690, [356.0, 5.5, 2.0], [356.0, 3.0, -5.0], 52, 2), K(714, [355.0, 1.3, -1.0], [356.2, 0.8, -5.6], 50, -1, 'easeOut'), K(758, [354.8, 1.25, -1.4], [356.0, 0.8, -5.6], 48, 1)],
   s15: [K(771, [357.0, 0.75, -4.2], [356.75, 0.6, -5.6], 36, 2, 'easeOut'), K(797, [356.95, 0.72, -4.4], [356.75, 0.6, -5.6], 34, -1)],
@@ -82,8 +82,8 @@ const CAM = {
   s32: [K(1689, [964.5, 1.6, 6.5], [960, 1.0, -2.5], 52, -1), K(1757, [962.4, 1.3, 2.6], [960.4, 1.05, -2.3], 44, 1.5)],
   s33: null,  // follows the launching car (see camAt)
   s34: [K(1851, [605, 3, 9], [600, -2, -5], 48, -2), K(1925, [611, 8, 18], [600, -3, -6], 58, 2, 'smooth', [[609, 6, 15]])],   // pull back: the capsule shrinks against the planet
-  s35: [K(1938, [603.3, 0.95, 3.7], [601.3, 0.75, 0.35], 44, 1.5, 'easeOut'),   // chase close, then pull back as the counter spins up
-          K(1997, [604.0, 1.0, 5.0], [601.2, 0.6, 0.3], 48, -1)],
+  s35: [K(1938, [603.9, 1.1, 4.3], [602.0, 1.2, 0.45], 46, 1.5, 'easeOut'),   // chase close, then pull back as the counter spins up
+          K(1997, [604.6, 1.15, 5.6], [601.7, 0.95, 0.4], 50, -1)],   // counter stays fully in frame
   s36: null,  // tilts down with the falling capsule (see camAt)
   s37: [K(2028, [355.0, 3.0, 0.5], [385.0, 24.0, -1.5], 55, -2), K(2072, [351.5, 0.9, -0.6], [372.0, 6.0, -6.0], 64, 1, 'easeOut'), K(2122, [351.2, 0.9, -0.4], [372.0, 6.3, -6.0], 64, -1)],
 };
@@ -110,7 +110,7 @@ export const camAt = (f, sid = shotAt(f).id) => {
     c = { pos: [lerp(962.4, 966, u), 1.3 + y * 0.75 + u * 2.1, lerp(2.6, 9, u)], look: [x + 0.4 * (1 - u), 1.05 + y + 0.05 * u, z + 0.2 * (1 - u)], fov: lerp(44, 58, u), roll: lerp(1.5, 3, u) };   // starts exactly where s32 ends (no cut)
   } else if (sid === 's36') {
     const fall = M.easeIn(ramp(f, 1999, 2027)), cy = -fall * 9, cz = -fall * 4;
-    c = { pos: [604, lerp(1, -2, fall), lerp(5, 7, fall)], look: [lerp(601.2, 600, fall), 0.6 * (1 - fall) + cy, 0.3 * (1 - fall) + cz], fov: lerp(48, 56, fall), roll: lerp(-1, -4, fall) };   // starts where s35 ends
+    c = { pos: [lerp(604.6, 604, fall), lerp(1.15, -2, fall), lerp(5.6, 7, fall)], look: [lerp(601.7, 600, fall), 0.95 * (1 - fall) + cy, 0.4 * (1 - fall) + cz], fov: lerp(50, 56, fall), roll: lerp(-1, -4, fall) };   // starts where s35 ends
   } else c = camFromKeys(keysFor(sid), f, { creep: 0.0006, kicks: KICKS });
   const h = hand(f); c.look = add3(c.look, h); c.roll = (c.roll || 0) + 0.8 * Math.sin(f * 0.07);
   return c;
