@@ -1267,7 +1267,7 @@ _wout = [n_ for n_ in _wnt.nodes if n_.type == 'OUTPUT_WORLD'][0]
 HAZE = _wnt.nodes.new('ShaderNodeVolumePrincipled'); _wnt.links.new(HAZE.outputs[0], _wout.inputs['Volume'])
 HAZE.inputs['Color'].default_value = (0, 0, 0, 1)   # no scattering: lamps never bloom into glare, distance just fades; HAZE.inputs['Density'].default_value = 0.0
 try:
-    S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 60.0   # caps the fog: sky domes beyond it get at most this much haze; S.eevee.volumetric_tile_size = '8'; S.eevee.volumetric_samples = 32
+    S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 60.0   # caps the fog: sky domes beyond it get at most this much haze; S.eevee.volumetric_tile_size = '16'; S.eevee.volumetric_samples = 16
 except Exception: pass
 SET_HAZE = {'pad': (0.005, '#e8c0b4'), 'street': (0.014, '#d6e0ee'), 'street_night': (0.010, '#3a55a0'), 'lot': (0.005, '#fff0c8'),
             'shop': (0.007, '#c8d6e0'), 'hall': (0.007, '#6a7898'), 'office': (0.0, '#ffffff'), 'flat': (0.0, '#ffffff'), 'orbit': (0.0, '#ffffff'), 'cabin': (0.0, '#ffffff')}
