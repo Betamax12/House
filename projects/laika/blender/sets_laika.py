@@ -549,6 +549,7 @@ SNOWM = mat_tex('snow', rep=(1, 1), rough=0.9); SNOWC = mat_toon('#eef3fb', 0.9)
 obj('road', g_plane(90, 9), mat_tex('snowroad', rep=(9, 1)), (0, 0, 0), (-P2, 0, 0), ST, ink=0)
 for z in (-5.6, 5.6):
     obj('walk', g_box(90, 0.16, 3.2), mat_tex('snow', rep=(30, 1)), (0, 0.08, z), parent=ST, ink=0.006)
+    obj('walktop', g_plane(90, 3.2), mat_tex('snow', rep=(28, 1), rough=0.9), (0, 0.1615, z), (-P2, 0, 0), ST, ink=0)   # properly tiled 3.2 m snow (footprints, paws, grit)
     obj('curb', g_box(90, 0.2, 0.2), mat_toon('#9a948c'), (0, 0.1, z - math.copysign(1.6, z)), parent=ST, ink=0.006)
 for z in (-1.9, -0.6, 0.6, 1.9): obj('rail', g_box(90, 0.03, 0.08), mat_toon('#5a5652', 0.3, 0.6), (0, 0.016, z), parent=ST, ink=0)
 for i in range(12): obj('drift', g_sphere(1, 12, 8), SNOWC, (-40 + i * 7.3, 0.05, -4.1 + (i % 2) * 8.2), parent=ST, ink=0.006, smooth=True).scale = (1.4, 0.25, 0.5)
