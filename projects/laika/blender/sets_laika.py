@@ -1094,6 +1094,144 @@ def anim_lot(f):
 ANIM['lot'] = anim_lot
 
 
+# ================================================================== DETAIL PASS (RULEBOOK 49: props in every corner, ground clutter, life) ==================================================================
+DRNG = random.Random(4957)
+SNOWL = mat_toon('#dde7f4', 0.9)
+def lump(parent, x, y, z, sx, sy, sz, mat, ry=0.0):
+    mat = SNOWL if mat is SNOWC else mat
+    o_ = obj('lump', g_sphere(1, 12, 8), mat, (x, y, z), (0, ry, 0), parent, ink=0.004, smooth=True); o_.scale = (sx, sy, sz); return o_
+# ---- street: snow piles along the curb and walls, everyday clutter, layered wall posters, a crow and a cat
+for k in range(26):
+    x_ = -16 + k * 1.3 + DRNG.uniform(-0.3, 0.3)
+    if 1.5 < x_ < 7.8 or -5.0 < x_ < -2.4: continue                              # keep the kiosk crowd and Laika's spot clear
+    lump(ST, x_, 0.16, -4.2 + DRNG.uniform(-0.12, 0.12), 0.35 + DRNG.random() * 0.4, 0.12 + DRNG.random() * 0.14, 0.22 + DRNG.random() * 0.12, SNOWC, DRNG.random() * 3)
+for k in range(18):
+    x_ = -16 + k * 1.9 + DRNG.uniform(-0.4, 0.4)
+    lump(ST, x_, 0.16, -7.05, 0.5 + DRNG.random() * 0.5, 0.18 + DRNG.random() * 0.22, 0.25, SNOWC, DRNG.random() * 0.4)
+WOODM = mat_toon('#8a5a34', 0.8); DARKM = mat_toon('#2b2a2e', 0.5); RED_ = mat_toon('#c63a2f', 0.7)
+sp_ = grp('shovel', (-1.6, 0.16, -6.75), (0.25, 0.4, 0.12), ST)                      # shovel stuck in a snow pile
+lump(ST, -1.6, 0.16, -6.75, 0.55, 0.35, 0.4, SNOWC)
+obj('shaft', g_cyl(0.025, 0.025, 1.3, 8), WOODM, (0, 0.75, 0), parent=sp_, ink=0.003)
+obj('blade', g_box(0.32, 0.4, 0.03), mat_toon('#6d7a86', 0.35, 0.6), (0, 0.1, 0), parent=sp_, ink=0.004)
+mc_ = grp('milkcrate', (-6.3, 0.16, -6.7), (0, 0.3, 0), ST)                           # milk crate with bottles
+obj('crate', g_box(0.6, 0.3, 0.4), mat_toon('#3f6f8f'), (0, 0.15, 0), parent=mc_, ink=0.006)
+for i in range(3):
+    for j in range(2):
+        obj('bottle', g_cyl(0.045, 0.06, 0.28, 10), mat_toon('#f6f3ee', 0.2, 0.5), (-0.18 + i * 0.18, 0.4, -0.1 + j * 0.2), parent=mc_, ink=0.002, smooth=True)
+        obj('foil', g_cyl(0.047, 0.047, 0.03, 10), mat_toon('#d9a83a', 0.2, 0.8), (-0.18 + i * 0.18, 0.555, -0.1 + j * 0.2), parent=mc_, ink=0)
+sl_ = grp('sled', (-8.1, 0.16, -6.95), (-1.1, 0, 0), ST)                              # kid's sled leaning on the wall
+for s2_ in (-1, 1): obj('runner', g_torus(0.5, 0.02, 16, 5, arc=math.pi * 0.6), mat_toon('#5a5f6a', 0.3, 0.6), (s2_ * 0.2, 0.1, 0), (0, P2, 0), sl_, ink=0.002)
+for i in range(5): obj('slat', g_box(0.5, 0.025, 0.08), RED_, (0, 0.28, -0.3 + i * 0.15), parent=sl_, ink=0.002)
+br_ = grp('broom', (1.0, 0.16, -7.0), (0, 0, 0.25), ST)                               # birch-twig broom
+obj('stick', g_cyl(0.02, 0.02, 1.3, 6), WOODM, (0, 0.85, 0), parent=br_, ink=0.002)
+obj('twigs', g_cone(0.16, 0.5, 10), mat_toon('#b08850', 0.9), (0, 0.22, 0), (math.pi, 0, 0), br_, ink=0.004)
+for (x_, z_, r_) in ((-0.9, -4.9, 0.45), (9.6, -5.3, 0.6), (-11.5, -5.0, 0.5)):        # frozen puddles
+    obj('ice', g_circle(r_, 24), mat_toon('#bcd6ee', 0.05, 0.9), (x_, 0.17, z_), (-P2, 0, DRNG.random()), ST, ink=0.002).scale = (1.0, 0.6, 1.0)
+obj('mitten', g_rbox(0.14, 0.04, 0.2, 0.02, 2), RED_, (0.3, 0.18, -5.0), (0, 0.6, 0), ST, ink=0.002)       # a lost red mitten
+for k in range(7):                                                                      # dropped newspapers around the kiosk
+    nm_ = ('paper_great', 'paper_calm', 'paper_eating')[k % 3]
+    obj('dpaper', g_plane(0.32, 0.42), mat_tex(nm_, unlit=True), (2.0 + k * 0.85 + DRNG.uniform(-0.2, 0.2), 0.175, -4.7 - DRNG.random() * 1.8), (-P2, 0, DRNG.uniform(-1, 1)), ST, ink=0.002)
+pm_ = grp('pump', (10.6, 0.16, -4.45), parent=ST)                                     # cast-iron street water pump
+obj('body', g_cyl(0.14, 0.18, 1.0, 12), mat_toon('#3c5a48', 0.5), (0, 0.5, 0), parent=pm_, ink=0.006)
+obj('cap', g_sphere(0.17, 12, 8), mat_toon('#3c5a48', 0.5), (0, 1.02, 0), parent=pm_, ink=0.004, smooth=True)
+obj('spout', g_cyl(0.04, 0.04, 0.3, 8), mat_toon('#3c5a48', 0.5), (0, 0.7, 0.18), (P2, 0, 0), pm_, ink=0.003)
+obj('icicle', g_cone(0.03, 0.25, 6), mat_toon('#cfe3f6', 0.05, 0.8), (0, 0.55, 0.32), (math.pi, 0, 0), pm_, ink=0)
+fw_ = grp('firewood', (11.4, 0.16, -6.85), parent=ST)                                 # firewood stack under snow
+for i in range(4):
+    for j in range(6 - i): obj('log', g_cyl(0.09, 0.09, 0.7, 8), mat_toon('#9a6a40', 0.9), (-0.45 + j * 0.19 + i * 0.09, 0.09 + i * 0.16, 0), (P2, 0, 0), fw_, ink=0.003)
+lump(fw_, 0.05, 0.75, 0, 0.6, 0.12, 0.4, SNOWC)
+bb_ = barrel(ST, -10.0, -6.75, '#5d7a4a', y=0.16); lump(bb_, 0, 0.88, 0, 0.3, 0.07, 0.3, SNOWC)
+for k in range(3): obj('tray', g_box(0.7, 0.1, 0.45), mat_toon('#c98a3e'), (0.2, 0.21 + k * 0.11, -6.85), (0, 0.1 * k, 0), ST, ink=0.003)   # bread trays at the bakery door
+for k, (x_, y_, nm_) in enumerate(((-9.2, 1.7, 'poster_strays'), (-8.5, 1.95, 'sign_news'), (8.9, 1.6, 'paper_calm'), (9.5, 1.85, 'poster_strays'), (-7.6, 1.5, 'paper_eating'))):   # posters layered on posters
+    obj('poster', g_plane(0.8 if 'paper' not in nm_ else 0.5, 1.0 if 'paper' not in nm_ else 0.65), mat_tex(nm_, unlit=True), (x_, y_, -7.17 + k * 0.004), (0, 0, DRNG.uniform(-0.08, 0.08)), ST, ink=0.003)
+for k in range(9):                                                                      # icicles along the bakery canopy and shop sills
+    obj('icicle', g_cone(0.035 + DRNG.random() * 0.03, 0.2 + DRNG.random() * 0.35, 6), mat_toon('#cfe3f6', 0.05, 0.8), (-1.2 + k * 0.42, 2.25 - DRNG.random() * 0.1, -6.45), (math.pi, 0, 0), ST, ink=0)
+CROW = grp('crow', (-11.3, 4.36, -4.3), (0, 0.6, 0), ST)                              # a crow on the street lamp, bobbing
+obj('body', g_sphere(0.14, 12, 8), DARKM, (0, 0.12, 0), parent=CROW, ink=0.004, smooth=True).scale = (1.5, 0.9, 0.9)
+CROWH = grp('crowhead', (0.17, 0.25, 0), parent=CROW)
+obj('head', g_sphere(0.08, 10, 8), DARKM, parent=CROWH, ink=0.003, smooth=True)
+obj('beak', g_cone(0.03, 0.1, 6), mat_toon('#3a3530'), (0.1, 0, 0), (0, 0, -P2), CROWH, ink=0)
+obj('tail', g_box(0.18, 0.03, 0.1), DARKM, (-0.22, 0.1, 0), (0, 0, 0.3), CROW, ink=0.002)
+CAT = grp('cat', (-10.0, 1.06, -6.75), (0, 0.7, 0), ST)                               # a ginger cat on the barrel, tail swishing
+CATM = mat_toon('#d98a3a', 0.8)
+obj('body', g_sphere(0.16, 12, 8), CATM, (0, 0.14, 0), parent=CAT, ink=0.005, smooth=True).scale = (1.0, 1.1, 0.8)
+obj('head', g_sphere(0.11, 12, 8), CATM, (0.06, 0.36, 0), parent=CAT, ink=0.004, smooth=True)
+for s2_ in (-1, 1): obj('ear', g_cone(0.04, 0.08, 4), CATM, (0.06, 0.47, s2_ * 0.06), parent=CAT, ink=0.002)
+for s2_ in (-1, 1): obj('eye', g_sphere(0.018, 6, 6), mat_toon('#2b1f1c'), (0.16, 0.38, s2_ * 0.04), parent=CAT, ink=0)
+CATT = grp('cattail', (-0.13, 0.05, 0), parent=CAT)
+obj('tail', g_tube([(0, 0, 0), (-0.1, 0.05, 0.05), (-0.16, 0.18, 0.08), (-0.12, 0.3, 0.06)], 0.025, 6), CATM, parent=CATT, ink=0.003)
+_anim_street_d = ANIM['street']
+def _street_detail(f):
+    t = f / 30.0
+    CROWH.rotation_euler = (0, 0, 0.35 * max(0.0, math.sin(t * 2.7)) ** 3 - 0.1); CROW.rotation_euler = (0, 0.6 + 0.4 * math.sin(t * 0.5), 0)
+    CATT.rotation_euler = (0.5 * math.sin(t * 1.9), 0, 0.2 * math.sin(t * 1.3))
+ANIM['street'] = lambda f: (_anim_street_d(f), _street_detail(f))
+_anim_night_d = ANIM['street_night']
+ANIM['street_night'] = lambda f: (_anim_night_d(f), _street_detail(f))
+
+# ---- capsule cabin: ribs, rivets, cable looms, TV camera, air regenerator, labelled hardware
+for z_ in (-0.45, 0.0, 0.45): obj('rib', g_torus(CBR - 0.02, 0.018, 40, 6), mat_toon('#8a9099', 0.3, 0.6), (0, CBR, z_), parent=CB, ink=0.002)
+for i in range(28):
+    a_ = i / 28 * 2 * math.pi; obj('rivet', g_sphere(0.012, 6, 4), mat_toon('#c9ccd2', 0.3, 0.7), (math.cos(a_) * (CBR + 0.06), CBR + math.sin(a_) * (CBR + 0.06), 0.82), parent=CB, ink=0)
+for (a0_, col_) in ((2.5, '#2a3d6b'), (2.65, '#c63a2f'), (0.55, '#e8b83a')):            # cable looms running along the hull
+    pts_ = [(math.cos(a0_ + 0.04 * math.sin(k)) * (CBR - 0.04), CBR + math.sin(a0_ + 0.04 * math.sin(k)) * (CBR - 0.04), -0.78 + k * 0.2) for k in range(9)]
+    obj('cable', g_tube(pts_, 0.014, 6), mat_toon(col_, 0.6), parent=CB, ink=0.002)
+    for k in range(1, 8, 2): obj('clip', g_box(0.04, 0.03, 0.03), mat_toon('#5a5f6a'), pts_[k], parent=CB, ink=0)
+TVC = grp('tvcam', (0.5, CBR + 0.55, -0.15), (0.6, 0.9, 0), CB)                        # the TV camera that watched her
+obj('box', g_rbox(0.14, 0.12, 0.2, 0.01, 2), mat_toon('#3a3f4a', 0.4, 0.5), parent=TVC, ink=0.003)
+obj('lens', g_cyl(0.04, 0.045, 0.08, 14), mat_toon('#1c2040', 0.1, 0.9), (0, 0, 0.13), (P2, 0, 0), TVC, ink=0.002)
+TVREC = obj('rec', g_sphere(0.012, 6, 4), mat_emit('#ff3b2f', 2.0), (0.05, 0.05, 0.1), parent=TVC, ink=0, shadow=False)
+AIR = grp('aircan', (-0.62, 0.3, 0.1), parent=CB)                                      # air regenerator canister + O2 label
+obj('can', g_cyl(0.09, 0.09, 0.42, 16), mat_toon('#7fa36b', 0.4, 0.4), (0, 0.21, 0), parent=AIR, ink=0.004, smooth=True)
+obj('band', g_cyl(0.092, 0.092, 0.08, 16), mat_toon('#f4efe2'), (0, 0.3, 0), parent=AIR, ink=0)
+obj('valve', g_cyl(0.03, 0.03, 0.06, 8), mat_toon('#c9ccd2', 0.3, 0.7), (0, 0.45, 0), parent=AIR, ink=0.002)
+obj('hose', g_tube([(0, 0.46, 0), (0.08, 0.5, 0.05), (0.18, 0.12, 0.1), (0.4, 0.0, 0.05)], 0.012, 6), mat_toon('#2b2a2e'), parent=AIR, ink=0.002)
+for k in range(4): obj('strap', g_box(0.04, 0.005, 0.9), mat_toon('#6b4a2a', 0.8), (-0.3 + k * 0.2, 0.37, -0.1), parent=CB, ink=0.001)   # harness tie-down straps on the bed
+_anim_cabin_d = ANIM['cabin']
+def _cabin_detail(f): _anim_cabin_d(f); TVREC.hide_render = (f // 15) % 2 == 1
+ANIM['cabin'] = _cabin_detail
+
+# ---- July parking lot: lamp posts, trash can with flies, newspaper box, parking meters, melting ice cream, puddle, pigeons, bags
+for x_ in (-8.0, 9.0):
+    lp_ = grp('lotlamp', (x_, 0, -8.4), parent=LO)
+    obj('pole', g_cyl(0.07, 0.09, 6.0, 10), mat_toon('#5a5f6a', 0.4, 0.5), (0, 3.0, 0), parent=lp_, ink=0.004)
+    obj('arm', g_box(1.2, 0.08, 0.08), mat_toon('#5a5f6a', 0.4, 0.5), (0.55, 5.9, 0), parent=lp_, ink=0.003)
+    obj('head', g_box(0.6, 0.12, 0.3), mat_toon('#d8d2c4'), (1.1, 5.82, 0), parent=lp_, ink=0.004)
+TC_ = grp('trashcan', (7.4, 0, -6.6), parent=LO)
+obj('can', g_cyl(0.32, 0.28, 0.95, 16), mat_toon('#2f6f4a', 0.5), (0, 0.475, 0), parent=TC_, ink=0.006, smooth=True)
+obj('lid', g_cyl(0.35, 0.35, 0.06, 16), mat_toon('#2b2a2e'), (0, 0.98, 0), parent=TC_, ink=0.003)
+obj('cup', g_cyl(0.06, 0.045, 0.16, 10), mat_toon('#c63a2f'), (0.12, 1.09, 0.05), (0.3, 0, 0.2), TC_, ink=0.002)
+FLIES = [obj('fly', g_octa(0.025), mat_toon('#1c1a1e'), (0, 1.3, 0), parent=TC_, ink=0, shadow=False) for _ in range(4)]
+NB_ = grp('newsbox', (8.4, 0, -6.4), (0, -0.2, 0), LO)
+obj('box', g_box(0.5, 0.9, 0.45), mat_toon('#2f6fb0', 0.5), (0, 0.75, 0), parent=NB_, ink=0.006)
+obj('legs', g_box(0.4, 0.3, 0.35), DARKM, (0, 0.15, 0), parent=NB_, ink=0.003)
+obj('window', g_plane(0.34, 0.3), mat_tex('paper_great', unlit=True), (0, 0.95, 0.23), parent=NB_, ink=0.002)
+for k in range(4):
+    pm2_ = grp('meter', (-7.0 + k * 1.6, 0.25, -8.6), parent=LO)
+    obj('post', g_cyl(0.035, 0.035, 1.0, 8), mat_toon('#5a5f6a', 0.4, 0.5), (0, 0.5, 0), parent=pm2_, ink=0.003)
+    obj('head', g_rbox(0.18, 0.28, 0.14, 0.03, 2), mat_toon('#c9ccd2', 0.3, 0.6), (0, 1.12, 0), parent=pm2_, ink=0.004)
+    obj('dial', g_plane(0.1, 0.1), mat_toon('#f4f1e6'), (0, 1.16, 0.072), parent=pm2_, ink=0.001)
+    obj('flag', g_box(0.06, 0.03, 0.01), RED_, (0.02, 1.18, 0.08), (0, 0, 0.6), pm2_, ink=0)
+IC_ = grp('droppedcone', (0.4, 0, 2.6), (0, 0.9, 0), LO)                              # a dropped ice cream melting in the heat
+obj('puddle', g_circle(0.28, 18), mat_toon('#f2a6c4', 0.2, 0.5), (0, 0.012, 0), (-P2, 0, 0), IC_, ink=0.002).scale = (1.0, 0.7, 1.0)
+obj('scoop', g_sphere(0.1, 10, 6), mat_toon('#f2a6c4', 0.2, 0.5), (0.05, 0.05, 0), parent=IC_, ink=0.003, smooth=True).scale = (1.2, 0.6, 1.0)
+obj('cone', g_cone(0.07, 0.24, 10), mat_toon('#d9a35a'), (0.2, 0.06, 0), (0, 0, -P2 - 0.2), IC_, ink=0.003)
+obj('waterpuddle', g_circle(1.2, 28), mat_toon('#7fb6e0', 0.05, 0.8), (6.5, 0.011, -9.6), (-P2, 0, 0), LO, ink=0).scale = (1.4, 0.6, 1.0)
+LPIG = []; LPIGH = []
+for k in range(4):                                                                      # pigeons pecking by the kerb
+    pg_ = grp('lpigeon', (-5.5 + k * 0.6, 0, -7.6 + (k % 2) * 0.3), (0, k * 1.7, 0), LO); LPIG.append(pg_)
+    obj('body', g_sphere(0.1, 10, 6), mat_toon('#8a8f9c'), (0, 0.1, 0), parent=pg_, ink=0.003, smooth=True).scale = (1.4, 0.9, 0.9)
+    LPIGH.append(obj('head', g_sphere(0.05, 8, 6), mat_toon('#6b7080'), (0.12, 0.17, 0), parent=pg_, ink=0.002, smooth=True))
+for k, c_ in enumerate(('#f1ecdf', '#c9a36b')):                                         # shopping bags
+    obj('bag', g_rbox(0.3, 0.38, 0.18, 0.03, 2), mat_toon(c_, 0.9), (-2.4 + k * 0.35, 0.19, -7.3), (0, k * 0.5, 0), LO, ink=0.004)
+_anim_lot_d = ANIM['lot']
+def _lot_detail(f):
+    _anim_lot_d(f); t = f / 30.0
+    for k, fl_ in enumerate(FLIES): fl_.location = (0.25 * math.cos(t * 7 + k * 1.6), 1.25 + 0.15 * math.sin(t * 9 + k), 0.25 * math.sin(t * 6 + k * 1.6))
+    for k, ph_ in enumerate(LPIGH): ph_.location = (0.12 + 0.03 * max(0.0, math.sin(t * 6 + k * 2)), 0.17 - 0.08 * max(0.0, math.sin(t * 6 + k * 2)) ** 4, 0)
+ANIM['lot'] = _lot_detail
+
+
 
 
 
