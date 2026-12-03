@@ -874,7 +874,8 @@ COUNTER = obj('counter', g_plane(2.4, 0.98), mat_tex('counter', unlit=True), (2.
 GLINT = obj('glint', g_octa(0.12), mat_emit('#ffffff', 8.0), (0.6, 0.9, 0.7), parent=CAPO, ink=0, shadow=False)
 def anim_orbit(f):
     t = f / 30.0
-    EARTH.rotation_euler = (0.4, t * 0.05, 0.2); CLOUDS.rotation_euler = (0.4, t * 0.065, 0.2)
+    _et = float(os.environ.get('LAIKA_EARTH', '-0.35,0').split(',')[0]); _eo = float(os.environ.get('LAIKA_EARTH', '-0.35,0').split(',')[1])
+    EARTH.rotation_euler = (_et, _eo + t * 0.05, 0.2); CLOUDS.rotation_euler = (_et, _eo + t * 0.065, 0.2)   # pole tipped away: continents face the camera, no flat ice-cap disc
     rot = FXS.get('caprot', 1)
     CAPO.rotation_euler = (0.08 * math.sin(t * 0.4) * rot, t * 0.12 * rot, 0.05 * math.sin(t * 0.3) * rot)
     fall = FXS.get('fall', 0.0); CAPO.location = (0, -fall * 9.0, -fall * 4.0)
@@ -1264,16 +1265,16 @@ for k in range(3): crate(SH, 5.8 + k * 0.9, -6.9, 1.0, '#6f7a46', 0.2 * k)
 _W = bpy.context.scene.world; _wnt = _W.node_tree
 _wout = [n_ for n_ in _wnt.nodes if n_.type == 'OUTPUT_WORLD'][0]
 HAZE = _wnt.nodes.new('ShaderNodeVolumePrincipled'); _wnt.links.new(HAZE.outputs[0], _wout.inputs['Volume'])
-HAZE.inputs['Color'].default_value = (1, 1, 1, 1); HAZE.inputs['Density'].default_value = 0.0
+HAZE.inputs['Color'].default_value = (0, 0, 0, 1)   # no scattering: lamps never bloom into glare, distance just fades; HAZE.inputs['Density'].default_value = 0.0
 try:
-    S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 260.0; S.eevee.volumetric_tile_size = '8'; S.eevee.volumetric_samples = 32
+    S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 60.0   # caps the fog: sky domes beyond it get at most this much haze; S.eevee.volumetric_tile_size = '8'; S.eevee.volumetric_samples = 32
 except Exception: pass
-SET_HAZE = {'pad': (0.010, '#f2c4b0'), 'street': (0.016, '#d6e0ee'), 'street_night': (0.012, '#3a55a0'), 'lot': (0.006, '#fff0c8'),
-            'shop': (0.012, '#c8d6e0'), 'hall': (0.018, '#9aa8c8'), 'office': (0.0, '#ffffff'), 'flat': (0.0, '#ffffff'), 'orbit': (0.0, '#ffffff'), 'cabin': (0.0, '#ffffff')}
+SET_HAZE = {'pad': (0.005, '#e8c0b4'), 'street': (0.014, '#d6e0ee'), 'street_night': (0.010, '#3a55a0'), 'lot': (0.005, '#fff0c8'),
+            'shop': (0.007, '#c8d6e0'), 'hall': (0.007, '#6a7898'), 'office': (0.0, '#ffffff'), 'flat': (0.0, '#ffffff'), 'orbit': (0.0, '#ffffff'), 'cabin': (0.0, '#ffffff')}
 def set_haze(setname):
     d_, col_ = SET_HAZE.get(setname, (0.0, '#ffffff')); c_ = hexc(col_)
     HAZE.inputs['Density'].default_value = d_
-    HAZE.inputs['Emission Color'].default_value = c_; HAZE.inputs['Emission Strength'].default_value = d_ * 0.9   # fades to the haze colour, never to black
+    HAZE.inputs['Emission Color'].default_value = c_; HAZE.inputs['Emission Strength'].default_value = d_ * 0.85   # fades to the haze colour, never to black
 
 
 
