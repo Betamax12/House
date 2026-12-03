@@ -1,0 +1,6 @@
+#!/bin/bash
+# Final 1080x1920 EEVEE render in two resumable workers (separate out dirs: dissolves use temp files per dir).
+cd "$(dirname "$0")"
+run() { xvfb-run -a -s "-screen 0 1920x1080x24" blender -b -P scene.py -- --data data --out "$1" --aspect 9:16 --scale 1 --engine EEVEE --samples 16 --frames "$2" --resume > "logs/$1.log" 2>&1; }
+run frames_a 0-1061 & run frames_b 1062-2122 & wait
+echo ALLDONE >> logs/status.txt
