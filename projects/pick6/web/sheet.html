@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="2400" height="1300"></canvas>
+<script src="sheet_cast.js"></script>
+<script type="module">
+import * as T from './toon.js';
+const c = document.getElementById('c'), g = c.getContext('2d');
+g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 2400, 1300);
+g.fillStyle = '#2b1f1c'; g.font = 'bold 44px sans-serif'; g.fillText('PICK SIX: cast design sheet (all new)', 40, 70);
+const C = window.CAST;
+const slots = [
+  ['chris', {expr:'sly', R:'point'}], ['chris', {expr:'nervous', L:'up', R:'up'}],
+  ['derrick', {expr:'grin', R:'holdUp', propR:'ticket'}], ['derrick', {expr:'smirk', R:'hold', propR:'phone'}],
+  ['glen', {expr:'laugh', L:'up', R:'up'}], ['glen', {expr:'shock', L:'mouth', R:'mouth'}],
+  ['clerk', {expr:'bored', R:'hold', propR:'phone'}], ['official', {expr:'think', R:'hold', propR:'magnifier'}], ['official', {expr:'stern', R:'point'}],
+  ['jockey', {expr:'beam', R:'up'}],
+];
+const per = 6, cw = 2400 / per;
+slots.forEach(([k, opts], i) => {
+  const o = C[k], r = Math.floor(i / per), col = i % per, x = cw * (col + 0.5), y = r ? 1220 : 620;
+  g.save(); g.translate(x, y); g.scale(0.6, 0.6); T.rick(g, o, { weight: o.weight || 1, ...opts }); g.restore();
+  g.fillStyle = '#2b1f1c'; g.font = 'bold 24px sans-serif'; g.textAlign = 'center'; g.fillText(o.name, x, r ? 1275 : y + 40);
+});
+// Volponi: standing and galloping
+const H = C.volponi;
+[[1650, {expr:'small'}], [2150, {expr:'grin', gallop:0.3, swish:0.8, neck:-10}]].forEach(([x, opts]) => {
+  g.save(); g.translate(x, 1200); g.scale(0.62, 0.62); T.horse(g, H, opts); g.restore();
+});
+g.fillStyle = '#2b1f1c'; g.font = 'bold 24px sans-serif'; g.textAlign = 'center'; g.fillText(H.name, 1900, 1275);
+window.done = true;
+</script></body></html>

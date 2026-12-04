@@ -1,0 +1,327 @@
+{
+ "duration": 71.117375,
+ "frames30": 2134,
+ "source": "silence-align (cost 2.10)",
+ "segments": [
+  [
+   0.0,
+   1.0946
+  ],
+  [
+   1.23535,
+   5.4265
+  ],
+  [
+   5.76896,
+   8.80956
+  ],
+  [
+   9.19273,
+   11.7265
+  ],
+  [
+   11.9661,
+   15.2805
+  ],
+  [
+   15.6174,
+   18.7365
+  ],
+  [
+   18.9034,
+   19.7997
+  ],
+  [
+   20.1482,
+   23.0265
+  ],
+  [
+   23.3806,
+   23.8511
+  ],
+  [
+   24.1488,
+   25.6057
+  ],
+  [
+   25.9029,
+   28.129
+  ],
+  [
+   28.4699,
+   29.0145
+  ],
+  [
+   29.2284,
+   31.2612
+  ],
+  [
+   31.4135,
+   33.151
+  ],
+  [
+   33.5283,
+   34.6403
+  ],
+  [
+   34.9733,
+   39.2252
+  ],
+  [
+   39.5161,
+   42.4163
+  ],
+  [
+   42.7172,
+   44.5325
+  ],
+  [
+   44.6824,
+   45.9074
+  ],
+  [
+   46.2388,
+   47.7694
+  ],
+  [
+   47.9714,
+   50.7996
+  ],
+  [
+   51.0646,
+   51.8742
+  ],
+  [
+   52.2095,
+   52.3568
+  ],
+  [
+   52.6904,
+   53.178
+  ],
+  [
+   53.5257,
+   54.1623
+  ],
+  [
+   54.444,
+   54.5343
+  ],
+  [
+   54.6576,
+   56.2731
+  ],
+  [
+   56.448,
+   58.0517
+  ],
+  [
+   58.3645,
+   61.9898
+  ],
+  [
+   62.1992,
+   63.4932
+  ],
+  [
+   63.8796,
+   64.593
+  ],
+  [
+   64.8199,
+   66.5109
+  ],
+  [
+   66.8582,
+   67.9926
+  ],
+  [
+   68.3415,
+   68.8861
+  ],
+  [
+   69.2894,
+   70.1375
+  ],
+  [
+   70.2846,
+   70.3768
+  ],
+  [
+   70.5155,
+   70.9595
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "[storytelling] In 2002,",
+   "s": 0.0,
+   "e": 1.095
+  },
+  {
+   "text": "a man won three million dollars betting on horse races that had already finished.",
+   "s": 1.235,
+   "e": 5.426
+  },
+  {
+   "text": "[beat] Then one slow-looking horse ruined everything.",
+   "s": 5.769,
+   "e": 8.81
+  },
+  {
+   "text": "[quick] You see, the Pick Six is horse racing's lottery ticket.",
+   "s": 9.193,
+   "e": 11.726
+  },
+  {
+   "text": "Name the winners of six races in a row, and the pot can reach millions.",
+   "s": 11.966,
+   "e": 15.28
+  },
+  {
+   "text": "Chris Harn writes code for the company whose computers carry those bets,",
+   "s": 15.617,
+   "e": 18.736
+  },
+  {
+   "text": "and he spots a hole.",
+   "s": 18.903,
+   "e": 19.8
+  },
+  {
+   "text": "Small betting offices don't send their bets to the track right away.",
+   "s": 20.148,
+   "e": 23.026
+  },
+  {
+   "text": "They wait...",
+   "s": 23.381,
+   "e": 23.851
+  },
+  {
+   "text": "until after the fourth race.",
+   "s": 24.149,
+   "e": 25.606
+  },
+  {
+   "text": "So Chris calls two old fraternity brothers.",
+   "s": 25.903,
+   "e": 28.129
+  },
+  {
+   "text": "[beat] \"Bet this.",
+   "s": 28.47,
+   "e": 29.015
+  },
+  {
+   "text": "One horse in each of the first four races.",
+   "s": 29.228,
+   "e": 31.261
+  },
+  {
+   "text": "Then every horse in the last two.\"",
+   "s": 31.413,
+   "e": 33.151
+  },
+  {
+   "text": "[building] The fourth race ends.",
+   "s": 33.528,
+   "e": 34.64
+  },
+  {
+   "text": "Chris logs in and quietly swaps the four losers for the four horses that just won.",
+   "s": 34.973,
+   "e": 39.225
+  },
+  {
+   "text": "It's like filling in your exam after the teacher reads the answers out loud.",
+   "s": 39.516,
+   "e": 42.416
+  },
+  {
+   "text": "And with every horse in the last two races,",
+   "s": 42.717,
+   "e": 44.532
+  },
+  {
+   "text": "the ticket can't lose.",
+   "s": 44.682,
+   "e": 45.907
+  },
+  {
+   "text": "[stunned] Then comes the final race.",
+   "s": 46.239,
+   "e": 47.769
+  },
+  {
+   "text": "A forty-three to one long shot named Volponi wins.",
+   "s": 47.971,
+   "e": 50.8
+  },
+  {
+   "text": "Nobody picked him.",
+   "s": 51.065,
+   "e": 51.874
+  },
+  {
+   "text": "Wait...",
+   "s": 52.209,
+   "e": 52.357
+  },
+  {
+   "text": "nobody?",
+   "s": 52.69,
+   "e": 53.178
+  },
+  {
+   "text": "Only them.",
+   "s": 53.526,
+   "e": 54.162
+  },
+  {
+   "text": "The only winning ticket in America,",
+   "s": 54.444,
+   "e": 56.273
+  },
+  {
+   "text": "worth three million dollars.",
+   "s": 56.448,
+   "e": 58.052
+  },
+  {
+   "text": "[wry] And now everyone wants to meet the genius who picked four perfect horses...",
+   "s": 58.364,
+   "e": 61.99
+  },
+  {
+   "text": "then gave up and picked them all.",
+   "s": 62.199,
+   "e": 63.493
+  },
+  {
+   "text": "[hushed] Two weeks later,",
+   "s": 63.88,
+   "e": 64.593
+  },
+  {
+   "text": "all three friends are in federal court.",
+   "s": 64.82,
+   "e": 66.511
+  },
+  {
+   "text": "They never see a cent.",
+   "s": 66.858,
+   "e": 67.993
+  },
+  {
+   "text": "And Volponi?",
+   "s": 68.341,
+   "e": 68.886
+  },
+  {
+   "text": "[whispers] He just wanted to win one race.",
+   "s": 69.289,
+   "e": 70.96
+  }
+ ]
+}
