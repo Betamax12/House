@@ -168,7 +168,7 @@ for k in range(4): obj('napp', g_box(0.11, 0.07, 0.004), mat_toon('#f6f3ec'), (-
 WEB = grp('web', (0.0, TT, -1.62), parent=KI); WEBM = mat_toon('#f6f6f6', 0.3)
 for k in range(7):
     a_ = k * 0.9; obj('ws', g_tube([(0.0, 0.17, 0.0), (0.08 * math.cos(a_), 0.11, 0.08 * math.sin(a_)), (0.13 * math.cos(a_), 0.02, 0.13 * math.sin(a_))], 0.0012, 4), WEBM, parent=WEB, ink=0, share='ws%d' % k)
-for r_ in (0.04, 0.07, 0.1): obj('wr', g_torus(r_, 0.0011, 24, 3), WEBM, (0, 0.165 - r_ * 0.6, 0), parent=WEB, ink=0, share='wr%d' % int(r_ * 100))
+for r_ in (0.04, 0.07, 0.1): obj('wr', g_torus(r_, 0.0011, 24, 3), WEBM, (0, 0.165 - r_ * 0.6, 0), (P2, 0, 0), WEB, ink=0, share='wr%d' % int(r_ * 100))
 obj('spider', g_sphere(0.008, 8, 6), mat_toon('#2b2a33'), (0.04, 0.14, 0.02), parent=WEB, ink=0.001)
 # --- the back wall: counter run, sink, window, stove + kettle, hood, shelves, hoop, clock, calendar, hutch
 CAB = mat_toon('#5fa8a0', 0.6)
@@ -216,11 +216,11 @@ obj('ovenw', g_rbox(0.5, 0.3, 0.02, 0.03, 2), mat_toon('#2b2a33', 0.2, 0.6), (ST
 obj('ovenh', g_cyl(0.012, 0.012, 0.5, 8), mat_toon('#c9ced6', 0.15, 0.9), (STX, 0.66, -4.33), (0, 0, P2), KI, ink=0.001)
 for k in range(4): obj('sknob', g_cyl(0.025, 0.025, 0.02, 12), mat_toon('#2b2a33'), (STX - 0.24 + k * 0.16, 0.78, -4.36), (P2, 0, 0), KI, ink=0.001, share='sknob')
 for sx in (-1, 1):
-    for sz in (-1, 1): obj('burner', g_torus(0.08, 0.012, 20, 6), mat_toon('#2b2a33'), (STX + sx * 0.18, 0.875, -4.68 + sz * 0.15), parent=KI, ink=0, share='burner')
+    for sz in (-1, 1): obj('burner', g_torus(0.08, 0.012, 20, 6), mat_toon('#2b2a33'), (STX + sx * 0.18, 0.875, -4.68 + sz * 0.15), (P2, 0, 0), KI, ink=0, share='burner')
 KET = grp('kettle', (STX - 0.18, 0.88, -4.55), parent=KI)
 obj('kb', lathe([(0.08, 0), (0.1, 0.04), (0.09, 0.13), (0.04, 0.17), (0.0, 0.18)], 20), mat_toon('#d0302a', 0.25, 0.5), parent=KET, ink=0.004, smooth=True)
 obj('ksp', g_cone(0.025, 0.14, 10), mat_toon('#d0302a', 0.25, 0.5), (0.11, 0.1, 0), (0, 0, -0.9), KET, ink=0.003)
-obj('kh', g_torus(0.06, 0.01, 16, 6, math.pi), mat_toon('#2b2a33'), (0, 0.18, 0), (P2, 0, 0), KET, ink=0.002)
+obj('kh', g_torus(0.06, 0.01, 16, 6, math.pi), mat_toon('#2b2a33'), (0, 0.18, 0), parent=KET, ink=0.002)
 obj('hood', g_rbox(0.8, 0.3, 0.5, 0.03, 2, 0.6, 0.7), mat_toon('#c9ced6', 0.3, 0.7), (STX, 2.05, -4.75), parent=KI, ink=0.006)
 obj('hoodc', g_box(0.3, 0.75, 0.3), mat_toon('#c9ced6', 0.3, 0.7), (STX, 2.6, -4.85), parent=KI, ink=0.004)
 # utensil rail + hoop sign (texture swaps at the end) + open jar shelf
@@ -231,7 +231,7 @@ for k, (L_, col_) in enumerate(((0.28, '#c9ced6'), (0.24, '#e8506a'), (0.3, '#3a
 HOOPM = {'sweet': mat_tex('hoop_sweet', alpha=True, unlit=True), 'salty': mat_tex('hoop_salty', alpha=True, unlit=True)}
 HOOP = grp('hoopg', (-0.1, 2.3, -4.95), parent=KI)
 HOOPF = obj('hoop', g_circle(0.32, 40), HOOPM['sweet'], (0, 0, 0.012), parent=HOOP, ink=0)
-obj('hoopr', g_torus(0.32, 0.018, 40, 8), mat_toon('#b07a45'), (0, 0, 0.012), (P2, 0, 0), HOOP, ink=0.002)
+obj('hoopr', g_torus(0.32, 0.018, 40, 8), mat_toon('#b07a45'), (0, 0, 0.012), parent=HOOP, ink=0.002)
 SH_ = grp('jarshelf', (-3.3, 0, -4.86), parent=KI)
 for k, y_ in enumerate((1.5, 1.95)): obj('jsb', g_box(0.9, 0.035, 0.24), mat_toon('#a06a3a'), (0, y_, 0), parent=SH_, ink=0.003, share='jsb')
 for s_ in (-1, 1): obj('jbr', g_box(0.03, 0.55, 0.22), mat_toon('#a06a3a'), (s_ * 0.44, 1.72, 0), parent=SH_, ink=0.002, share='jbr')
@@ -245,7 +245,7 @@ books(SH_, 0.0, 1.97, 0.0, 6, 0.6)
 # clock
 CLK = grp('clock', (1.8, 2.45, -4.95), parent=KI)
 obj('cf', g_cyl(0.2, 0.2, 0.05, 28), mat_toon('#f6f3ec'), (0, 0, 0), (P2, 0, 0), CLK, ink=0.006)
-obj('cr', g_torus(0.2, 0.02, 28, 6), mat_toon('#e8506a'), (0, 0, 0.02), (P2, 0, 0), CLK, ink=0.002)
+obj('cr', g_torus(0.2, 0.02, 28, 6), mat_toon('#e8506a'), (0, 0, 0.02), parent=CLK, ink=0.002)
 for k in range(12): obj('tick', g_box(0.012, 0.03, 0.005), mat_toon('#2b1f1c'), (0.16 * math.sin(k * 0.5236), 0.16 * math.cos(k * 0.5236), 0.03), (0, 0, -k * 0.5236), CLK, ink=0, share='tick')
 CLKH = [grp('h', (0, 0, 0.035), parent=CLK) for _ in range(2)]
 obj('hh', g_box(0.018, 0.1, 0.008), mat_toon('#2b1f1c'), (0, 0.05, 0), parent=CLKH[0], ink=0)
@@ -482,11 +482,11 @@ for s_ in (-1, 1):
     obj('gum', g_rbox(1.2, 0.5, 9.0, 0.25, 3), mat_toon('#d84a68', 0.35, 0.3), (TCX + s_ * 4.8, -0.05, -2.6), parent=TO, ink=0.008, share='gum')
     obj('gumu', g_rbox(1.2, 0.5, 9.0, 0.25, 3), mat_toon('#d84a68', 0.35, 0.3), (TCX + s_ * 4.6, 4.5, -2.6), parent=TO, ink=0.008, share='gum')
 # pedestals for the sensors
-PEDM = mat_toon('#f4c6d0', 0.3, 0.4)
+PEDM = mat_toon('#e8708e', 0.3, 0.4)
 BSP = [(-1.3, -2.9), (-0.5, -3.2), (0.3, -3.0), (1.1, -3.3)]; SWP = [(1.6, -0.9), (2.3, -1.3)]
 for x_, z_ in BSP + SWP:
     obj('ped', lathe([(0.32, 0), (0.3, 0.05), (0.26, 0.25), (0.3, 0.3), (0.0, 0.3)], 24), PEDM, (x_, 0, z_), parent=TO, ink=0.006, smooth=True, share='ped')
-    obj('pedr', g_torus(0.29, 0.02, 24, 6), mat_toon('#e86a8a'), (x_, 0.29, z_), parent=TO, ink=0, share='pedr')
+    obj('pedr', g_torus(0.29, 0.02, 24, 6), mat_toon('#e86a8a'), (x_, 0.29, z_), (P2, 0, 0), TO, ink=0, share='pedr')
 # signs: BITTER (red, flashes while screaming) and SWEET (pink)
 SGB = grp('sgb', (-0.1, 2.25, -4.1), parent=TO)
 obj('sgbb', g_rbox(2.3, 0.75, 0.08, 0.06, 2), mat_toon('#3a1018'), (0, 0, -0.05), parent=SGB, ink=0.008)
@@ -655,7 +655,7 @@ def anim_party(f):
         o = r_['o']
         if rg <= 0.01: o.hide_render = True; continue
         o.hide_render = False; side = int(r_['k'] * 3) % 2; u = (f * 0.06 * (0.4 + 0.6 * kn) + r_['k']) % 1.0
-        o.location = ((0.65, 2.3)[side], 0.9, -3.2 + 0.5 * u); s_ = 0.2 + 0.9 * u * (0.4 + 0.6 * kn); o.scale = (s_, s_, s_); set_alpha(r_['m'], 0.8 * (1 - u) * rg)
+        o.location = ((0.65, 2.3)[side], 0.9, -3.2 + 0.5 * u); s_ = 0.12 + 0.4 * u * (0.4 + 0.6 * kn); o.scale = (s_, s_, s_); set_alpha(r_['m'], 0.8 * (1 - u) * rg)
 ANIM['party'] = anim_party
 
 # ---- atmospheric haze (non-scattering, set-coloured)
@@ -666,7 +666,7 @@ HAZE.inputs['Color'].default_value = (0, 0, 0, 1); HAZE.inputs['Density'].defaul
 try:
     S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 80.0; S.eevee.volumetric_tile_size = '16'; S.eevee.volumetric_samples = 16
 except Exception: pass
-SET_HAZE = {'kitchen': (0.004, '#fff2d8'), 'tongue': (0.006, '#f8c0c8'), 'party': (0.01, '#7a5ad8')}
+SET_HAZE = {'kitchen': (0.004, '#fff2d8'), 'tongue': (0.003, '#f8c0c8'), 'party': (0.01, '#7a5ad8')}
 def set_haze(setname):
     d_, col_ = SET_HAZE.get(setname, (0.0, '#ffffff')); c_ = hexc(col_)
     HAZE.inputs['Density'].default_value = d_
