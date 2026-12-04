@@ -6,6 +6,7 @@ Usage: python3 tools/align_words.py voice16k.wav work/words_clean.json work/word
 - The JSON maps digits/odd tokens to spoken variants; the best-scoring combination wins.
 Then: python3 tools/captions.py work/words_aligned.json captions.ass
 """
+import json, re, sys, wave, itertools
 from pocketsphinx import Decoder
 wav,src,dst=sys.argv[1:4]; VAR=json.loads(sys.argv[4])  # {"349":["three forty nine",...]}
 raw=wave.open(wav).readframes(10**9); W=json.load(open(src))
