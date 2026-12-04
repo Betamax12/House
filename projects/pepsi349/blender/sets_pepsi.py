@@ -217,6 +217,21 @@ for k in range(3):
     obj('beak', g_cone(0.025, 0.06, 8), mat_toon('#f2b13a'), (0.07, 0, 0), (0, 0, -P2), hd, ink=0.002)
     for s_ in (-1, 1): obj('leg', g_cyl(0.01, 0.01, 0.1, 5), mat_toon('#f2b13a'), (0, 0.05, s_ * 0.04), parent=ch, ink=0)
     CHICK.append(hd)
+# fiesta bunting (banderitas) across the street + potted plants along the pavements
+BUNT = []
+BCOL = ['#e8403a', '#f4c430', '#2f8fd0', '#3aa05a', '#f4f1e8', '#e0607a']
+for bx in (-12.0, -4.0, 6.5, 13.5):
+    pts = sag((bx, 5.3, -5.5), (bx + 1.2, 5.3, 5.2), 0.7, 12)
+    obj('bstr', g_tube(pts, 0.012, 4), mat_toon('#2c2a33'), parent=ST, ink=0)
+    for k in range(1, 22):
+        t = k / 22; x_ = bx + 1.2 * t; y_ = 5.3 - 0.7 * math.sin(math.pi * t); z_ = -5.5 + 10.7 * t
+        fg = grp('flag', (x_, y_, z_), parent=ST)
+        fl = obj('fl', g_cone(0.16, 0.32, 3), mat_toon(BCOL[(k + int(bx)) % 6], 0.7), (0, -0.16, 0), (math.pi, 0, 0), fg, ink=0.002, share='flag%d' % ((k + int(bx)) % 6))
+        fl.scale = (1.0, 1.0, 0.12); BUNT.append((fg, k * 0.7 + bx))
+for px in (-15.0, -9.6, -6.8, 9.3, 12.2, 17.2):
+    pg_ = grp('ppot', (px, 0.15, -5.25), parent=ST)
+    obj('pot', g_cyl(0.2, 0.15, 0.32, 12), mat_toon(['#b5523e', '#c98a3e', '#5d7a4a'][int(px) % 3]), (0, 0.16, 0), parent=pg_, ink=0.004)
+    for k in range(5): obj('leaf', g_sphere(0.22, 8, 6), mat_toon(['#3aa05a', '#2f8a4a'][k % 2]), (math.cos(k * 1.3) * 0.12, 0.45 + k * 0.08, math.sin(k * 1.9) * 0.1), parent=pg_, ink=0.003, smooth=True, share='pleaf%d' % (k % 2)).scale = (0.5, 1.0, 0.3)
 # street lamps (lit at night)
 SLAMPS = []
 for x in (-12, -4, 4, 12):
@@ -337,6 +352,7 @@ def anim_street(f):
         o.hide_render = not vis
         if vis: s_ = (1.0 + 0.5 * math.sin(f * 0.5 + ph)) * (1.0 + 1.5 * min(1.0, d_ / 30)); o.scale = (s_, s_, s_)
     # laundry flaps, chickens peck, flies around the bins
+    for fg, k in BUNT: fg.rotation_euler = (0.35 * math.sin(f * 0.18 + k), 0, 0.08 * math.sin(f * 0.13 + k))
     for lg, k in LAUND: lg.rotation_euler = (0.25 * math.sin(f * 0.21 + k), 0, 0.05 * math.sin(f * 0.17 + k))
     for k, hd in enumerate(CHICK): pk = max(0.0, math.sin(f * 0.35 + k * 2.1)); hd.location = (0.13 + 0.05 * pk, 0.28 - 0.17 * pk ** 3, 0)
     # the flying cap (shot 1)
@@ -703,6 +719,15 @@ def anim_court(f):
         set_alpha(r_['m'], 0.8 * (1 - u))
 ANIM['court'] = anim_court
 
+# extra office detail: blinds, framed pictures + award plaques, desk clutter
+for k in range(7): obj('blind', g_box(3.3, 0.035, 0.03), mat_toon('#f4f1e8'), (-3.4, 3.22 - k * 0.07, OZ + 0.08), parent=OF, ink=0.001, share='blind')
+for k, (fx, fy, fw, fh, c1, c2) in enumerate(((4.15, 2.45, 0.7, 0.55, '#2f8fd0', '#f4c430'), (5.05, 2.45, 0.7, 0.55, '#3aa05a', '#f4f1e8'), (3.6, 3.2, 0.9, 0.45, '#d0302a', '#f4f1e8'))):
+    obj('pfr', g_box(fw + 0.08, fh + 0.08, 0.04), mat_toon('#d9a83a', 0.3, 0.6), (fx, fy, OZ + 0.03), parent=OF, ink=0.003)
+    obj('pin', g_plane(fw, fh), mat_toon(c1, 0.8), (fx, fy, OZ + 0.055), parent=OF, ink=0)
+    obj('pdot', g_circle(min(fw, fh) * 0.3, 20), mat_toon(c2, 0.8), (fx, fy, OZ + 0.06), parent=OF, ink=0.001)
+obj('pens', g_cyl(0.04, 0.04, 0.12, 10), mat_toon('#2b2a33'), (-0.35, 0.86, -1.95), parent=OF, ink=0.002)
+for k in range(3): obj('pen', g_cyl(0.008, 0.008, 0.16, 5), mat_toon(['#d0302a', '#2f8fd0', '#f4c430'][k]), (-0.35 + (k - 1) * 0.015, 0.95, -1.95), (0.15 * (k - 1), 0, 0.1), OF, ink=0)
+for k in range(3): obj('fold', g_box(0.32, 0.03, 0.24), mat_toon(['#f4c430', '#e8e2d2', '#2f8fd0'][k]), (0.55, 0.815 + k * 0.03, -1.65), (0, 0.2 * k - 0.2, 0), OF, ink=0.002)
 # ================================================================== ROSA'S HOME ==================================================================
 SET_X['home'] = 600; HO = grp('set_home', (600, 0, 0)); SETS['home'] = HO
 SET_LOOK['home'] = ('#f0d8b0', 0.55, 0.6, (1.0, 0.9, 0.75))
@@ -721,6 +746,19 @@ MOON = obj('moon', g_circle(0.14, 20), mat_emit('#f4f1d0', 3), (-1.6, 2.05, HZ +
 CURT = []
 for s_ in (-1, 1):
     cg = grp('curt', (-1.9 + s_ * 0.7, 2.4, HZ + 0.1), parent=HO); obj('c', g_plane(0.5, 1.3), mat_toon('#e0607a', 0.9), (0, -0.65, 0), parent=cg, ink=0.002); CURT.append(cg)
+# extra home detail: family photos, a woven mat, a rice sack, a small altar shelf
+for k, (fx, fy, c1) in enumerate(((0.35, 2.15, '#c98a3e'), (1.15, 2.25, '#2f8fd0'), (0.75, 2.6, '#e0607a'))):
+    obj('hfr', g_box(0.42, 0.34, 0.03), mat_toon('#5a3420'), (fx, fy, HZ + 0.02), parent=HO, ink=0.003)
+    obj('hph', g_plane(0.34, 0.26), mat_toon(c1, 0.8), (fx, fy, HZ + 0.04), parent=HO, ink=0)
+    for j in range(2): obj('hfig', g_circle(0.045, 14), mat_toon('#f4ede0'), (fx - 0.06 + j * 0.12, fy + 0.02, HZ + 0.045), parent=HO, ink=0.001, share='hfig')
+obj('banig', g_box(2.4, 0.01, 1.6), mat_toon('#d8b878', 0.95), (0, 0.005, -0.6), parent=HO, ink=0.002)
+for k in range(6): obj('bstripe', g_box(2.4, 0.012, 0.08), mat_toon(['#c0503a', '#3a7a5a'][k % 2], 0.95), (0, 0.006, -1.25 + k * 0.26), parent=HO, ink=0, share='bstripe%d' % (k % 2))
+obj('sack', g_rbox(0.5, 0.7, 0.35, 0.12, 3), mat_toon('#e8dcc0', 0.95), (2.9, 0.35, -2.1), (0, 0.3, 0), HO, ink=0.004)
+obj('shelf', g_box(0.7, 0.04, 0.22), mat_toon('#5a3420'), (-0.4, 2.2, HZ + 0.12), parent=HO, ink=0.003)
+obj('cand', g_cyl(0.025, 0.025, 0.12, 8), mat_toon('#f4ede0'), (-0.6, 2.28, HZ + 0.12), parent=HO, ink=0.001)
+obj('flame', g_sphere(0.02, 8, 6), mat_emit('#ffcf6a', 4), (-0.6, 2.36, HZ + 0.12), parent=HO, ink=0, shadow=False)
+obj('vase', g_cyl(0.05, 0.035, 0.16, 10), mat_toon('#2f8fd0'), (-0.25, 2.3, HZ + 0.12), parent=HO, ink=0.002)
+for k in range(3): obj('flw', g_sphere(0.04, 8, 6), mat_toon(['#e0607a', '#f4c430', '#f4f1e8'][k]), (-0.25 + (k - 1) * 0.04, 2.42 + (k % 2) * 0.03, HZ + 0.12), parent=HO, ink=0.001)
 # dresser with the drawer
 DR = grp('dresser', (0.8, 0, -2.25), parent=HO)
 obj('dbody', g_rbox(1.5, 1.0, 0.55, 0.03, 2), mat_tex('wood', rep=(2, 1)), (0, 0.5, 0), parent=DR, ink=0.01)
