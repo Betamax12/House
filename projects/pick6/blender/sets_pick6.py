@@ -300,7 +300,7 @@ obj('dlh', g_cone(0.09, 0.14, 12, True), mat_toon('#c62f2f'), (0.15, 0.44, 0.18)
 lamp(DLG, 0.15, 0.36, 0.25, energy=60, col=(1.0, 0.85, 0.6), r=0.2)
 CH = grp('chair', (0, 0, -2.45), parent=LB)
 obj('cseat', g_rbox(0.5, 0.08, 0.48, 0.03, 2), mat_toon('#2b2a33'), (0, 0.46, 0), parent=CH, ink=0.004)
-obj('cback', g_rbox(0.46, 0.55, 0.06, 0.03, 2), mat_toon('#2b2a33'), (0, 0.8, -0.24), parent=CH, ink=0.004)
+obj('cback', g_rbox(0.46, 0.42, 0.06, 0.03, 2), mat_toon('#2b2a33'), (0, 0.72, -0.24), parent=CH, ink=0.004)
 obj('cpost', g_cyl(0.03, 0.03, 0.4, 8), mat_toon('#8a8f98'), (0, 0.22, 0), parent=CH, ink=0.002)
 for k in range(5): obj('cleg', g_box(0.3, 0.03, 0.04), mat_toon('#8a8f98'), (0.14 * math.cos(k * 1.2566), 0.04, 0.14 * math.sin(k * 1.2566)), (0, -k * 1.2566, 0), CH, ink=0.001, share='cleg')
 # server racks along the left wall, with blinking LEDs; cable runs; a second desk with printer; bin of printouts
