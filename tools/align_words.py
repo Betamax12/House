@@ -9,6 +9,7 @@ Then: python3 tools/captions.py work/words_aligned.json captions.ass
 import json, re, sys, wave, itertools
 from pocketsphinx import Decoder
 wav,src,dst=sys.argv[1:4]; VAR=json.loads(sys.argv[4])  # {"349":["three forty nine",...]}
+EXTRA={'volponi':'V AA L P OW N IY','shush':'SH AH SH'}  # add out-of-dictionary words here (CMU phones)
 raw=wave.open(wav).readframes(10**9); W=json.load(open(src))
 def run(choice):
     toks=[];own=[]
@@ -16,7 +17,7 @@ def run(choice):
         t=re.sub(r"[^a-z0-9' -]","",w['w'].lower())
         for k,v in choice.items(): t=re.sub(rf'\b{k}\b',v,t)
         t=t.replace('-',' ').split(); toks+=t; own+=[i]*len(t)
-    d=Decoder(samprate=16000,bestpath=False,beam=1e-100,pbeam=1e-100,wbeam=1e-80); d.add_word('volponi','V AA L P OW N IY',True)
+    d=Decoder(samprate=16000,bestpath=False,beam=1e-100,pbeam=1e-100,wbeam=1e-80); [d.add_word(k,v,True) for k,v in EXTRA.items()]
     d.set_align_text(' '.join(toks)); d.start_utt(); d.process_raw(raw,full_utt=True); d.end_utt()
     if d.hyp() is None: print('fail',choice); return None
     segs=[s for s in d.seg() if s.word not in ('<s>','</s>','<sil>','[NOISE]')]
