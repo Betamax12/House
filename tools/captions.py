@@ -1,6 +1,6 @@
 """One-word-at-a-time captions (Ricks look) as an .ass file.
 
-Usage: python3 tools/captions.py work/words.json captions.ass [--fix "boughs=bows,trapped door=trapdoor"]
+Usage: python3 tools/captions.py work/words_aligned.json (from tools/align_words.py) captions.ass [--fix "boughs=bows,trapped door=trapdoor"]
 
 Look: Lilita One 104 px, white, 9 px black outline + soft shadow, centred at y=1250 on 1080x1920
 (about 65% height, where Ricks puts them), each word pops from 88% to 100% in 70 ms.
