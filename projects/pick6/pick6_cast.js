@@ -35,16 +35,32 @@ export const horse = (g, o = {}, opts = {}) => {
   inkRing(g, body, 11, 0.35, Math.PI * 0.5, FC);
   if (o.cloth) { P(g, sup(-18, bodyCy - 78, 54, 14, 2, 2)); fillLine(g, "#5a3a22", 4, FC); }      // saddle
   leg(-80, ph(0), true, false); leg(116, ph(0.75), true, true);
-  // head: tall white Ricks oval (style lock: white head + Ricks face), ears on top, nostrils at the bottom
-  g.save(); g.translate(hx, hy); g.scale(0.9, 0.9); if (headTilt) g.rotate(headTilt * D2R);
-  for (const s of [-1, 1]) { const e = [[s * 22, -118], [s * 40, -196], [s * 64, -110]]; P(g, e); softShade(g, e, s * 42, -140, 50, coat, dark); inkRing(g, e, 10, 0.3, Math.PI * 0.5, FC); }
-  const hp = sup(0, 16, 92, 128, 2.1, 2.3, 80);
-  softShade(g, hp, 0, 16, 110, "#ffffff", "#e6ded4");
-  clip(g, hp, () => { P(g, sup(0, 118, 96, 44, 2, 2)); g.fillStyle = "#efe4d6"; g.fill(); });   // soft muzzle
+  // head: a real horse head (long coat-coloured face, pale muzzle, white blaze), tipped forward so the muzzle points ahead.
+  // Ricks parts kept: thick FC ink, soft shade, dot eyes on white, Ricks brows and mouths, so expressions match the human cast.
+  const F = FACES[expr] ?? FACES.neutral, light = mulc(coat, 1.22), lx = look * 7;
+  g.save(); g.translate(hx + 10, hy + 6); g.scale(0.92, 0.92); g.rotate((-30 + headTilt) * D2R);
+  for (const s of [-1, 1]) { const e = [[s * 30, -82], [s * 50, -170], [s * 74, -74]]; P(g, e); softShade(g, e, s * 52, -110, 50, coat, dark); inkRing(g, e, 10, 0.3, Math.PI * 0.5, FC);
+    P(g, [[s * 38, -86], [s * 50, -146], [s * 64, -84]]); g.fillStyle = mulc(coat, 0.62); g.fill(); }
+  const hp = [...qc([-78, -20], [-86, -96], [0, -100], 8), ...qc([0, -100], [86, -96], [78, -20], 8),
+              ...qc([78, -20], [62, 60], [64, 118], 8), ...qc([64, 118], [0, 196], [-64, 118], 10), ...qc([-64, 118], [-62, 60], [-78, -20], 8)];
+  softShade(g, hp, 0, 20, 140, coat, dark);
+  clip(g, hp, () => {
+    P(g, [[-14, -96], [14, -96], [20, -40], [8, 60], [16, 110], [-16, 110], [-8, 60], [-20, -40]]); g.fillStyle = "#fbf6ee"; g.fill();   // blaze
+    P(g, sup(0, 132, 84, 62, 2.2, 2.2, 60)); g.fillStyle = light; g.fill();                                                          // muzzle
+  });
   inkRing(g, hp, 12, 0.35, Math.PI * 0.5, FC);
-  limbStroke(g, qc([-46, -104], [0, -136], [44, -106], 8), 26, 16, mane);                      // forelock
-  for (const k of [-1, 1]) ell(g, k * 24 + look * 6, 118, 8, 11, FC, 0);                       // nostrils
-  g.save(); g.translate(0, -34); g.scale(1.1, 1.1); face(g, 0, 0, expr, look, { blink: opts.blink, talk: opts.talk }); g.restore();
+  line(g, qc([-62, 96], [0, 80], [62, 96]), 4, mulc(coat, 0.7));
+  limbStroke(g, qc([-40, -92], [0, -132], [34, -94], 8), 30, 16, mane);                                  // forelock
+  // eyes: white Ricks eye patches set wide on the forehead, Ricks eye kinds + brows on top
+  [-1, 1].forEach((s, i) => {
+    ell(g, s * 44 + lx * 0.4, -20, 28, 32, "#ffffff", 7);
+    const ek = opts.blink && !["dash", "happy", "chev", "wink"].includes(F.eyes[i]) ? "dash" : F.eyes[i];
+    g.save(); g.translate(s * 44 + lx, -20); g.scale(0.9, 0.9); EYES[ek](g, 0, 0, s); g.restore();
+    const [di, dout, arch] = F.brows[i], a2 = [s * 20 + lx, -66 + di], b2 = [s * 66 + lx, -64 + dout];
+    line(g, qc(a2, [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2 - arch], b2), 11, mane);
+  });
+  for (const s of [-1, 1]) { P(g, sup(s * 30 + lx * 0.3, 98, 10, 13, 2, 2)); g.fillStyle = FC; g.fill(); }   // nostrils
+  g.save(); g.translate(lx * 0.4, 122); g.scale(0.85, 0.8); RMOUTH[opts.talk ? (opts.talk > 0.5 ? "o" : "small") : F.mouth](g, 0, 0); g.restore();
   g.restore();
 };
 
