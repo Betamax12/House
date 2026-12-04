@@ -60,13 +60,13 @@ def steam_set(parent, n, col='#f6f2ea'):
     for k in range(n):
         m = mat_fade(col); o = obj('steam', g_sphere(1.0, 10, 8), m, parent=parent, ink=0, smooth=True, shadow=False); out.append({'o': o, 'm': m, 'k': k / n})
     return out
-def run_steam(S_, base, f, rate=0.012, rise=0.32, size=0.03, spread=0.02, frozen=False, on=True):
+def run_steam(S_, base, f, rate=0.012, rise=0.32, size=0.022, spread=0.02, frozen=False, on=True):
     for s in S_:
         o = s['o']
         if not on: o.hide_render = True; continue
         o.hide_render = False; u = ((f if not frozen else 0) * rate + s['k']) % 1.0
         o.location = (base[0] + spread * math.sin(u * 9 + s['k'] * 20), base[1] + u * rise, base[2] + spread * math.cos(u * 7 + s['k'] * 13))
-        sc = size * (0.5 + 1.6 * u); o.scale = (sc, sc, sc); set_alpha(s['m'], 0.55 * math.sin(math.pi * u))
+        sc = size * (0.5 + 1.6 * u); o.scale = (sc, sc, sc); set_alpha(s['m'], 0.3 * math.sin(math.pi * u))
 def mug(parent, x, z, col, inner='#5a3420', r=0.045, h=0.1, y=0.79):
     g_ = grp('mug', (x, y, z), parent=parent)
     obj('mb', lathe([(r * 0.92, 0), (r, 0.01), (r, h)], 20), mat_toon(col, 0.35), parent=g_, ink=0.003, smooth=True)
@@ -77,7 +77,7 @@ SUN_BEAM = None
 
 # ================================================================== THE KITCHEN (sunny breakfast) ==================================================================
 SET_X['kitchen'] = 0; KI = grp('set_kitchen', (0, 0, 0)); SETS['kitchen'] = KI
-SET_LOOK['kitchen'] = ('#fff1d6', 0.9, 2.4, (1.0, 0.93, 0.8))
+SET_LOOK['kitchen'] = ('#fff1d6', 0.7, 1.7, (1.0, 0.93, 0.8))
 TT = 0.79   # table surface height
 KR = grp('kroom', (0, 0, -1.0), parent=KI)
 room(KR, 10.0, 8.0, 3.0, mat_tex('kwall', rep=(5, 2)), mat_tex('tiles', rep=(6, 5), rough=0.45), '#f4efe2', '#f4efe2')
@@ -104,7 +104,7 @@ def chair(x, z, col, ry=0.0, booster=False):
     if booster: obj('boost', g_rbox(0.38, 0.14, 0.34, 0.04, 2), mat_toon('#f6f3ec'), (0, 0.54, 0.02), parent=c_, ink=0.003)
     return c_
 for k, (x_, kid) in enumerate(((-1.05, True), (-0.38, False), (0.32, False), (0.98, True))): chair(x_, -2.72, CHAIRC[k], 0.0, kid)
-chair(2.15, -1.75, CHAIRC[4], P2)
+chair(2.15, -1.75, CHAIRC[4], -P2)
 # --- 3D mugs (Ben's blue one slides; Marco's gets the sugar), Pia's milk, Leo's cocoa
 BENMUG = mug(KI, 1.6, -1.68, '#3f7fc4')
 MARMUG = mug(KI, 0.32, -2.12, '#f2c230')
@@ -151,7 +151,7 @@ obj('cbx', g_box(0.16, 0.24, 0.06), mat_toon('#f2c230'), (0, 0.12, 0), parent=CB
 obj('cbf', g_plane(0.15, 0.23), mat_tex('cereal', unlit=True), (0, 0.12, 0.031), parent=CB_, ink=0)
 obj('milk', lathe([(0.04, 0), (0.045, 0.02), (0.045, 0.14), (0.025, 0.18), (0.022, 0.2)], 16), mat_toon('#f6f6f2', 0.3), (-0.55, TT, -1.45), parent=KI, ink=0.003, smooth=True)
 obj('milkcap', g_cyl(0.022, 0.022, 0.02, 12), mat_toon('#3a7ad0'), (-0.55, TT + 0.21, -1.45), parent=KI, ink=0.001)
-obj('oj', lathe([(0.04, 0), (0.05, 0.05), (0.045, 0.16), (0.035, 0.18)], 16), mat_toon('#ffb43a', 0.15, 0.4), (0.65, TT, -1.45), parent=KI, ink=0.003, smooth=True)
+obj('oj', lathe([(0.04, 0), (0.05, 0.05), (0.045, 0.16), (0.035, 0.18)], 16), mat_toon('#ffb43a', 0.15, 0.4), (-0.95, TT, -1.42), parent=KI, ink=0.003, smooth=True)
 FB_ = grp('fruit', (-0.2, TT, -1.38), parent=KI)
 obj('fbowl', lathe([(0.04, 0), (0.1, 0.03), (0.12, 0.06)], 20, False), mat_toon('#3a7ad0', 0.4), parent=FB_, ink=0.003, smooth=True)
 for k in range(4): obj('apple', g_sphere(0.035, 10, 8), mat_toon(['#d0302a', '#7ac04a'][k % 2]), (0.05 * math.cos(k * 1.6), 0.07, 0.05 * math.sin(k * 1.6)), parent=FB_, ink=0.002, smooth=True, share='apple%d' % (k % 2))
@@ -303,9 +303,9 @@ for x_ in (-0.55, 0.75):
     obj('cord', g_cyl(0.006, 0.006, 0.65, 6), mat_toon('#2b2a33'), (0, -0.33, 0), parent=pg, ink=0)
     obj('shade', g_cyl(0.06, 0.22, 0.2, 20, False), mat_toon('#2f8f8a', 0.4), (0, -0.74, 0), parent=pg, ink=0.004)
     obj('bulb', g_sphere(0.05, 10, 8), mat_emit('#fff2c8', 4.0), (0, -0.84, 0), parent=pg, ink=0, shadow=False)
-    lamp(pg, 0, -0.9, 0, energy=40, col=(1.0, 0.88, 0.65), r=0.2)
+    lamp(pg, 0, -0.9, 0, energy=25, col=(1.0, 0.88, 0.65), r=0.2)
 # sun beams through the window
-BEAMM_K = mat_fade('#fff4d0', emit=True); set_alpha(BEAMM_K, 0.035)
+BEAMM_K = mat_fade('#fff4d0', emit=True); set_alpha(BEAMM_K, 0.02)
 for k in range(2): obj('kbeam', g_box(0.5, 3.4, 0.9), BEAMM_K, (WINX + 0.6 + k * 0.5, 1.3, -3.6), (0.55, 0, -0.45), KI, ink=0, shadow=False)
 # steam (Ben's mug, Marco's mug, kettle)
 BSTEAM = steam_set(KI, 5); KSTEAM = steam_set(KI, 6); MSTEAM = steam_set(KI, 4)
@@ -317,9 +317,9 @@ BUBF = obj('bubf', g_plane(0.62, 0.465), BUBM['chat1'], (0, 0, 0.0), parent=BUB,
 obj('bubt', g_cone(0.06, 0.14, 4), mat_toon('#ffffff', 0.4), (-0.2, -0.3, -0.03), (0, 0, 2.6), BUB, ink=0.004)
 REACT = [obj('react', g_sphere(0.05, 14, 10), mat_tex('chat_react', unlit=True), parent=KI, ink=0.002, smooth=True, share='react', shadow=False) for _ in range(6)]
 HEARTS = [obj('heart', g_plane(0.12, 0.12), mat_tex('heart_t', alpha=True, unlit=True), parent=KI, ink=0, share='heart', shadow=False) for _ in range(6)]
-lamp(KI, WINX + 0.3, 2.2, -3.4, energy=260, col=(1.0, 0.92, 0.75), r=1.2)
-lamp(KI, 1.5, 2.6, -0.2, energy=200, col=(1.0, 0.95, 0.85), r=1.5)
-lamp(KI, -2.8, 2.4, -1.0, energy=120, col=(1.0, 0.9, 0.8), r=1.5)
+lamp(KI, WINX + 0.3, 2.2, -3.4, energy=150, col=(1.0, 0.92, 0.75), r=1.2)
+lamp(KI, 1.5, 2.6, -0.2, energy=110, col=(1.0, 0.95, 0.85), r=1.5)
+lamp(KI, -2.8, 2.4, -1.0, energy=70, col=(1.0, 0.9, 0.8), r=1.5)
 
 def k_place(o, p): o.location = p
 def anim_kitchen(f):
