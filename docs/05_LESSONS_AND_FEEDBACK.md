@@ -52,3 +52,6 @@ Every mistake that has already happened once, so it never happens twice.
 - **Skipping the gate.** "Go" means run the checklist first, then ship.
 - **EEVEE "Shadow buffer full".** Too many shadow-casting lamps on a 6 GB GPU. Raise `shadow_pool_size`, halve `shadow_resolution_scale`,
   and let only key lights cast shadows.
+- **Captions out of sync (Pick6).** timing.py's silence-align fallback spreads words evenly inside each phrase, so captions drifted up to 0.7 s
+  (the first words were late). Without whisper, force-align with pocketsphinx (`pip install pocketsphinx`; the en-us model ships in the wheel):
+  `Decoder.set_align_text(script)` on 16 kHz mono voice, then use the per-word `seg()` start/end frames (10 ms). Then run captions.py.
