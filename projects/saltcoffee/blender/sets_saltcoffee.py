@@ -58,7 +58,7 @@ def lerp(a, b, t): return a + (b - a) * t
 def steam_set(parent, n, col='#f6f2ea'):
     out = []
     for k in range(n):
-        m = mat_fade(col); o = obj('steam', g_sphere(1.0, 10, 8), m, parent=parent, ink=0, smooth=True, shadow=False); out.append({'o': o, 'm': m, 'k': k / n})
+        m = mat_fade(col, emit=True); o = obj('steam', g_sphere(1.0, 10, 8), m, parent=parent, ink=0, smooth=True, shadow=False); out.append({'o': o, 'm': m, 'k': k / n})
     return out
 def run_steam(S_, base, f, rate=0.012, rise=0.32, size=0.022, spread=0.02, frozen=False, on=True):
     for s in S_:
@@ -66,7 +66,7 @@ def run_steam(S_, base, f, rate=0.012, rise=0.32, size=0.022, spread=0.02, froze
         if not on: o.hide_render = True; continue
         o.hide_render = False; u = ((f if not frozen else 0) * rate + s['k']) % 1.0
         o.location = (base[0] + spread * math.sin(u * 9 + s['k'] * 20), base[1] + u * rise, base[2] + spread * math.cos(u * 7 + s['k'] * 13))
-        sc = size * (0.5 + 1.6 * u); o.scale = (sc, sc, sc); set_alpha(s['m'], 0.3 * math.sin(math.pi * u))
+        sc = size * (0.5 + 1.6 * u); o.scale = (sc, sc, sc); set_alpha(s['m'], 0.18 * math.sin(math.pi * u))
 def mug(parent, x, z, col, inner='#5a3420', r=0.045, h=0.1, y=0.79):
     g_ = grp('mug', (x, y, z), parent=parent)
     obj('mb', lathe([(r * 0.92, 0), (r, 0.01), (r, h)], 20), mat_toon(col, 0.35), parent=g_, ink=0.003, smooth=True)
