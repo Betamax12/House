@@ -29,6 +29,15 @@ PROPS.mug = (g, x, y) => {
   g.fillStyle = "#ffffff"; g.font = "bold 12px sans-serif"; g.textAlign = "center"; g.fillText("BEN", x, y + 6); g.textAlign = "start";
 };
 
+// Megaphone: PROPS.megaphone(g, x, y): red cone pointing outward with a white bell rim.
+PROPS.megaphone = (g, x, y) => {
+  P(g, [[x - 6, y - 14], [x + 46, y - 34], [x + 46, y + 34], [x - 6, y + 14]]); fillLine(g, "#e2453c", 3.5, FC);
+  ell(g, x + 46, y, 9, 34, "#f6f3ee", 3.5); P(g, [[x - 18, y - 10], [x - 4, y - 10], [x - 4, y + 10], [x - 18, y + 10]]); fillLine(g, "#2b2a33", 3, FC);
+};
+// Chocolate bar and caramel drop (tongue world props in hand)
+PROPS.chocbar = (g, x, y) => { P(g, [[x - 22, y - 34], [x + 22, y - 34], [x + 22, y + 34], [x - 22, y + 34]]); fillLine(g, "#5a3420", 3.5, FC); for (let k = 0; k < 3; k++) line(g, [[x - 22, y - 12 + k * 22], [x + 22, y - 12 + k * 22]], 2.5, "#3a2010"); line(g, [[x, y - 34], [x, y + 34]], 2.5, "#3a2010"); };
+PROPS.caramel = (g, x, y) => { P(g, [...qc([x, y - 36], [x + 30, y + 6], [x, y + 26]), ...qc([x, y + 26], [x - 30, y + 6], [x, y - 36])]); fillLine(g, "#e0a040", 3.5, FC); ell(g, x - 8, y + 2, 6, 9, "#f6d48a", 0); };
+
 export const CAST = {
   ben:      { name: 'Old Ben', outfit: 'cardigan', top: '#8a6a4a', shirt: '#e9e2cf', hairStyle: 'bald', hair: '#f2f0ea', moustache: '#b9b2a6', pants: '#5a5f6b' },
   daughter: { name: 'Ana (his daughter)', outfit: 'dress', top: '#d9534f', hairStyle: 'bun', hair: '#3a2418' },

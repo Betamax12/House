@@ -5,6 +5,7 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const lerp3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 export const ramp = (f, a, b) => clamp((f - a) / (b - a));
 export const M = {
+  linear: (t) => clamp(t),
   smooth: (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); },           // smootherstep (glides)
   easeOut: (t) => 1 - Math.pow(1 - clamp(t), 3),                                          // fast start, soft land (reference "burst" moves)
   easeIn: (t) => Math.pow(clamp(t), 3),
