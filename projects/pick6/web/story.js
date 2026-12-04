@@ -60,7 +60,15 @@ export const fxAt = (f, sid = shotAt(f).id) => {
     if (n === 16) slip = f >= 926 ? 4 : f >= 920 ? 3 : f >= 913 ? 2 : f >= 895 ? 1 : 0;
     if (n === 17) slip = f >= 989 ? 6 : f >= 966 ? 5 : 4;
     if (n >= 28) slip = n >= 29 && f >= 1647 ? 7 : 6;
-    return { slip, bills: n === 30 ? ramp(f, 1700, 1750) : -1, sparks: n === 29 && f >= 1647 ? 1 : 0, ring: n === 15 ? 1 : 0 };
+    let pen = -1, pw = 0;
+    if (n === 16 || n === 17) {
+      const W = [[895, 0], [913, 1], [920, 2], [926, 3], [948, 4], [989, 5]];
+      let k = W.findIndex(([t]) => f < t + 6); if (k < 0) k = W.length - 1;
+      const [t, r] = W[k], pr = k ? W[k - 1] : [854, 0];
+      pen = f >= t - 2 ? r : lerp(pr[1], r, ramp(f, pr[0] + 6, t - 2));
+      pw = f >= t - 2 && f < t + 8 ? 1 : 0;
+    }
+    return { pen, pw, slip, bills: n === 30 ? ramp(f, 1700, 1750) : -1, sparks: n === 29 && f >= 1647 ? 1 : 0, ring: n === 15 ? 1 : 0 };
   }
   if (S.set === 'class') return { exam: f >= 1262 ? 1 : 0, chalk: ramp(f, 1231, 1268) };
   if (S.set === 'court') return { stamp: n === 35 && f >= 2023 ? ramp(f, 2023, 2031) : -1, gavel: n === 35 ? (f < 2023 ? ramp(f, 2006, 2020) : 1 + ramp(f, 2023, 2026)) : 0, slam: n === 35 && f >= 2026 ? ramp(f, 2026, 2045) : -1 };
@@ -101,15 +109,15 @@ const CAM = {
   // den: Derrick picks up, Glen beside him under the DRAGONS pennant
   s15: [K(823, [361.0, 1.55, 0.2], [360.0, 1.15, -3.3], 50, 1.5), K(853, [360.5, 1.5, -0.2], [360.0, 1.1, -3.3], 48, -1.5, 'easeOut')],
   // top-down onto the slip on the coffee table: one pick per race, races 1-4
-  s16: [K(870, [360.0, 1.35, -1.75], [360.0, 0.43, -2.0], 46, 0, 'easeOut'), K(941, [360.05, 1.05, -1.85], [360.0, 0.43, -2.0], 40, 3)],
+  s16: [K(870, [360.0, 1.35, -1.75], [360.0, 0.43, -2.0], 46, 0, 'easeOut'), K(905, [360.12, 1.12, -1.68], [360.03, 0.43, -2.06], 42, -3), K(941, [359.94, 1.0, -1.86], [360.0, 0.43, -1.98], 38, 3)],
   // "every horse in the last two": pull up and back to the friends
-  s17: [K(975, [360.0, 0.95, -1.95], [360.0, 0.43, -2.1], 40, -2, 'easeOut'), K(1005, [360.6, 1.55, -0.2], [360.0, 1.0, -3.2], 50, 1.5, 'easeOut')],
+  s17: [K(958, [360.1, 0.9, -1.8], [360.02, 0.43, -1.95], 36, -2), K(975, [360.0, 0.95, -1.95], [360.0, 0.43, -2.1], 40, -2, 'easeOut'), K(1005, [360.6, 1.55, -0.2], [360.0, 1.0, -3.2], 50, 1.5, 'easeOut')],
   // race 4 ends: low at the finish post as the pack crosses, photo flash
   s18: [K(1006, [-5.0, 1.0, 0.6], [-6.0, 1.1, -4.5], 50, -2), K(1027, [-1.5, 1.0, 0.4], [0.6, 1.1, -4.5], 48, 1, 'linear'), K(1048, [1.5, 1.2, 0.4], [6.0, 1.2, -4.5], 46, 2, 'easeOut')],
   // lab: Chris logs in
   s19: [K(1049, [241.2, 1.4, -0.4], [240.0, 0.98, -2.6], 46, 1.5), K(1120, [240.5, 1.3, -0.8], [240.0, 0.98, -2.9], 42, -1.5, 'easeOut')],
   // monitor: the four losers flip to winners
-  s20: [K(1135, [239.98, 1.08, -2.62], [240.0, 1.06, -3.3], 36, -1, 'easeOut'), K(1184, [240.02, 1.06, -2.72], [240.0, 1.06, -3.3], 32, 1.5)],
+  s20: [K(1135, [239.98, 1.08, -2.62], [240.0, 1.06, -3.3], 36, -1, 'easeOut'), K(1160, [240.06, 1.075, -2.76], [240.0, 1.05, -3.3], 32, 2), K(1184, [239.95, 1.06, -2.68], [240.0, 1.07, -3.3], 36, -1.5)],
   // classroom: the teacher reads the answers, Chris fills them in
   s21: [K(1185, [481.6, 1.25, -0.5], [481.0, 0.74, -1.2], 44, -1.5), K(1225, [482.0, 1.7, 0.6], [479.6, 1.55, -3.6], 48, 1.5, 'easeOut'), K(1281, [481.3, 1.25, -0.4], [481.0, 0.76, -1.2], 40, -1.5, 'easeOut')],
   // the starting gate: every horse in the last two races gets a tick
@@ -127,7 +135,7 @@ const CAM = {
   // den: only them!
   s28: [K(1606, [361.4, 1.6, 0.6], [360.0, 1.2, -3.0], 52, -2), K(1632, [360.7, 1.5, 0.1], [360.0, 1.25, -3.0], 50, 2, 'easeOut')],
   // the only winning ticket in America: rack down to the glowing slip
-  s29: [K(1650, [360.1, 1.2, -1.6], [360.0, 0.43, -2.0], 44, -1.5, 'easeOut'), K(1692, [360.0, 0.98, -1.8], [360.0, 0.43, -2.0], 38, 1.5)],
+  s29: [K(1650, [360.1, 1.2, -1.6], [360.0, 0.43, -2.0], 44, -1.5, 'easeOut'), K(1672, [359.95, 1.05, -1.7], [360.0, 0.43, -2.05], 40, 2), K(1692, [360.08, 0.95, -1.82], [360.0, 0.43, -1.98], 36, -2)],
   // three million dollars: money rains, pull out to the friends
   s30: [K(1693, [360.1, 1.05, -1.8], [360.0, 0.6, -2.4], 42, 1), K(1750, [360.9, 1.6, 0.6], [360.0, 1.2, -3.0], 52, -1.5, 'easeOut')],
   // track: reporters and the official at the rail, OFFICIAL board behind
@@ -135,7 +143,7 @@ const CAM = {
   // OTB: the official studies the slip on an easel: four perfect picks...
   s32: [K(1816, [121.0, 1.7, 3.6], [122.3, 1.4, 0.5], 48, 1.5), K(1865, [122.0, 1.7, 2.2], [122.75, 1.6, 0.5], 38, -1.5, 'easeOut')],
   // ...then ALL, ALL
-  s33: [K(1890, [122.5, 1.4, 1.65], [122.8, 1.3, 0.5], 36, 1.5, 'easeOut'), K(1915, [121.4, 1.6, 2.6], [122.4, 1.4, 0.5], 46, -1.5, 'easeOut')],
+  s33: [K(1876, [122.35, 1.55, 1.75], [122.8, 1.45, 0.5], 36, 1.5, 'easeOut'), K(1892, [122.5, 1.4, 1.65], [122.8, 1.3, 0.5], 34, -1, 'easeOut'), K(1915, [121.4, 1.6, 2.6], [122.4, 1.4, 0.5], 46, -1.5, 'easeOut')],
   // federal court: crane down from the seal to the three friends at the defence table
   s34: [K(1916, [600.0, 4.6, -3.8], [600.0, 4.6, -6.0], 46, 1), K(1960, [600.0, 2.6, -4.2], [600.0, 1.2, 0.0], 52, -1.5, 'easeOut'), K(2005, [600.5, 2.0, -3.6], [600.0, 1.25, -0.9], 48, 1.5)],
   // FORFEITED stamp, gavel
@@ -154,7 +162,7 @@ function keysFor(sid) {
   return keys;
 }
 const KICKS = [{ f: 1030, a: 0.014 }, { f: 1426, a: 0.02 }, { f: 1517, a: 0.016 }, { f: 2026, a: 0.025 }, { f: 2023, a: 0.012 }];
-const STILL = new Set(['s11', 's16', 's20', 's29']);
+const STILL = new Set(['s11']);
 export const camAt = (f, sid = shotAt(f).id) => {
   const c = camFromKeys(keysFor(sid), f, { creep: 0.0006, kicks: KICKS });
   const h = hand(f, STILL.has(sid) ? 0.006 : 0.03); c.look = add3(c.look, h); c.roll = (c.roll || 0) + 0.8 * Math.sin(f * 0.07);

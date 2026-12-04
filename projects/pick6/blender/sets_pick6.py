@@ -358,7 +358,9 @@ for sx in (-1, 1):
     for sz in (-1, 1): obj('ctl', g_box(0.06, 0.38, 0.06), mat_toon('#4a3020'), (sx * 0.62, 0.19, -2.0 + sz * 0.3), parent=DN, ink=0.002, share='ctl')
 SLIPM = {k: mat_tex(t, unlit=True) for k, t in ((0, 'slip0'), (1, 'slip1'), (2, 'slip2'), (3, 'slip3'), (4, 'slip4'), (5, 'slip5'), (6, 'slip6'), (7, 'slipwin'))}
 SLIP = obj('slip', g_plane(0.42, 0.59), SLIPM[0], (0.0, 0.434, -2.0), (-P2, 0, 0), DN, ink=0.002, shadow=False)
-obj('pen', g_cyl(0.008, 0.008, 0.15, 6), mat_toon('#1f4fa8'), (0.28, 0.44, -1.85), (0, 0, P2), DN, ink=0.001)
+PEN = grp('pen', (0.28, 0.44, -1.85), parent=DN)
+obj('penb', g_cyl(0.011, 0.011, 0.16, 8), mat_toon('#1f4fa8'), (0, 0.08, 0), parent=PEN, ink=0.0015)
+obj('pent', g_cone(0.011, 0.025, 8, True), mat_toon('#2b2a33'), (0, -0.012, 0), (math.pi, 0, 0), PEN, ink=0.001)
 PZ = grp('pizza', (-0.45, 0.43, -2.1), (0, 0.4, 0), DN)
 obj('pzb', g_box(0.4, 0.04, 0.4), mat_toon('#c9a46a'), (0, 0.02, 0), parent=PZ, ink=0.003)
 obj('pzt', g_plane(0.38, 0.38), mat_tex('pizza', unlit=True), (0, 0.042, 0), (-P2, 0, 0), PZ, ink=0)
@@ -386,6 +388,12 @@ RINGL = lamp(DN, -0.6, 1.1, -3.0, energy=0, col=(0.6, 0.9, 1.0), r=0.3)
 lamp(DN, 0, 2.7, -0.5, energy=260, col=(1.0, 0.92, 0.8), r=1.5)
 def anim_den(f):
     SLIP.active_material = SLIPM.get(FXS.get('slip', 0), SLIPM[0])
+    pr = FXS.get('pen', -1)
+    if pr < 0: PEN.location = (0.28, 0.44, -1.85); PEN.rotation_euler = (0, 0, P2)
+    else:
+        w = FXS.get('pw', 0)
+        PEN.location = (0.07 + w * 0.035 * math.sin(f * 1.9), 0.445 + 0.03 * (1 - w) + 0.006 * abs(math.sin(f * 2.3)), -2.19 + pr * 0.076 + w * 0.008 * math.sin(f * 3.1))
+        PEN.rotation_euler = (0.45 + 0.08 * math.sin(f * 0.7), 0, -0.5 + 0.1 * w * math.sin(f * 1.3))
     for k, b_ in enumerate(DSTR): b_.hide_render = ((f // 8 + k) % 4) == 0
     RINGL.data.energy = 80 * (0.5 + 0.5 * math.sin(f * 1.4)) if FXS.get('ring', 0) else 0
     sp = FXS.get('sparks', 0)
