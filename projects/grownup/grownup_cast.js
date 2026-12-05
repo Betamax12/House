@@ -68,6 +68,29 @@ PROPS.paycheck = (g, x, y) => {
   g.fillStyle = "#2f7a3a"; g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.fillText("$", x - 28, y + 8); g.textAlign = "start";
   for (const k of [-6, 6]) line(g, [[x - 10, y + k], [x + 36, y + k]], 2, "#6a9a6a");
 };
+// Red marker: PROPS.marker(g, x, y): fat red felt-tip, cap off.
+PROPS.marker = (g, x, y) => {
+  P(g, [[x - 8, y - 46], [x + 8, y - 46], [x + 8, y + 14], [x - 8, y + 14]]); fillLine(g, "#e2453c", 3.5, FC);
+  P(g, [[x - 8, y - 46], [x + 8, y - 46], [x + 4, y - 60], [x - 4, y - 60]]); fillLine(g, "#f6f3ee", 3, FC);
+  P(g, [[x - 4, y - 60], [x + 4, y - 60], [x, y - 70]]); fillLine(g, "#c0392b", 3, FC);
+};
+// Pink eraser: PROPS.eraser(g, x, y): chunky wedge eraser.
+PROPS.eraser = (g, x, y) => {
+  P(g, [[x - 30, y - 16], [x + 24, y - 22], [x + 32, y + 12], [x - 24, y + 18]]); fillLine(g, "#f59ab8", 3.5, FC);
+  line(g, [[x - 20, y - 4], [x + 22, y - 9]], 2.5, "#e27098");
+};
+// Ice cream tub: PROPS.tub(g, x, y): family-size tub, lid off, spoon in it.
+PROPS.tub = (g, x, y) => {
+  line(g, [[x + 4, y - 20], [x + 20, y - 58]], 7, FC); line(g, [[x + 4, y - 20], [x + 20, y - 58]], 4, "#c3cad3");
+  P(g, [[x - 30, y - 22], [x + 30, y - 22], [x + 24, y + 30], [x - 24, y + 30]]); fillLine(g, "#f6f3ee", 3.5, FC);
+  P(g, [[x - 28, y - 8], [x + 28, y - 8], [x + 27, y + 6], [x - 27, y + 6]]); g.fillStyle = "#f59ab8"; g.fill();
+  ell(g, x, y - 22, 30, 7, "#f9d0dc", 3);
+};
+// Homework sheet: PROPS.sheet(g, x, y): lined paper with scribbles and a red "F"-free smiley.
+PROPS.sheet = (g, x, y) => {
+  P(g, [[x - 26, y - 34], [x + 26, y - 34], [x + 26, y + 34], [x - 26, y + 34]]); fillLine(g, "#fbf8f0", 3.5, FC);
+  for (let i = 0; i < 5; i++) line(g, [[x - 18, y - 20 + i * 11], [x + 18, y - 20 + i * 11]], 2, "#9ab0d8");
+};
 
 export const CAST = {
   milo:   { name: 'Milo, age 8', kid: true, outfit: 'pajamas', top: '#4a7fd0', hairStyle: 'curly', hair: '#d9702a' },
