@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="2400" height="1300"></canvas>
+<script src="sheet_cast.js"></script>
+<script type="module">
+import * as T from './toon.js';
+const c = document.getElementById('c'), g = c.getContext('2d');
+g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 2400, 1300);
+g.fillStyle = '#2b1f1c'; g.font = 'bold 44px sans-serif'; g.fillText('GROWN UP: cast design sheet (all new)', 40, 70);
+const C = window.CAST;
+const slots = [
+  ['milo', {expr:'grin', R:'holdUp', propR:'calendar'}], ['milo', {expr:'beam', L:'up', R:'holdUp', propR:'icecream'}],
+  ['miloG', {expr:'sleepy', R:'hold', propR:'briefcase'}], ['miloG', {expr:'shock', L:'mouth', R:'holdUp', propR:'bill'}],
+  ['miloG', {expr:'nervous', R:'holdUp', propR:'paycheck'}],
+  ['mom', {expr:'laugh', L:'hip', R:'point'}], ['grandpa', {expr:'smugsmile', L:'thumb', R:'chin'}],
+  ['boss', {expr:'stern', R:'holdUp', propR:'clipboard'}], ['kid', {expr:'laugh', L:'up', R:'holdUp', propR:'ball'}],
+  ['milo', {expr:'smile', R:'holdUp', propR:'goldstar'}],
+];
+const per = 5, cw = 2400 / per;
+slots.forEach(([k, opts], i) => {
+  const o = C[k], r = Math.floor(i / per), col = i % per, x = cw * (col + 0.5), y = r ? 1200 : 610;
+  g.save(); g.translate(x, y); g.scale(0.6, 0.6); T.rick(g, o, { weight: o.weight || 1, ...opts }); g.restore();
+  g.fillStyle = '#2b1f1c'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(o.name, x, y + 45);
+});
+window.done = true;
+</script></body></html>

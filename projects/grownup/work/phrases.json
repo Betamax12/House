@@ -1,0 +1,445 @@
+{
+ "duration": 90.3575,
+ "frames30": 2711,
+ "source": "silence-align (cost 6.28)",
+ "segments": [
+  [
+   0.0,
+   3.11612
+  ],
+  [
+   3.65796,
+   7.01449
+  ],
+  [
+   7.55102,
+   9.43469
+  ],
+  [
+   9.87143,
+   13.0944
+  ],
+  [
+   13.5067,
+   13.8568
+  ],
+  [
+   14.0549,
+   15.0587
+  ],
+  [
+   15.3814,
+   16.9101
+  ],
+  [
+   17.2358,
+   18.6034
+  ],
+  [
+   18.9206,
+   20.3481
+  ],
+  [
+   20.7689,
+   22.0234
+  ],
+  [
+   22.2685,
+   23.7114
+  ],
+  [
+   24.0642,
+   25.0079
+  ],
+  [
+   25.2234,
+   27.5947
+  ],
+  [
+   27.9436,
+   29.6312
+  ],
+  [
+   30.1057,
+   31.049
+  ],
+  [
+   31.389,
+   33.6858
+  ],
+  [
+   34.1191,
+   34.7881
+  ],
+  [
+   35.1225,
+   35.6493
+  ],
+  [
+   35.934,
+   36.7918
+  ],
+  [
+   37.1248,
+   37.7338
+  ],
+  [
+   38.019,
+   38.507
+  ],
+  [
+   38.8061,
+   40.8407
+  ],
+  [
+   41.1907,
+   45.337
+  ],
+  [
+   45.7168,
+   46.1908
+  ],
+  [
+   46.5162,
+   47.1907
+  ],
+  [
+   47.4396,
+   48.1326
+  ],
+  [
+   48.3398,
+   49.8517
+  ],
+  [
+   50.2565,
+   50.5229
+  ],
+  [
+   50.9203,
+   52.7733
+  ],
+  [
+   52.9868,
+   54.3763
+  ],
+  [
+   54.8568,
+   56.635
+  ],
+  [
+   57.0772,
+   57.4463
+  ],
+  [
+   57.6863,
+   58.535
+  ],
+  [
+   58.7588,
+   59.932
+  ],
+  [
+   60.3144,
+   61.4155
+  ],
+  [
+   61.641,
+   63.0375
+  ],
+  [
+   63.3604,
+   64.4786
+  ],
+  [
+   64.6612,
+   66.1195
+  ],
+  [
+   66.4847,
+   68.0851
+  ],
+  [
+   68.3573,
+   70.4807
+  ],
+  [
+   70.8315,
+   72.7896
+  ],
+  [
+   73.0087,
+   74.6399
+  ],
+  [
+   75.1485,
+   76.1047
+  ],
+  [
+   76.3458,
+   78.0156
+  ],
+  [
+   78.4322,
+   79.245
+  ],
+  [
+   79.4202,
+   82.7228
+  ],
+  [
+   83.1503,
+   86.6146
+  ],
+  [
+   87.1392,
+   87.7558
+  ],
+  [
+   88.0078,
+   90.0503
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "[storytelling] Eight-year-old Milo has a countdown taped to his bedroom wall...",
+   "s": 0.0,
+   "e": 3.116
+  },
+  {
+   "text": "3, 652 days until he's a grown-up.",
+   "s": 3.658,
+   "e": 7.014
+  },
+  {
+   "text": "[beat] He crosses off every single one...",
+   "s": 7.551,
+   "e": 9.435
+  },
+  {
+   "text": "then spends the next thirty years wishing he could un-cross them.",
+   "s": 9.871,
+   "e": 13.094
+  },
+  {
+   "text": "[quick] You see,",
+   "s": 13.507,
+   "e": 13.857
+  },
+  {
+   "text": "Milo has a list.",
+   "s": 14.055,
+   "e": 15.059
+  },
+  {
+   "text": "Grown-ups eat ice cream for dinner.",
+   "s": 15.381,
+   "e": 16.91
+  },
+  {
+   "text": "Grown-ups never do homework.",
+   "s": 17.236,
+   "e": 18.603
+  },
+  {
+   "text": "Grown-ups have no bedtime.",
+   "s": 18.921,
+   "e": 20.348
+  },
+  {
+   "text": "[wry] His mom just laughs.",
+   "s": 20.769,
+   "e": 22.023
+  },
+  {
+   "text": "\"Enjoy it while it lasts, buddy.\"",
+   "s": 22.268,
+   "e": 23.711
+  },
+  {
+   "text": "His grandpa says,",
+   "s": 24.064,
+   "e": 25.008
+  },
+  {
+   "text": "\"I'd trade you my knees for your Saturdays.\"",
+   "s": 25.223,
+   "e": 27.595
+  },
+  {
+   "text": "Milo isn't trading anything.",
+   "s": 27.944,
+   "e": 29.631
+  },
+  {
+   "text": "[building] Ten years later...",
+   "s": 30.106,
+   "e": 31.049
+  },
+  {
+   "text": "day 3, 652.",
+   "s": 31.389,
+   "e": 33.686
+  },
+  {
+   "text": "He's free!",
+   "s": 34.119,
+   "e": 34.788
+  },
+  {
+   "text": "First night,",
+   "s": 35.123,
+   "e": 35.649
+  },
+  {
+   "text": "ice cream for dinner.",
+   "s": 35.934,
+   "e": 36.792
+  },
+  {
+   "text": "Second night,",
+   "s": 37.125,
+   "e": 37.734
+  },
+  {
+   "text": "ice cream...",
+   "s": 38.019,
+   "e": 38.507
+  },
+  {
+   "text": "and a 340 dollar electric bill.",
+   "s": 38.806,
+   "e": 40.841
+  },
+  {
+   "text": "By week three, he's asleep at 9: 15 so he can wake up at 5: 40.",
+   "s": 41.191,
+   "e": 45.337
+  },
+  {
+   "text": "Homework?",
+   "s": 45.717,
+   "e": 46.191
+  },
+  {
+   "text": "He still does it,",
+   "s": 46.516,
+   "e": 47.191
+  },
+  {
+   "text": "for a boss,",
+   "s": 47.44,
+   "e": 48.133
+  },
+  {
+   "text": "and it never gets a gold star.",
+   "s": 48.34,
+   "e": 49.852
+  },
+  {
+   "text": "[stunned] Wait...",
+   "s": 50.257,
+   "e": 50.523
+  },
+  {
+   "text": "no bedtime, no rules,",
+   "s": 50.92,
+   "e": 52.773
+  },
+  {
+   "text": "nobody telling him what to do...",
+   "s": 52.987,
+   "e": 54.376
+  },
+  {
+   "text": "so why does he feel less free?",
+   "s": 54.857,
+   "e": 56.635
+  },
+  {
+   "text": "[storytelling] You see,",
+   "s": 57.077,
+   "e": 58.535
+  },
+  {
+   "text": "kids are broke, but they're rich in time.",
+   "s": 58.759,
+   "e": 59.932
+  },
+  {
+   "text": "Twelve-week summers.",
+   "s": 60.314,
+   "e": 61.416
+  },
+  {
+   "text": "Nobody's rent depends on them.",
+   "s": 61.641,
+   "e": 63.038
+  },
+  {
+   "text": "Grown-ups get the money...",
+   "s": 63.36,
+   "e": 64.479
+  },
+  {
+   "text": "and lose the time to spend it.",
+   "s": 64.661,
+   "e": 66.12
+  },
+  {
+   "text": "Freedom was never staying up late.",
+   "s": 66.485,
+   "e": 68.085
+  },
+  {
+   "text": "It was having nothing to worry about when you did.",
+   "s": 68.357,
+   "e": 70.481
+  },
+  {
+   "text": "It's like wishing your vacation would hurry up...",
+   "s": 70.832,
+   "e": 72.79
+  },
+  {
+   "text": "so you can finally get back to work.",
+   "s": 73.009,
+   "e": 74.64
+  },
+  {
+   "text": "[hushed] Now thirty-four,",
+   "s": 75.148,
+   "e": 76.105
+  },
+  {
+   "text": "Milo stands at his office window.",
+   "s": 76.346,
+   "e": 78.016
+  },
+  {
+   "text": "Down on the street,",
+   "s": 78.432,
+   "e": 79.245
+  },
+  {
+   "text": "a kid kicks a ball against a wall with nowhere to be all day.",
+   "s": 79.42,
+   "e": 82.723
+  },
+  {
+   "text": "Milo would give his whole paycheck for one more Saturday like that.",
+   "s": 83.15,
+   "e": 86.615
+  },
+  {
+   "text": "[beat] [whispers] And somewhere,",
+   "s": 87.139,
+   "e": 87.756
+  },
+  {
+   "text": "an eight-year-old crosses off another day.",
+   "s": 88.008,
+   "e": 90.05
+  }
+ ]
+}
