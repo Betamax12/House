@@ -1,0 +1,15 @@
+[storytelling] Old Tomas pours a whole pot of mussel soup straight into the sea... the best-smelling soup in the village. [beat] Because one spoonful could stop your lungs.
+
+[quick] You see, every summer, the bay turns rusty red. And every summer, the village laughs at him. "Tomas, it's free dinner!" "Relax, the sea's just blushing!" His neighbor Dario fills two buckets with mussels, boils them for a full hour, and serves the broth to six friends.
+
+[building] Thirty minutes later, Dario's lips tingle. One hour later, his fingers go numb. Two hours later, he can't lift his spoon... or breathe on his own. But he can hear every word.
+
+[stunned] Wait... he boiled them for an hour. Shouldn't that kill anything?
+
+[storytelling] You see, that red water is billions of tiny algae making saxitoxin. It's about a thousand times deadlier than cyanide. A deadly dose weighs less than one grain of rice. Each mussel filters up to fifty liters of seawater a day, soaks up the poison, and feels absolutely nothing. Boiling doesn't break it. It just washes half of it out... into the broth. It's like wringing out a dirty sponge, then drinking the bucket.
+
+[wry] The CIA trusted it so much, they hid it inside a silver dollar for their spy pilots.
+
+[hushed] There's no antidote. Dario only lives because a machine breathes for him for a whole day... while he lies there, wide awake.
+
+[beat] Next summer, the bay turns red again... and seven pots of soup go straight into the sea.
