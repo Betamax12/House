@@ -587,7 +587,7 @@ BEL = grp('bellows', (-1.35, 1.0, -3.25), parent=HS)
 BELR = [obj('belr', g_torus(0.13, 0.025, 20, 6), mat_toon('#7ac0d8', 0.3, 0.4), (0, 0.05 + k * 0.07, 0), (P2, 0, 0), BEL, ink=0.003, share='belr') for k in range(6)]
 BELC = obj('belc', g_cyl(0.12, 0.12, 1.0, 20), mat_toon('#a8dcf0', 0.3, 0.4), (0, 0.22, 0), parent=BEL, ink=0.003)
 BELT = obj('belt', g_cyl(0.15, 0.15, 0.04, 20), mat_toon('#5a6470'), (0, 0.44, 0), parent=BEL, ink=0.003)
-obj('vtube', g_tube([(-1.2, 1.05, -3.1), (-0.95, 1.4, -3.0), (-0.6, 1.45, -2.95), (-0.32, 1.3, -2.97)], 0.025, 8), mat_toon('#d8eef8', 0.3, 0.4), parent=HS, ink=0.003)
+obj('vtube', g_tube([(-1.2, 1.05, -3.1), (-0.95, 1.4, -3.0), (-0.6, 1.45, -3.05), (-0.42, 1.22, -3.12)], 0.025, 8), mat_toon('#d8eef8', 0.3, 0.4), parent=HS, ink=0.003)
 obj('marm', g_cyl(0.02, 0.02, 1.0, 6), mat_toon('#8a929b'), (-1.75, 1.5, -3.7), parent=HS, ink=0.002)
 obj('mbox', g_rbox(0.6, 0.42, 0.12, 0.03, 2), mat_toon('#3a4450'), (-1.45, 1.95, -3.68), parent=HS, ink=0.005)
 obj('mscr', g_plane(0.52, 0.34), mat_tex('ecg', unlit=True), (-1.45, 1.95, -3.615), parent=HS, ink=0)
