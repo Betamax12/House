@@ -76,7 +76,7 @@ export const fxAt = (f, sid = shotAt(f).id) => {
 const K = (f, pos, look, fov, roll = 0, ease = 'smooth') => ({ f, pos, look, fov, roll, ease });
 // orbit key around a focus point M: yaw in degrees (0 = camera on +z side), h = height above M
 const O = (f, M, dist, yaw, h, fov, roll = 0, ease = 'smooth') => K(f, [M[0] + dist * Math.sin(yaw * Math.PI / 180), M[1] + h, M[2] + dist * Math.cos(yaw * Math.PI / 180)], M, fov, roll, ease);
-const M14 = [118.1, 1.1, -3.0], M15 = [239.6, 1.3, -2.2], M16 = [242.7, 1.3, -2.0], M17 = [245.75, 1.15, -1.9], M18 = [249.0, 1.05, -2.15], M19 = [252.75, 1.15, -2.0], M20 = [256.8, 1.15, -1.7], M21 = [359.7, 1.4, -1.2];
+const M14 = [118.3, 1.15, -2.95], M15 = [239.6, 1.3, -2.2], M16 = [242.7, 1.3, -2.0], M17 = [245.75, 1.15, -1.9], M18 = [249.0, 1.05, -2.15], M19 = [252.75, 1.15, -2.0], M20 = [256.8, 1.15, -1.7], M21 = [359.7, 1.4, -1.2];
 const CAM = {
   // HOOK: mid-pour; follow the soup down into the sea, then pull back and swing to the village sniffing
   s01: [K(0, [1.35, 1.35, 0.15], [0.25, 1.05, -1.6], 50, -2), K(30, [1.6, 1.05, -0.55], [0.8, 0.0, -2.9], 54, 2, 'easeOut'),
