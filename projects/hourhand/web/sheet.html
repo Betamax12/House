@@ -1,0 +1,23 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="2400" height="1300"></canvas>
+<script src="sheet_cast.js"></script>
+<script type="module">
+import * as T from './toon.js';
+const c = document.getElementById('c'), g = c.getContext('2d');
+g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 2400, 1300);
+g.fillStyle = '#2b1f1c'; g.font = 'bold 44px sans-serif'; g.fillText('THE HOUR HAND: cast design sheet (all new)', 40, 70);
+const C = window.CAST;
+const slots = [
+  ['nora0', {expr:'nervous', R:'holdUp', propR:'noodles'}], ['nora', {expr:'bored', R:'holdUp', propR:'diary', L:'hold', propL:'pen'}],
+  ['nora', {expr:'beam', R:'holdUp', propR:'lasagna', L:'hip'}], ['nora', {expr:'smugsmile', R:'holdUp', propR:'piggy', L:'thumb'}],
+  ['theo', {expr:'laugh', R:'holdUp', propR:'diary', L:'mouth'}], ['june', {expr:'shock', R:'holdUp', propR:'suitcase', L:'mouth'}],
+  ['ana', {expr:'beam', R:'holdUp', propR:'bouquet'}], ['sam', {expr:'grin', R:'wave', L:'hip'}],
+  ['jo', {expr:'laugh', R:'holdUp', propR:'puppy', L:'thumb'}], ['okafor', {expr:'smugsmile', R:'wave', L:'hip'}],
+];
+const per = 5, cw = 2400 / per;
+slots.forEach(([k, opts], i) => {
+  const o = C[k], r = Math.floor(i / per), col = i % per, x = cw * (col + 0.5), y = r ? 1200 : 610;
+  g.save(); g.translate(x, y); g.scale(0.6, 0.6); T.rick(g, o, { weight: o.weight || 1, ...opts }); g.restore();
+  g.fillStyle = '#2b1f1c'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(o.name, x, y + 45);
+});
+window.done = true;
+</script></body></html>
