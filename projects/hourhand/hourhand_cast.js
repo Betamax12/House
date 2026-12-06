@@ -128,4 +128,12 @@ PROPS.piggy = (g, x, y) => {
   P(g, [[x - 2, y - 52], [x + 14, y - 52], [x + 14, y - 34], [x - 2, y - 34]]); fillLine(g, "#f2c230", 2.5, FC);
 };
 
+// Phone book: PROPS.phonebook: fat yellow phone book (Theo's punchline).
+PROPS.phonebook = (g, x, y) => {
+  P(g, [[x - 38, y - 50], [x + 38, y - 50], [x + 38, y + 50], [x - 38, y + 50]]); fillLine(g, "#f2c230", 3.5, FC);
+  P(g, [[x + 38, y - 50], [x + 52, y - 40], [x + 52, y + 58], [x + 38, y + 50]]); fillLine(g, "#f6f1e6", 3, FC);
+  for (let k = 0; k < 5; k++) line(g, [[x + 40, y - 36 + k * 20], [x + 50, y - 30 + k * 20]], 1.5, "#b8b0a0");
+  g.fillStyle = FC; g.font = "bold 16px sans-serif"; g.textAlign = "center"; g.fillText("PHONE", x, y - 8); g.fillText("BOOK", x, y + 12);
+};
+
 export const CAST = {};
