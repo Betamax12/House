@@ -24,21 +24,18 @@ const clockFace = (W, ring = INK) => C(W, W, (g, w, h) => {
 });
 // the diary spread: left page = old entries, right page = tonight, written word by word (n = 0..3)
 const PAGE_W = 1024, PAGE_H = 640;
-const diary = (n, mode = '') => C(PAGE_W, PAGE_H, (g, w, h) => {
+const diary = (n, mode = '', strike = 0) => C(PAGE_W, PAGE_H, (g, w, h) => {
   g.fillStyle = '#fbf6e6'; g.fillRect(0, 0, w, h);
-  const sh = g.createLinearGradient(w / 2 - 60, 0, w / 2 + 60, 0); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.5, 'rgba(90,60,30,0.28)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(w / 2 - 60, 0, 120, h);
-  g.strokeStyle = '#a8c4e0'; g.lineWidth = 2; for (let y = 130; y < h - 30; y += 60) { g.beginPath(); g.moveTo(40, y); g.lineTo(w / 2 - 40, y); g.moveTo(w / 2 + 40, y); g.lineTo(w - 40, y); g.stroke(); }
-  g.strokeStyle = '#e8a0a0'; g.beginPath(); g.moveTo(90, 40); g.lineTo(90, h - 20); g.moveTo(w / 2 + 90, 40); g.lineTo(w / 2 + 90, h - 20); g.stroke();
+  const sh = g.createLinearGradient(w / 2 - 60, 0, w / 2 + 60, 0); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.5, 'rgba(90,60,30,0.3)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(w / 2 - 60, 0, 120, h);
+  g.strokeStyle = '#a8c4e0'; g.lineWidth = 3; for (let y = 150; y < h - 20; y += 120) { g.beginPath(); g.moveTo(30, y); g.lineTo(w / 2 - 30, y); g.moveTo(w / 2 + 30, y); g.lineTo(w - 30, y); g.stroke(); }
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.fillStyle = '#5a6a8a'; g.font = HAND(34);
-  const old = ['Mar 3', 'Mar 4', 'Mar 5', 'Mar 6', 'Mar 7'];
-  old.forEach((d, k) => { g.fillStyle = '#7a8aa8'; g.font = HAND(24); g.fillText(d, 100, 118 + k * 120); g.fillStyle = '#3a4a6a'; g.font = HAND(36); g.fillText('Nothing happened today.', 100, 172 + k * 120 - 54 + 54); });
-  g.fillStyle = '#7a8aa8'; g.font = HAND(28); g.fillText('Mar 8', w / 2 + 100, 112);
-  const words = ['Nothing', ' happened', ' today.']; let x = w / 2 + 100; const y = 232;
-  g.font = HAND(54);
-  for (let k = 0; k < Math.min(n, 3); k++) { g.fillStyle = mode === 'lie' && k === 0 ? RED : '#1c2a55'; g.fillText(words[k], x, y); x += g.measureText(words[k]).width; }
-  if (mode === 'lie') { g.fillStyle = RED; g.font = FONT(90); g.fillText('?', w / 2 + 330, 190); }
-  if (mode === 'fixed') { g.fillStyle = '#2f9a4a'; g.font = HAND(46); g.fillText('Something', w / 2 + 110, 170); }
+  ['Mar 6', 'Mar 7'].forEach((d, k) => { g.fillStyle = '#7a8aa8'; g.font = HAND(34); g.fillText(d, 40, 70 + k * 290); g.fillStyle = '#4a5a7a'; g.font = HAND(70); g.fillText('Nothing', 40, 140 + k * 290); g.fillText('happened.', 40, 260 + k * 290); });
+  g.fillStyle = '#7a8aa8'; g.font = HAND(40); g.fillText('Mar 8', w / 2 + 30, 70);
+  const lines = ['Nothing', 'happened', 'today.']; const x = w / 2 + 30;
+  g.font = HAND(96);
+  for (let k = 0; k < Math.min(n, 3); k++) { g.fillStyle = mode === 'lie' && k === 0 ? RED : '#1c2a55'; g.fillText(lines[k], x, 140 + k * 120); }
+  if (mode === 'lie') { g.fillStyle = RED; g.font = FONT(150); g.fillText('?', w - 140, 280); }
+  if (strike > 0) { g.font = HAND(96); const ww = g.measureText('Nothing').width; g.strokeStyle = RED; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 6, 108); g.lineTo(x - 6 + (ww + 12) * strike, 104 - 6 * strike); g.stroke(); }
 });
 // the tally poster: 1,095 marks; icons version turns marks into tiny somethings
 const TALLY_N = 84;
@@ -82,7 +79,7 @@ export const TEXTURES = {
   awall: () => wallpaper('#e9dcc4', '#d8c6a4'),
   afloor: () => wood('#c48a55', '#8a5a34'),
   rug: () => C(512, 320, (g, w, h) => { g.fillStyle = '#c0504a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2c96a'; g.lineWidth = 14; g.strokeRect(24, 24, w - 48, h - 48); g.strokeStyle = '#2f5a8a'; g.lineWidth = 8; g.strokeRect(54, 54, w - 108, h - 108); }),
-  page0: () => diary(0), page1: () => diary(1), page2: () => diary(2), page3: () => diary(3), pagelie: () => diary(3, 'lie'), pagefix: () => diary(3, 'fixed'),
+  page0: () => diary(0), page1: () => diary(1), page2: () => diary(2), page3: () => diary(3), pagelie: () => diary(3, 'lie'), pagex1: () => diary(3, '', 0.35), pagex2: () => diary(3, '', 0.7), pagex3: () => diary(3, '', 1),
   tally1: () => tally(0.3), tally2: () => tally(0.6), tally3: () => tally(1.0),
   icons1: () => tally(1.0, 1), icons2: () => tally(1.0, 2), icons3: () => tally(1.0, 3),
   winnight: winNight, winday: winDay,
@@ -117,7 +114,7 @@ export const TEXTURES = {
   statusbar: () => C(512, 64, (g, w, h) => { g.fillStyle = '#111'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = FONT(36); g.textBaseline = 'middle'; g.fillText('9:41', 24, 34); g.fillRect(w - 80, 22, 50, 22); g.fillRect(w - 28, 28, 5, 10); }),
   likebar: () => C(512, 96, (g, w, h) => { g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, 0, w, h); heart(g, 50, 46, 22, RED); g.fillStyle = INK; g.font = FONT(40); g.textBaseline = 'middle'; g.fillText('2,481', 90, 48); g.fillStyle = '#8a8f96'; g.font = HAND(30); g.fillText('likes', 260, 50); }),
   // ---------- office ----------
-  owall: () => C(512, 512, (g, w, h) => { g.fillStyle = '#c8d2d8'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8c2c8'; for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 4, h); grime(g, w, h, 80, 0.03); }),
+  owall: () => C(512, 512, (g, w, h) => { g.fillStyle = '#a8b4bc'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8c2c8'; for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 4, h); grime(g, w, h, 80, 0.03); }),
   ofloor: () => C(256, 256, (g, w, h) => { g.fillStyle = '#7a8a9a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = ['#6a7a8a', '#8a9aaa', '#5a6a7a'][i % 3]; g.fillRect(rnd() * w, rnd() * h, 2, 2); } g.strokeStyle = '#6a7888'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); }),
   sunwin: () => C(512, 512, (g, w, h) => { g.fillStyle = '#aee0fa'; g.fillRect(0, 0, w, h); const gr = g.createRadialGradient(150, 130, 10, 150, 130, 260); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.3, '#fff3a0'); gr.addColorStop(1, 'rgba(255,243,160,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.fillStyle = '#4f9a4a'; g.beginPath(); g.moveTo(0, h); g.quadraticCurveTo(150, 330, 300, 420); g.quadraticCurveTo(420, 360, w, 400); g.lineTo(w, h); g.fill(); }),
