@@ -18,6 +18,12 @@ const src = fs.readFileSync(rickPath, 'utf8') + '\nexport { face as __face, OUTF
         g.translate(0, -8); g.scale(1.2, 1.2); g.translate(0, 8);
         R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee });
         outp[`face_${name}_${ex}`] = c.toDataURL('image/png');
+        for (const [suf, extra] of [['talk', { talk: 0.8 }], ['blink', { blink: true }]]) {   // mouth-open and blink variants
+          const c2 = document.createElement('canvas'); c2.width = c2.height = 600; const g2 = c2.getContext('2d');
+          g2.translate(300, 300); g2.scale(2, 2); g2.translate(0, -8); g2.scale(1.2, 1.2); g2.translate(0, 8);
+          R.__face(g2, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, ...extra });
+          outp[`face_${name}_${ex}_${suf}`] = c2.toDataURL('image/png');
+        }
       }
       for (const side of ['front', 'back']) {                       // body front: OUTFIT painted in the rick body box (w 132, h 225)
         const c = document.createElement('canvas'); c.width = 512; c.height = 768; const g = c.getContext('2d');
