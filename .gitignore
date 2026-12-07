@@ -22,3 +22,4 @@ projects/*/frames_*/
 projects/*/logs/
 projects/*/Rendered/
 projects/*/proxy/
+projects/*/data3d/chars/   # regenerate with tools/faces3d.cjs
