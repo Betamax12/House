@@ -24,3 +24,5 @@ projects/*/Rendered/
 projects/*/proxy/
 # 3D character textures: regenerate with tools/faces3d.cjs
 projects/*/data3d/chars/
+projects/*/frames3*/
+projects/*/proxy3d/
