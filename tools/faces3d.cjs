@@ -20,7 +20,25 @@ const __M3D = {
   m3: (g, x, y, c) => __D(g, x, y, 40, 31, c * 1.2, true, true),
   mo: (g, x, y, c) => __O(g, x, y + 2, 15, 19),
 };
-export { face as __face, OUTFIT as __OUTFIT, RMOUTH as __RMOUTH, __M3D };
+// detailed eyes for the 3D faces (matched to the reference): white eyeball + ink outline + dark pupil; lids shape the mood
+const __SKIN = "#f8f6f2";
+const __ball = (g, x, y, rx, ry) => ell(g, x, y, rx, ry, "#ffffff", 5);
+const __lid = (g, x, y, rx, ry, s, ly, slant) => {     // skin-coloured lid over the top of the eyeball + heavy lid line
+  const a = [x - rx - 3, y + ly - slant * s * -1], b = [x + rx + 3, y + ly + slant * s * -1];
+  const a2 = [x - s * (rx + 3), y + ly + slant], b2 = [x + s * (rx + 3), y + ly - slant];
+  g.save(); g.beginPath(); g.ellipse(x, y, rx + 0.5, ry + 0.5, 0, 0, Math.PI * 2); g.clip();
+  P(g, [a2, b2, [b2[0], y - ry - 8], [a2[0], y - ry - 8]]); g.fillStyle = __SKIN; g.fill(); g.restore();
+  g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = FC; g.stroke();
+  line(g, [a2, b2], 7, FC);
+};
+EYES.dot = (g, x, y) => { __ball(g, x, y + 1, 15.5, 18); ell(g, x + 1, y + 4, 7, 8.5, FC, 0); };
+EYES.ring = (g, x, y) => { __ball(g, x, y, 22, 22); ell(g, x, y + 1, 4.2, 4.2, FC, 0); };
+EYES.half = (g, x, y, s) => { __ball(g, x, y + 2, 16, 15); ell(g, x + 2, y + 8, 7, 7.5, FC, 0); __lid(g, x, y + 2, 16, 15, s, -1, 4); };
+EYES.smug = (g, x, y, s) => { __ball(g, x, y + 2, 16, 15); ell(g, x + 5, y + 9, 6.5, 6.5, FC, 0); __lid(g, x, y + 2, 16, 15, s, 1, -1.5); };
+EYES.mad = (g, x, y, s) => { __ball(g, x, y + 3, 16, 13); ell(g, x + 1, y + 9, 6.5, 6.5, FC, 0); __lid(g, x, y + 3, 16, 13, s, 2, 7); };
+FACES.angry = { ...FACES.angry, eyes: ['mad', 'mad'] };
+const __vein = (g, x, y) => { g.save(); g.translate(x, y); g.scale(0.8, 0.8); g.translate(-x, -y); for (const [dx, dy, r] of [[-1, -1, 0.6], [1, -1, 2.2], [1, 1, 3.8], [-1, 1, 5.4]]) line(g, qc([x + dx * 4, y + dy * 4], [x + dx * 14 * Math.cos(r), y + dy * 14 * Math.sin(r)], [x + dx * 13, y + dy * 3]), 4.5, "#d8262a"); g.restore(); };
+export { face as __face, OUTFIT as __OUTFIT, RMOUTH as __RMOUTH, __M3D, __vein };
 `;
 const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
 (async () => {
@@ -36,7 +54,7 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
         const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d');
         g.translate(300, 300); g.scale(2, 2);                       // 1 head unit = 2 px; canvas spans head units [-150,150]
         g.translate(0, -8); g.scale(1.2, 1.2); g.translate(0, 8);
-        R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee });
+        R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee }); if (ex === 'angry') R.__vein(g, -58, -44);
         outp[`face_${name}_${ex}`] = c.toDataURL('image/png');
         const curve = ['smile', 'smirk', 'grin', 'beam', 'laugh', 'smugsmile', 'wink'].includes(ex) ? 9 : ['stern', 'angry', 'think'].includes(ex) ? -5 : 2;
         const origO = R.__RMOUTH.o;
@@ -44,7 +62,7 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
           if (m) R.__RMOUTH.o = (g3, x, y) => R.__M3D[m](g3, x, y, curve);
           const c2 = document.createElement('canvas'); c2.width = c2.height = 600; const g2 = c2.getContext('2d');
           g2.translate(300, 300); g2.scale(2, 2); g2.translate(0, -8); g2.scale(1.2, 1.2); g2.translate(0, 8);
-          R.__face(g2, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, ...extra });
+          R.__face(g2, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, ...extra }); if (ex === 'angry') R.__vein(g2, -58, -44);
           outp[`face_${name}_${ex}_${suf}`] = c2.toDataURL('image/png');
           R.__RMOUTH.o = origO;
         }

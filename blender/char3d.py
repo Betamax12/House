@@ -108,13 +108,13 @@ def _cap_bm(r, cut, nt=72, nph=18):
     return bm
 
 def _lerp(a, b, t): t = max(0.0, min(1.0, t)); t = t * t * (3 - 2 * t); return a + (b - a) * t
-def _cut3(front, side, back, w=36):   # front fringe (above the brows) -> sides -> back of the head
+def _cut3(front, side, back, w=48):   # front fringe (above the brows) -> sides -> back of the head
     return lambda th: _lerp(front, side, (abs(th) - w) / 34) if abs(th) < 110 else _lerp(side, back, (abs(th) - 110) / 50)
 HAIRCUTS = {
-    'bob': _cut3(0.5, -0.32, -0.75),
-    'short': _cut3(0.52, 0.0, -0.7),
-    'bowl': _cut3(0.48, -0.05, -0.7),
-    'under': _cut3(0.62, 0.3, 0.0, 30),     # what shows under a hat
+    'bob': _cut3(0.66, -0.32, -0.75),
+    'short': _cut3(0.66, 0.0, -0.7),
+    'bowl': _cut3(0.64, -0.05, -0.7),
+    'under': _cut3(0.72, 0.3, 0.0, 30),     # what shows under a hat
 }
 
 def build_hair(parent, style, col):
@@ -129,11 +129,11 @@ def build_hat(parent, hat, col):
     if not hat: return []
     R = C3['RH']; out = []
     if hat == 'cap':   # police / flat cap: dome + front visor
-        d = obj('capdome', _cap_bm(R * 1.12, lambda th: _lerp(0.5, 0.3, (abs(th) - 40) / 60)), mat_toon(col, 0.7, 0.15), parent=parent, ink=0.006, smooth=True)
+        d = obj('capdome', _cap_bm(R * 1.12, lambda th: _lerp(0.64, 0.3, (abs(th) - 45) / 60)), mat_toon(col, 0.7, 0.15), parent=parent, ink=0.006, smooth=True)
         sd = d.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.02; sd.offset = -1; d.modifiers.move(len(d.modifiers) - 1, 0); out.append(d)
         bm = g_cyl(R * 0.82, R * 0.82, 0.018, 28); bmesh.ops.scale(bm, vec=(1, 1, 0.62), verts=bm.verts)
         kill = [v for v in bm.verts if v.co.z < 0.0]; bmesh.ops.delete(bm, geom=kill, context='VERTS')
-        out.append(obj('visor', bm, mat_toon('#1d2a4a', 0.6, 0.2), loc=(0, R * 0.5, R * 0.7), rot=(0.28, 0, 0), parent=parent, ink=0.005, smooth=True))
+        out.append(obj('visor', bm, mat_toon('#1d2a4a', 0.6, 0.2), loc=(0, R * 0.64, R * 0.62), rot=(0.3, 0, 0), parent=parent, ink=0.005, smooth=True))
     return out
 
 def _ik(H, F, L, bend):
