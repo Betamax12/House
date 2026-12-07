@@ -2,7 +2,27 @@
 // node faces.js <rick.js> <outdir> '<json cfg {exprs:[], chars:{name:{...outfit}}}>'
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const [rickPath, out, cfgS] = process.argv.slice(2); const cfg = JSON.parse(cfgS); fs.mkdirSync(out, { recursive: true });
-const src = fs.readFileSync(rickPath, 'utf8') + '\nexport { face as __face, OUTFIT as __OUTFIT };\n';
+const MOUTHS = `
+// talking mouths for the 3D faces (matched to the reference close-ups): a D-shaped opening, dark red inside,
+// white top teeth, pink tongue, thick ink outline; corners follow the expression (up = happy, down = cross)
+const __D = (g, x, y, w, d, c, teeth, tongue) => {
+  const top = qc([x - w, y - c], [x, y + c * 0.5], [x + w, y - c], 16), bot = qc([x + w, y - c], [x, y + d * 1.9], [x - w, y - c], 16), pts = [...top, ...bot];
+  P(g, pts); fillLine(g, "#5e1a20", 0);
+  g.save(); P(g, pts); g.clip();
+  if (tongue) ell(g, x + 2, y + d * 0.95, w * 0.62, d * 0.42, "#e2697a", 0);
+  if (teeth) { g.fillStyle = "#ffffff"; g.beginPath(); top.forEach(([px, py], i) => (i ? g.lineTo(px, py + d * 0.3) : g.moveTo(px, py + d * 0.3))); [...top].reverse().forEach(([px, py]) => g.lineTo(px, py - 4)); g.closePath(); g.fill(); }
+  g.restore(); P(g, pts); fillLine(g, null, 6, FC);
+};
+const __O = (g, x, y, w, d) => { ell(g, x, y + d * 0.55, w, d, "#5e1a20", 0); g.save(); g.beginPath(); g.ellipse(x, y + d * 0.55, w, d, 0, 0, Math.PI * 2); g.clip(); ell(g, x, y + d * 1.25, w * 0.8, d * 0.5, "#e2697a", 0); g.restore(); ell(g, x, y + d * 0.55, w, d, null, 6); };
+const __M3D = {
+  m1: (g, x, y, c) => __D(g, x, y + 4, 20, 10, c * 0.6, false, false),
+  m2: (g, x, y, c) => __D(g, x, y + 2, 30, 20, c, true, true),
+  m3: (g, x, y, c) => __D(g, x, y, 40, 31, c * 1.2, true, true),
+  mo: (g, x, y, c) => __O(g, x, y + 2, 15, 19),
+};
+export { face as __face, OUTFIT as __OUTFIT, RMOUTH as __RMOUTH, __M3D };
+`;
+const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => console.log(m.text()));
@@ -18,11 +38,15 @@ const src = fs.readFileSync(rickPath, 'utf8') + '\nexport { face as __face, OUTF
         g.translate(0, -8); g.scale(1.2, 1.2); g.translate(0, 8);
         R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee });
         outp[`face_${name}_${ex}`] = c.toDataURL('image/png');
-        for (const [suf, extra] of [['talk', { talk: 0.8 }], ['blink', { blink: true }]]) {   // mouth-open and blink variants
+        const curve = ['smile', 'smirk', 'grin', 'beam', 'laugh', 'smugsmile', 'wink'].includes(ex) ? 9 : ['stern', 'angry', 'think'].includes(ex) ? -5 : 2;
+        const origO = R.__RMOUTH.o;
+        for (const [suf, extra, m] of [['m1', { talk: 0.8 }, 'm1'], ['m2', { talk: 0.8 }, 'm2'], ['m3', { talk: 0.8 }, 'm3'], ['mo', { talk: 0.8 }, 'mo'], ['blink', { blink: true }, null]]) {
+          if (m) R.__RMOUTH.o = (g3, x, y) => R.__M3D[m](g3, x, y, curve);
           const c2 = document.createElement('canvas'); c2.width = c2.height = 600; const g2 = c2.getContext('2d');
           g2.translate(300, 300); g2.scale(2, 2); g2.translate(0, -8); g2.scale(1.2, 1.2); g2.translate(0, 8);
           R.__face(g2, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, ...extra });
           outp[`face_${name}_${ex}_${suf}`] = c2.toDataURL('image/png');
+          R.__RMOUTH.o = origO;
         }
       }
       for (const side of ['front', 'back']) {                       // body front: OUTFIT painted in the rick body box (w 132, h 225)

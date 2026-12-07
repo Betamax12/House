@@ -278,8 +278,19 @@ def _ease_back(t, k=1.7):   # overshoot then settle
     t = max(0.0, min(1.0, t)); t -= 1; return 1 + t * t * ((k + 1) * t + k)
 def blink_at(t, seed=0.0):
     u = (t + seed * 1.7) % 3.1; return u < 0.1
+def mouth_at(t, seed=0.0):
+    """Lip-sync stand-in: syllables at ~4.5/s; each shape holds >= 3 frames. Returns '', 'm1', 'm2', 'm3' or 'mo'."""
+    f = int(t * 30 + seed * 37); k = f // 3                      # change shape at most every 3 frames
+    u = k * 0.1 + seed
+    a = 0.55 * math.sin(2 * math.pi * 1.5 * u) + 0.35 * math.sin(2 * math.pi * 0.83 * u + 1.3) + 0.25 * math.sin(2 * math.pi * 2.9 * u + 0.4)
+    if (k % 11) in (5, 6) or a < -0.35: return ''                 # short pauses between words
+    lvl = 'm1' if a < 0.05 else 'm2' if a < 0.45 else 'm3'
+    if lvl == 'm3' and (k % 7) == 3: lvl = 'mo'
+    return lvl
 def _face(expr, t, talk=False, seed=0.0, rate=7.5):
-    if talk and (math.sin(t * rate * 2 * math.pi / 2.2) + 0.35 * math.sin(t * 17.3)) > 0.15: return expr + '_talk'
+    if talk:
+        m = mouth_at(t, seed)
+        if m: return expr + '_' + m
     if blink_at(t, seed) and expr not in ('laugh', 'beam'): return expr + '_blink'
     return expr
 def life(p, t, seed=0.0, amt=1.0):
@@ -357,7 +368,7 @@ def act_laugh(t, expr='laugh', seed=0.0):
     p = blend_pose(life(P_stand(expr), t, seed), P_laugh(expr), u)
     p['pitch'] = p.get('pitch', 0) + 8 * r * u; p['hip'] = p.get('hip', C3['LEG']) - 0.025 * max(0, r) * u
     p['sq'] = 0.03 * r * u; h = list(p['head']); h[0] -= 8 * r * u; h[2] += 6 * math.sin(t * 5) * u; p['head'] = h
-    p['expr'] = expr if (t * 6) % 1 < 0.7 else expr + '_talk'; return p
+    p['expr'] = expr if (int(t * 30) // 4) % 2 == 0 else expr + '_m2'; return p   # 'ha-ha': wide laugh <-> slightly smaller
 def act_hips(t, expr='smirk', seed=0.0, talk=False):
     p = life(P_hips(expr), t, seed); p['expr'] = _face(expr, t, talk, seed); return p
 def act_stagger(t, expr='angry', seed=0.0):
