@@ -9,7 +9,7 @@ import bpy, bmesh, math, os
 from mathutils import Vector, Matrix, Euler
 
 C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.0165, ARM=0.013, HAND=0.034, LINE='#2b1f1c')
-C3_TEX = os.path.join(DATA, 'chars') if not DEMO else os.path.abspath(arg('--chars', 'chars'))
+C3_TEX = os.path.abspath(arg('--chars', 'chars' if DEMO else os.path.join(DATA, 'chars')))
 
 def _img(path):
     return bpy.data.images.load(path, check_existing=True) if os.path.exists(path) else None
@@ -460,14 +460,14 @@ def _arm_target(name, s, t, R=None):
         return tuple(a + (b - a) * u for a, b in zip(A, B_)), tuple(a + (b - a) * u for a, b in zip(Ea, Eb))
     return T.get(name, T['hang']), E.get(name, E['hang'])
 
-def card_pose(o, t, seed=0.0, speed=0.0):
+def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     """rick.js card opts -> 3D pose (+ acting on top): pose stand|sit, expr, look, L/R arms, talk, blink, headTilt, walking."""
     ex = o.get('expr', 'neutral'); sit = o.get('pose') == 'sit'
     if speed > 0.18 and not sit:
         p = act_walk(t, max(0.5, min(1.6, speed)), ex, seed=seed)
     elif sit:
-        k = SEAT_H
-        p = dict(hip=0.0, pitch=-2, feet=[(-0.11, -k + 0.0, 0.3), (0.11, -k + 0.0, 0.3)], knees=[(0, 1, 0.6), (0, 1, 0.6)])
+        fy = -SEAT_H / k
+        p = dict(hip=0.0, pitch=-2, feet=[(-0.11, fy, 0.34), (0.11, fy, 0.34)], knees=[(0, 1, 0.6), (0, 1, 0.6)])
         p = life(p, t, seed, 0.7); p['hands'] = [(-0.3, 0.14, 0.03), (0.3, 0.14, 0.03)]
     else:
         p = life(P_stand(ex), t, seed)

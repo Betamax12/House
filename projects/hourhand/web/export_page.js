@@ -15,7 +15,7 @@ const state = (f, sid, newCards) => {
     if (id === undefined) { id = seen.size; seen.set(a.key, id);
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH); g.setTransform(CW / 600, 0, 0, CH / 1000, 0, 0); a.draw({ g });
       newCards.push([id, cv.toDataURL('image/webp', 0.9)]); }
-    out.push({ id, who: JSON.parse(a.key)[0], x: a.x, y: a.y, z: a.z, s: a.s || 1 });
+    const K = JSON.parse(a.key); out.push({ id, who: K[0], opts: K[1] || {}, flip: !!K[2], x: a.x, y: a.y, z: a.z, s: a.s || 1 });
   }
   return { sid, set: (SHOTS.find((x) => x.id === sid) || {}).set, cam: { pos: C.pos, look: C.look, fov: C.fov, roll: C.roll || 0 }, dof: D, actors: out, fx: fxAt(f, sid) };
 };
