@@ -961,6 +961,33 @@ from mathutils import Vector, Matrix, Euler
 C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.0165, ARM=0.013, HAND=0.034, LINE='#2b1f1c')
 C3_TEX = os.path.abspath(arg('--chars', 'chars' if DEMO else os.path.join(DATA, 'chars')))
 
+def _soften(m, edge=0.25, rough=0.9, spec=0.04, sheen=0.12):
+    """Soft rounded look (user's reference): matte surface, colour darkens gently toward the silhouette, faint sheen."""
+    nt = m.node_tree; b = nt.nodes.get('Principled BSDF')
+    if b is None or m.get('soft'): return m
+    m['soft'] = 1; b.inputs['Roughness'].default_value = rough
+    for k_, v_ in (('Specular IOR Level', spec), ('Sheen Weight', sheen), ('Sheen Roughness', 0.6), ('Coat Weight', 0.0)):
+        try: b.inputs[k_].default_value = v_
+        except Exception: pass
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.45
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 1.0; mr.inputs['To Max'].default_value = 1.0 - edge
+    nt.links.new(lw.outputs['Facing'], mr.inputs['Value'])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+    bc = b.inputs['Base Color']
+    if bc.is_linked: src = bc.links[0].from_socket; nt.links.remove(bc.links[0]); nt.links.new(src, mx.inputs['A'])
+    else: mx.inputs['A'].default_value = tuple(bc.default_value)
+    cb = nt.nodes.new('ShaderNodeCombineColor'); [nt.links.new(mr.outputs[0], cb.inputs[i]) for i in range(3)]
+    nt.links.new(cb.outputs[0], mx.inputs['B']); nt.links.new(mx.outputs['Result'], bc)
+    return m
+SOFT = {}
+def mat_soft(col, edge=0.22):
+    k = (col, edge)
+    if k not in SOFT:
+        m = SOFT[k] = _soften(mat_toon(col, 0.9, 0.04).copy(), edge, rough=0.8, spec=0.06, sheen=0.0)
+        try: m.shadow_method = 'NONE'
+        except Exception: pass
+    return SOFT[k]
+
 def _img(path):
     return bpy.data.images.load(path, check_existing=True) if os.path.exists(path) else None
 
@@ -984,7 +1011,7 @@ def mat_body(name, top, pants):
     try: b.inputs['Specular IOR Level'].default_value = 0.15
     except Exception: pass
     fr, bk = _img(os.path.join(C3_TEX, f'body_{name}_front.png')), _img(os.path.join(C3_TEX, f'body_{name}_back.png'))
-    if not fr: b.inputs['Base Color'].default_value = hexc(top); return m
+    if not fr: b.inputs['Base Color'].default_value = hexc(top); return _soften(m, 0.28)
     # texture: 220 x 330 rick units; the body box (132 x 225) sits centred; body mesh y 0..BH, half-width BWB at the bottom
     k = (132 / 220) / (2 * C3['BWB'])
     uv, tc = _proj_uv(nt, k, 0.5, (225 / 330) / C3['BH'], 0.5 - 112.5 / 330)
@@ -992,7 +1019,7 @@ def mat_body(name, top, pants):
     tb = nt.nodes.new('ShaderNodeTexImage'); tb.image = bk or fr; tb.extension = 'EXTEND'; nt.links.new(uv, tb.inputs[0])
     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(_front_mask(nt, tc, -0.25, 0.05), mx.inputs['Factor'])
     nt.links.new(tb.outputs['Color'], mx.inputs['A']); nt.links.new(tf.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
-    return m
+    return _soften(m, 0.28)
 
 def mat_head(name, expr):
     """White head; the rick.js face projected onto the front (canvas spans head units -150..150, head radius = 100)."""
@@ -1003,13 +1030,13 @@ def mat_head(name, expr):
     try: b.inputs['Specular IOR Level'].default_value = 0.12
     except Exception: pass
     f = _img(os.path.join(C3_TEX, f'face_{name}_{expr}.png')) or _img(os.path.join(C3_TEX, f"face_{name}_{expr.split('_')[0]}.png")) or _img(os.path.join(C3_TEX, f'face_{name}_neutral.png'))
-    if not f: b.inputs['Base Color'].default_value = hexc('#f8f6f2'); return m
+    if not f: b.inputs['Base Color'].default_value = hexc('#ebe8e3'); return _soften(m, 0.28)
     R = C3['RH']; uv, tc = _proj_uv(nt, 1 / (2.55 * R), 0.5, 1 / (2.55 * R), 0.47)
     t = nt.nodes.new('ShaderNodeTexImage'); t.image = f; t.extension = 'CLIP'; nt.links.new(uv, t.inputs[0])
     am = nt.nodes.new('ShaderNodeMath'); am.operation = 'MULTIPLY'; nt.links.new(t.outputs['Alpha'], am.inputs[0]); nt.links.new(_front_mask(nt, tc, 0.0, 0.3), am.inputs[1])
     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(am.outputs[0], mx.inputs['Factor'])
-    mx.inputs['A'].default_value = hexc('#f8f6f2'); nt.links.new(t.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
-    return m
+    mx.inputs['A'].default_value = hexc('#ebe8e3'); nt.links.new(t.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    return _soften(m, 0.28)
 
 def _body_half(yl):
     """Body half-extents (x, z) at body-local height yl (matches _body_bm)."""
@@ -1076,17 +1103,17 @@ def build_hair(parent, style, col):
         for i in range(11):
             a = math.radians(-150 + i * 30); el = math.radians(38 + 30 * (i % 2))
             n = Vector((math.cos(el) * math.sin(a), math.sin(el), math.cos(el) * math.cos(a) * 0.9)).normalized()
-            o = obj('spike', g_cone(0.055, 0.17, 10), mat_toon(col, 0.8, 0.12), loc=tuple(n * R * 1.02), parent=parent, ink=0.005, smooth=True); _orient(o, n); extra.append(o)
+            o = obj('spike', g_cone(0.055, 0.17, 10), mat_soft(col), loc=tuple(n * R * 1.02), parent=parent, ink=0.005, smooth=True); _orient(o, n); extra.append(o)
         style = 'short'
     if style == 'curly':      # bumpy curls around the hairline and over the top
         for i in range(16):
             a = math.radians(-160 + i * 21.3); el = math.radians(22 + 26 * (i % 3) / 2)
             n = Vector((math.cos(el) * math.sin(a), math.sin(el), math.cos(el) * math.cos(a) * 0.9)).normalized()
             if abs(math.degrees(a)) < 40 and el < math.radians(40): continue   # keep the forehead clear
-            extra.append(obj('curl', g_sphere(0.075, 12, 8), mat_toon(col, 0.8, 0.12), loc=tuple(n * R * 1.04), parent=parent, ink=0.005, smooth=True))
+            extra.append(obj('curl', g_sphere(0.075, 12, 8), mat_soft(col), loc=tuple(n * R * 1.04), parent=parent, ink=0.005, smooth=True))
         style = 'short'
     cut = HAIRCUTS.get(style, HAIRCUTS['short'])
-    o = obj('hair', _cap_bm(C3['RH'] * 1.09, cut), mat_toon(col, 0.8, 0.12), parent=parent, ink=0.006, smooth=True)
+    o = obj('hair', _cap_bm(C3['RH'] * 1.09, cut), mat_soft(col), parent=parent, ink=0.006, smooth=True)
     sd = o.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.03; sd.offset = -1
     o.modifiers.move(len(o.modifiers) - 1, 0)
     return [o] + extra
@@ -1095,26 +1122,26 @@ def build_hat(parent, hat, col):
     if not hat: return []
     R = C3['RH']; out = []
     if hat == 'cap':   # police / flat cap: dome + front visor
-        d = obj('capdome', _cap_bm(R * 1.12, lambda th: _lerp(0.64, 0.3, (abs(th) - 45) / 60)), mat_toon(col, 0.7, 0.15), parent=parent, ink=0.006, smooth=True)
+        d = obj('capdome', _cap_bm(R * 1.12, lambda th: _lerp(0.64, 0.3, (abs(th) - 45) / 60)), mat_soft(col), parent=parent, ink=0.006, smooth=True)
         sd = d.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.02; sd.offset = -1; d.modifiers.move(len(d.modifiers) - 1, 0); out.append(d)
         bm = g_cyl(R * 0.82, R * 0.82, 0.018, 28); bmesh.ops.scale(bm, vec=(1, 1, 0.62), verts=bm.verts)
         kill = [v for v in bm.verts if v.co.z < 0.0]; bmesh.ops.delete(bm, geom=kill, context='VERTS')
-        out.append(obj('visor', bm, mat_toon('#1d2a4a', 0.6, 0.2), loc=(0, R * 0.64, R * 0.62), rot=(0.3, 0, 0), parent=parent, ink=0.005, smooth=True))
+        out.append(obj('visor', bm, mat_soft('#1d2a4a'), loc=(0, R * 0.7, R * 0.66), rot=(0.22, 0, 0), parent=parent, ink=0.005, smooth=True))
     elif hat == 'sunhat':   # wide straw brim + crown + red band
-        out.append(obj('brim', g_cyl(R * 1.95, R * 1.95, 0.016, 40), mat_toon('#e9c86f', 0.85, 0.1), loc=(0, R * 0.55, 0), rot=(-0.1, 0, 0.05), parent=parent, ink=0.005, smooth=True))
-        c = obj('crown', _cap_bm(R * 1.1, lambda th: 0.5), mat_toon('#e9c86f', 0.85, 0.1), loc=(0, R * 0.08, 0), parent=parent, ink=0.006, smooth=True); out.append(c)
-        out.append(obj('hband', g_cyl(R * 0.98, R * 0.98, 0.045, 32, caps=False), mat_toon(col if col != '#2f4f9a' else '#d9433a', 0.6), loc=(0, R * 0.68, 0), parent=parent, ink=0, smooth=True))
-        out.append(obj('flower', g_sphere(0.04, 10, 8), mat_toon('#f6f3ee', 0.6), loc=(-R * 0.7, R * 0.7, R * 0.55), parent=parent, ink=0.004, smooth=True))
+        out.append(obj('brim', g_cyl(R * 1.6, R * 1.6, 0.016, 40), mat_soft('#e9c86f'), loc=(0, R * 0.55, 0), rot=(-0.1, 0, 0.05), parent=parent, ink=0.005, smooth=True))
+        c = obj('crown', _cap_bm(R * 1.1, lambda th: 0.5), mat_soft('#e9c86f'), loc=(0, R * 0.08, 0), parent=parent, ink=0.006, smooth=True); out.append(c)
+        out.append(obj('hband', g_cyl(R * 1.115, R * 1.1, 0.04, 32, caps=False), mat_soft(col if col != '#2f4f9a' else '#d9433a'), loc=(0, R * 0.64, 0), parent=parent, ink=0, smooth=True))
+        out.append(obj('flower', g_sphere(0.04, 10, 8), mat_soft('#f6f3ee'), loc=(-R * 0.7, R * 0.7, R * 0.55), parent=parent, ink=0.004, smooth=True))
     elif hat == 'beret':    # flat floppy disc tilted on the crown + tiny stalk
         bm = g_sphere(1.0, 28, 12)
         for v in bm.verts: v.co = Vector((v.co.x * R * 1.12, v.co.y * R * 0.32, v.co.z * R * 1.05))
-        out.append(obj('beret', bm, mat_toon(col, 0.8, 0.12), loc=(R * 0.12, R * 0.8, -R * 0.05), rot=(0, 0, -0.28), parent=parent, ink=0.006, smooth=True))
-        out.append(obj('stalk', g_cyl(0.008, 0.012, 0.05, 8), mat_toon(col, 0.8), loc=(R * 0.05, R * 1.13, 0), rot=(0, 0, -0.28), parent=parent, ink=0.003))
+        out.append(obj('beret', bm, mat_soft(col), loc=(R * 0.12, R * 0.8, -R * 0.05), rot=(0, 0, -0.28), parent=parent, ink=0.006, smooth=True))
+        out.append(obj('stalk', g_cyl(0.008, 0.012, 0.05, 8), mat_soft(col), loc=(R * 0.05, R * 1.13, 0), rot=(0, 0, -0.28), parent=parent, ink=0.003))
     elif hat == 'veil':     # bridal veil hanging behind the head + small tiara
         bm = g_cyl(R * 0.95, R * 1.55, R * 3.2, 28, caps=False); kill = [v for v in bm.verts if v.co.z > R * 0.25]
         bmesh.ops.delete(bm, geom=kill, context='VERTS')
-        out.append(obj('veil', bm, mat_toon('#fbfaf7', 0.9, 0.05), loc=(0, -R * 0.75, -R * 0.12), parent=parent, ink=0.004, smooth=True))
-        out.append(obj('tiara', g_torus(R * 0.62, 0.012, 24, 6), mat_toon('#e5c158', 0.3, 0.6), loc=(0, R * 0.86, -R * 0.05), rot=(P2 * 0.9, 0, 0), parent=parent, ink=0, smooth=True))
+        out.append(obj('veil', bm, mat_soft('#fbfaf7'), loc=(0, -R * 0.75, -R * 0.12), parent=parent, ink=0.004, smooth=True))
+        out.append(obj('tiara', g_torus(R * 0.62, 0.012, 24, 6), mat_soft('#e5c158'), loc=(0, R * 0.86, -R * 0.05), rot=(P2 * 0.9, 0, 0), parent=parent, ink=0, smooth=True))
     return out
 
 def _ik(H, F, L, bend):
@@ -1166,7 +1193,7 @@ class Char3D:
         self.hands = [obj(f'hand{s}_' + label, g_sphere(P['HAND'], 12, 8), limb_mat(), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe = g_sphere(1.0, 14, 8)
         for v in shoe.verts: v.co = Vector((v.co.x * 0.042, v.co.y * 0.028 + 0.022, v.co.z * 0.066 + 0.02))
-        self.shoes = [obj(f'shoe{s}_' + label, shoe.copy(), mat_toon(cfg.get('shoes', P['LINE']), 0.5, 0.3), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
+        self.shoes = [obj(f'shoe{s}_' + label, shoe.copy(), mat_soft(cfg.get('shoes', P['LINE']), 0.1), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe.free()
         self.limbs = None; self.label = label; self.expr = 'neutral'
         # '!' surprise mark (pops above the head)
@@ -1390,21 +1417,23 @@ def _arm_target(name, s, t, R=None):
     """Body-space hand target for a rick.js arm pose name (s = -1 left, +1 right)."""
     R = C3['RH']; BH = C3['BH']; hy = BH + R * 0.62        # head centre (body space)
     T = {
-        'hang':   (s * 0.3, 0.14, 0.03),
+        'hang':   (s * 0.33, -0.02, 0.04),          # nearly straight arm down the side (no bent 'gorilla' elbows)
+        'lap':    (s * 0.16, 0.07, 0.26),
+        'desk':   (s * 0.13, 0.3, 0.42),            # seated 'hold': hand forward on the desk / book           # seated: hand resting on the thigh
         'hip':    (s * 0.24, 0.27, 0.06),
         'wave':   (s * (0.42 + 0.06 * math.sin(t * 2 * math.pi * 2.2)), 0.98, 0.1),
         'up':     (s * 0.3, 1.12, 0.06),
         'point':  (s * 0.62, 0.56, 0.24),
         'hold':   (s * 0.14, 0.34, 0.3),
-        'holdUp': (s * 0.24, 0.66, 0.3),
+        'holdUp': (s * 0.3, 0.5, 0.28),             # chest height, beside (never in front of) the face
         'staff':  (s * 0.32, 0.36, 0.14),
-        'chin':   (s * 0.07, hy - R * 0.92, R * 0.95),
-        'mouth':  (s * 0.05, hy - R * 0.45, R * 1.02),
+        'chin':   (s * 0.09, hy - R * 0.88, R * 1.0),   # knuckles under the chin, in front of the neck
+        'mouth':  (s * 0.24, hy - R * 0.42, R * 0.78),   # hand at the cheek beside the mouth (arm never crosses the face)
         'cross':  (-s * 0.11, 0.36, 0.25),
         'thumb':  (s * 0.4, 0.5, 0.22),
     }
-    E = {'hang': (s, -0.2, -0.4), 'hip': (s, 0.25, -0.5), 'wave': (s, -0.6, 0), 'up': (s, -0.3, 0), 'point': (s, 0, -0.3), 'hold': (s, -0.6, -0.2),
-         'holdUp': (s, -0.8, 0), 'staff': (s, -0.4, -0.2), 'chin': (s, -0.9, 0.2), 'mouth': (s, -0.8, 0.3), 'cross': (s, -0.5, 0.3), 'thumb': (s, -0.5, 0)}
+    E = {'hang': (s, 0.0, -0.35), 'lap': (s, -0.3, -0.2), 'desk': (s, -0.5, -0.2), 'hip': (s, 0.25, -0.5), 'wave': (s, -0.6, 0), 'up': (s, -0.3, 0), 'point': (s, 0, -0.3), 'hold': (s, -0.6, -0.2),
+         'holdUp': (s, -0.8, 0), 'staff': (s, -0.4, -0.2), 'chin': (s * 0.7, -1, 0.1), 'mouth': (s, -1, 0.05), 'cross': (s, -0.5, 0.3), 'thumb': (s, -0.5, 0)}
     if isinstance(name, dict):    # {a, b, t} blend between two arm poses
         A, Ea = _arm_target(name.get('a', 'hang'), s, t); B_, Eb = _arm_target(name.get('b', 'hang'), s, t); u = name.get('t', 0)
         return tuple(a + (b - a) * u for a, b in zip(A, B_)), tuple(a + (b - a) * u for a, b in zip(Ea, Eb))
@@ -1417,18 +1446,23 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
         p = act_walk(t, max(0.5, min(1.6, speed)), ex, seed=seed)
     elif sit:
         fy = -SEAT_H / k
-        p = dict(hip=0.0, pitch=-2, feet=[(-0.11, fy, 0.34), (0.11, fy, 0.34)], knees=[(0, 1, 0.6), (0, 1, 0.6)])
-        p = life(p, t, seed, 0.7); p['hands'] = [(-0.3, 0.14, 0.03), (0.3, 0.14, 0.03)]
+        p = dict(hip=0.0, pitch=-2, feet=[(-0.12, fy, 0.5), (0.12, fy, 0.5)], knees=[(-0.1, 1, 0.3), (0.1, 1, 0.3)])
+        p = life(p, t, seed, 0.7); p['hands'] = [(-0.16, 0.07, 0.26), (0.16, 0.07, 0.26)]
     else:
         p = life(P_stand(ex), t, seed)
     # arms from the card (walk keeps its own swing unless the card asks for something specific)
     hands, elbows = list(p['hands']), list(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)]))
     for i, (k_, s_) in enumerate((('L', -1), ('R', 1))):
         nm = o.get(k_, 'hang')
+        if sit and nm == 'hang': nm = 'lap'
+        if sit and nm == 'hold': nm = 'desk'
         if speed > 0.18 and not sit and nm in ('hang', None): continue
         hands[i], elbows[i] = _arm_target(nm, s_, t)
     p['hands'], p['elbows'] = hands, elbows; p['hands_body'] = (True, True)
-    h = list(p.get('head', (0, 0, 0))); h[1] += 28 * o.get('look', 0); h[2] += o.get('headTilt', 0) * 57.3 if abs(o.get('headTilt', 0)) < 1 else o.get('headTilt', 0)
+    # headTilt: story idle values are small degrees (|v| up to 1.5); Theo's laugh rock uses radians (|v| <= 0.1)
+    ht = o.get('headTilt', 0) or 0; ht = ht * 57.3 * 0.6 if abs(ht) <= 0.1 and ht != round(ht, 1) else ht * 1.5
+    face_hand = any(o.get(k_) in ('chin', 'mouth') for k_ in ('L', 'R'))
+    h = list(p.get('head', (0, 0, 0))); h[1] += 28 * o.get('look', 0) * (0.25 if face_hand else 1); h[2] += ht
     p['head'] = h
     # face: lip-sync from the story's talk value, blinks from the story
     tk = o.get('talk', 0) or 0
@@ -1465,11 +1499,13 @@ def place_chars3d(f, st, C):
         live.add(key); ch.show(True)
         o = a.get('opts') or {}; k = 0.88 * a['s'] / 0.65
         # speed from neighbouring frames of the same shot
-        pa, pb = _actor_at(f - 2, st['sid'], who, n), _actor_at(f + 2, st['sid'], who, n)
+        pa, pb = _actor_at(f - 3, st['sid'], who, n), _actor_at(f + 3, st['sid'], who, n)
         dx = dz = 0.0; sp = 0.0
-        if pa and pb: dx, dz = pb['x'] - pa['x'], pb['z'] - pa['z']; sp = math.hypot(dx, dz) * 30 / 4 / k
+        if pa and pb: dx, dz = pb['x'] - pa['x'], pb['z'] - pa['z']; sp = math.hypot(dx, dz) * 30 / 6 / k
+        if sp > 2.6: sp = 0.0          # faster than any walk = a swipe/slide (feed posts, wipes): not walking
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
-        if sp > 0.18 and o.get('pose') != 'sit': yaw = math.degrees(math.atan2(dx, dz))
+        if sp > 0.18 and o.get('pose') != 'sit':     # walk toward the motion, but never turn the back to the camera
+            d_ = (math.degrees(math.atan2(dx, dz)) - cam_yaw + 180) % 360 - 180; yaw = cam_yaw + max(-75, min(75, d_))
         else: yaw = cam_yaw + (-20 if a.get('flip') else 20)
         ch.root.scale = (k, k, k); ch.place(a['x'], a['y'], a['z'], yaw)
         ch.pose(card_pose(o, t, _seed(who, n), sp, k))

@@ -23,11 +23,13 @@ def place_chars3d(f, st, C):
         live.add(key); ch.show(True)
         o = a.get('opts') or {}; k = 0.88 * a['s'] / 0.65
         # speed from neighbouring frames of the same shot
-        pa, pb = _actor_at(f - 2, st['sid'], who, n), _actor_at(f + 2, st['sid'], who, n)
+        pa, pb = _actor_at(f - 3, st['sid'], who, n), _actor_at(f + 3, st['sid'], who, n)
         dx = dz = 0.0; sp = 0.0
-        if pa and pb: dx, dz = pb['x'] - pa['x'], pb['z'] - pa['z']; sp = math.hypot(dx, dz) * 30 / 4 / k
+        if pa and pb: dx, dz = pb['x'] - pa['x'], pb['z'] - pa['z']; sp = math.hypot(dx, dz) * 30 / 6 / k
+        if sp > 2.6: sp = 0.0          # faster than any walk = a swipe/slide (feed posts, wipes): not walking
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
-        if sp > 0.18 and o.get('pose') != 'sit': yaw = math.degrees(math.atan2(dx, dz))
+        if sp > 0.18 and o.get('pose') != 'sit':     # walk toward the motion, but never turn the back to the camera
+            d_ = (math.degrees(math.atan2(dx, dz)) - cam_yaw + 180) % 360 - 180; yaw = cam_yaw + max(-75, min(75, d_))
         else: yaw = cam_yaw + (-20 if a.get('flip') else 20)
         ch.root.scale = (k, k, k); ch.place(a['x'], a['y'], a['z'], yaw)
         ch.pose(card_pose(o, t, _seed(who, n), sp, k))
