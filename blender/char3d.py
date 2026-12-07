@@ -61,6 +61,21 @@ def mat_head(name, expr):
     mx.inputs['A'].default_value = hexc('#f8f6f2'); nt.links.new(t.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
     return m
 
+def _body_half(yl):
+    """Body half-extents (x, z) at body-local height yl (matches _body_bm)."""
+    P = C3; ny = max(-1.0, min(1.0, 2 * yl / P['BH'] - 1)); t = (ny + 1) / 2; c = math.sqrt(max(0.0, 1 - ny * ny))
+    return (P['BWB'] + (P['BWT'] - P['BWB']) * t ** 1.3) * c, P['BD'] * (0.85 + 0.15 * (1 - t)) * c
+def _push_out(pt, Mb, Mi, margin, side):
+    """Move a root-space point to just outside the body (arms never pass through the torso)."""
+    q = Mi @ Vector(pt)
+    if q.y < -margin or q.y > C3['BH'] + margin: return Vector(pt)
+    ax, az = _body_half(min(max(q.y, 0.0), C3['BH'])); ax += margin; az += margin
+    e = (q.x / ax) ** 2 + (q.z / az) ** 2
+    if e >= 1.0: return Vector(pt)
+    if e < 1e-6: q.x = side * ax
+    else: k = 1 / math.sqrt(e); q.x *= k; q.z *= k
+    return Mb @ q
+
 def _body_bm():
     P = C3; bm = g_sphere(1.0, 32, 22)
     for v in bm.verts:
@@ -192,11 +207,14 @@ class Char3D:
             segs.append(_noodle(H, K, F)); sh = self.shoes[i]; sh.location = tuple(F - Vector((0, 0.035, 0)))
             sh.rotation_euler = (0, math.radians(p.get('feet_yaw', (0, 0))[i]), 0)
         # arms
+        Mi = Mb.inverted(); mA = P['ARM'] + 0.022
         for i, s in enumerate((-1, 1)):
-            S = Mb @ Vector((s * (P['BWT'] * 0.95), P['BH'] - 0.2, 0.0)); T = Vector(p['hands'][i])
+            ys = P['BH'] - 0.2; S = Mb @ Vector((s * (_body_half(ys)[0] + 0.004), ys, -0.01)); T = Vector(p['hands'][i])
             if p.get('hands_body', (True, True))[i]: T = Mb @ T
-            E = _ik(S, T, 0.56, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i]))
-            segs.append(_noodle(S, E, T)); self.hands[i].location = tuple(T)
+            T = _push_out(T, Mb, Mi, P['HAND'] + 0.012, s)
+            E = _push_out(_ik(S, T, 0.56, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i])), Mb, Mi, mA, s)
+            pts = [S] + [_push_out(q, Mb, Mi, mA, s) for q in _noodle(S, E, T)[1:]]
+            segs.append([tuple(q) for q in pts]); self.hands[i].location = tuple(T)
         if self.limbs: bpy.data.objects.remove(self.limbs, do_unlink=True)
         bm = bmesh.new()
         for k, pts in enumerate(segs):
@@ -286,7 +304,7 @@ def act_walk(t, speed=1.1, expr='neutral', talk=False, seed=0.0):
     s2 = math.sin(2 * math.pi * ph); bob = -0.03 * (1 - abs(math.cos(2 * math.pi * ph)))
     p = dict(hip=C3['LEG'] - 0.012 + bob, pitch=6, roll=6 * s2, twist=-9 * s2, sq=-0.02 + 0.03 * abs(math.cos(2 * math.pi * ph)),
              feet=[fl, fr], knees=[(0, 0.2, 1), (0, 0.2, 1)],
-             hands=[(-0.26, 0.16, 0.24 * s2 + 0.02), (0.26, 0.16, -0.24 * s2 + 0.02)], elbows=[(-1, -0.3, -0.6), (1, -0.3, -0.6)],
+             hands=[(-0.31, 0.17, 0.22 * s2 + 0.02), (0.31, 0.17, -0.22 * s2 + 0.02)], elbows=[(-1, -0.3, -0.6), (1, -0.3, -0.6)],
              head=(-4 + 3 * math.cos(4 * math.pi * ph), 0, -4 * s2), expr=_face(expr, t, talk, seed))
     return p
 def act_turn(t, dur, expr='neutral', seed=0.0):
