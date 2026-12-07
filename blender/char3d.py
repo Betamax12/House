@@ -4,7 +4,7 @@
 # with small dark hands and shoes. Characters can be seen from any angle, walk with bent knees, lean, kneel, bend over
 # laughing, stand hands-on-hips, point, scratch their head.
 # Coordinates: three.js Y-up under ROOT (x right, y up, +z = the character's front at yaw 0). Units: metres.
-# Textures: tools/faces3d.js renders face_<char>_<expr>.png and body_<char>_<front|back>.png from the project's toon.js.
+# Textures: tools/faces3d.cjs renders face_<char>_<expr>.png and body_<char>_<front|back>.png from the project's toon.js.
 import bpy, bmesh, math, os
 from mathutils import Vector, Matrix, Euler
 
@@ -52,7 +52,7 @@ def mat_head(name, expr):
     b.inputs['Roughness'].default_value = 0.75
     try: b.inputs['Specular IOR Level'].default_value = 0.12
     except Exception: pass
-    f = _img(os.path.join(C3_TEX, f'face_{name}_{expr}.png')) or _img(os.path.join(C3_TEX, f'face_{name}_neutral.png'))
+    f = _img(os.path.join(C3_TEX, f'face_{name}_{expr}.png')) or _img(os.path.join(C3_TEX, f"face_{name}_{expr.split('_')[0]}.png")) or _img(os.path.join(C3_TEX, f'face_{name}_neutral.png'))
     if not f: b.inputs['Base Color'].default_value = hexc('#f8f6f2'); return m
     R = C3['RH']; uv, tc = _proj_uv(nt, 1 / (2.55 * R), 0.5, 1 / (2.55 * R), 0.47)
     t = nt.nodes.new('ShaderNodeTexImage'); t.image = f; t.extension = 'CLIP'; nt.links.new(uv, t.inputs[0])
@@ -130,9 +130,13 @@ def _ik(H, F, L, bend):
     if b.length < 1e-6: b = Vector((0, 0, 1)) - u * u.z
     return H + d * 0.5 + b.normalized() * h
 
-def _noodle(H, K, F, n=14):
-    c = 2 * K - (H + F) * 0.5
-    return [tuple((1 - t) ** 2 * H + 2 * (1 - t) * t * c + t * t * F) for t in [i / (n - 1) for i in range(n)]]
+def _noodle(H, K, F, n=14, r=0.22):
+    """Two nearly straight segments with a small rounded joint at K (stilt limbs like the reference)."""
+    A = H + (K - H) * (1 - r); Bp = K + (F - K) * r; out = [tuple(H)]
+    for i in range(1, 4): out.append(tuple(H + (A - H) * (i / 4)))
+    for i in range(n - 6): t = i / (n - 7); out.append(tuple((1 - t) ** 2 * A + 2 * (1 - t) * t * K + t * t * Bp))
+    for i in range(1, 4): out.append(tuple(Bp + (F - Bp) * (i / 3)))
+    return out
 
 LIMB_MAT = None
 def limb_mat():
@@ -157,6 +161,11 @@ class Char3D:
         self.shoes = [obj(f'shoe{s}_' + label, shoe.copy(), mat_toon(cfg.get('shoes', P['LINE']), 0.5, 0.3), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe.free()
         self.limbs = None; self.label = label; self.expr = 'neutral'
+        # '!' surprise mark (pops above the head)
+        bm = g_sphere(1.0, 12, 10)
+        for v in bm.verts: v.co = Vector((v.co.x * 0.035, v.co.y * 0.08 + 0.115, v.co.z * 0.02))
+        dot = g_sphere(0.026, 10, 8); me = bpy.data.meshes.new('t'); dot.to_mesh(me); dot.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+        self.bang = obj('bang_' + label, bm, mat_toon('#f5c518', 0.5, 0.2, '#f5c518', 0.6), parent=self.root, ink=0.006, smooth=True); self.bang.hide_render = True
 
     def place(self, x, y, z, yaw_deg):
         self.root.location = (x, y, z); self.root.rotation_euler = (0, math.radians(yaw_deg), 0)
@@ -165,12 +174,16 @@ class Char3D:
         """p: dict with hip (height), pitch/roll (body, deg), head (pitch,yaw,roll deg), feet [L,R], hands [L,R] (char-local),
         hands_body (True: hand targets in body space), knees/elbows bend dirs, expr."""
         P = C3; hipy = p.get('hip', P['LEG']); pit, rol = math.radians(p.get('pitch', 0)), math.radians(p.get('roll', 0))
-        self.body.location = (0, hipy, p.get('hipz', 0)); self.body.rotation_mode = 'XYZ'; self.body.rotation_euler = (pit, 0, rol)
+        self.body.location = (0, hipy, p.get('hipz', 0)); self.body.rotation_mode = 'XYZ'; self.body.rotation_euler = (pit, math.radians(p.get('twist', 0)), rol)
+        sq = p.get('sq', 0.0); self.body.scale = (1 - sq * 0.5, 1 + sq, 1 - sq * 0.5); self.head.scale = (1 / (1 - sq * 0.5), 1 / (1 + sq), 1 / (1 - sq * 0.5))
         hp, hyw, hr = p.get('head', (0, 0, 0)); R = P['RH']
         self.head.location = (0, P['BH'] + R * 0.62, 0); self.head.rotation_mode = 'YXZ'; self.head.rotation_euler = (math.radians(hp), math.radians(hyw), math.radians(hr))
         ex = p.get('expr', 'neutral')
         if ex != self.expr: self.head.data.materials[0] = mat_head(self.name, ex); self.expr = ex
-        Mb = Matrix.Translation(Vector(self.body.location)) @ Euler(self.body.rotation_euler, 'XYZ').to_matrix().to_4x4()
+        Mb = Matrix.Translation(Vector(self.body.location)) @ Euler(self.body.rotation_euler, 'XYZ').to_matrix().to_4x4() @ Matrix.Diagonal((*self.body.scale, 1))
+        if self.bang:
+            k = p.get('bang') or 0.0; self.bang.hide_render = k <= 0.01; self.bang.scale = (k, k, k)
+            self.bang.location = tuple(Mb @ Vector((C3['RH'] * 1.1, C3['BH'] + C3['RH'] * 2.1, 0.05)))
         segs = []
         # legs
         for i, s in enumerate((-1, 1)):
@@ -230,7 +243,7 @@ def blend_pose(a, b, t):
         if isinstance(x, (int, float)) and isinstance(y, (int, float)): return x + (y - x) * s
         if isinstance(x, (list, tuple)) and isinstance(y, (list, tuple)) and len(x) == len(y): return [mix(p, q) for p, q in zip(x, y)]
         return y if s >= 0.5 else x
-    DEF = dict(hip=C3['LEG'], pitch=0, roll=0, hipz=0, head=(0, 0, 0), knees=[(0, 0, 1), (0, 0, 1)], elbows=[(-1, -0.2, -0.4), (1, -0.2, -0.4)],
+    DEF = dict(hip=C3['LEG'], pitch=0, roll=0, hipz=0, twist=0, sq=0, bang=0, head=(0, 0, 0), knees=[(0, 0, 1), (0, 0, 1)], elbows=[(-1, -0.2, -0.4), (1, -0.2, -0.4)],
                hands_body=(True, True), feet_yaw=(0, 0))
     for k in set(a) | set(b):
         x, y = a.get(k, DEF.get(k)), b.get(k, DEF.get(k))
@@ -239,3 +252,99 @@ def blend_pose(a, b, t):
         out[k] = mix(x, y)
     if 'expr' in a or 'expr' in b: out['expr'] = (b if s >= 0.5 else a).get('expr', 'neutral')
     return out
+
+# ---------------- acting (matched to the user's reference clip, 2026-12) ----------------
+# Every action returns a pose for local time t (seconds). Nothing ever freezes: breathing, blinks and weight shifts run under all of them.
+def _ss(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
+def _ease_back(t, k=1.7):   # overshoot then settle
+    t = max(0.0, min(1.0, t)); t -= 1; return 1 + t * t * ((k + 1) * t + k)
+def blink_at(t, seed=0.0):
+    u = (t + seed * 1.7) % 3.1; return u < 0.1
+def _face(expr, t, talk=False, seed=0.0, rate=7.5):
+    if talk and (math.sin(t * rate * 2 * math.pi / 2.2) + 0.35 * math.sin(t * 17.3)) > 0.15: return expr + '_talk'
+    if blink_at(t, seed) and expr not in ('laugh', 'beam'): return expr + '_blink'
+    return expr
+def life(p, t, seed=0.0, amt=1.0):
+    """Breathing + tiny weight shift + head drift on top of any pose."""
+    p = dict(p); b = math.sin(t * 2.4 + seed) * amt
+    p['sq'] = p.get('sq', 0) + 0.012 * b
+    p['roll'] = p.get('roll', 0) + 1.6 * math.sin(t * 0.9 + seed) * amt
+    h = list(p.get('head', (0, 0, 0))); h[0] += 1.5 * math.sin(t * 1.3 + seed); h[2] += 2.0 * math.sin(t * 0.7 + seed * 2); p['head'] = h
+    return p
+
+WALK_T = 0.8   # seconds per full cycle (two steps)
+def act_walk(t, speed=1.1, expr='neutral', talk=False, seed=0.0):
+    """Stilt walk: long strides, planted feet (no sliding at `speed` m/s), hip sway, bob, body twist, big arm swing."""
+    ph = (t / WALK_T) % 1.0; stride = speed * WALK_T / 4
+    def foot(phase, x):
+        if phase < 0.5:   # stance: moves back at exactly the walking speed
+            z = stride - 4 * stride * phase; y = 0.0
+        else:             # swing: lift and reach forward
+            u = (phase - 0.5) / 0.5; z = -stride + 2 * stride * _ss(u); y = 0.1 * math.sin(math.pi * u)
+        return (x, y, z)
+    fl, fr = foot(ph, -0.08), foot((ph + 0.5) % 1, 0.08)
+    s2 = math.sin(2 * math.pi * ph); bob = -0.03 * (1 - abs(math.cos(2 * math.pi * ph)))
+    p = dict(hip=C3['LEG'] - 0.012 + bob, pitch=6, roll=6 * s2, twist=-9 * s2, sq=-0.02 + 0.03 * abs(math.cos(2 * math.pi * ph)),
+             feet=[fl, fr], knees=[(0, 0.2, 1), (0, 0.2, 1)],
+             hands=[(-0.26, 0.16, 0.24 * s2 + 0.02), (0.26, 0.16, -0.24 * s2 + 0.02)], elbows=[(-1, -0.3, -0.6), (1, -0.3, -0.6)],
+             head=(-4 + 3 * math.cos(4 * math.pi * ph), 0, -4 * s2), expr=_face(expr, t, talk, seed))
+    return p
+def act_turn(t, dur, expr='neutral', seed=0.0):
+    """Stepping turn in place (returns pose + yaw fraction 0..1): feet lift alternately while the body rotates."""
+    u = max(0.0, min(1.0, t / dur)); n = max(2, int(dur / 0.22))
+    k = (u * n) % 1.0; left = int(u * n) % 2 == 0; lift = 0.09 * math.sin(math.pi * k) if u < 1 else 0
+    p = P_stand(expr); p['feet'] = [(-0.1, lift if left else 0, 0.02), (0.1, 0 if left else lift, 0.02)]
+    p['hip'] = C3['LEG'] - 0.02 - 0.02 * math.sin(math.pi * k); p['roll'] = (5 if left else -5) * math.sin(math.pi * k)
+    p['expr'] = _face(expr, t, False, seed); return p, _ss(u)
+def act_stop(t, expr='neutral', seed=0.0):
+    """Walk -> stand with a forward overshoot (body tips forward then settles)."""
+    a = act_walk(0.0, expr=expr); b = life(P_stand(expr), t, seed); u = min(1.0, t / 0.35)
+    p = blend_pose(a, b, u); p['pitch'] = p.get('pitch', 0) + 12 * math.sin(math.pi * min(1.0, t / 0.45)) * (1 - min(1.0, t / 0.6))
+    return p
+def act_talk(t, expr='smirk', base=None, gesture=1.0, seed=0.0):
+    """Talking: head bobs/tilts on the syllables, body bounces, one open arm gestures out and back."""
+    p = life(base or P_stand(expr), t, seed)
+    h = list(p['head']); h[0] += 5 * math.sin(t * 9.0) ; h[2] += 6 * math.sin(t * 3.1 + 1); h[1] += 8 * math.sin(t * 1.7); p['head'] = h
+    p['sq'] = p.get('sq', 0) + 0.02 * max(0, math.sin(t * 9.0)); p['pitch'] = p.get('pitch', 0) - 3 * math.sin(t * 1.7)
+    g = _ss(0.5 + 0.5 * math.sin(t * 2.6 - 1.2)) * gesture
+    hand = list(p['hands'][1]); out = (0.5, 0.46, 0.3)
+    p['hands'] = [p['hands'][0], [hand[i] + (out[i] - hand[i]) * g for i in range(3)]]
+    p['elbows'] = [p.get('elbows', [(-1, -0.2, -0.4)] * 2)[0], (1, -0.4, -0.2)]
+    p['expr'] = _face(expr, t, True, seed); return p
+def act_take(t, expr='shock', seed=0.0):
+    """Surprise: quick squash down (anticipation), then jump back leaning away with a leg up and arms up; '!' pops."""
+    a = min(1.0, t / 0.12); b = _ease_back(min(1.0, max(0.0, (t - 0.12) / 0.3))); c = _ss((t - 0.9) / 0.6)
+    p = life(P_stand(expr), t, seed, 0.5)
+    p['sq'] = -0.09 * a * (1 - b) + 0.07 * b * (1 - c)
+    p['hip'] = C3['LEG'] - 0.06 * a * (1 - b) + 0.05 * b * (1 - c)
+    p['pitch'] = -16 * b * (1 - 0.6 * c); p['hipz'] = -0.1 * b
+    p['feet'] = [(-0.12, 0, 0.02 - 0.12 * b), (0.12, 0.14 * b * (1 - c), 0.12 * b)]
+    p['knees'] = [(0, 0, 1), (0, 0.4, 1)]
+    p['hands'] = [(-0.3 - 0.06 * b, 0.2 + 0.32 * b, 0.12 * b), (0.3 + 0.06 * b, 0.2 + 0.32 * b, 0.12 * b)]
+    p['elbows'] = [(-1, -0.6, 0), (1, -0.6, 0)]
+    p['head'] = (-10 * b, 0, 4 * b); p['bang'] = _ease_back(min(1.0, max(0.0, (t - 0.1) / 0.25)), 2.5) * (1 - _ss((t - 1.6) / 0.25))
+    p['expr'] = expr; return p
+def act_scratch(t, expr='nervous', seed=0.0):
+    """Puzzled head scratch: arm comes up beside the head, elbow out, hand scratches; head tilts."""
+    R = C3['RH']; u = _ss(t / 0.3); w = 0.03 * math.sin(t * 2 * math.pi * 4.5) * u
+    p = life(P_stand(expr), t, seed)
+    hand = (0.31 + w, C3['BH'] + R * 1.05, 0.24)
+    p['hands'] = [p['hands'][0], [p['hands'][1][i] + (hand[i] - p['hands'][1][i]) * u for i in range(3)]]
+    p['elbows'] = [p['elbows'][0] if 'elbows' in p else (-1, -0.2, -0.4), (1, -0.2, 0.6)]
+    p['head'] = (4, -6, -12 * u + 2 * math.sin(t * 3)); p['roll'] = p.get('roll', 0) - 3 * u
+    p['expr'] = _face(expr, t, False, seed); return p
+def act_laugh(t, expr='laugh', seed=0.0):
+    """Belly laugh: bends over, rocks forward/back, head thrown up, hands on the belly/knees, bouncing."""
+    u = _ss(t / 0.35); r = math.sin(t * 2 * math.pi * 2.2)
+    p = blend_pose(life(P_stand(expr), t, seed), P_laugh(expr), u)
+    p['pitch'] = p.get('pitch', 0) + 8 * r * u; p['hip'] = p.get('hip', C3['LEG']) - 0.025 * max(0, r) * u
+    p['sq'] = 0.03 * r * u; h = list(p['head']); h[0] -= 8 * r * u; h[2] += 6 * math.sin(t * 5) * u; p['head'] = h
+    p['expr'] = expr if (t * 6) % 1 < 0.7 else expr + '_talk'; return p
+def act_hips(t, expr='smirk', seed=0.0, talk=False):
+    p = life(P_hips(expr), t, seed); p['expr'] = _face(expr, t, talk, seed); return p
+def act_stagger(t, expr='angry', seed=0.0):
+    """Carrying something heavy: deep forward lean, bent knees, wobbling side to side, short shuffling steps."""
+    p = act_walk(t * 0.6, speed=0.35, expr=expr, seed=seed); w = math.sin(t * 5)
+    p['pitch'] = 24 + 5 * w; p['roll'] = 9 * w; p['hip'] = C3['LEG'] - 0.12; p['knees'] = [(-0.3, 0, 1), (0.3, 0, 1)]
+    p['hands'] = [(-0.2, 0.5, 0.3), (0.2, 0.5, 0.3)]; p['elbows'] = [(-1, -0.5, 0), (1, -0.5, 0)]
+    p['head'] = (-18, 0, 6 * w); return p
