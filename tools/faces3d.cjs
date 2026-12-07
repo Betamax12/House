@@ -37,8 +37,10 @@ EYES.half = (g, x, y, s) => { __ball(g, x, y + 2, 16, 15); ell(g, x + 2, y + 8, 
 EYES.smug = (g, x, y, s) => { __ball(g, x, y + 2, 16, 15); ell(g, x + 5, y + 9, 6.5, 6.5, FC, 0); __lid(g, x, y + 2, 16, 15, s, 1, -1.5); };
 EYES.mad = (g, x, y, s) => { __ball(g, x, y + 3, 16, 13); ell(g, x + 1, y + 9, 6.5, 6.5, FC, 0); __lid(g, x, y + 3, 16, 13, s, 2, 7); };
 FACES.angry = { ...FACES.angry, eyes: ['mad', 'mad'] };
+const __glasses = (g, o) => { if (o.glasses !== 'round') return; for (const sx of [-1, 1]) ell(g, sx * 33, -14, 27, 25, 'rgba(255,255,255,0.18)', 4.5); line(g, [[-7, -16], [7, -16]], 4.5); for (const sx of [-1, 1]) line(g, [[sx * 60, -18], [sx * 92, -24]], 4.5); };
+export { __glasses };
 const __vein = (g, x, y) => { g.save(); g.translate(x, y); g.scale(0.8, 0.8); g.translate(-x, -y); for (const [dx, dy, r] of [[-1, -1, 0.6], [1, -1, 2.2], [1, 1, 3.8], [-1, 1, 5.4]]) line(g, qc([x + dx * 4, y + dy * 4], [x + dx * 14 * Math.cos(r), y + dy * 14 * Math.sin(r)], [x + dx * 13, y + dy * 3]), 4.5, "#d8262a"); g.restore(); };
-export { face as __face, OUTFIT as __OUTFIT, RMOUTH as __RMOUTH, __M3D, __vein };
+export { face as __face, OUTFIT as __OUTFIT, RMOUTH as __RMOUTH, PROPS as __PROPS, FACES as __FACES, __M3D, __vein };
 `;
 const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
 (async () => {
@@ -49,12 +51,16 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
   await p.goto('http://x.local/index.html');
   const res = await p.evaluate(async (cfg) => {
     const R = await import('/rick.js'); const outp = {};
+    if (cfg.exprs === 'all') cfg.exprs = Object.keys(R.__FACES);
+    for (const pr of cfg.props || []) { if (!R.__PROPS[pr]) { console.log('no prop', pr); continue; }
+      const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d'); g.translate(300, 300); g.scale(2, 2); R.__PROPS[pr](g, 0, 0); outp[`prop_${pr}`] = c.toDataURL('image/png'); }
     for (const [name, o] of Object.entries(cfg.chars)) {
       for (const ex of cfg.exprs) {
         const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d');
         g.translate(300, 300); g.scale(2, 2);                       // 1 head unit = 2 px; canvas spans head units [-150,150]
         g.translate(0, -8); g.scale(1.2, 1.2); g.translate(0, 8);
         R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee }); if (ex === 'angry') R.__vein(g, -58, -44);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.translate(300, 300); g.scale(2, 2); R.__glasses(g, o);
         outp[`face_${name}_${ex}`] = c.toDataURL('image/png');
         const curve = ['smile', 'smirk', 'grin', 'beam', 'laugh', 'smugsmile', 'wink'].includes(ex) ? 9 : ['stern', 'angry', 'think'].includes(ex) ? -5 : 2;
         const origO = R.__RMOUTH.o;
@@ -63,6 +69,7 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
           const c2 = document.createElement('canvas'); c2.width = c2.height = 600; const g2 = c2.getContext('2d');
           g2.translate(300, 300); g2.scale(2, 2); g2.translate(0, -8); g2.scale(1.2, 1.2); g2.translate(0, 8);
           R.__face(g2, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, ...extra }); if (ex === 'angry') R.__vein(g2, -58, -44);
+          g2.setTransform(1, 0, 0, 1, 0, 0); g2.translate(300, 300); g2.scale(2, 2); R.__glasses(g2, o);
           outp[`face_${name}_${ex}_${suf}`] = c2.toDataURL('image/png');
           R.__RMOUTH.o = origO;
         }
@@ -72,11 +79,14 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
         const BW = 66, BH = 225; g.scale(512 / 220, 768 / 330); g.translate(110, 330 / 2 + BH / 2 - 225 / 2);
         const b = { cx: 0, x0: -BW, x1: BW, y0: -BH / 2, y1: BH / 2, w: 2 * BW, h: BH };
         g.fillStyle = o.top || '#888'; g.fillRect(-200, -400, 400, 800);
-        const oo = side === 'front' ? o : { top: o.top, pants: o.pants, outfit: 'tee' };
-        R.__OUTFIT[side === 'front' ? (o.outfit || 'tee') : 'tee'](g, b, oo);
-        if (side === 'back') { g.fillStyle = o.top || '#888'; g.fillRect(-200, -200, 400, 60 + 160); }   // no collar line on the back
+        const oo = side === 'front' ? o : o.pants ? { top: o.top, pants: o.pants, outfit: 'tee' } : { ...o, num: undefined };
+        R.__OUTFIT[side === 'front' || !o.pants ? (o.outfit || 'tee') : 'tee'](g, b, oo);
+        if (side === 'back' && o.top) { g.fillStyle = o.top; g.fillRect(-200, -200, 400, 60 + 160); }   // no collar line on the back
         // extend the pants band to the bottom of the texture
-        g.fillStyle = o.pants || "#3b3f52"; g.fillRect(-200, b.y1 - 62, 400, 400); g.fillStyle = "#2e211d"; g.fillRect(-200, b.y1 - 64, 400, 4);
+        if (o.pants) { g.fillStyle = o.pants; g.fillRect(-200, b.y1 - 62, 400, 400); g.fillStyle = "#2e211d"; g.fillRect(-200, b.y1 - 64, 400, 4); }
+        else {   // dresses / coats: continue the outfit's own bottom colour downwards
+          const m = g.getTransform(), px = m.transformPoint({ x: 0, y: b.y1 - 12 }), d = g.getImageData(Math.round(px.x) + 30, Math.round(px.y), 1, 1).data;
+          g.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`; g.fillRect(-200, b.y1 - 6, 400, 400); }
         outp[`body_${name}_${side}`] = c.toDataURL('image/png');
       }
     }
