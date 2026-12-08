@@ -162,6 +162,22 @@ def build_hair(parent, style, col):
             if abs(math.degrees(a)) < 40 and el < math.radians(40): continue   # keep the forehead clear
             extra.append(obj('curl', g_sphere(0.075, 12, 8), mat_soft(col), loc=tuple(n * R * 1.04), parent=parent, ink=0.005, smooth=True))
         style = 'short'
+    if style == 'messy':      # bedhead: a short cut with tufts sticking out in all directions
+        for i, (az, el, ln, tw) in enumerate(((-150, 62, 0.13, 0.5), (-95, 48, 0.11, -0.4), (-40, 70, 0.15, 0.3), (15, 80, 0.14, -0.6), (60, 58, 0.12, 0.4),
+                                             (120, 50, 0.13, -0.3), (175, 60, 0.12, 0.2), (-10, 52, 0.1, 0.8))):
+            a = math.radians(az); e = math.radians(el)
+            n = Vector((math.cos(e) * math.sin(a) + tw * 0.3, math.sin(e), math.cos(e) * math.cos(a) * 0.9)).normalized()
+            o = obj('tuft', g_cone(0.05, ln, 10), mat_soft(col), loc=tuple(n * R * 1.0), parent=parent, ink=0.005, smooth=True); _orient(o, n); extra.append(o)
+        style = 'short'
+    if style == 'bun':        # neat short hair pulled back + a round bun on the crown with a hair tie
+        extra.append(obj('bun', g_sphere(0.1, 16, 12), mat_soft(col), loc=(0, R * 1.02, -R * 0.38), parent=parent, ink=0.005, smooth=True))
+        extra.append(obj('btie', g_torus(0.07, 0.014, 20, 6), mat_soft('#e8506a'), loc=(0, R * 0.93, -R * 0.33), rot=(-0.6, 0, 0), parent=parent, ink=0, smooth=True))
+        style = 'short'
+    if style == 'horseshoe':  # bald on top: fluffy tufts around the sides and back only
+        for i in range(13):
+            a = math.radians(70 + i * 220 / 12); n = Vector((math.sin(a), 0.05 + 0.12 * (i % 2), math.cos(a) * 0.9)).normalized()
+            extra.append(obj('fluff', g_sphere(0.068, 12, 8), mat_soft(col), loc=tuple(n * R * 1.02), parent=parent, ink=0.005, smooth=True))
+        return extra
     cut = HAIRCUTS.get(style, HAIRCUTS['short'])
     o = obj('hair', _cap_bm(C3['RH'] * 1.09, cut), mat_soft(col), parent=parent, ink=0.006, smooth=True)
     sd = o.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.03; sd.offset = -1
@@ -187,6 +203,11 @@ def build_hat(parent, hat, col):
         for v in bm.verts: v.co = Vector((v.co.x * R * 1.12, v.co.y * R * 0.32, v.co.z * R * 1.05))
         out.append(obj('beret', bm, mat_soft(col), loc=(R * 0.12, R * 0.8, -R * 0.05), rot=(0, 0, -0.28), parent=parent, ink=0.006, smooth=True))
         out.append(obj('stalk', g_cyl(0.008, 0.012, 0.05, 8), mat_soft(col), loc=(R * 0.05, R * 1.13, 0), rot=(0, 0, -0.28), parent=parent, ink=0.003))
+    elif hat == 'beanie':   # knitted beanie: ribbed dome, folded cuff, pompom
+        d = obj('beanie', _cap_bm(R * 1.13, lambda th: _lerp(0.5, 0.3, (abs(th) - 40) / 70)), mat_soft(col), parent=parent, ink=0.006, smooth=True)
+        sd = d.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.025; sd.offset = -1; d.modifiers.move(len(d.modifiers) - 1, 0); out.append(d)
+        out.append(obj('cuff', g_cyl(R * 1.16, R * 1.12, 0.07, 36, caps=False), mat_soft('#f2c230'), loc=(0, R * 0.47, -R * 0.02), rot=(-0.12, 0, 0), parent=parent, ink=0.004, smooth=True))
+        out.append(obj('pom', g_sphere(0.07, 14, 10), mat_soft('#f6f1e6'), loc=(0, R * 1.2, 0), parent=parent, ink=0.005, smooth=True))
     elif hat == 'veil':     # bridal veil hanging behind the head + small tiara
         bm = g_cyl(R * 0.95, R * 1.55, R * 3.2, 28, caps=False); kill = [v for v in bm.verts if v.co.z > R * 0.25]
         bmesh.ops.delete(bm, geom=kill, context='VERTS')
@@ -219,7 +240,8 @@ def limb_mat():
 
 # props: real-world size (largest side, metres) and grip point inside the item's outline (0..1 from left / top)
 PROP_SPEC = {'diary': (0.25, 0.5, 0.82), 'phonebook': (0.3, 0.5, 0.84), 'suitcase': (0.44, 0.5, 0.07), 'bouquet': (0.42, 0.5, 0.88),
-             'lasagna': (0.36, 0.5, 0.92), 'phone': (0.16, 0.5, 0.72), 'piggy': (0.3, 0.5, 0.92)}
+             'lasagna': (0.36, 0.5, 0.92), 'phone': (0.16, 0.5, 0.72), 'piggy': (0.3, 0.5, 0.92),
+             'garlic': (0.4, 0.5, 0.12), 'broom': (0.8, 0.5, 0.3), 'laptop': (0.36, 0.5, 0.85), 'tennisball': (0.1, 0.5, 0.5)}
 PROP_GEOM = {}; PROP_MAT = {}
 def _prop_mat(nm, tint):
     k = (nm, tint)
@@ -349,6 +371,47 @@ class Char3D:
         for k, pts in enumerate(segs):
             t = g_tube(pts, P['LIMB'] if k < 2 else P['ARM'], 8); me = bpy.data.meshes.new('tmp'); t.to_mesh(me); t.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
         self.limbs = obj('limbs_' + self.label, bm, limb_mat(), parent=self.root, ink=0, smooth=True)
+
+class Shadow3D:
+    """The sleep-paralysis 'shadow': a soft dark blob with a hooded head, two glowing eyes, a jagged grin and a smoky tail.
+    It's a dream character (not a person), so it is the one figure that isn't white-faced. place(x, y, z, yaw); pose(t, reach, lean)."""
+    def __init__(self, label='shadow', col='#2b2442'):
+        self.root = grp('shd_' + label); m = mat_soft(col, 0.35); self.m = m
+        bm = g_sphere(1.0, 28, 18)
+        for v in bm.verts:   # pear body that thins into a wavy smoke tail at the bottom
+            y = v.co.y; w = 0.34 if y > 0 else 0.34 * (1 + y * 0.75)
+            v.co = Vector((v.co.x * w, y * 0.55 + 0.75, v.co.z * w * 0.85))
+        self.body = obj('shbody', bm, m, parent=self.root, ink=0.006, smooth=True)
+        hb = g_sphere(1.0, 24, 16)
+        for v in hb.verts: v.co = Vector((v.co.x * 0.3, v.co.y * 0.28 + max(0, v.co.y) * 0.08, v.co.z * 0.28))
+        self.head = obj('shhead', hb, m, loc=(0, 1.45, 0), parent=self.root, ink=0.007, smooth=True)
+        for s in (-1, 1):
+            o = obj('shhorn', g_cone(0.06, 0.18, 10), m, loc=(s * 0.17, 0.24, -0.02), rot=(0, 0, -s * 0.5), parent=self.head, ink=0.005, smooth=True)
+            e = g_sphere(1.0, 14, 10)
+            for v in e.verts: v.co = Vector((v.co.x * 0.065, v.co.y * 0.045, v.co.z * 0.02))
+            obj('sheye', e, mat_emit('#ffd84a', 6), loc=(s * 0.11, 0.04, 0.27), rot=(0, 0, s * 0.35), parent=self.head, ink=0.003, shadow=False)
+        pts = [(-0.11, -0.08, 0.27), (-0.07, -0.12, 0.275), (-0.03, -0.09, 0.28), (0.01, -0.13, 0.28), (0.05, -0.09, 0.28), (0.09, -0.12, 0.275), (0.12, -0.08, 0.27)]
+        obj('shgrin', g_tube(pts, 0.009, 6), mat_emit('#ffd84a', 4), parent=self.head, ink=0, shadow=False)
+        self.wisps = [obj('shwisp', g_sphere(0.07 - 0.012 * i, 10, 8), m, parent=self.root, ink=0.004, smooth=True) for i in range(4)]
+        self.arms = None
+    def place(self, x, y, z, yaw_deg):
+        self.root.location = (x, y, z); self.root.rotation_euler = (0, math.radians(yaw_deg), 0)
+    def show(self, v):
+        for o in [self.root] + list(self.root.children_recursive): o.hide_render = not v
+    def pose(self, t, reach=0.0, lean=0.0):
+        self.body.rotation_euler = (math.radians(lean), 0, 0.05 * math.sin(t * 1.3))
+        self.head.location = (0.02 * math.sin(t * 0.9), 1.45 + 0.03 * math.sin(t * 1.7), 0.15 * lean / 30)
+        for i, w in enumerate(self.wisps):   # smoke curling off the tail
+            u = (t * 0.5 + i * 0.25) % 1.0; w.location = (0.12 * math.sin(t * 2 + i * 1.7), 0.35 - u * 0.3, -0.05 + 0.08 * math.cos(t * 1.5 + i))
+            sc = 1.0 - u * 0.7; w.scale = (sc, sc, sc)
+        if self.arms: bpy.data.objects.remove(self.arms, do_unlink=True)
+        bm = bmesh.new()
+        for s in (-1, 1):   # long claw-less noodle arms reaching forward/down
+            S_ = Vector((s * 0.3, 1.1, 0)); T = Vector((s * (0.42 - 0.18 * reach), 0.75 + 0.35 * reach + 0.04 * math.sin(t * 2 + s), 0.1 + 0.45 * reach))
+            E = (S_ + T) / 2 + Vector((s * 0.12, -0.08, 0)); t_ = g_tube([tuple(S_), tuple(E), tuple(T)], 0.024, 8)
+            me = bpy.data.meshes.new('t'); t_.to_mesh(me); t_.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+            h = g_sphere(0.045, 10, 8); bmesh.ops.translate(h, vec=T, verts=h.verts); me = bpy.data.meshes.new('t'); h.to_mesh(me); h.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+        self.arms = obj('sharms', bm, self.m, parent=self.root, ink=0.005, smooth=True)
 
 # ---------------- pose library (character-local; body-space hands are relative to the hip pivot) ----------------
 def _bh(x, y, z): return (x, y, z)

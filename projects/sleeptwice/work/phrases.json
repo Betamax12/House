@@ -1,0 +1,386 @@
+{
+ "duration": 74.838063,
+ "frames30": 2245,
+ "source": "silence-align (cost 4.18)",
+ "segments": [
+  [
+   0.124833,
+   1.3945
+  ],
+  [
+   2.04179,
+   2.60838
+  ],
+  [
+   2.89417,
+   4.05162
+  ],
+  [
+   4.28731,
+   5.86656
+  ],
+  [
+   6.19908,
+   8.14602
+  ],
+  [
+   8.48094,
+   9.83433
+  ],
+  [
+   10.2101,
+   10.595
+  ],
+  [
+   10.7249,
+   12.5201
+  ],
+  [
+   12.641,
+   14.0667
+  ],
+  [
+   14.371,
+   16.1921
+  ],
+  [
+   16.3884,
+   18.5299
+  ],
+  [
+   18.8522,
+   20.4951
+  ],
+  [
+   20.7071,
+   21.5895
+  ],
+  [
+   21.7759,
+   22.57
+  ],
+  [
+   22.9198,
+   23.7062
+  ],
+  [
+   23.9029,
+   24.4563
+  ],
+  [
+   24.7793,
+   26.1115
+  ],
+  [
+   26.3745,
+   28.1658
+  ],
+  [
+   28.5144,
+   29.7917
+  ],
+  [
+   30.078,
+   30.6136
+  ],
+  [
+   30.7397,
+   31.4743
+  ],
+  [
+   31.6089,
+   32.5469
+  ],
+  [
+   32.8915,
+   34.949
+  ],
+  [
+   35.3027,
+   35.5572
+  ],
+  [
+   35.8725,
+   36.3951
+  ],
+  [
+   36.5377,
+   40.0139
+  ],
+  [
+   40.3865,
+   40.7302
+  ],
+  [
+   40.9138,
+   44.3462
+  ],
+  [
+   44.5744,
+   48.6124
+  ],
+  [
+   48.9032,
+   50.3561
+  ],
+  [
+   50.5027,
+   52.6847
+  ],
+  [
+   52.9097,
+   55.0069
+  ],
+  [
+   55.2812,
+   55.8774
+  ],
+  [
+   56.1746,
+   57.6114
+  ],
+  [
+   57.8111,
+   59.3893
+  ],
+  [
+   59.5657,
+   60.6663
+  ],
+  [
+   60.9546,
+   63.0111
+  ],
+  [
+   63.1515,
+   66.0619
+  ],
+  [
+   66.3256,
+   68.8105
+  ],
+  [
+   69.17,
+   70.4933
+  ],
+  [
+   70.7338,
+   72.2569
+  ],
+  [
+   72.634,
+   73.6555
+  ],
+  [
+   73.9875,
+   74.6916
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "[hushed] It's 3: 12 AM.",
+   "s": 0.125,
+   "e": 1.395
+  },
+  {
+   "text": "You wake up,",
+   "s": 2.042,
+   "e": 2.608
+  },
+  {
+   "text": "you can't move a finger,",
+   "s": 2.894,
+   "e": 4.052
+  },
+  {
+   "text": "and something is sitting on your chest.",
+   "s": 4.287,
+   "e": 5.867
+  },
+  {
+   "text": "[beat] Everyone swore this only happens once.",
+   "s": 6.199,
+   "e": 8.146
+  },
+  {
+   "text": "[stunned] This is your ninth time.",
+   "s": 8.481,
+   "e": 10.595
+  },
+  {
+   "text": "[storytelling] You see, you're 22, three exams deep,",
+   "s": 10.725,
+   "e": 12.52
+  },
+  {
+   "text": "running on four hours of sleep.",
+   "s": 12.641,
+   "e": 14.067
+  },
+  {
+   "text": "After the first night, your roommate laughs,",
+   "s": 14.371,
+   "e": 16.192
+  },
+  {
+   "text": "\"Bro, the demon was just on a free trial.\"",
+   "s": 16.388,
+   "e": 18.53
+  },
+  {
+   "text": "Your mom mails you a garlic necklace.",
+   "s": 18.852,
+   "e": 20.495
+  },
+  {
+   "text": "Your grandpa says,",
+   "s": 20.707,
+   "e": 21.59
+  },
+  {
+   "text": "\"Sleep with a broom.\"",
+   "s": 21.776,
+   "e": 22.57
+  },
+  {
+   "text": "[building] Two weeks later,",
+   "s": 22.92,
+   "e": 23.706
+  },
+  {
+   "text": "it's back.",
+   "s": 23.903,
+   "e": 24.456
+  },
+  {
+   "text": "Then again on a red-eye flight.",
+   "s": 24.779,
+   "e": 26.111
+  },
+  {
+   "text": "Then twice in one finals week.",
+   "s": 26.375,
+   "e": 28.166
+  },
+  {
+   "text": "[beat] So you start a spreadsheet.",
+   "s": 28.514,
+   "e": 29.792
+  },
+  {
+   "text": "Bedtime,",
+   "s": 30.078,
+   "e": 30.614
+  },
+  {
+   "text": "hours slept,",
+   "s": 30.74,
+   "e": 31.474
+  },
+  {
+   "text": "which way you were lying.",
+   "s": 31.609,
+   "e": 32.547
+  },
+  {
+   "text": "[wry] The demon has no idea it's being audited.",
+   "s": 32.892,
+   "e": 35.557
+  },
+  {
+   "text": "[stunned] Wait...",
+   "s": 35.873,
+   "e": 36.395
+  },
+  {
+   "text": "why does the \"ghost\" only show up on nights you sleep four hours,",
+   "s": 36.538,
+   "e": 40.014
+  },
+  {
+   "text": "flat on your back?",
+   "s": 40.386,
+   "e": 40.73
+  },
+  {
+   "text": "[storytelling] You see, every night your brain switches your muscles off, so you don't act out your dreams.",
+   "s": 40.914,
+   "e": 44.346
+  },
+  {
+   "text": "Sleep paralysis is your mind waking up a few seconds before that switch flips back.",
+   "s": 44.574,
+   "e": 48.612
+  },
+  {
+   "text": "[quick] The shadow, the weight on your chest?",
+   "s": 48.903,
+   "e": 50.356
+  },
+  {
+   "text": "That's the dream, still playing over your bedroom.",
+   "s": 50.503,
+   "e": 52.685
+  },
+  {
+   "text": "Ever stepped off a treadmill, and the floor keeps moving?",
+   "s": 52.91,
+   "e": 55.007
+  },
+  {
+   "text": "Same glitch.",
+   "s": 55.281,
+   "e": 55.877
+  },
+  {
+   "text": "[building] And it's not once in a lifetime:",
+   "s": 56.175,
+   "e": 57.611
+  },
+  {
+   "text": "more than one in four students get it,",
+   "s": 57.811,
+   "e": 59.389
+  },
+  {
+   "text": "and plenty get it again.",
+   "s": 59.566,
+   "e": 60.666
+  },
+  {
+   "text": "[storytelling] So you sleep eight hours, same bedtime,",
+   "s": 60.955,
+   "e": 63.011
+  },
+  {
+   "text": "and when it starts, you wiggle one toe until the switch flips.",
+   "s": 63.151,
+   "e": 66.062
+  },
+  {
+   "text": "[beat] Then you sew a tennis ball onto the back of your pajamas.",
+   "s": 66.326,
+   "e": 68.811
+  },
+  {
+   "text": "[whispers] Now at 3: 12 AM,",
+   "s": 69.17,
+   "e": 70.493
+  },
+  {
+   "text": "the shadow climbs onto your bed...",
+   "s": 70.734,
+   "e": 72.257
+  },
+  {
+   "text": "and finds you snoring,",
+   "s": 72.634,
+   "e": 73.656
+  },
+  {
+   "text": "on your side.",
+   "s": 73.987,
+   "e": 74.692
+  }
+ ]
+}
