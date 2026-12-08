@@ -217,6 +217,53 @@ def limb_mat():
     if LIMB_MAT is None: LIMB_MAT = mat_toon(C3['LINE'], 0.55, 0.25)
     return LIMB_MAT
 
+# props: real-world size (largest side, metres) and grip point inside the item's outline (0..1 from left / top)
+PROP_SPEC = {'diary': (0.25, 0.5, 0.82), 'phonebook': (0.3, 0.5, 0.84), 'suitcase': (0.44, 0.5, 0.07), 'bouquet': (0.42, 0.5, 0.88),
+             'lasagna': (0.36, 0.5, 0.92), 'phone': (0.16, 0.5, 0.72), 'piggy': (0.3, 0.5, 0.92)}
+PROP_GEOM = {}; PROP_MAT = {}
+def _prop_mat(nm, tint):
+    k = (nm, tint)
+    if k in PROP_MAT: return PROP_MAT[k]
+    im = _img(os.path.join(C3_TEX, f'prop_{nm}.png'))
+    if not im: return None
+    x0, y0, x1, y1 = PROP_GEOM[nm][4]; Wp, Hp = im.size
+    m = bpy.data.materials.new(f'prop_{nm}_{tint}'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    uv = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Location'].default_value = (x0 / Wp, 1 - y1 / Hp, 0); mp.inputs['Scale'].default_value = ((x1 - x0) / Wp, (y1 - y0) / Hp, 1)
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; t.extension = 'CLIP'
+    nt.links.new(uv.outputs['UV'], mp.inputs[0]); nt.links.new(mp.outputs[0], t.inputs[0])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+    nt.links.new(t.outputs['Color'], mx.inputs['A']); mx.inputs['B'].default_value = (tint, tint, tint, 1)
+    nt.links.new(mx.outputs['Result'], b.inputs['Base Color']); nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
+    b.inputs['Roughness'].default_value = 0.85
+    try: b.inputs['Specular IOR Level'].default_value = 0.05
+    except Exception: pass
+    m.blend_method = 'HASHED'
+    try: m.shadow_method = 'HASHED'
+    except Exception: pass
+    PROP_MAT[k] = m; return m
+def _prop_geom(nm):
+    if nm in PROP_GEOM: return PROP_GEOM[nm]
+    path = os.path.join(C3_TEX, f'prop_{nm}.png'); im = _img(path)
+    if not im: return None
+    import numpy as np
+    w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); al = a[3::4].reshape(h, w)[::-1]   # top row first
+    ys, xs = np.nonzero(al > 0.1); x0, x1, y0, y1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
+    size, gx, gy = PROP_SPEC.get(nm, (0.3, 0.5, 0.85)); sc = size / max(x1 - x0, y1 - y0)
+    PROP_GEOM[nm] = ((x1 - x0) * sc, (y1 - y0) * sc, gx, gy, (x0, y0, x1, y1)); return PROP_GEOM[nm]
+def _build_prop(nm, label, parent):
+    g = _prop_geom(nm)
+    if not g: return []
+    W, H = g[0], g[1]; out = []
+    for j, tint in enumerate((1.0, 0.55, 0.45, 0.4)):      # front + darker layers behind = thickness along the outline
+        bm = bmesh.new(); uvl = bm.loops.layers.uv.new()
+        vs = [bm.verts.new((x * W, y * H, 0)) for x, y in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))]
+        fc = bm.faces.new(vs)
+        for lp, (u, v) in zip(fc.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[uvl].uv = (u, v)
+        mt = _prop_mat(nm, tint)
+        o = obj(f'prop_{label}_{j}', bm, mt, parent=parent, ink=0); out.append(o)
+    return out
+
 class Char3D:
     """One character. cfg: name, top, pants, hair, hairStyle, hat, hatCol, shoes. Pose with .pose(...) each frame."""
     def __init__(self, cfg, label='c'):
@@ -231,21 +278,13 @@ class Char3D:
             if hat == 'veil': self.extra += build_hair(self.head, 'bob', hc)
             elif hat != 'beret' or cfg.get('hair'): self.extra += build_hair(self.head, 'under', hc)
         self.weight = cfg.get('weight', 1.0)
-        # props held in the hands: camera-facing picture planes (drawn by rick.js PROPS; 300 rick units = 0.765 m)
-        self.props = []
-        for s_ in (0, 1):
-            pm = bpy.data.materials.new(f'prop{s_}_' + label); pm.use_nodes = True; nt = pm.node_tree; nt.nodes.clear()
-            o_ = nt.nodes.new('ShaderNodeOutputMaterial'); t_ = nt.nodes.new('ShaderNodeTexImage'); t_.name = 'IMG'
-            e_ = nt.nodes.new('ShaderNodeEmission'); e_.inputs[1].default_value = 0.9; tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
-            nt.links.new(t_.outputs['Color'], e_.inputs[0]); nt.links.new(t_.outputs['Alpha'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(e_.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o_.inputs[0])
-            set_render_method(pm, 'DITHERED')
-            po = obj(f'prop{s_}_' + label, g_plane(0.765, 0.765), pm, parent=self.root, ink=0); po.hide_render = True; self.props.append(po)
+        self.props = [[], []]; self.prop_name = [None, None]   # built on demand by set_props
         self.hands = [obj(f'hand{s}_' + label, g_sphere(P['HAND'], 12, 8), limb_mat(), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe = g_sphere(1.0, 14, 8)
         for v in shoe.verts: v.co = Vector((v.co.x * 0.042, v.co.y * 0.028 + 0.022, v.co.z * 0.066 + 0.02))
         self.shoes = [obj(f'shoe{s}_' + label, shoe.copy(), mat_soft(cfg.get('shoes', P['LINE']), 0.1), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe.free()
-        self.limbs = None; self.label = label; self.expr = 'neutral'
+        self.limbs = None; self.label = label; self.expr = 'neutral'; self.collide = None
         # '!' surprise mark (pops above the head)
         bm = g_sphere(1.0, 12, 10)
         for v in bm.verts: v.co = Vector((v.co.x * 0.035, v.co.y * 0.08 + 0.115, v.co.z * 0.02))
@@ -254,17 +293,22 @@ class Char3D:
 
     def show(self, v):
         for o in [self.root] + list(self.root.children_recursive): o.hide_render = not v
-        if v: self.bang.hide_render = True; [setattr(p, 'hide_render', True) for p in self.props]
+        if v: self.bang.hide_render = True
+        if not v: self.prop_name = [None, None]; [bpy.data.objects.remove(o, do_unlink=True) for l in self.props for o in l]; self.props = [[], []]
     def set_props(self, names, cam_yaw_deg, yaw_deg):
-        """names: [left, right] prop names or None; planes sit on the hands and face the camera."""
+        """names: [left, right] prop names or None. The prop is gripped: its grip point sits in the hand, the hand stays
+        in front, and the item faces the camera. Layered copies behind the front give it thickness that follows its outline."""
         for i, nm in enumerate(names):
-            po = self.props[i]
-            if not nm: po.hide_render = True; continue
-            path = os.path.join(C3_TEX, f'prop_{nm}.png'); im = _img(path)
-            if not im: po.hide_render = True; continue
-            po.hide_render = False; po.active_material.node_tree.nodes['IMG'].image = im
-            po.location = tuple(Vector(self.hands[i].location) + Vector((0, 0, 0.05)))
-            po.rotation_mode = 'XYZ'; po.rotation_euler = (0, math.radians(cam_yaw_deg - yaw_deg), 0)
+            if nm != self.prop_name[i]:
+                for o in self.props[i]: bpy.data.objects.remove(o, do_unlink=True)
+                self.props[i] = _build_prop(nm, f'{self.label}_{i}', self.root) if nm else []; self.prop_name[i] = nm
+            if not nm or not self.props[i]: continue
+            W, H, gx, gy = PROP_GEOM[nm][:4]; a = math.radians(cam_yaw_deg - yaw_deg)
+            Ry = Matrix.Rotation(a, 3, 'Y'); T = Vector(self.hands[i].location)
+            for j, o in enumerate(self.props[i]):
+                o.hide_render = False
+                o.location = tuple(T + Ry @ Vector(((0.5 - gx) * W, (gy - 0.5) * H, -0.02 - 0.0075 * j)))
+                o.rotation_mode = 'XYZ'; o.rotation_euler = (0, a, 0)
     def place(self, x, y, z, yaw_deg):
         self.root.location = (x, y, z); self.root.rotation_euler = (0, math.radians(yaw_deg), 0)
 
@@ -286,6 +330,7 @@ class Char3D:
         # legs
         for i, s in enumerate((-1, 1)):
             H = Mb @ Vector((s * 0.085, 0.05, 0)); F = Vector(p['feet'][i]); F.y += 0.035
+            if self.collide: F = self.collide(self, F, 0.04, True)
             K = _ik(H, F, P['LEG'] * 1.03, Vector(p.get('knees', [(0, 0, 1), (0, 0, 1)])[i]))
             segs.append(_noodle(H, K, F)); sh = self.shoes[i]; sh.location = tuple(F - Vector((0, 0.035, 0)))
             sh.rotation_euler = (0, math.radians(p.get('feet_yaw', (0, 0))[i]), 0)
@@ -295,6 +340,7 @@ class Char3D:
             ys = P['BH'] - 0.2; S = Mb @ Vector((s * (_body_half(ys)[0] + 0.004), ys, -0.01)); T = Vector(p['hands'][i])
             if p.get('hands_body', (True, True))[i]: T = Mb @ T
             T = _push_out(T, Mb, Mi, P['HAND'] + 0.012, s)
+            if self.collide: T = self.collide(self, T, P['HAND'] + 0.012, False)
             E = _push_out(_ik(S, T, 0.56, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i])), Mb, Mi, mA, s)
             pts = [S] + [_push_out(q, Mb, Mi, mA, s) for q in _noodle(S, E, T)[1:]]
             segs.append([tuple(q) for q in pts]); self.hands[i].location = tuple(T)

@@ -201,8 +201,8 @@ export const actorsAt = (f, T, sid = shotAt(f).id) => {
       break;
     }
     case 's09': case 's10': {
-      const enter = walkTo(f, 985, 1050, [3.3, 0, -3.9], A_JUNE, 0.04);
-      const jp = n === 10 ? A_JUNE : f < 985 ? [3.3, 0, -3.9] : enter;
+      const enter = walkTo(f, 985, 1050, [3.3, 0, -4.3], A_JUNE, 0.04);
+      const jp = n === 10 ? A_JUNE : f < 985 ? [3.3, 0, -4.3] : enter;
       const dropped = n === 10 || f >= 1106;
       P('june', 3, { expr: n === 10 ? 'shock' : f < 1070 ? 'smile' : f < 1106 ? 'think' : 'shock', R: dropped ? 'mouth' : 'holdUp', propR: dropped ? null : 'suitcase', L: dropped ? 'up' : 'hip', look: -0.6,
         talk: talkAt(f, n === 9 && f >= 1138 && f < 1185) }, [jp[0], jp[1] + (f >= 1106 && f < 1130 ? shake(f, 0.01) : 0), jp[2]], 0.65, true);

@@ -502,7 +502,10 @@ for k, (tx, loc) in enumerate((('b2', (1.5, 1.7, -3.05)), ('b7', (1.85, 1.85, -3
 SHELF = shelf(AP, 1.95, -3.8, 0.0, 4, 0.95)
 # door + hallway
 obj('dframe', beams([((2.8, 0.0, -3.96), (2.8, 2.15, -3.96)), ((3.8, 0.0, -3.96), (3.8, 2.15, -3.96)), ((2.8, 2.15, -3.96), (3.8, 2.15, -3.96))], 0.05), mat_toon('#f6f1e6'), parent=AP, ink=0.004)
-HALL = obj('hall', g_plane(0.96, 2.12), mat_toon('#6a5a4a', 0.8, 0.1, '#6a5a4a', 0.15), (3.3, 1.06, -3.975), parent=AP, ink=0)
+HALL = obj('hall', g_plane(0.96, 2.12), mat_toon('#6a5a4a', 0.8, 0.1, '#6a5a4a', 0.15), (3.3, 1.06, -4.75), parent=AP, ink=0)
+for x_ in (2.78, 3.82):   # a real (shallow) hallway behind the door, so Grandma can stand in it before the door opens
+    obj('hallside', g_plane(0.8, 2.12), mat_toon('#5e5042', 0.8, 0.1, '#5e5042', 0.12), (x_, 1.06, -4.35), (0, P2 if x_ < 3 else -P2, 0), AP, ink=0)
+obj('hallfl', g_plane(1.04, 0.8), mat_toon('#7a6248', 0.8, 0.1), (3.3, 0.003, -4.35), (-P2, 0, 0), AP, ink=0)
 DOOR = grp('door', (2.83, 0, -3.94), parent=AP)
 obj('dp', g_box(0.94, 2.1, 0.05), mat_toon('#b0503a'), (0.47, 1.05, 0), parent=DOOR, ink=0.005)
 for y_ in (0.55, 1.45): obj('dpan', g_box(0.7, 0.6, 0.02), mat_toon('#a0452f'), (0.47, y_, 0.03), parent=DOOR, ink=0.002, share='dpan')
@@ -1167,6 +1170,53 @@ def limb_mat():
     if LIMB_MAT is None: LIMB_MAT = mat_toon(C3['LINE'], 0.55, 0.25)
     return LIMB_MAT
 
+# props: real-world size (largest side, metres) and grip point inside the item's outline (0..1 from left / top)
+PROP_SPEC = {'diary': (0.25, 0.5, 0.82), 'phonebook': (0.3, 0.5, 0.84), 'suitcase': (0.44, 0.5, 0.07), 'bouquet': (0.42, 0.5, 0.88),
+             'lasagna': (0.36, 0.5, 0.92), 'phone': (0.16, 0.5, 0.72), 'piggy': (0.3, 0.5, 0.92)}
+PROP_GEOM = {}; PROP_MAT = {}
+def _prop_mat(nm, tint):
+    k = (nm, tint)
+    if k in PROP_MAT: return PROP_MAT[k]
+    im = _img(os.path.join(C3_TEX, f'prop_{nm}.png'))
+    if not im: return None
+    x0, y0, x1, y1 = PROP_GEOM[nm][4]; Wp, Hp = im.size
+    m = bpy.data.materials.new(f'prop_{nm}_{tint}'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    uv = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Location'].default_value = (x0 / Wp, 1 - y1 / Hp, 0); mp.inputs['Scale'].default_value = ((x1 - x0) / Wp, (y1 - y0) / Hp, 1)
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; t.extension = 'CLIP'
+    nt.links.new(uv.outputs['UV'], mp.inputs[0]); nt.links.new(mp.outputs[0], t.inputs[0])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+    nt.links.new(t.outputs['Color'], mx.inputs['A']); mx.inputs['B'].default_value = (tint, tint, tint, 1)
+    nt.links.new(mx.outputs['Result'], b.inputs['Base Color']); nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
+    b.inputs['Roughness'].default_value = 0.85
+    try: b.inputs['Specular IOR Level'].default_value = 0.05
+    except Exception: pass
+    m.blend_method = 'HASHED'
+    try: m.shadow_method = 'HASHED'
+    except Exception: pass
+    PROP_MAT[k] = m; return m
+def _prop_geom(nm):
+    if nm in PROP_GEOM: return PROP_GEOM[nm]
+    path = os.path.join(C3_TEX, f'prop_{nm}.png'); im = _img(path)
+    if not im: return None
+    import numpy as np
+    w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); al = a[3::4].reshape(h, w)[::-1]   # top row first
+    ys, xs = np.nonzero(al > 0.1); x0, x1, y0, y1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
+    size, gx, gy = PROP_SPEC.get(nm, (0.3, 0.5, 0.85)); sc = size / max(x1 - x0, y1 - y0)
+    PROP_GEOM[nm] = ((x1 - x0) * sc, (y1 - y0) * sc, gx, gy, (x0, y0, x1, y1)); return PROP_GEOM[nm]
+def _build_prop(nm, label, parent):
+    g = _prop_geom(nm)
+    if not g: return []
+    W, H = g[0], g[1]; out = []
+    for j, tint in enumerate((1.0, 0.55, 0.45, 0.4)):      # front + darker layers behind = thickness along the outline
+        bm = bmesh.new(); uvl = bm.loops.layers.uv.new()
+        vs = [bm.verts.new((x * W, y * H, 0)) for x, y in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))]
+        fc = bm.faces.new(vs)
+        for lp, (u, v) in zip(fc.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[uvl].uv = (u, v)
+        mt = _prop_mat(nm, tint)
+        o = obj(f'prop_{label}_{j}', bm, mt, parent=parent, ink=0); out.append(o)
+    return out
+
 class Char3D:
     """One character. cfg: name, top, pants, hair, hairStyle, hat, hatCol, shoes. Pose with .pose(...) each frame."""
     def __init__(self, cfg, label='c'):
@@ -1181,21 +1231,13 @@ class Char3D:
             if hat == 'veil': self.extra += build_hair(self.head, 'bob', hc)
             elif hat != 'beret' or cfg.get('hair'): self.extra += build_hair(self.head, 'under', hc)
         self.weight = cfg.get('weight', 1.0)
-        # props held in the hands: camera-facing picture planes (drawn by rick.js PROPS; 300 rick units = 0.765 m)
-        self.props = []
-        for s_ in (0, 1):
-            pm = bpy.data.materials.new(f'prop{s_}_' + label); pm.use_nodes = True; nt = pm.node_tree; nt.nodes.clear()
-            o_ = nt.nodes.new('ShaderNodeOutputMaterial'); t_ = nt.nodes.new('ShaderNodeTexImage'); t_.name = 'IMG'
-            e_ = nt.nodes.new('ShaderNodeEmission'); e_.inputs[1].default_value = 0.9; tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
-            nt.links.new(t_.outputs['Color'], e_.inputs[0]); nt.links.new(t_.outputs['Alpha'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(e_.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o_.inputs[0])
-            set_render_method(pm, 'DITHERED')
-            po = obj(f'prop{s_}_' + label, g_plane(0.765, 0.765), pm, parent=self.root, ink=0); po.hide_render = True; self.props.append(po)
+        self.props = [[], []]; self.prop_name = [None, None]   # built on demand by set_props
         self.hands = [obj(f'hand{s}_' + label, g_sphere(P['HAND'], 12, 8), limb_mat(), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe = g_sphere(1.0, 14, 8)
         for v in shoe.verts: v.co = Vector((v.co.x * 0.042, v.co.y * 0.028 + 0.022, v.co.z * 0.066 + 0.02))
         self.shoes = [obj(f'shoe{s}_' + label, shoe.copy(), mat_soft(cfg.get('shoes', P['LINE']), 0.1), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe.free()
-        self.limbs = None; self.label = label; self.expr = 'neutral'
+        self.limbs = None; self.label = label; self.expr = 'neutral'; self.collide = None
         # '!' surprise mark (pops above the head)
         bm = g_sphere(1.0, 12, 10)
         for v in bm.verts: v.co = Vector((v.co.x * 0.035, v.co.y * 0.08 + 0.115, v.co.z * 0.02))
@@ -1204,17 +1246,22 @@ class Char3D:
 
     def show(self, v):
         for o in [self.root] + list(self.root.children_recursive): o.hide_render = not v
-        if v: self.bang.hide_render = True; [setattr(p, 'hide_render', True) for p in self.props]
+        if v: self.bang.hide_render = True
+        if not v: self.prop_name = [None, None]; [bpy.data.objects.remove(o, do_unlink=True) for l in self.props for o in l]; self.props = [[], []]
     def set_props(self, names, cam_yaw_deg, yaw_deg):
-        """names: [left, right] prop names or None; planes sit on the hands and face the camera."""
+        """names: [left, right] prop names or None. The prop is gripped: its grip point sits in the hand, the hand stays
+        in front, and the item faces the camera. Layered copies behind the front give it thickness that follows its outline."""
         for i, nm in enumerate(names):
-            po = self.props[i]
-            if not nm: po.hide_render = True; continue
-            path = os.path.join(C3_TEX, f'prop_{nm}.png'); im = _img(path)
-            if not im: po.hide_render = True; continue
-            po.hide_render = False; po.active_material.node_tree.nodes['IMG'].image = im
-            po.location = tuple(Vector(self.hands[i].location) + Vector((0, 0, 0.05)))
-            po.rotation_mode = 'XYZ'; po.rotation_euler = (0, math.radians(cam_yaw_deg - yaw_deg), 0)
+            if nm != self.prop_name[i]:
+                for o in self.props[i]: bpy.data.objects.remove(o, do_unlink=True)
+                self.props[i] = _build_prop(nm, f'{self.label}_{i}', self.root) if nm else []; self.prop_name[i] = nm
+            if not nm or not self.props[i]: continue
+            W, H, gx, gy = PROP_GEOM[nm][:4]; a = math.radians(cam_yaw_deg - yaw_deg)
+            Ry = Matrix.Rotation(a, 3, 'Y'); T = Vector(self.hands[i].location)
+            for j, o in enumerate(self.props[i]):
+                o.hide_render = False
+                o.location = tuple(T + Ry @ Vector(((0.5 - gx) * W, (gy - 0.5) * H, -0.02 - 0.0075 * j)))
+                o.rotation_mode = 'XYZ'; o.rotation_euler = (0, a, 0)
     def place(self, x, y, z, yaw_deg):
         self.root.location = (x, y, z); self.root.rotation_euler = (0, math.radians(yaw_deg), 0)
 
@@ -1236,6 +1283,7 @@ class Char3D:
         # legs
         for i, s in enumerate((-1, 1)):
             H = Mb @ Vector((s * 0.085, 0.05, 0)); F = Vector(p['feet'][i]); F.y += 0.035
+            if self.collide: F = self.collide(self, F, 0.04, True)
             K = _ik(H, F, P['LEG'] * 1.03, Vector(p.get('knees', [(0, 0, 1), (0, 0, 1)])[i]))
             segs.append(_noodle(H, K, F)); sh = self.shoes[i]; sh.location = tuple(F - Vector((0, 0.035, 0)))
             sh.rotation_euler = (0, math.radians(p.get('feet_yaw', (0, 0))[i]), 0)
@@ -1245,6 +1293,7 @@ class Char3D:
             ys = P['BH'] - 0.2; S = Mb @ Vector((s * (_body_half(ys)[0] + 0.004), ys, -0.01)); T = Vector(p['hands'][i])
             if p.get('hands_body', (True, True))[i]: T = Mb @ T
             T = _push_out(T, Mb, Mi, P['HAND'] + 0.012, s)
+            if self.collide: T = self.collide(self, T, P['HAND'] + 0.012, False)
             E = _push_out(_ik(S, T, 0.56, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i])), Mb, Mi, mA, s)
             pts = [S] + [_push_out(q, Mb, Mi, mA, s) for q in _noodle(S, E, T)[1:]]
             segs.append([tuple(q) for q in pts]); self.hands[i].location = tuple(T)
@@ -1474,12 +1523,20 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     if o.get('squash'): p['sq'] = p.get('sq', 0) + o['squash']
     return p
 
-# Hour Hand v2: the story's character cards become 3D Ricks-style characters (blender/char3d.py).
+# Hour Hand v2/v3: the story's character cards become 3D Ricks-style characters (blender/char3d.py).
 # Each card's rick.js opts (pose, expr, arms, props, talk, blink, look, headTilt) map to a 3D pose; walking is read
 # from the card's motion between frames. One Char3D per (who, n-th appearance in the frame).
+# Collision: bodies never pass through set objects. A pre-pass (--collide-pass) solves a horizontal push per character per
+# frame, smooths it over time (no jitter) and saves data/collide3d.json; the render applies it. Hands and feet are pushed
+# out of furniture live, every frame.
 import json as _json
+from mathutils.bvhtree import BVHTree
 CAST3D = _json.load(open(os.path.abspath(arg('--cast3d', os.path.join(C3_TEX, '..', 'cast.json')))))['chars']
 INST3D = {}
+COLL_PASS = arg('--collide-pass', '')
+COLL_PATH = os.path.join(DATA, 'collide3d.json')
+COLL = {} if COLL_PASS or not os.path.exists(COLL_PATH) else _json.load(open(COLL_PATH))
+RAW_PUSH = {}          # pre-pass output: "f|sid|who|n" -> [dx, dz] (three.js units)
 def _seed(who, n): return (sum(map(ord, who)) * 0.37 + n * 1.9) % 6.28
 def _actor_at(g, sid, who, n):
     fr = BYF.get(g)
@@ -1489,29 +1546,127 @@ def _actor_at(g, sid, who, n):
             l = [a for a in st_['actors'] if a['who'] == who]
             return l[n] if n < len(l) else None
     return None
+
+# ---------------- collision against the visible set ----------------
+OBJ_BVH = {}; SET_OBJS = {}
+def _set_objs(setname):
+    if setname not in SET_OBJS:
+        SET_OBJS[setname] = [o for o in SETS[setname].children_recursive if o.type == 'MESH' and len(o.data.polygons) and not o.name.startswith('NOCEIL')]
+    return [o for o in SET_OBJS[setname] if not o.hide_render]
+def _bvh(o):
+    me = o.data; k = me.name
+    if k not in OBJ_BVH:
+        vs = [v.co.copy() for v in me.vertices]; c = sum(vs, Vector()) / len(vs)
+        OBJ_BVH[k] = (BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in me.polygons]), c, max((v - c).length for v in vs))
+    return OBJ_BVH[k]
+CUR_OBJS = []
+def _inside(bt, p):
+    """Ray parity in two directions (normal orientation independent): odd hit counts both ways = inside."""
+    for dv in (Vector((1, 0.13, 0.07)).normalized(), Vector((-0.11, 0.08, 1)).normalized()):
+        o, c = Vector(p), 0
+        for _ in range(16):
+            hit, _, _, _ = bt.ray_cast(o, dv)
+            if hit is None: break
+            c += 1; o = hit + dv * 1e-4
+        if c % 2 == 0: return False
+    return True
+def _push(pw, r, horiz=True):
+    """World point pw with radius r: the push (world vector) that moves it out of the nearest set surfaces."""
+    best = Vector((0, 0, 0))
+    for o in CUR_OBJS:
+        bt, c, rad = _bvh(o); M = o.matrix_world; sc = max(M.to_scale())
+        if (M @ c - pw).length > rad * sc + r: continue
+        Mi = M.inverted(); loc, nrm, _, _ = bt.find_nearest(Mi @ pw, (r * 2.5) / max(min(M.to_scale()), 1e-4))
+        if loc is None: continue
+        hw = M @ loc; nw = (Mi.to_3x3().transposed() @ nrm).normalized(); d = pw - hw; dist = d.length
+        if dist < r * 2.5 and _inside(bt, Mi @ pw): v = -d.normalized() * (dist + r) if dist > 1e-6 else nw * r   # inside a closed object
+        elif dist < r: v = (d.normalized() if dist > 1e-6 else nw) * (r - dist)
+        else: continue
+        if horiz: v.z = 0.0
+        if v.length > best.length: best = v
+    return best
+def _root_mw(ch):
+    return ch.root.parent.matrix_world @ Matrix.LocRotScale(Vector(ch.root.location), Euler(ch.root.rotation_euler), Vector(ch.root.scale))
+def _collide_limb(ch, T, r, horiz):
+    """Char3D hook: push a hand/foot target (root-local) out of furniture."""
+    if not CUR_OBJS: return T
+    Mw = _root_mw(ch); k = ch.root.scale[0]; pw = Mw @ T
+    for _ in range(2):
+        v = _push(pw, r * k, horiz)
+        if v.length < 1e-4: break
+        pw = pw + v * 1.05
+    return Mw.inverted() @ pw
+# body sample spheres (character-local, unscaled): legs, belly, chest, head
+BODY_PTS = [((0, 0.78, 0), 0.24), ((0, 1.0, 0), 0.22), ((0, 1.2, 0), 0.18), ((0, 1.52, 0), 0.25),
+            ((-0.09, 0.2, 0), 0.05), ((0.09, 0.2, 0), 0.05), ((-0.09, 0.45, 0), 0.05), ((0.09, 0.45, 0), 0.05)]
+def _solve_body(ch):
+    """Horizontal push (world) that clears the whole body out of the set."""
+    tot = Vector((0, 0, 0)); k = ch.root.scale[0]
+    for _ in range(5):
+        Mw = Matrix.Translation(tot) @ _root_mw(ch); worst = Vector((0, 0, 0))
+        for p, r in BODY_PTS:
+            v = _push(Mw @ Vector(p), r * k, True)
+            if v.length > worst.length: worst = v
+        if worst.length < 0.004: break
+        tot += worst * 1.1
+    if tot.length > 0.6: tot *= 0.6 / tot.length          # never shove a character far from its mark
+    return tot
+def _w2t(v):   # world delta -> three.js delta (x, z)
+    q = ROOT.matrix_world.inverted().to_3x3() @ v; return q.x, q.z
+
 def place_chars3d(f, st, C):
+    global CUR_OBJS
+    bpy.context.view_layer.update()
+    sn = st.get('set') or st['sid']
+    CUR_OBJS = [] if sn == 'phone' else _set_objs(sn)      # feed posts are pictures: characters stand inside them
     seen = {}; live = set(); cx, cz = C['pos'][0], C['pos'][2]; t = f / 30.0
     for a in st['actors']:
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         if who not in CAST3D: continue
         ch = INST3D.get(key)
-        if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
+        if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}'); ch.collide = _collide_limb
         live.add(key); ch.show(True)
-        o = a.get('opts') or {}; k = 0.88 * a['s'] / 0.65
-        # speed from neighbouring frames of the same shot
+        o = a.get('opts') or {}; k = 0.88 * a['s'] / 0.65; sit = o.get('pose') == 'sit'
         pa, pb = _actor_at(f - 3, st['sid'], who, n), _actor_at(f + 3, st['sid'], who, n)
         dx = dz = 0.0; sp = 0.0
         if pa and pb: dx, dz = pb['x'] - pa['x'], pb['z'] - pa['z']; sp = math.hypot(dx, dz) * 30 / 6 / k
         if sp > 2.6: sp = 0.0          # faster than any walk = a swipe/slide (feed posts, wipes): not walking
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
-        if sp > 0.18 and o.get('pose') != 'sit':     # walk toward the motion, but never turn the back to the camera
+        if sp > 0.18 and not sit:     # walk toward the motion, but never turn the back to the camera
             d_ = (math.degrees(math.atan2(dx, dz)) - cam_yaw + 180) % 360 - 180; yaw = cam_yaw + max(-75, min(75, d_))
         else: yaw = cam_yaw + (-20 if a.get('flip') else 20)
-        ch.root.scale = (k, k, k); ch.place(a['x'], a['y'], a['z'], yaw)
+        x, z = a['x'], a['z']; ck = f"{f}|{st['sid']}|{who}|{n}"
+        ch.root.scale = (k, k, k); ch.place(x, a['y'], z, yaw)
+        if COLL_PASS and not sit:      # seated characters sit in their chair by design: only hands/feet are pushed
+            bpy.context.view_layer.update(); px, pz = _w2t(_solve_body(ch)); RAW_PUSH[ck] = [px, pz]
+        elif ck in COLL: px, pz = COLL[ck]; ch.place(x + px, a['y'], z + pz, yaw)
         ch.pose(card_pose(o, t, _seed(who, n), sp, k))
         ch.set_props([o.get('propL'), o.get('propR')], cam_yaw, yaw)
     for key, ch in INST3D.items():
         if key not in live: ch.show(False)
+
+def collide_pass():
+    """Solve every frame, then smooth each character's push over time within its shot (window +-6 frames, eased)."""
+    t0 = time.time()
+    for i, fr in enumerate(FRAMES):
+        S.frame_set(fr["f"]); apply(fr["f"], fr)
+        if fr.get('blend'): apply(fr['f'], fr['blend'])
+        if i % 200 == 0: print('collide', fr['f'], round(time.time() - t0), 's', flush=True)
+    tracks = {}
+    for ck, v in RAW_PUSH.items():
+        f_, rest = ck.split('|', 1); tracks.setdefault(rest, {})[int(f_)] = v
+    out = {}
+    for rest, tr in tracks.items():
+        for f_ in tr:
+            ws = [(tr[g], 1.0 - abs(g - f_) / 7.0) for g in range(f_ - 6, f_ + 7) if g in tr]
+            # keep the clearance: smooth, but never less than 85% of this frame's own push
+            sx = sum(v[0] * w for v, w in ws) / sum(w for _, w in ws); sz = sum(v[1] * w for v, w in ws) / sum(w for _, w in ws)
+            ox, oz = tr[f_]
+            if math.hypot(sx, sz) < 0.85 * math.hypot(ox, oz): sx, sz = ox, oz
+            if abs(sx) + abs(sz) > 1e-4: out[f'{f_}|{rest}'] = [round(sx, 4), round(sz, 4)]
+    _json.dump(out, open(COLL_PATH, 'w'))
+    big = sorted(((math.hypot(*v), k) for k, v in out.items()), reverse=True)[:15]
+    print('COLLIDE_DONE', len(out), 'pushed of', len(RAW_PUSH), 'max', big[:15], flush=True)
 
 # Blender stage, part 6: the per-frame driver. Reads data/frames.json (exported from your story.js in the browser),
 # shows the right set, moves the camera, places the character cards, renders, and mixes dissolves. Resumable.
@@ -1557,6 +1712,7 @@ def mix(pa, pb, w, outp):
     A.pixels.foreach_set(a * (1 - w) + b * w); A.save_render(outp, scene=S)
     bpy.data.images.remove(A); bpy.data.images.remove(Bi)
 t0 = time.time(); n = 0
+if COLL_PASS: collide_pass(); FR = []
 for f in FR:
     outp = os.path.join(OUT, f'f{f:04d}.jpg')
     if RESUME and os.path.exists(outp): continue
