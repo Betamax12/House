@@ -1266,7 +1266,7 @@ class Char3D:
         """p: dict with hip (height), pitch/roll (body, deg), head (pitch,yaw,roll deg), feet [L,R], hands [L,R] (char-local),
         hands_body (True: hand targets in body space), knees/elbows bend dirs, expr."""
         P = C3; hipy = p.get('hip', P['LEG']); pit, rol = math.radians(p.get('pitch', 0)), math.radians(p.get('roll', 0))
-        self.body.location = (0, hipy, p.get('hipz', 0)); self.body.rotation_mode = 'XYZ'; self.body.rotation_euler = (pit, math.radians(p.get('twist', 0)), rol)
+        self.body.location = (p.get('hipx', 0), hipy, p.get('hipz', 0)); self.body.rotation_mode = 'XYZ'; self.body.rotation_euler = (pit, math.radians(p.get('twist', 0)), rol)
         sq = p.get('sq', 0.0); w = self.weight; self.body.scale = ((1 - sq * 0.5) * w, 1 + sq, (1 - sq * 0.5) * w); self.head.scale = tuple(1 / v for v in self.body.scale)
         hp, hyw, hr = p.get('head', (0, 0, 0)); R = P['RH']
         self.head.location = (0, P['BH'] + R * 0.62, 0); self.head.rotation_mode = 'YXZ'; self.head.rotation_euler = (math.radians(hp), math.radians(hyw), math.radians(hr))
@@ -1485,6 +1485,60 @@ def _arm_target(name, s, t, R=None):
         return tuple(a + (b - a) * u for a, b in zip(A, B_)), tuple(a + (b - a) * u for a, b in zip(Ea, Eb))
     return T.get(name, T['hang']), E.get(name, E['hang'])
 
+def _rnd(k, seed):
+    v = math.sin(k * 12.9898 + seed * 78.233) * 43758.5453; return (v - math.floor(v)) * 2 - 1
+def _held(t, period, seed):
+    """Smooth random value in [-1, 1] that moves quickly, then holds (glances and weight shifts, not a sine wobble)."""
+    x = t / period + seed * 0.37; k = math.floor(x); u = min(1.0, (x - k) * 3.5); e = u * u * (3 - 2 * u)
+    return _rnd(k, seed) + (_rnd(k + 1, seed) - _rnd(k, seed)) * e
+
+def acting(p, o, t, seed, sit, walking, ex):
+    """Life on top of every pose: breathing, held weight shifts, glances, foot taps, talk beats and emotion-driven body language."""
+    talk = o.get('talk', 0) or 0; face_hand = any(o.get(k_) in ('chin', 'mouth') for k_ in ('L', 'R'))
+    hk = 0.35 if face_hand else 1.0
+    br = math.sin(t * 2.6 + seed)
+    p['sq'] = p.get('sq', 0) + 0.02 * br; p['pitch'] = p.get('pitch', 0) + 1.2 * br
+    h = list(p.get('head', (0, 0, 0)))
+    if not walking:
+        h[1] += 12 * _held(t, 1.9, seed + 3) * hk; h[0] += 4 * _held(t, 2.4, seed + 5) * hk
+        if not sit:      # weight shift: hips slide over one foot, the other knee softens
+            w = _held(t, 2.8, seed * 1.7)
+            p['hipx'] = 0.035 * w; p['roll'] = p.get('roll', 0) + 3.5 * w
+            p['hip'] = p.get('hip', C3['LEG']) - 0.012 * abs(w)
+            ph = (t + seed * 3.1) % 6.5           # an occasional toe tap
+            if ph < 0.6 and ex not in ('sleepy', 'bored', 'shock'):
+                fe = [list(v) for v in p['feet']]; fe[1][1] += 0.035 * abs(math.sin(ph / 0.6 * 2 * math.pi)); p['feet'] = [tuple(v) for v in fe]
+        else:            # seated: lean in and out, a little foot swing
+            p['pitch'] = p.get('pitch', 0) + 3 * _held(t, 3.1, seed + 7)
+            fe = [list(v) for v in p['feet']]
+            for i in range(2): fe[i][2] += 0.03 * math.sin(t * 2.2 + seed + i * 2.5)
+            p['feet'] = [tuple(v) for v in fe]
+    if talk > 0.05:      # talking: head beats, a forward lean, free hands gesture on the beats
+        h[0] += 7 * talk * math.sin(t * 9 + seed) * hk; p['pitch'] = p.get('pitch', 0) + 3
+        hs = [list(v) for v in p['hands']]
+        for i, k_ in enumerate(('L', 'R')):
+            if o.get(k_, 'hang') in ('hang', 'lap', 'hip') and not o.get('prop' + k_):
+                hs[i][1] += 0.1 * talk * (0.5 + 0.5 * math.sin(t * 5.5 + i * 1.7)); hs[i][2] += 0.12 * talk
+        p['hands'] = [tuple(v) for v in hs]
+    base = ex.split('_')[0]
+    if base in ('shock', 'nervous'):
+        p['roll'] = p.get('roll', 0) + 1.3 * math.sin(t * 38 + seed); p['sq'] += 0.012 * math.sin(t * 31)
+    elif base in ('angry', 'stern'):
+        p['pitch'] = p.get('pitch', 0) + 4; h[0] -= 4
+        if base == 'angry': p['roll'] = p.get('roll', 0) + 1.6 * math.sin(t * 24 + seed)
+    elif base in ('smile', 'beam', 'grin', 'laugh', 'smirk'):
+        if not sit and not walking: p['hip'] = p.get('hip', C3['LEG']) - 0.018 * abs(math.sin(t * 4.2 + seed))
+        h[2] += 5 * math.sin(t * 2.1 + seed) * hk
+    elif base in ('sleepy', 'bored'):
+        p['pitch'] = p.get('pitch', 0) + 5; h[0] += 6; p['sq'] += 0.012 * math.sin(t * 1.4 + seed)
+    elif base == 'think':
+        h[2] += 9 * hk; h[0] -= 5 * hk
+    # hands drift with the breath (never frozen in space)
+    hs = [list(v) for v in p['hands']]
+    for i in range(2): hs[i][1] += 0.012 * math.sin(t * 2.6 + seed + i * 0.8); hs[i][0] += 0.008 * math.sin(t * 1.7 + i * 2)
+    p['hands'] = [tuple(v) for v in hs]; p['head'] = h
+    return p
+
 def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     """rick.js card opts -> 3D pose (+ acting on top): pose stand|sit, expr, look, L/R arms, talk, blink, headTilt, walking."""
     ex = o.get('expr', 'neutral'); sit = o.get('pose') == 'sit'
@@ -1518,7 +1572,7 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     else: p['expr'] = ex
     if ex == 'laugh' and not m: p['expr'] = ex if (int(t * 30) // 4) % 2 == 0 else ex + '_m2'
     if o.get('squash'): p['sq'] = p.get('sq', 0) + o['squash']
-    return p
+    return acting(p, o, t, seed, sit, speed > 0.18 and not sit, ex)
 
 # Hour Hand v2/v3: the story's character cards become 3D Ricks-style characters (blender/char3d.py).
 # Each card's rick.js opts (pose, expr, arms, props, talk, blink, look, headTilt) map to a 3D pose; walking is read
