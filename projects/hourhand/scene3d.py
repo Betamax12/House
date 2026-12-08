@@ -502,10 +502,7 @@ for k, (tx, loc) in enumerate((('b2', (1.5, 1.7, -3.05)), ('b7', (1.85, 1.85, -3
 SHELF = shelf(AP, 1.95, -3.8, 0.0, 4, 0.95)
 # door + hallway
 obj('dframe', beams([((2.8, 0.0, -3.96), (2.8, 2.15, -3.96)), ((3.8, 0.0, -3.96), (3.8, 2.15, -3.96)), ((2.8, 2.15, -3.96), (3.8, 2.15, -3.96))], 0.05), mat_toon('#f6f1e6'), parent=AP, ink=0.004)
-HALL = obj('hall', g_plane(0.96, 2.12), mat_toon('#6a5a4a', 0.8, 0.1, '#6a5a4a', 0.15), (3.3, 1.06, -4.75), parent=AP, ink=0)
-for x_ in (2.78, 3.82):   # a real (shallow) hallway behind the door, so Grandma can stand in it before the door opens
-    obj('hallside', g_plane(0.8, 2.12), mat_toon('#5e5042', 0.8, 0.1, '#5e5042', 0.12), (x_, 1.06, -4.35), (0, P2 if x_ < 3 else -P2, 0), AP, ink=0)
-obj('hallfl', g_plane(1.04, 0.8), mat_toon('#7a6248', 0.8, 0.1), (3.3, 0.003, -4.35), (-P2, 0, 0), AP, ink=0)
+HALL = obj('hall', g_plane(0.96, 2.12), mat_toon('#6a5a4a', 0.8, 0.1, '#6a5a4a', 0.15), (3.3, 1.06, -3.975), parent=AP, ink=0)
 DOOR = grp('door', (2.83, 0, -3.94), parent=AP)
 obj('dp', g_box(0.94, 2.1, 0.05), mat_toon('#b0503a'), (0.47, 1.05, 0), parent=DOOR, ink=0.005)
 for y_ in (0.55, 1.45): obj('dpan', g_box(0.7, 0.6, 0.02), mat_toon('#a0452f'), (0.47, y_, 0.03), parent=DOOR, ink=0.002, share='dpan')
@@ -1640,7 +1637,10 @@ def place_chars3d(f, st, C):
         if COLL_PASS and not sit:      # seated characters sit in their chair by design: only hands/feet are pushed
             bpy.context.view_layer.update(); px, pz = _w2t(_solve_body(ch)); RAW_PUSH[ck] = [px, pz]
         elif ck in COLL: px, pz = COLL[ck]; ch.place(x + px, a['y'], z + pz, yaw)
-        ch.pose(card_pose(o, t, _seed(who, n), sp, k))
+        pz_ = card_pose(o, t, _seed(who, n), sp, k)
+        h_ = list(pz_.get('head', (0, 0, 0))); rel = (yaw - cam_yaw + 180) % 360 - 180 + h_[1]
+        if abs(rel) > 40: h_[1] -= rel - math.copysign(40, rel)    # the face always reads: body turn + head turn <= 40 deg off camera
+        pz_['head'] = h_; ch.pose(pz_)
         ch.set_props([o.get('propL'), o.get('propR')], cam_yaw, yaw)
     for key, ch in INST3D.items():
         if key not in live: ch.show(False)
