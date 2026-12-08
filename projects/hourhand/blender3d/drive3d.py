@@ -118,7 +118,19 @@ def place_chars3d(f, st, C):
         pz_ = card_pose(o, t, _seed(who, n), sp, k)
         h_ = list(pz_.get('head', (0, 0, 0))); rel = (yaw - cam_yaw + 180) % 360 - 180 + h_[1]
         if abs(rel) > 40: h_[1] -= rel - math.copysign(40, rel)    # the face always reads: body turn + head turn <= 40 deg off camera
-        pz_['head'] = h_; ch.pose(pz_)
+        pz_['head'] = h_
+        pen = sn in ('apt', 'aptn') and who == 'nora' and sit and FXS.get('pen', 0) > 0 and 'PEN' in globals()
+        if pen and FXS.get('writing', 0):     # writing: the right hand goes to the pen's grip as it moves over the page
+            bpy.context.view_layer.update(); g = PEN.matrix_world @ Vector((0, 0.06, 0))
+            pz_['hands'][1] = tuple(_root_mw(ch).inverted() @ g); pz_['hands_body'] = (True, False)
+        elif pen:                            # not writing: the pen stays in the hand resting on the desk
+            pz_['hands'][1] = (0.12, 0.3, 0.4)
+        ch.pose(pz_)
+        if pen:                              # the pen sits in the hand (grip point = hand centre), tip toward the page
+            bpy.context.view_layer.update(); hw = ch.hands[1].matrix_world.translation
+            if not FXS.get('writing', 0): PEN.rotation_euler = (0.6, 0, -0.45)
+            bpy.context.view_layer.update(); d = hw - PEN.matrix_world @ Vector((0, 0.06, 0))
+            PEN.location = tuple(Vector(PEN.location) + PEN.parent.matrix_world.inverted().to_3x3() @ d)
         ch.set_props([o.get('propL'), o.get('propR')], cam_yaw, yaw)
     for key, ch in INST3D.items():
         if key not in live: ch.show(False)

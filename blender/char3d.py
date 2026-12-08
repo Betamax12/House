@@ -541,8 +541,8 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     if speed > 0.18 and not sit:
         p = act_walk(t, max(0.5, min(1.6, speed)), ex, seed=seed)
     elif sit:
-        fy = -SEAT_H / k
-        p = dict(hip=0.0, pitch=-2, feet=[(-0.12, fy, 0.5), (0.12, fy, 0.5)], knees=[(-0.1, 1, 0.3), (0.1, 1, 0.3)])
+        # thighs run forward over the seat edge, shins hang down in front of it (a straight hip-to-floor leg cut through sofas)
+        p = dict(hip=0.0, pitch=-2, feet=[(-0.12, -0.42, 0.3), (0.12, -0.42, 0.3)], knees=[(-0.05, 1, 0.3), (0.05, 1, 0.3)])
         p = life(p, t, seed, 0.7); p['hands'] = [(-0.16, 0.07, 0.26), (0.16, 0.07, 0.26)]
     else:
         p = life(P_stand(ex), t, seed)

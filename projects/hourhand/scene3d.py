@@ -503,10 +503,10 @@ SHELF = shelf(AP, 1.95, -3.8, 0.0, 4, 0.95)
 # door + hallway
 obj('dframe', beams([((2.8, 0.0, -3.96), (2.8, 2.15, -3.96)), ((3.8, 0.0, -3.96), (3.8, 2.15, -3.96)), ((2.8, 2.15, -3.96), (3.8, 2.15, -3.96))], 0.05), mat_toon('#f6f1e6'), parent=AP, ink=0.004)
 HALL = obj('hall', g_plane(0.96, 2.12), mat_toon('#6a5a4a', 0.8, 0.1, '#6a5a4a', 0.15), (3.3, 1.06, -3.975), parent=AP, ink=0)
-DOOR = grp('door', (2.83, 0, -3.94), parent=AP)
-obj('dp', g_box(0.94, 2.1, 0.05), mat_toon('#b0503a'), (0.47, 1.05, 0), parent=DOOR, ink=0.005)
-for y_ in (0.55, 1.45): obj('dpan', g_box(0.7, 0.6, 0.02), mat_toon('#a0452f'), (0.47, y_, 0.03), parent=DOOR, ink=0.002, share='dpan')
-obj('dknob', g_sphere(0.035, 10, 8), mat_toon('#e8b83a', 0.2, 0.8), (0.85, 1.0, 0.05), parent=DOOR, ink=0.002)
+DOOR = grp('door', (3.77, 0, -3.94), parent=AP)    # hinged on the right: the open leaf lies flat against the right wall, clear of June and the camera
+obj('dp', g_box(0.94, 2.1, 0.05), mat_toon('#b0503a'), (-0.47, 1.05, 0), parent=DOOR, ink=0.005)
+for y_ in (0.55, 1.45): obj('dpan', g_box(0.7, 0.6, 0.02), mat_toon('#a0452f'), (-0.47, y_, 0.03), parent=DOOR, ink=0.002, share='dpan')
+obj('dknob', g_sphere(0.035, 10, 8), mat_toon('#e8b83a', 0.2, 0.8), (-0.85, 1.0, 0.05), parent=DOOR, ink=0.002)
 HALLL = lamp(AP, 3.3, 1.8, -4.3, energy=0, col=(1.0, 0.9, 0.7), r=0.3)
 obj('mat', g_plane(0.9, 0.5), mat_toon('#8a5a34'), (3.3, 0.005, -3.6), (-P2, 0, 0), AP, ink=0)
 BAG = grp('bag', parent=AP)
@@ -552,7 +552,7 @@ def anim_apt(f):
     for k, G in enumerate(BALL): G.rotation_euler = (0, 0, 0.1 * math.sin(f * 0.07 + k)); G.location.y = (1.7, 1.85)[k] + 0.05 * math.sin(f * 0.09 + k)
     for fl in FLAMES: fl.hide_render = not (ck and FXS.get('candles', 0) > 0.5); fl.scale = (1, 0.8 + 0.4 * abs(math.sin(f * 0.8)), 1)
     run_steam(CSMOKE, (0.75, 0.62, -2.35), f, FXS.get('smoke', -1) >= 0, drift=(0.1, -0.1), size=0.03, rise=0.5, a=0.5, sp=0.04)
-    dr = FXS.get('door', 0); DOOR.rotation_euler = (0, -1.45 * dr, 0); HALLL.data.energy = 40 * dr
+    dr = FXS.get('door', 0); DOOR.rotation_euler = (0, 1.57 * dr, 0); HALLL.data.energy = 40 * dr
     bg = FXS.get('bag', -1); show(BAG, bg >= 0)
     if bg >= 0: BAG.location = (3.0, lerp(0.75, 0.0, bg), -3.2); BAG.rotation_euler = (0, 0.3, 0.6 * (1 - bg))
     run_steam(BAGDUST, (3.0, 0.02, -3.2), f, 0.98 <= bg and f < 1150, drift=(0.3, 0.2), size=0.06, rise=0.15, a=0.5, sp=0.05)
@@ -1491,8 +1491,8 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     if speed > 0.18 and not sit:
         p = act_walk(t, max(0.5, min(1.6, speed)), ex, seed=seed)
     elif sit:
-        fy = -SEAT_H / k
-        p = dict(hip=0.0, pitch=-2, feet=[(-0.12, fy, 0.5), (0.12, fy, 0.5)], knees=[(-0.1, 1, 0.3), (0.1, 1, 0.3)])
+        # thighs run forward over the seat edge, shins hang down in front of it (a straight hip-to-floor leg cut through sofas)
+        p = dict(hip=0.0, pitch=-2, feet=[(-0.12, -0.42, 0.3), (0.12, -0.42, 0.3)], knees=[(-0.05, 1, 0.3), (0.05, 1, 0.3)])
         p = life(p, t, seed, 0.7); p['hands'] = [(-0.16, 0.07, 0.26), (0.16, 0.07, 0.26)]
     else:
         p = life(P_stand(ex), t, seed)
@@ -1640,7 +1640,19 @@ def place_chars3d(f, st, C):
         pz_ = card_pose(o, t, _seed(who, n), sp, k)
         h_ = list(pz_.get('head', (0, 0, 0))); rel = (yaw - cam_yaw + 180) % 360 - 180 + h_[1]
         if abs(rel) > 40: h_[1] -= rel - math.copysign(40, rel)    # the face always reads: body turn + head turn <= 40 deg off camera
-        pz_['head'] = h_; ch.pose(pz_)
+        pz_['head'] = h_
+        pen = sn in ('apt', 'aptn') and who == 'nora' and sit and FXS.get('pen', 0) > 0 and 'PEN' in globals()
+        if pen and FXS.get('writing', 0):     # writing: the right hand goes to the pen's grip as it moves over the page
+            bpy.context.view_layer.update(); g = PEN.matrix_world @ Vector((0, 0.06, 0))
+            pz_['hands'][1] = tuple(_root_mw(ch).inverted() @ g); pz_['hands_body'] = (True, False)
+        elif pen:                            # not writing: the pen stays in the hand resting on the desk
+            pz_['hands'][1] = (0.12, 0.3, 0.4)
+        ch.pose(pz_)
+        if pen:                              # the pen sits in the hand (grip point = hand centre), tip toward the page
+            bpy.context.view_layer.update(); hw = ch.hands[1].matrix_world.translation
+            if not FXS.get('writing', 0): PEN.rotation_euler = (0.6, 0, -0.45)
+            bpy.context.view_layer.update(); d = hw - PEN.matrix_world @ Vector((0, 0.06, 0))
+            PEN.location = tuple(Vector(PEN.location) + PEN.parent.matrix_world.inverted().to_3x3() @ d)
         ch.set_props([o.get('propL'), o.get('propR')], cam_yaw, yaw)
     for key, ch in INST3D.items():
         if key not in live: ch.show(False)
