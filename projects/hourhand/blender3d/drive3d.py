@@ -115,7 +115,10 @@ def place_chars3d(f, st, C):
         if COLL_PASS and not sit:      # seated characters sit in their chair by design: only hands/feet are pushed
             bpy.context.view_layer.update(); px, pz = _w2t(_solve_body(ch)); RAW_PUSH[ck] = [px, pz]
         elif ck in COLL: px, pz = COLL[ck]; ch.place(x + px, a['y'], z + pz, yaw)
-        ch.pose(card_pose(o, t, _seed(who, n), sp, k))
+        pz_ = card_pose(o, t, _seed(who, n), sp, k)
+        h_ = list(pz_.get('head', (0, 0, 0))); rel = (yaw - cam_yaw + 180) % 360 - 180 + h_[1]
+        if abs(rel) > 40: h_[1] -= rel - math.copysign(40, rel)    # the face always reads: body turn + head turn <= 40 deg off camera
+        pz_['head'] = h_; ch.pose(pz_)
         ch.set_props([o.get('propL'), o.get('propR')], cam_yaw, yaw)
     for key, ch in INST3D.items():
         if key not in live: ch.show(False)
