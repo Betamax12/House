@@ -55,3 +55,20 @@ Every mistake that has already happened once, so it never happens twice.
 - **Captions out of sync (Pick6).** timing.py's silence-align fallback spreads words evenly inside each phrase, so captions drifted up to 0.7 s
   (the first words were late). Without whisper, force-align with tools/align_words.py (pocketsphinx; the en-us model ships in the wheel):
   `Decoder.set_align_text(script)` on 16 kHz mono voice, then use the per-word `seg()` start/end frames (10 ms). Then run captions.py.
+
+## Real-world performance (from the user's Facebook stats)
+- **SleepTwice v1 flopped: 155 views, 0 engagement, 60% swiped away by 0:03, about 8% left by 0:19.** SaltCoffee got 4.7K views and held about 55% at 0:10.
+  Root causes:
+  1. Frame 0 broke H39. It showed a half-cropped sleeping face and a clock, and the shadow only appeared at 1.5 s. Facebook also used that dull frame as the cover.
+  2. The voice opened with an ElevenLabs `[hushed]` tag, 4 dB quieter than the rest of the video.
+  3. The hook resolved itself by 0:06 ("ninth time") and went straight into backstory, so no question stayed open.
+     SaltCoffee kept one open ("Then they take one sip").
+  4. The topic didn't match the page. Followers came for family/grandparent stories, and this was college horror in second person; follower views were 74% below typical.
+  Fixes:
+  - Frame 0 must show the scariest or funniest image of the story, with every face fully visible.
+  - Check the first 4 s of the voice: within 2 LUFS of the rest. Avoid `[hushed]`/`[whispers]` on sentence 1.
+  - Keep one question unanswered until the twist.
+  - Pick topics in the page's proven lane: family members with a weird habit.
+  - Set the Facebook cover by hand. Put an easy, specific question in the first description line, and pin a comment within the first minute.
+- **qa_motion composition metric vs EEVEE.** The final EEVEE render measures about 2.6 s per composition change, while the WORKBENCH proxy of the same cut measured 1.67 s.
+  Real lighting evens out the color histograms, so same-room shot changes stop registering. Leave margin on the proxy (target ≤ 1.6 s) or re-check on an EEVEE preview.

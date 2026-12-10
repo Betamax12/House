@@ -29,7 +29,7 @@ BED = (-1.5, 0.73, -2.2)        # your feet (root) when lying on your back in th
 CHEST = (-1.5, 0.8, -2.5)     # the shadow sits on your legs/stomach, so your face stays in view past it
 HO, PL, LB, BR, GY = 120, 240, 360, 480, 600
 CAM = {
-  's01': [K(0, (-0.3, 2.25, -2.3), (-1.0, 0.62, -3.6), 48, -3), K(22, (-0.4, 2.15, -2.45), (-1.02, 0.64, -3.6), 46, 2), K(52, (-1.2, 2.7, -1.2), (-1.5, 0.75, -3.0), 50, -2, 'easeout'), K(96, (-1.6, 2.75, -1.7), (-1.5, 0.8, -3.0), 48, 2), K(128, (-1.35, 2.75, -1.85), (-1.5, 0.8, -3.05), 46, -1.5, 'easeout'), K(184, (-1.55, 2.7, -1.8), (-1.5, 0.82, -3.1), 44, 1.5)],
+  's01': [K(0, (-1.3, 2.15, -1.8), (-1.5, 0.78, -2.95), 40, -4), K(22, (-1.15, 2.4, -1.5), (-1.5, 0.76, -2.95), 44, 3), K(52, (-1.2, 2.7, -1.2), (-1.5, 0.75, -3.0), 50, -2, 'easeout'), K(96, (-1.6, 2.75, -1.7), (-1.5, 0.8, -3.0), 48, 2), K(128, (-1.35, 2.75, -1.85), (-1.5, 0.8, -3.05), 46, -1.5, 'easeout'), K(184, (-1.55, 2.7, -1.8), (-1.5, 0.82, -3.1), 44, 1.5)],
   's02': [K(185, (-0.75, 2.25, -0.7), (-1.85, 1.15, -3.6), 52, -2, 'easeout'), K(240, (-0.95, 2.2, -0.9), (-1.9, 1.2, -3.7), 50, 2), K(253, (-1.25, 2.25, -0.95), (-2.1, 1.2, -3.7), 50, -2, 'easeout'), K(282, (-1.1, 2.2, -0.75), (-2.0, 1.15, -3.65), 52, 1.5), K(305, (-0.5, 2.2, -0.3), (-1.8, 1.05, -3.4), 54, -1.5, 'easeout')],
   's03': [K(306, (1.5, 1.35, -0.6), (1.45, 1.15, -3.5), 52, 2, 'easeout'), K(346, (1.75, 1.3, -1.1), (1.5, 1.05, -3.3), 46, -2),
           K(375, (1.1, 1.35, -1.6), (1.35, 1.05, -3.2), 44, 1.5, 'easeout'), K(400, (1.45, 1.2, -1.8), (1.7, 1.0, -3.1), 40, -1.5, 'easeout'),
@@ -98,10 +98,11 @@ def actors(f, sid):
         pass
     # ---------------- dorm at night: you in bed, the shadow ----------------
     if sid == 's01':
-        ex = 'sleepy' if f < 61 else 'shock'
-        out.append(A('you', {'pose': 'lie', 'expr': ex, 'frozen': f >= 61, 'tremble': 1 if 96 <= f < 128 else 0, 'L': 'hang', 'R': 'hang', 'blink': False}, BED))
-        u = back(ramp(f, 40, 62)); lean = 25 * smooth(ramp(f, 128, 160))
-        out.append(A('shadow', {'reach': 0.3 + 0.5 * smooth(ramp(f, 128, 165)), 'lean': lean, 'grow': u}, (CHEST[0], 0.62, CHEST[2]), 0.52))
+        # HOOK (RULEBOOK H39): frame 0 already shows the shadow on your chest; it lunges at your face by 1.6 s
+        out.append(A('you', {'pose': 'lie', 'expr': 'shock', 'frozen': True, 'tremble': 1 if (f < 30 or 96 <= f < 128) else 0, 'L': 'hang', 'R': 'hang', 'blink': False}, BED))
+        lunge = math.sin(math.pi * ramp(f, 34, 62)); u = 1 + 0.12 * lunge
+        lean = 22 * lunge + 25 * smooth(ramp(f, 128, 160))
+        out.append(A('shadow', {'reach': 0.3 + 0.4 * lunge + 0.5 * smooth(ramp(f, 128, 165)), 'lean': lean, 'grow': u}, (CHEST[0], 0.62, CHEST[2]), 0.52))
     elif sid == 's02':
         out.append(A('you', {'pose': 'lie', 'expr': 'shock' if f < 253 else 'nervous', 'frozen': True, 'L': 'hang', 'R': 'hang'}, BED))
         out.append(A('shadow', {'reach': 0.5 + 0.3 * math.sin(f * 0.1), 'lean': 20, 'grow': 1, 'wave': 1 if f >= 260 else 0}, (CHEST[0], 0.62, CHEST[2]), 0.52))

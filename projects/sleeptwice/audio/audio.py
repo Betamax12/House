@@ -468,7 +468,7 @@ def snores(d, rate=1.7):
 def treadmill(d): return (lp_fast(noise(d), 500) * 0.4 + engine(d, True) * 0.3).astype(np.float32)
 CUES = [
  # s01-s02: 3:12, eyes open, you can't move, the shadow rises; the calendar fills with X's
- (0.0, crickets(10.0), 0.12), (T(10), beep(1320, 0.1), 0.3), (T(40), whoosh(0.6), 0.35), (T(61), sting(), 0.4), (T(62), rumble(1.4), 0.3),
+ (0.0, crickets(10.0), 0.12), (0.0, sting(), 0.45), (0.0, rumble(1.4), 0.3), (T(10), beep(1320, 0.1), 0.3), (T(34), whoosh(0.6), 0.35), (T(46), roar(0.7), 0.14), (T(62), rumble(1.4), 0.25),
  (T(96), creak(0.6, 120), 0.35), (T(128), roar(0.9), 0.12), (T(150), hiss(0.6), 0.25), (T(185), whoosh(0.45), 0.3), (T(196), boing(330, 0.35), 0.3),
  *[(T(255 + k * 5), marker(0.1), 0.4) for k in range(9)], (T(300), whoosh(0.4), 0.3),
  # s03-s04: exams pile up, the sleep app, roommate laughs, DEMON+ trial

@@ -14,12 +14,16 @@ So you start a spreadsheet, and the "demon" has no idea it's being audited.
 
 #Shorts #SleepParalysis #Sleep #Animation #Storytime #Relatable #Science
 
-## Description (Facebook Reels)
-Ever woken up and couldn't move? 😳
-Everyone says sleep paralysis only happens once. It doesn't, and the reason it keeps coming back is weirdly simple.
-Watch till the end for the tennis ball trick. 🎾
+## Description (Facebook Reels), v2 re-upload
+Has this ever happened to you? Tell me how many times 👇😳
+Everyone says sleep paralysis only happens once. It doesn't, and the reason it keeps coming back is weirdly simple. 🎾
 
 #SleepParalysis #Sleep #Relatable #Animation #Storytime #DidYouKnow
+
+**v2 posting notes (v1 lost 60% of viewers in the first 3 s):**
+- Upload `Rendered/sleeptwice_v2.mp4`, not the first version.
+- Set the cover by hand to **0:00**, which shows the shadow's glowing eyes on your chest. Never let Facebook pick the end clock frame.
+- Post the pinned comment within the first minute, and reply to every comment in the first hour.
 
 ## Caption (Instagram Reels / TikTok)
 Your brain switches your muscles off every night. Sleep paralysis is waking up a few seconds early. 😴🎾
