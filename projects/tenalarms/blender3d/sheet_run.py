@@ -901,13 +901,12 @@ tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NE
 import json
 CAST = json.load(open(os.path.join(C3_TEX, '..', 'cast.json')))['chars']
 ch = {k: Char3D(dict(v, name=k), k) for k, v in CAST.items()}
-LINE = [('you', -1.8, 'shock', {'L': 'up', 'R': 'holdUp'}, [None, 'alarmclock']), ('boss', -0.6, 'angry', {'L': 'hip', 'R': 'point'}, [None, None]),
-        ('tropa', 0.6, 'grin', {'L': 'hang', 'R': 'holdUp'}, [None, 'phone']), ('cowork', 1.75, 'smile', {'L': 'hang', 'R': 'wave'}, [None, None])]
+LINE = [('you', -0.75, 'shock', {'L': 'up', 'R': 'holdUp'}, [None, 'alarmclock']), ('tropa', 0.75, 'grin', {'L': 'hang', 'R': 'holdUp'}, [None, 'phone'])]
 def setup(t):
     for k, x, ex, arms, props in LINE:
         c = ch[k]; c.root.scale = (0.88, 0.88, 0.88); c.place(x, 0, 0, 0)
         c.pose(card_pose(dict(expr=ex, **arms), t, hash(k) % 7)); c.set_props(props, 0, 0)
-SHOTS_ = [((0.0, 1.2, 4.9), (0.0, 0.95, 0), 0.5, 1600, 900)] + [((x, 1.55, 1.6), (x, 1.35, 0), 1.0, 540, 960) for _, x, *_ in LINE]
+SHOTS_ = [((0.0, 1.2, 3.4), (0.0, 0.95, 0), 0.5, 1600, 900)] + [((x, 1.55, 1.6), (x, 1.35, 0), 1.0, 540, 960) for _, x, *_ in LINE]
 for i, (c, a, t, w, h) in enumerate(SHOTS_):
     setup(t); S.render.resolution_x, S.render.resolution_y = w, h
     cam.location = B(c); tgt.location = B(a)

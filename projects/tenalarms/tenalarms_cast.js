@@ -48,7 +48,5 @@ PROPS.alarmclock = (g, x, y) => { for (const s of [-1, 1]) ell(g, x + s * 20, y 
 
 export const CAST = {
   you: { outfit: "workshirt", top: "#8fc3e8", pants: "#3b4a6b", hairStyle: "spiky", hair: "#1e1714" },
-  boss: { outfit: "bossvest", top: "#4a4d57", pants: "#33363e", hairStyle: "short", hair: "#8d8a86", moustache: "#5e5b57", weight: 1.12 },
   tropa: { outfit: "robe", top: "#f29bb8", hairStyle: "curly", hair: "#3a2416" },
-  cowork: { outfit: "minttunic", top: "#7fd1b9", pants: "#4d5b72", hairStyle: "bob", hair: "#b5562c", glasses: "round" },
 };
