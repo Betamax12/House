@@ -1,4 +1,4 @@
-"""Sleep Twice: original synthesized score + SFX stems (music.wav, sfx.wav). Levels set by mix.py. Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 74.8 s)."""
+"""Sleep Twice: original synthesized score + SFX stems (music.wav, sfx.wav). Levels set by mix.py. Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 74.8 s; the mix uses work/voice_hook.wav from voice_hook.py)."""
 import numpy as np, wave, sys
 SR = 48000
 DUR = 2252 / 30

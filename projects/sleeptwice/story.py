@@ -98,8 +98,10 @@ def actors(f, sid):
         pass
     # ---------------- dorm at night: you in bed, the shadow ----------------
     if sid == 's01':
-        # HOOK (RULEBOOK H39): frame 0 already shows the shadow on your chest; it lunges at your face by 1.6 s
-        out.append(A('you', {'pose': 'lie', 'expr': 'shock', 'frozen': True, 'tremble': 1 if (f < 30 or 96 <= f < 128) else 0, 'L': 'hang', 'R': 'hang', 'blink': False}, BED))
+        # HOOK (RULEBOOK H39): frame 0 already shows the shadow on your sleeping chest; it lunges at your face by 1.6 s,
+        # and your eyes snap open on the voice's "wake" (2.15 s = f64; f62 keeps the frames rendered before this edit unchanged)
+        wake = f >= 62
+        out.append(A('you', {'pose': 'lie', 'expr': 'shock' if wake else 'sleepy', 'frozen': wake, 'tremble': 1 if 96 <= f < 128 else 0, 'L': 'hang', 'R': 'hang', 'blink': False}, BED))
         lunge = math.sin(math.pi * ramp(f, 34, 62)); u = 1 + 0.12 * lunge
         lean = 22 * lunge + 25 * smooth(ramp(f, 128, 160))
         out.append(A('shadow', {'reach': 0.3 + 0.4 * lunge + 0.5 * smooth(ramp(f, 128, 165)), 'lean': lean, 'grow': u}, (CHEST[0], 0.62, CHEST[2]), 0.52))

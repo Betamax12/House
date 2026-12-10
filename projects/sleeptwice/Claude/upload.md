@@ -21,7 +21,7 @@ Everyone says sleep paralysis only happens once. It doesn't, and the reason it k
 #SleepParalysis #Sleep #Relatable #Animation #Storytime #DidYouKnow
 
 **v2 posting notes (v1 lost 60% of viewers in the first 3 s):**
-- Upload `Rendered/sleeptwice_v2.mp4`, not the first version.
+- Upload `Rendered/sleeptwice_v3.mp4` (v2 had you awake before the voice says "wake").
 - Set the cover by hand to **0:00**, which shows the shadow's glowing eyes on your chest. Never let Facebook pick the end clock frame.
 - Post the pinned comment within the first minute, and reply to every comment in the first hour.
 
