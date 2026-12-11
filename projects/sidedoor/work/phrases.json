@@ -1,0 +1,252 @@
+{
+ "duration": 65.892833,
+ "frames30": 1977,
+ "source": "silence-align (cost 1.24)",
+ "segments": [
+  [
+   0.0,
+   4.6946
+  ],
+  [
+   4.92606,
+   7.30477
+  ],
+  [
+   7.64329,
+   9.22529
+  ],
+  [
+   9.58352,
+   10.9086
+  ],
+  [
+   11.213,
+   13.0457
+  ],
+  [
+   13.3988,
+   14.5744
+  ],
+  [
+   14.8133,
+   17.2045
+  ],
+  [
+   17.5258,
+   22.2059
+  ],
+  [
+   22.4898,
+   24.5797
+  ],
+  [
+   24.817,
+   26.6215
+  ],
+  [
+   26.9465,
+   29.5245
+  ],
+  [
+   29.8121,
+   31.1694
+  ],
+  [
+   31.4958,
+   32.7845
+  ],
+  [
+   33.0715,
+   35.6893
+  ],
+  [
+   36.021,
+   37.0799
+  ],
+  [
+   37.3339,
+   40.7292
+  ],
+  [
+   40.9844,
+   43.2391
+  ],
+  [
+   43.3666,
+   44.9557
+  ],
+  [
+   45.2667,
+   47.5275
+  ],
+  [
+   47.7642,
+   49.2462
+  ],
+  [
+   49.4611,
+   54.1525
+  ],
+  [
+   54.3389,
+   57.5879
+  ],
+  [
+   57.8398,
+   59.4343
+  ],
+  [
+   59.6271,
+   60.3739
+  ],
+  [
+   60.6532,
+   62.7174
+  ],
+  [
+   62.909,
+   64.8918
+  ],
+  [
+   65.0863,
+   65.7437
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Every morning for eleven years, Gary walks right past the shiny revolving door...",
+   "s": 0.0,
+   "e": 4.695
+  },
+  {
+   "text": "and squeezes through the boring little door beside it.",
+   "s": 4.926,
+   "e": 7.305
+  },
+  {
+   "text": "His whole office thinks he's lost it.",
+   "s": 7.643,
+   "e": 9.225
+  },
+  {
+   "text": "\"Scared of spinning, Gary?\"",
+   "s": 9.584,
+   "e": 10.909
+  },
+  {
+   "text": "\"It's a door, not a roller coaster!\"",
+   "s": 11.213,
+   "e": 13.046
+  },
+  {
+   "text": "Gary just smiles.",
+   "s": 13.399,
+   "e": 14.574
+  },
+  {
+   "text": "Because that little door was never built for him.",
+   "s": 14.813,
+   "e": 17.204
+  },
+  {
+   "text": "You see, in 1942, a Boston nightclub called the Cocoanut Grove catches fire.",
+   "s": 17.526,
+   "e": 22.206
+  },
+  {
+   "text": "A thousand people rush the front entrance...",
+   "s": 22.49,
+   "e": 24.58
+  },
+  {
+   "text": "one single revolving door.",
+   "s": 24.817,
+   "e": 26.622
+  },
+  {
+   "text": "Ever tried pushing a turnstile while someone pushes back?",
+   "s": 26.947,
+   "e": 29.524
+  },
+  {
+   "text": "Now make it a hundred people.",
+   "s": 29.812,
+   "e": 31.169
+  },
+  {
+   "text": "The door locks solid.",
+   "s": 31.496,
+   "e": 32.785
+  },
+  {
+   "text": "Four hundred and ninety-two people never make it out.",
+   "s": 33.072,
+   "e": 35.689
+  },
+  {
+   "text": "So the rules changed.",
+   "s": 36.021,
+   "e": 37.08
+  },
+  {
+   "text": "Every revolving door now needs a normal swinging door right beside it.",
+   "s": 37.334,
+   "e": 40.729
+  },
+  {
+   "text": "And its wings have to fold flat, like a book,",
+   "s": 40.984,
+   "e": 43.239
+  },
+  {
+   "text": "the moment a crowd shoves hard.",
+   "s": 43.367,
+   "e": 44.956
+  },
+  {
+   "text": "Then one Thursday, someone burns popcorn.",
+   "s": 45.267,
+   "e": 47.528
+  },
+  {
+   "text": "The fire alarm screams.",
+   "s": 47.764,
+   "e": 49.246
+  },
+  {
+   "text": "Six coworkers cram into one tiny wedge of the revolving door, all pushing at once...",
+   "s": 49.461,
+   "e": 54.153
+  },
+  {
+   "text": "and the wings fold flat, dumping them on the sidewalk in a pile.",
+   "s": 54.339,
+   "e": 57.588
+  },
+  {
+   "text": "Gary strolls out the side door...",
+   "s": 57.84,
+   "e": 59.434
+  },
+  {
+   "text": "holding it open.",
+   "s": 59.627,
+   "e": 60.374
+  },
+  {
+   "text": "Next morning, there's a line for the little door...",
+   "s": 60.653,
+   "e": 62.717
+  },
+  {
+   "text": "and Gary spins through the revolving door,",
+   "s": 62.909,
+   "e": 64.892
+  },
+  {
+   "text": "all alone.",
+   "s": 65.086,
+   "e": 65.744
+  }
+ ]
+}
