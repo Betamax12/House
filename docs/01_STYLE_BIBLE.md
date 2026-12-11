@@ -25,7 +25,7 @@ Every character in every video uses this exact style. The renderer is `character
 | Facial hair | Moustache sits under where the nose would be, never in the mouth. Beards start **below** the mouth. |
 
 FACES available: neutral, deadpan, grin, beam, smile, smugsmile, smirk, sly, scheme, unimpressed, bored, sleepy, stern, angry, fume, shock, nervous, think, laugh, wink.
-ARM POSES: hang, hip, wave, up, point, hold, holdUp, staff, chin, mouth, cross, thumb, cane, behind, shrug, fist, lapel, saw, knee. Blend two with `{a:'hang', b:'up', t:0.4}`.
+ARM POSES: hang, hip, wave, up, point, hold, holdUp, staff, chin, mouth, cross, thumb, cane, behind, shrug, fist, lapel, saw, knee, pocket. Blend two with `{a:'hang', b:'up', t:0.4}`.
 OPTS: `pose` stand/sit/crouch, `lean` (0..1), `tint` (amount or [hex, amount]), `fume` (0..1), `expr`, `look` (-1..1), `L`/`R`, `propL`/`propR`, `headTilt`, `weight`, `blink`, `talk` (0..1 mouth flap), `walk` (0..1 leg phase), `squash`.
 
 Design sheets: `characters/sheets/`. Branding renders (pfp/banner) use `weight: 1.35` so outlines and limbs hold up at small sizes.
@@ -38,17 +38,28 @@ characters/rick.js, characters/rick_ext.js):
 
 | Part | Before | Now |
 |---|---|---|
-| Head | soft 3D-shaded ball | **flat white** (mostly emission), drawn-face look; thinner ink |
+| Head | soft 3D-shaded ball | **flat white** (mostly emission), drawn-face look; thick ink |
 | Eyes | big white eyeballs + pupils | **small solid dots**, heavy ink lids (deadpan/smug/mad); whites only for shock |
 | Brows | 7.5 wide, high | **12 wide, lower, angled** |
 | New faces | – | deadpan, fume (gritted teeth + vein), scheme, unimpressed |
 | Hats (3D) | cap, sunhat, beret, beanie, veil | + **bowler, tophat, engineer (pin-stripes), conductor**; hair patch shows under |
 | Outfits | – | + **waistcoat** (vest, buttons, watch chain), **engineer** (braces, pocket, neckerchief) |
-| Hands / shoes | 0.034 balls / big ovals | **0.026 / small shoes**; limbs thinner |
+| Hands / shoes | 0.034 balls / big ovals | **0.027 rounded ends / small boots**; limbs THICK rubber hose (see below) |
 | Stand | symmetric | **contrapposto**: weight on one leg, other knee soft |
-| New poses | – | `pose:'crouch'`; arms `cane, behind, shrug, fist, lapel, saw, knee` |
+| New poses | – | `pose:'crouch'`; arms `cane, behind, shrug, fist, lapel, saw, knee, pocket` |
 | Acting | constant sine breathing/bob, jitter on shock/angry | **pose-to-pose**: snap + overshoot + hold; one 'hit' on each expression change (`_age`), talk = held head accents |
 | Gags | – | `lean` 0..1 (lean in), `tint` (face colour, default purple), `fume` (steam puffs) |
+
+**Limbs, measured close up on the reference (second pass, same day):**
+- Limbs are **thick rubber hoses**, about 6–7% of the head width (ARM 0.0175, LIMB 0.02), solid dark brown with no outline.
+  They bend in **one smooth arc**, not two sticks with a joint (_noodle r = 0.42).
+- **Shoulders sit high**, just under the neck (BH − 0.12). The **legs leave the body close together** (±0.07).
+- **Hands are a rounded end only ~1.5× the arm's thickness**. They often disappear: `pocket` tucks them into the front pockets.
+  The hand-on-hip arm makes a clean C-curve.
+- **Small boot shoes**, a little wider than the leg.
+- **Crouch** = a deep squat: the seat near the heels and the knees turned OUT to the sides, so it reads from the front.
+- **The ink is THICK** (head ~3.3% of the head width). The first pass had thinned it by mistake; it is now head 0.0088, body 0.0076.
+- **Costumes have dashed stitching** along the seams, braces and pockets, brass buckles, and a woven dot pattern on the waistcoat.
 
 Test scene: projects/style_test (render_test.sh → style_test.mp4).
 

@@ -81,3 +81,6 @@ Every mistake that has already happened once, so it never happens twice.
 - **Fix:** style bible §1b and rulebook 18, 26b–e, 31b, 36b. Code changes are in blender/char3d.py, blender/drive3d.py (new template,
   computes the expression `_age`), tools/faces3d.cjs, characters/rick.js and characters/rick_ext.js.
 - **Rule of thumb:** if a body moves without a story reason, hold it. Move the camera, the face or the world instead.
+- **Second pass ("look at the details thoroughly, like the arms"):** a close-up comparison showed our limbs were too thin and
+  stick-like, the shoulders too low and the outline too thin. Their limbs are thick rubber hoses in one smooth arc, the hands are
+  small or tucked away, and the ink is bold. Lesson: **measure details on crops at full resolution, never guess them from a contact sheet.**

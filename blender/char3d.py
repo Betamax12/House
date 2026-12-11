@@ -8,10 +8,10 @@
 import bpy, bmesh, math, os
 from mathutils import Vector, Matrix, Euler
 
-C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.014, ARM=0.012, HAND=0.026, LINE='#2b1f1c')
+C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.02, ARM=0.0175, HAND=0.027, LINE='#2b1f1c')
 # 2026-12 railroad-reference pass: flat unshaded white heads (a drawn face, not a plastic ball), thinner ink, small hands,
 # small shoes, hats on most characters, face-tint + steam gags, and pose-to-pose acting (snap, then hold) instead of wobble.
-INKW = dict(head=0.0058, body=0.0052)
+INKW = dict(head=0.0088, body=0.0076)   # measured on the reference: head ink ~3.3% of head width (thick), limbs solid with no outline
 HEAD_WHITE = '#f6f4f0'
 C3_TEX = os.path.abspath(arg('--chars', 'chars' if DEMO else os.path.join(DATA, 'chars')))
 
@@ -286,7 +286,7 @@ def _ik(H, F, L, bend):
     if b.length < 1e-6: b = Vector((0, 0, 1)) - u * u.z
     return H + d * 0.5 + b.normalized() * h
 
-def _noodle(H, K, F, n=14, r=0.22):
+def _noodle(H, K, F, n=18, r=0.42):
     """Two nearly straight segments with a small rounded joint at K (stilt limbs like the reference)."""
     A = H + (K - H) * (1 - r); Bp = K + (F - K) * r; out = [tuple(H)]
     for i in range(1, 4): out.append(tuple(H + (A - H) * (i / 4)))
@@ -365,7 +365,7 @@ class Char3D:
         self.props = [[], []]; self.prop_name = [None, None]   # built on demand by set_props
         self.hands = [obj(f'hand{s}_' + label, g_sphere(P['HAND'], 12, 8), limb_mat(), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe = g_sphere(1.0, 14, 8)
-        for v in shoe.verts: v.co = Vector((v.co.x * 0.034, v.co.y * 0.024 + 0.02, v.co.z * 0.058 + 0.018))
+        for v in shoe.verts: v.co = Vector((v.co.x * 0.036, v.co.y * 0.03 + 0.024, v.co.z * 0.06 + 0.022))
         self.shoes = [obj(f'shoe{s}_' + label, shoe.copy(), mat_soft(cfg.get('shoes', P['LINE']), 0.1), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe.free()
         self.limbs = None; self.label = label; self.expr = 'neutral'; self.tint = None; self.collide = None
@@ -423,7 +423,7 @@ class Char3D:
         segs = []
         # legs
         for i, s in enumerate((-1, 1)):
-            H = Mb @ Vector((s * 0.085, 0.05, 0)); F = Vector(p['feet'][i]); F.y += 0.035
+            H = Mb @ Vector((s * 0.07, 0.05, 0)); F = Vector(p['feet'][i]); F.y += 0.035
             if self.collide: F = self.collide(self, F, 0.04, True)
             K = _ik(H, F, P['LEG'] * 1.03, Vector(p.get('knees', [(0, 0, 1), (0, 0, 1)])[i]))
             segs.append(_noodle(H, K, F)); sh = self.shoes[i]; sh.location = tuple(F - Vector((0, 0.035, 0)))
@@ -431,13 +431,13 @@ class Char3D:
         # arms
         Mi = Mb.inverted(); mA = P['ARM'] + 0.022
         for i, s in enumerate((-1, 1)):
-            ys = P['BH'] - 0.2; S = Mb @ Vector((s * (_body_half(ys)[0] + 0.004), ys, -0.01)); T = Vector(p['hands'][i])
+            ys = P['BH'] - 0.12; S = Mb @ Vector((s * (_body_half(ys)[0] - 0.006), ys, -0.01)); T = Vector(p['hands'][i])
             if p.get('hands_body', (True, True))[i]: T = Mb @ T
             T = _push_out(T, Mb, Mi, P['HAND'] + 0.012, s)
             if self.collide: T = self.collide(self, T, P['HAND'] + 0.012, False)
-            E = _push_out(_ik(S, T, 0.56, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i])), Mb, Mi, mA, s)
+            E = _push_out(_ik(S, T, 0.6, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i])), Mb, Mi, mA, s)
             pts = [S] + [_push_out(q, Mb, Mi, mA, s) for q in _noodle(S, E, T)[1:]]
-            segs.append([tuple(q) for q in pts]); self.hands[i].location = tuple(T)
+            segs.append([tuple(q) for q in pts]); self.hands[i].location = tuple(T); self.hands[i].hide_render = bool(p.get('hide_hands', (False, False))[i]) or self.root.hide_render
         if self.limbs: bpy.data.objects.remove(self.limbs, do_unlink=True)
         bm = bmesh.new()
         for k, pts in enumerate(segs):
@@ -493,7 +493,7 @@ def P_stand(expr='neutral', head=(0, 0, 0)):
                 hands=[(-0.27, 0.12, 0.03), (0.27, 0.12, 0.03)], expr=expr, head=head)
 def P_crouch(expr='smirk', head=(-10, 0, 0)):
     # deep work crouch (sawing a rail, inspecting the ground): hips low, knees wide and forward, body pitched over
-    return dict(hip=0.33, pitch=30, hipz=-0.08, feet=[(-0.13, 0, 0.12), (0.14, 0, 0.18)], knees=[(-0.55, 0.2, 0.8), (0.55, 0.2, 0.8)],
+    return dict(hip=0.24, pitch=34, hipz=-0.12, feet=[(-0.14, 0, 0.16), (0.15, 0, 0.22)], knees=[(-0.9, 0.45, 0.45), (0.9, 0.45, 0.45)],
                 hands=[(-0.17, 0.33, 0.24), (0.2, 0.3, 0.26)], hands_body=(False, False), elbows=[(-1, -0.4, 0.2), (1, -0.4, 0.2)], expr=expr, head=head)
 def P_hips(expr='smirk', head=(0, 0, 0)):
     return dict(feet=[(-0.13, 0, 0.02), (0.13, 0, 0.02)], hands=[(-0.24, 0.27, 0.06), (0.24, 0.27, 0.06)],
@@ -676,10 +676,11 @@ def _arm_target(name, s, t, R=None):
         'lapel':  (s * 0.09, 0.5, 0.21),            # thumb hooked in the vest / lapel (smug boss)
         'saw':    (s * 0.16, 0.06 + 0.04 * math.sin(t * 2 * math.pi * 2.4), 0.36 + 0.13 * math.sin(t * 2 * math.pi * 2.4)),   # working stroke
         'knee':   (s * 0.16, -0.04, 0.24),          # hand on the knee (crouched / leaning in)
+        'pocket': (s * 0.17, 0.2, 0.13),            # hands tucked into the front pockets (relaxed, smug) - hand hidden
     }
     E = {'hang': (s, 0.0, -0.35), 'lap': (s, -0.3, -0.2), 'desk': (s, -0.5, -0.2), 'hip': (s, 0.25, -0.5), 'wave': (s, -0.6, 0), 'up': (s, -0.3, 0), 'point': (s, 0, -0.3), 'hold': (s, -0.6, -0.2),
          'holdUp': (s, -0.8, 0), 'staff': (s, -0.4, -0.2), 'chin': (s * 0.7, -1, 0.1), 'mouth': (s, -1, 0.05), 'cross': (s, -0.5, 0.3), 'thumb': (s, -0.5, 0),
-         'cane': (s, -0.3, -0.3), 'behind': (s, -0.4, -0.6), 'shrug': (s, -1, -0.1), 'fist': (s, -0.8, 0), 'lapel': (s, -0.6, 0.1), 'saw': (s, 0.2, -0.6), 'knee': (s, -0.2, -0.3)}
+         'cane': (s, -0.3, -0.3), 'behind': (s, -0.4, -0.6), 'shrug': (s, -1, -0.1), 'fist': (s, -0.8, 0), 'lapel': (s, -0.6, 0.1), 'saw': (s, 0.2, -0.6), 'knee': (s, -0.2, -0.3), 'pocket': (s, 0.1, -0.7)}
     if isinstance(name, dict):    # {a, b, t} blend between two arm poses
         A, Ea = _arm_target(name.get('a', 'hang'), s, t); B_, Eb = _arm_target(name.get('b', 'hang'), s, t); u = _snap(name.get('t', 0))
         return tuple(a + (b - a) * u for a, b in zip(A, B_)), tuple(a + (b - a) * u for a, b in zip(Ea, Eb))
@@ -767,6 +768,7 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
         if speed > 0.18 and not sit and nm in ('hang', None): continue
         hands[i], elbows[i] = _arm_target(nm, s_, t)
     p['hands'], p['elbows'] = hands, elbows; p['hands_body'] = (True, True)
+    p['hide_hands'] = tuple(o.get(k_) == 'pocket' for k_ in ('L', 'R'))
     # headTilt: story idle values are small degrees (|v| up to 1.5); Theo's laugh rock uses radians (|v| <= 0.1)
     ht = o.get('headTilt', 0) or 0; ht = ht * 57.3 * 0.6 if abs(ht) <= 0.1 and ht != round(ht, 1) else ht * 1.5
     face_hand = any(o.get(k_) in ('chin', 'mouth') for k_ in ('L', 'R'))

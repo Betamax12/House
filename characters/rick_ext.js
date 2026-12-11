@@ -34,6 +34,10 @@ PROPS.cigar = (g, x, y) => { line(g, [[x, y], [x + 34, y + 6]], 11, FC); line(g,
 OUTFIT.waistcoat = (g, b, o) => {
   const v = o.top ?? "#c9a227", sh = o.shirt ?? "#f3efe6"; g.fillStyle = sh; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
   for (const s of [-1, 1]) { P(g, [[b.cx + s * 6, b.y0 + 34], [b.cx + s * 26, b.y0 - 20], [b.cx + s * 120, b.y0 - 20], [b.cx + s * 120, b.y1 + 20], [b.cx + s * 4, b.y1 + 20], [b.cx + s * 8, b.y1 - 28]]); fillLine(g, v, 3); }
+  for (const s of [-1, 1]) { g.save(); P(g, [[b.cx + s * 6, b.y0 + 34], [b.cx + s * 26, b.y0 - 20], [b.cx + s * 120, b.y0 - 20], [b.cx + s * 120, b.y1 + 20], [b.cx + s * 4, b.y1 + 20], [b.cx + s * 8, b.y1 - 28]]); g.clip();
+    for (let yy = b.y0 - 20; yy < b.y1 + 20; yy += 14) for (let xx = -120; xx <= 120; xx += 14) ell(g, b.cx + xx + ((yy / 14) % 2) * 7, yy, 1.6, 1.6, mulc(v, 0.8), 0);   // woven dot pattern
+    g.restore(); }
+  g.setLineDash([5, 4]); for (const s of [-1, 1]) line(g, [[b.cx + s * 12, b.y0 + 34], [b.cx + s * 30, b.y0 - 14]], 1.8, mulc(v, 0.6)); line(g, [[b.cx + 16, b.y0 + 36], [b.cx + 16, b.y1 - 30]], 1.8, mulc(v, 0.6)); g.setLineDash([]);
   for (const s of [-1, 1]) line(g, [[b.cx + s * 4, b.y0 + 30], [b.cx + s * 22, b.y0 - 12]], 3, mulc(v, 0.62));
   for (const k of [52, 82, 112, 142]) ell(g, b.cx + 10, b.y0 + k, 4.5, 4.5, mulc(v, 0.55), 2);
   for (const s of [-1, 1]) { P(g, [[b.cx + s * 24, b.y0 + 118], [b.cx + s * 56, b.y0 + 118], [b.cx + s * 56, b.y0 + 128], [b.cx + s * 24, b.y0 + 128]]); fillLine(g, mulc(v, 0.8), 2.2); }
@@ -46,6 +50,9 @@ OUTFIT.engineer = (g, b, o) => {
   const c = o.top ?? "#2fa596", sc = o.scarf ?? "#d9363e"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
   for (const s of [-1, 1]) { line(g, [[b.cx + s * 34, b.y0 - 10], [b.cx + s * 30, b.y1 - 30]], 9, mulc(c, 0.55)); line(g, [[b.cx + s * 34, b.y0 - 10], [b.cx + s * 30, b.y1 - 30]], 5, mulc(c, 0.8)); ell(g, b.cx + s * 31, b.y0 + 120, 5, 5, "#e8c25a", 2); }
   line(g, [[b.cx, b.y0 + 10], [b.cx, b.y1 - 30]], 2.5, mulc(c, 0.6));
+  g.setLineDash([5, 4]); for (const s of [-1, 1]) line(g, [[b.cx + s * 34, b.y0 - 10], [b.cx + s * 30, b.y1 - 30]], 1.6, "#f2e6c8");
+  line(g, [[b.cx + 43, b.y0 + 48], [b.cx + 63, b.y0 + 48]], 1.6, "#f2e6c8"); line(g, [[b.cx - 70, b.y0 + 40], [b.cx - 66, b.y1 - 36]], 1.6, mulc(c, 0.65)); line(g, [[b.cx + 70, b.y0 + 40], [b.cx + 66, b.y1 - 36]], 1.6, mulc(c, 0.65)); g.setLineDash([]);
+  for (const s of [-1, 1]) { P(g, [[b.cx + s * 26, b.y1 - 40], [b.cx + s * 36, b.y1 - 40], [b.cx + s * 36, b.y1 - 30], [b.cx + s * 26, b.y1 - 30]]); fillLine(g, "#e8c25a", 2); }   // brace buckles
   for (const k of [50, 90, 130]) ell(g, b.cx - 8, b.y0 + k, 5, 5, mulc(c, 0.5), 2);
   P(g, [[b.cx + 40, b.y0 + 44], [b.cx + 66, b.y0 + 44], [b.cx + 66, b.y0 + 70], [b.cx + 40, b.y0 + 70]]); fillLine(g, mulc(c, 0.85), 2.5);
   P(g, [[b.cx - 30, b.y0 - 14], [b.cx + 30, b.y0 - 14], [b.cx + 6, b.y0 + 30], [b.cx - 6, b.y0 + 30]]); fillLine(g, sc, 3);

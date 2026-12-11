@@ -31,7 +31,7 @@ BEATS = [
  (1.9, 'boss', dict(expr='fume', L='hip', R='cane', lean=0.0, talk=0.0)),
  (2.2, 'eng', dict(expr='deadpan', L='hang', R='hip')),
  (2.6, 'boss', dict(expr='fume', L='fist', R='cane', lean=0.9, talk=0.8, fume=1.0, tint=0.85)),
- (4.2, 'eng', dict(expr='unimpressed', L='cross', R='cross', look=-0.5)),
+ (4.2, 'eng', dict(expr='unimpressed', L='pocket', R='pocket', look=-0.5)),
  (4.5, 'boss', dict(expr='shock', L='shrug', R='shrug', lean=0.0)),
  (5.2, 'eng', dict(expr='grin', L='lapel', R='hip', look=-0.3)),
 ]

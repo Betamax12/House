@@ -38,12 +38,13 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
 
 ## D. CHARACTERS AND CAST
 18. Locked style only (characters/rick.js + blender/char3d.py), **updated 2026-12-11 from the railroad reference**:
-    - **Flat pure-white head**: no 3D shading on the face; it reads as a drawing, not a plastic ball. Thinner, even ink outline.
+    - **Flat pure-white head**: no 3D shading on the face; it reads as a drawing, not a plastic ball. Thick ink outline (~3% of head width).
     - **Attitude faces**: small solid dot eyes (no eyeball whites except shock), heavy lids for deadpan/smug/angry, **thick angled brows set low**.
       Faces: neutral, deadpan, smirk, sly, scheme, unimpressed, stern, angry, fume (gritted teeth), shock, nervous, think, grin, beam, smile, laugh, wink, bored, sleepy.
     - **Hats on most of the cast** (bowler, tophat, engineer stripes, conductor, cap, beanie…), with a flat hair patch showing at the sides/back.
     - **Tailored costumes in deeper colours** (mustard, teal, navy, black) with 3+ details: buttons, watch chain, braces, neckerchief, pockets.
-    - Thin stick limbs, **small hands and small shoes** (no big ball hands/feet), knees and elbows that bend.
+    - **Thick rubber-hose limbs** (~6–7% of head width) bending in one smooth arc, shoulders high under the neck, legs close together,
+      **hands a small rounded end (or tucked in pockets)**, small boots, stitched costume seams.
 19. **New cast every video.** Show a design sheet and get an OK before building.
 20. **Faces stay PURE WHITE in every scene.** Characters are rendered unlit (white base + fixed soft shade). Scene lights, tints and color grades never touch characters.
 21. Extras: **3+ characters on screen in ≥ 25% of frames** (crowds, rivals, witnesses). Every shot has someone who can react.
