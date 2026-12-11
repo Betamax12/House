@@ -8,7 +8,11 @@
 import bpy, bmesh, math, os
 from mathutils import Vector, Matrix, Euler
 
-C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.0165, ARM=0.013, HAND=0.034, LINE='#2b1f1c')
+C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.014, ARM=0.012, HAND=0.026, LINE='#2b1f1c')
+# 2026-12 railroad-reference pass: flat unshaded white heads (a drawn face, not a plastic ball), thinner ink, small hands,
+# small shoes, hats on most characters, face-tint + steam gags, and pose-to-pose acting (snap, then hold) instead of wobble.
+INKW = dict(head=0.0058, body=0.0052)
+HEAD_WHITE = '#f6f4f0'
 C3_TEX = os.path.abspath(arg('--chars', 'chars' if DEMO else os.path.join(DATA, 'chars')))
 
 def _soften(m, edge=0.25, rough=0.9, spec=0.04, sheen=0.12):
@@ -71,22 +75,51 @@ def mat_body(name, top, pants):
     nt.links.new(tb.outputs['Color'], mx.inputs['A']); nt.links.new(tf.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
     return _soften(m, 0.28)
 
-def mat_head(name, expr):
-    """White head; the rick.js face projected onto the front (canvas spans head units -150..150, head radius = 100)."""
-    key = f'head_{name}_{expr}'
+def _flat(m, emit=0.78):
+    """Make a material read as flat ink-and-paint: mostly emission of its own base colour + a little diffuse for form."""
+    nt = m.node_tree; b = nt.nodes.get('Principled BSDF'); out = nt.nodes.get('Material Output')
+    bc = b.inputs['Base Color']; src = bc.links[0].from_socket if bc.is_linked else None
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = 1.0
+    if src: nt.links.new(src, em.inputs['Color'])
+    else: em.inputs['Color'].default_value = tuple(bc.default_value)
+    ms = nt.nodes.new('ShaderNodeMixShader'); ms.inputs['Fac'].default_value = emit
+    nt.links.new(b.outputs[0], ms.inputs[1]); nt.links.new(em.outputs[0], ms.inputs[2]); nt.links.new(ms.outputs[0], out.inputs['Surface'])
+    return m
+
+def mat_head(name, expr, tint=None):
+    """FLAT white head (no 3D shading, like the reference's drawn faces); the rick.js face projected onto the front
+    (canvas spans head units -150..150, head radius = 100). tint=(hex, amount) recolours the skin for gags (purple rage)."""
+    key = f'head_{name}_{expr}' + (f'_{tint[0]}_{round(tint[1], 2)}' if tint else '')
     if key in bpy.data.materials: return bpy.data.materials[key]
     m = bpy.data.materials.new(key); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    b.inputs['Roughness'].default_value = 0.75
-    try: b.inputs['Specular IOR Level'].default_value = 0.12
+    b.inputs['Roughness'].default_value = 0.9
+    try: b.inputs['Specular IOR Level'].default_value = 0.0
     except Exception: pass
+    skin = hexc(HEAD_WHITE)
+    if tint: tc_ = hexc(tint[0]); skin = tuple(skin[i] + (tc_[i] - skin[i]) * tint[1] for i in range(3)) + (1,)
     f = _img(os.path.join(C3_TEX, f'face_{name}_{expr}.png')) or _img(os.path.join(C3_TEX, f"face_{name}_{expr.split('_')[0]}.png")) or _img(os.path.join(C3_TEX, f'face_{name}_neutral.png'))
-    if not f: b.inputs['Base Color'].default_value = hexc('#ebe8e3'); return _soften(m, 0.28)
+    if not f: b.inputs['Base Color'].default_value = skin; return _flat(m)
     R = C3['RH']; uv, tc = _proj_uv(nt, 1 / (2.55 * R), 0.5, 1 / (2.55 * R), 0.47)
     t = nt.nodes.new('ShaderNodeTexImage'); t.image = f; t.extension = 'CLIP'; nt.links.new(uv, t.inputs[0])
     am = nt.nodes.new('ShaderNodeMath'); am.operation = 'MULTIPLY'; nt.links.new(t.outputs['Alpha'], am.inputs[0]); nt.links.new(_front_mask(nt, tc, 0.0, 0.3), am.inputs[1])
     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(am.outputs[0], mx.inputs['Factor'])
-    mx.inputs['A'].default_value = hexc('#ebe8e3'); nt.links.new(t.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
-    return _soften(m, 0.28)
+    mx.inputs['A'].default_value = skin; nt.links.new(t.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    return _flat(m)
+
+def mat_stripe(c1, c2, n=9.0):
+    """Vertical pin-stripes (engineer cap) in object space."""
+    k = ('stripe', c1, c2, n)
+    if k in SOFT: return SOFT[k]
+    m = bpy.data.materials.new(f'stripe_{c1}_{c2}'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.85
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs[0])
+    at = nt.nodes.new('ShaderNodeMath'); at.operation = 'ARCTAN2'; nt.links.new(sp.outputs['X'], at.inputs[0]); nt.links.new(sp.outputs['Z'], at.inputs[1])
+    mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = n; nt.links.new(at.outputs[0], mu.inputs[0])
+    sn = nt.nodes.new('ShaderNodeMath'); sn.operation = 'SINE'; nt.links.new(mu.outputs[0], sn.inputs[0])
+    gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.25; nt.links.new(sn.outputs[0], gt.inputs[0])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(gt.outputs[0], mx.inputs['Factor'])
+    mx.inputs['A'].default_value = hexc(c1); mx.inputs['B'].default_value = hexc(c2); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    SOFT[k] = _soften(m, 0.22); return SOFT[k]
 
 def _body_half(yl):
     """Body half-extents (x, z) at body-local height yl (matches _body_bm)."""
@@ -186,7 +219,7 @@ def build_hair(parent, style, col):
 
 def build_hat(parent, hat, col):
     if not hat: return []
-    R = C3['RH']; out = []
+    R = C3['RH']; out = []; dflt = col is None; col = col or '#2f4f9a'
     if hat == 'cap':   # police / flat cap: dome + front visor
         d = obj('capdome', _cap_bm(R * 1.12, lambda th: _lerp(0.64, 0.3, (abs(th) - 45) / 60)), mat_soft(col), parent=parent, ink=0.006, smooth=True)
         sd = d.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.02; sd.offset = -1; d.modifiers.move(len(d.modifiers) - 1, 0); out.append(d)
@@ -208,6 +241,35 @@ def build_hat(parent, hat, col):
         sd = d.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.025; sd.offset = -1; d.modifiers.move(len(d.modifiers) - 1, 0); out.append(d)
         out.append(obj('cuff', g_cyl(R * 1.16, R * 1.12, 0.07, 36, caps=False), mat_soft('#f2c230'), loc=(0, R * 0.47, -R * 0.02), rot=(-0.12, 0, 0), parent=parent, ink=0.004, smooth=True))
         out.append(obj('pom', g_sphere(0.07, 14, 10), mat_soft('#f6f1e6'), loc=(0, R * 1.2, 0), parent=parent, ink=0.005, smooth=True))
+    elif hat == 'bowler':   # round black bowler: tall egg dome + band + a wide, upturned brim (reads clearly as a bowler)
+        c_ = '#2a2428' if dflt else col; Y = R * 0.74
+        bm = g_sphere(1.0, 32, 16)
+        for v in bm.verts: v.co = Vector((v.co.x * R * 0.8, max(v.co.y, -0.02) * R * 0.78, v.co.z * R * 0.78))
+        out.append(obj('bowl', bm, mat_soft(c_), loc=(0, Y, -R * 0.03), rot=(-0.1, 0, 0), parent=parent, ink=0.006, smooth=True))
+        out.append(obj('bband', g_cyl(R * 0.805, R * 0.805, R * 0.14, 32, caps=False), mat_soft('#121016'), loc=(0, Y + R * 0.06, -R * 0.03), rot=(-0.1, 0, 0), parent=parent, ink=0, smooth=True))
+        bm = g_cyl(R * 1.22, R * 1.22, R * 0.04, 40)
+        for v in bm.verts:   # curl the brim up at the sides
+            d = math.hypot(v.co.x, v.co.z) / (R * 1.22); v.co.y += R * 0.16 * max(0.0, d - 0.62) ** 2 * 4 * (abs(v.co.x) / (R * 1.22)) ** 2
+        out.append(obj('bbrim', bm, mat_soft(c_), loc=(0, Y + R * 0.01, -R * 0.03), rot=(-0.1, 0, 0), parent=parent, ink=0.005, smooth=True))
+    elif hat == 'tophat':   # tall black top hat with a red band
+        c_ = '#24222a' if dflt else col
+        out.append(obj('tcrown', g_cyl(R * 0.74, R * 0.8, R * 1.35, 32), mat_soft(c_), loc=(0, R * 1.25, -R * 0.02), rot=(-0.06, 0, 0), parent=parent, ink=0.006, smooth=True))
+        out.append(obj('tband', g_cyl(R * 0.815, R * 0.815, R * 0.24, 32, caps=False), mat_soft('#7c2630'), loc=(0, R * 0.72, -R * 0.02), rot=(-0.06, 0, 0), parent=parent, ink=0, smooth=True))
+        out.append(obj('tbrim', g_cyl(R * 1.28, R * 1.28, R * 0.05, 36), mat_soft(c_), loc=(0, R * 0.6, -R * 0.02), rot=(-0.06, 0, 0), parent=parent, ink=0.005, smooth=True))
+    elif hat == 'engineer': # puffy pin-striped railroad cap with a short visor
+        d = obj('edome', _cap_bm(R * 1.2, lambda th: _lerp(0.6, 0.36, (abs(th) - 45) / 60)), mat_stripe('#33508a', '#eef0f4'), loc=(0, R * 0.04, 0), parent=parent, ink=0.006, smooth=True)
+        sd = d.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = 0.02; sd.offset = -1; d.modifiers.move(len(d.modifiers) - 1, 0); out.append(d)
+        out.append(obj('ebtn', g_sphere(0.022, 10, 8), mat_soft('#33508a'), loc=(0, R * 1.18, 0), parent=parent, ink=0.003, smooth=True))
+        bm = g_cyl(R * 0.8, R * 0.8, 0.016, 28); bmesh.ops.scale(bm, vec=(1, 1, 0.55), verts=bm.verts)
+        kill = [v for v in bm.verts if v.co.z < 0.0]; bmesh.ops.delete(bm, geom=kill, context='VERTS')
+        out.append(obj('evisor', bm, mat_stripe('#33508a', '#eef0f4'), loc=(0, R * 0.68, R * 0.7), rot=(0.25, 0, 0), parent=parent, ink=0.005, smooth=True))
+    elif hat == 'conductor': # flat-topped cylinder cap, black visor, gold badge
+        c_ = '#1f2b4a' if dflt else col
+        out.append(obj('ccap', g_cyl(R * 1.02, R * 1.0, R * 0.5, 32), mat_soft(c_), loc=(0, R * 0.9, -R * 0.02), rot=(-0.1, 0, 0), parent=parent, ink=0.006, smooth=True))
+        bm = g_cyl(R * 0.85, R * 0.85, 0.016, 28); bmesh.ops.scale(bm, vec=(1, 1, 0.55), verts=bm.verts)
+        kill = [v for v in bm.verts if v.co.z < 0.0]; bmesh.ops.delete(bm, geom=kill, context='VERTS')
+        out.append(obj('cvisor', bm, mat_soft('#121418'), loc=(0, R * 0.68, R * 0.74), rot=(0.3, 0, 0), parent=parent, ink=0.005, smooth=True))
+        out.append(obj('cbadge', g_sphere(0.03, 10, 8), mat_soft('#e5c158'), loc=(0, R * 0.95, R * 1.0), parent=parent, ink=0.003, smooth=True))
     elif hat == 'veil':     # bridal veil hanging behind the head + small tiara
         bm = g_cyl(R * 0.95, R * 1.55, R * 3.2, 28, caps=False); kill = [v for v in bm.verts if v.co.z > R * 0.25]
         bmesh.ops.delete(bm, geom=kill, context='VERTS')
@@ -291,22 +353,25 @@ class Char3D:
     def __init__(self, cfg, label='c'):
         P = C3; self.cfg = cfg; self.name = cfg['name']
         self.root = grp('chr_' + label)
-        self.body = obj('body_' + label, _body_bm(), mat_body(self.name, cfg.get('top', '#888888'), cfg.get('pants', '#333344')), parent=self.root, ink=0.0065, smooth=True)
-        self.head = obj('head_' + label, _head_bm(), mat_head(self.name, 'neutral'), parent=self.body, ink=0.0075, smooth=True)
+        self.body = obj('body_' + label, _body_bm(), mat_body(self.name, cfg.get('top', '#888888'), cfg.get('pants', '#333344')), parent=self.root, ink=INKW['body'], smooth=True)
+        self.head = obj('head_' + label, _head_bm(), mat_head(self.name, 'neutral'), parent=self.body, ink=INKW['head'], smooth=True)
         hat, st, hc = cfg.get('hat'), cfg.get('hairStyle'), cfg.get('hair', '#3b2418')
         if not hat: self.extra = build_hair(self.head, st or 'short', hc)
         else:
-            self.extra = build_hat(self.head, hat, cfg.get('hatCol', '#2f4f9a'))
+            self.extra = build_hat(self.head, hat, cfg.get('hatCol'))
             if hat == 'veil': self.extra += build_hair(self.head, 'bob', hc)
-            elif hat != 'beret' or cfg.get('hair'): self.extra += build_hair(self.head, 'under', hc)
+            elif hat not in ('beret', 'tophat') or cfg.get('hair'): self.extra += build_hair(self.head, 'under', hc)
         self.weight = cfg.get('weight', 1.0)
         self.props = [[], []]; self.prop_name = [None, None]   # built on demand by set_props
         self.hands = [obj(f'hand{s}_' + label, g_sphere(P['HAND'], 12, 8), limb_mat(), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe = g_sphere(1.0, 14, 8)
-        for v in shoe.verts: v.co = Vector((v.co.x * 0.042, v.co.y * 0.028 + 0.022, v.co.z * 0.066 + 0.02))
+        for v in shoe.verts: v.co = Vector((v.co.x * 0.034, v.co.y * 0.024 + 0.02, v.co.z * 0.058 + 0.018))
         self.shoes = [obj(f'shoe{s}_' + label, shoe.copy(), mat_soft(cfg.get('shoes', P['LINE']), 0.1), parent=self.root, ink=0, smooth=True) for s in (0, 1)]
         shoe.free()
-        self.limbs = None; self.label = label; self.expr = 'neutral'; self.collide = None
+        self.limbs = None; self.label = label; self.expr = 'neutral'; self.tint = None; self.collide = None
+        # steam puffs (rage gag): little white clouds that pop off the top of the head and rise
+        self.puffs = [obj(f'puff{i}_' + label, g_sphere(0.05, 12, 8), _flat(mat_toon('#f4f4f2', 0.9, 0.0).copy(), 0.85), parent=self.root, ink=0.004, smooth=True) for i in range(6)]
+        for o_ in self.puffs: o_.hide_render = True
         # '!' surprise mark (pops above the head)
         bm = g_sphere(1.0, 12, 10)
         for v in bm.verts: v.co = Vector((v.co.x * 0.035, v.co.y * 0.08 + 0.115, v.co.z * 0.02))
@@ -315,7 +380,7 @@ class Char3D:
 
     def show(self, v):
         for o in [self.root] + list(self.root.children_recursive): o.hide_render = not v
-        if v: self.bang.hide_render = True
+        if v: self.bang.hide_render = True; [setattr(o_, 'hide_render', True) for o_ in self.puffs]
         if not v: self.prop_name = [None, None]; [bpy.data.objects.remove(o, do_unlink=True) for l in self.props for o in l]; self.props = [[], []]
     def set_props(self, names, cam_yaw_deg, yaw_deg):
         """names: [left, right] prop names or None. The prop is gripped: its grip point sits in the hand, the hand stays
@@ -342,12 +407,19 @@ class Char3D:
         sq = p.get('sq', 0.0); w = self.weight; self.body.scale = ((1 - sq * 0.5) * w, 1 + sq, (1 - sq * 0.5) * w); self.head.scale = tuple(1 / v for v in self.body.scale)
         hp, hyw, hr = p.get('head', (0, 0, 0)); R = P['RH']
         self.head.location = (0, P['BH'] + R * 0.62, 0); self.head.rotation_mode = 'YXZ'; self.head.rotation_euler = (math.radians(hp), math.radians(hyw), math.radians(hr))
-        ex = p.get('expr', 'neutral')
-        if ex != self.expr: self.head.data.materials[0] = mat_head(self.name, ex); self.expr = ex
+        ex = p.get('expr', 'neutral'); tn = p.get('tint')
+        tn = (tn[0], round(tn[1] * 8) / 8) if tn and tn[1] > 0.04 else None      # quantised: few materials
+        if ex != self.expr or tn != self.tint: self.head.data.materials[0] = mat_head(self.name, ex, tn); self.expr = ex; self.tint = tn
         Mb = Matrix.Translation(Vector(self.body.location)) @ Euler(self.body.rotation_euler, 'XYZ').to_matrix().to_4x4() @ Matrix.Diagonal((*self.body.scale, 1))
         if self.bang:
             k = p.get('bang') or 0.0; self.bang.hide_render = k <= 0.01; self.bang.scale = (k, k, k)
             self.bang.location = tuple(Mb @ Vector((C3['RH'] * 1.1, C3['BH'] + C3['RH'] * 2.1, 0.05)))
+        fm = p.get('fume') or 0.0; tt = p.get('t', 0.0)
+        for i, o_ in enumerate(self.puffs):      # puffs rise from both sides of the crown and fade by shrinking
+            u = (tt * 1.6 + i / len(self.puffs)) % 1.0; sd = -1 if i % 2 else 1
+            o_.hide_render = fm <= 0.02
+            o_.location = tuple(Mb @ Vector((sd * (C3['RH'] * (0.75 + 0.6 * u)), C3['BH'] + C3['RH'] * (1.5 + 1.3 * u), -0.02)))
+            k_ = fm * (0.6 + 0.9 * math.sin(math.pi * u)); o_.scale = (k_, k_ * 0.8, k_ * 0.7)
         segs = []
         # legs
         for i, s in enumerate((-1, 1)):
@@ -416,7 +488,13 @@ class Shadow3D:
 # ---------------- pose library (character-local; body-space hands are relative to the hip pivot) ----------------
 def _bh(x, y, z): return (x, y, z)
 def P_stand(expr='neutral', head=(0, 0, 0)):
-    return dict(feet=[(-0.1, 0, 0.02), (0.1, 0, 0.02)], hands=[(-0.27, 0.12, 0.03), (0.27, 0.12, 0.03)], expr=expr, head=head)
+    # relaxed contrapposto (reference): weight on the left leg, right knee soft and a touch forward, hips dropped a little
+    return dict(hip=C3['LEG'] - 0.012, roll=-2, hipx=-0.015, feet=[(-0.09, 0, 0.0), (0.12, 0, 0.07)], knees=[(0, 0, 1), (0.25, 0, 1)],
+                hands=[(-0.27, 0.12, 0.03), (0.27, 0.12, 0.03)], expr=expr, head=head)
+def P_crouch(expr='smirk', head=(-10, 0, 0)):
+    # deep work crouch (sawing a rail, inspecting the ground): hips low, knees wide and forward, body pitched over
+    return dict(hip=0.33, pitch=30, hipz=-0.08, feet=[(-0.13, 0, 0.12), (0.14, 0, 0.18)], knees=[(-0.2, 0.3, 1), (0.2, 0.3, 1)],
+                hands=[(-0.17, 0.33, 0.24), (0.2, 0.3, 0.26)], hands_body=(False, False), elbows=[(-1, -0.4, 0.2), (1, -0.4, 0.2)], expr=expr, head=head)
 def P_hips(expr='smirk', head=(0, 0, 0)):
     return dict(feet=[(-0.13, 0, 0.02), (0.13, 0, 0.02)], hands=[(-0.24, 0.27, 0.06), (0.24, 0.27, 0.06)],
                 elbows=[(-1, 0.25, -0.5), (1, 0.25, -0.5)], expr=expr, head=head)
@@ -444,7 +522,7 @@ def P_scratch(expr='nervous', head=(4, 0, -8)):
 def P_backstep(expr='shock', head=(-8, 0, 0)):
     return dict(pitch=-12, hipz=-0.04, feet=[(-0.11, 0, -0.18), (0.11, 0, 0.1)], hands=[(-0.12, 0.34, 0.2), (0.14, 0.36, 0.2)],
                 elbows=[(-1, -0.5, 0), (1, -0.5, 0)], expr=expr, head=head)
-POSES = dict(stand=P_stand, hips=P_hips, walk=P_walk, kneel=P_kneel, laugh=P_laugh, point=P_point, scratch=P_scratch, backstep=P_backstep)
+POSES = dict(crouch=P_crouch, stand=P_stand, hips=P_hips, walk=P_walk, kneel=P_kneel, laugh=P_laugh, point=P_point, scratch=P_scratch, backstep=P_backstep)
 
 def blend_pose(a, b, t):
     """Smoothly mix two pose dicts (numbers / vectors lerp, expression switches at the midpoint)."""
@@ -453,7 +531,7 @@ def blend_pose(a, b, t):
         if isinstance(x, (int, float)) and isinstance(y, (int, float)): return x + (y - x) * s
         if isinstance(x, (list, tuple)) and isinstance(y, (list, tuple)) and len(x) == len(y): return [mix(p, q) for p, q in zip(x, y)]
         return y if s >= 0.5 else x
-    DEF = dict(hip=C3['LEG'], pitch=0, roll=0, hipz=0, twist=0, sq=0, bang=0, head=(0, 0, 0), knees=[(0, 0, 1), (0, 0, 1)], elbows=[(-1, -0.2, -0.4), (1, -0.2, -0.4)],
+    DEF = dict(hip=C3['LEG'], pitch=0, roll=0, hipx=0, hipz=0, twist=0, sq=0, bang=0, head=(0, 0, 0), knees=[(0, 0, 1), (0, 0, 1)], elbows=[(-1, -0.2, -0.4), (1, -0.2, -0.4)],
                hands_body=(True, True), feet_yaw=(0, 0))
     for k in set(a) | set(b):
         x, y = a.get(k, DEF.get(k)), b.get(k, DEF.get(k))
@@ -590,14 +668,26 @@ def _arm_target(name, s, t, R=None):
         'mouth':  (s * 0.24, hy - R * 0.42, R * 0.78),   # hand at the cheek beside the mouth (arm never crosses the face)
         'cross':  (-s * 0.11, 0.36, 0.25),
         'thumb':  (s * 0.4, 0.5, 0.22),
+        # 2026-12 railroad-reference poses
+        'cane':   (s * 0.2, 0.02, 0.22),            # hand resting on a cane / umbrella planted in front-side
+        'behind': (s * 0.1, 0.18, -0.24),           # hands clasped behind the back (lecturing, inspecting)
+        'shrug':  (s * 0.4, 0.4, 0.14),             # palms out at the sides, elbows tucked
+        'fist':   (s * 0.24, 0.62, 0.3),            # raised fist in front of the chest (rage, triumph)
+        'lapel':  (s * 0.09, 0.5, 0.21),            # thumb hooked in the vest / lapel (smug boss)
+        'saw':    (s * 0.16, 0.06 + 0.04 * math.sin(t * 2 * math.pi * 2.4), 0.36 + 0.13 * math.sin(t * 2 * math.pi * 2.4)),   # working stroke
+        'knee':   (s * 0.16, -0.04, 0.24),          # hand on the knee (crouched / leaning in)
     }
     E = {'hang': (s, 0.0, -0.35), 'lap': (s, -0.3, -0.2), 'desk': (s, -0.5, -0.2), 'hip': (s, 0.25, -0.5), 'wave': (s, -0.6, 0), 'up': (s, -0.3, 0), 'point': (s, 0, -0.3), 'hold': (s, -0.6, -0.2),
-         'holdUp': (s, -0.8, 0), 'staff': (s, -0.4, -0.2), 'chin': (s * 0.7, -1, 0.1), 'mouth': (s, -1, 0.05), 'cross': (s, -0.5, 0.3), 'thumb': (s, -0.5, 0)}
+         'holdUp': (s, -0.8, 0), 'staff': (s, -0.4, -0.2), 'chin': (s * 0.7, -1, 0.1), 'mouth': (s, -1, 0.05), 'cross': (s, -0.5, 0.3), 'thumb': (s, -0.5, 0),
+         'cane': (s, -0.3, -0.3), 'behind': (s, -0.4, -0.6), 'shrug': (s, -1, -0.1), 'fist': (s, -0.8, 0), 'lapel': (s, -0.6, 0.1), 'saw': (s, 0.2, -0.6), 'knee': (s, -0.2, -0.3)}
     if isinstance(name, dict):    # {a, b, t} blend between two arm poses
-        A, Ea = _arm_target(name.get('a', 'hang'), s, t); B_, Eb = _arm_target(name.get('b', 'hang'), s, t); u = name.get('t', 0)
+        A, Ea = _arm_target(name.get('a', 'hang'), s, t); B_, Eb = _arm_target(name.get('b', 'hang'), s, t); u = _snap(name.get('t', 0))
         return tuple(a + (b - a) * u for a, b in zip(A, B_)), tuple(a + (b - a) * u for a, b in zip(Ea, Eb))
     return T.get(name, T['hang']), E.get(name, E['hang'])
 
+def _snap(u):
+    """Pose-to-pose timing: most of the move happens in the first ~40%, a small overshoot, then a settle (snap + hold)."""
+    u = max(0.0, min(1.0, u)); return 1 - (1 - u) ** 3 + 0.12 * math.sin(math.pi * min(1.0, u * 1.25)) * (1 - u)
 def _rnd(k, seed):
     v = math.sin(k * 12.9898 + seed * 78.233) * 43758.5453; return (v - math.floor(v)) * 2 - 1
 def _held(t, period, seed):
@@ -606,49 +696,51 @@ def _held(t, period, seed):
     return _rnd(k, seed) + (_rnd(k + 1, seed) - _rnd(k, seed)) * e
 
 def acting(p, o, t, seed, sit, walking, ex):
-    """Life on top of every pose: breathing, held weight shifts, glances, foot taps, talk beats and emotion-driven body language."""
+    """Life on top of every pose, POSE-TO-POSE (railroad reference, 2026-12): the body holds still between beats; motion comes
+    from held weight shifts and glances that snap then hold, slow breathing, talk beats that snap the head on accents, and a
+    one-off 'hit' when the expression changes (head pop + squash + settle). No continuous jitter or sine wobble."""
     talk = o.get('talk', 0) or 0; face_hand = any(o.get(k_) in ('chin', 'mouth') for k_ in ('L', 'R'))
-    hk = 0.35 if face_hand else 1.0
-    br = math.sin(t * 2.6 + seed)
-    p['sq'] = p.get('sq', 0) + 0.02 * br; p['pitch'] = p.get('pitch', 0) + 1.2 * br
+    hk = 0.35 if face_hand else 1.0; age = o.get('_age', 9.0)
+    br = math.sin(t * 2.2 + seed)
+    p['sq'] = p.get('sq', 0) + 0.008 * br; p['pitch'] = p.get('pitch', 0) + 0.5 * br
     h = list(p.get('head', (0, 0, 0)))
     if not walking:
-        h[1] += 12 * _held(t, 1.9, seed + 3) * hk; h[0] += 4 * _held(t, 2.4, seed + 5) * hk
-        if not sit:      # weight shift: hips slide over one foot, the other knee softens
-            w = _held(t, 2.8, seed * 1.7)
-            p['hipx'] = 0.035 * w; p['roll'] = p.get('roll', 0) + 3.5 * w
-            p['hip'] = p.get('hip', C3['LEG']) - 0.012 * abs(w)
-            ph = (t + seed * 3.1) % 6.5           # an occasional toe tap
-            if ph < 0.6 and ex not in ('sleepy', 'bored', 'shock'):
-                fe = [list(v) for v in p['feet']]; fe[1][1] += 0.035 * abs(math.sin(ph / 0.6 * 2 * math.pi)); p['feet'] = [tuple(v) for v in fe]
-        else:            # seated: lean in and out, a little foot swing
+        h[1] += 10 * _held(t, 2.3, seed + 3) * hk; h[0] += 3 * _held(t, 2.9, seed + 5) * hk
+        if not sit:      # weight shift: hips slide over one foot and HOLD there
+            w = _held(t, 3.4, seed * 1.7)
+            p['hipx'] = p.get('hipx', 0) + 0.03 * w; p['roll'] = p.get('roll', 0) + 3 * w
+            p['hip'] = p.get('hip', C3['LEG']) - 0.01 * abs(w)
+        else:            # seated: lean in and out on holds, legs dangle and swing slowly
             p['pitch'] = p.get('pitch', 0) + 3 * _held(t, 3.1, seed + 7)
             fe = [list(v) for v in p['feet']]
-            for i in range(2): fe[i][2] += 0.03 * math.sin(t * 2.2 + seed + i * 2.5)
+            for i in range(2): fe[i][2] += 0.035 * math.sin(t * 1.6 + seed + i * 2.5)
             p['feet'] = [tuple(v) for v in fe]
-    if talk > 0.05:      # talking: head beats, a forward lean, free hands gesture on the beats
-        h[0] += 7 * talk * math.sin(t * 9 + seed) * hk; p['pitch'] = p.get('pitch', 0) + 3
+    if talk > 0.05:      # talking: the head SNAPS to a new angle on accents and holds; free hands make held gestures
+        h[0] += 6 * talk * _held(t, 0.55, seed + 11) * hk; h[2] += 5 * talk * _held(t, 0.8, seed + 13) * hk
+        p['pitch'] = p.get('pitch', 0) + 3
         hs = [list(v) for v in p['hands']]
         for i, k_ in enumerate(('L', 'R')):
             if o.get(k_, 'hang') in ('hang', 'lap', 'hip') and not o.get('prop' + k_):
-                hs[i][1] += 0.1 * talk * (0.5 + 0.5 * math.sin(t * 5.5 + i * 1.7)); hs[i][2] += 0.12 * talk
+                g = max(0.0, _held(t, 0.9, seed + 17 + i * 5)) * talk
+                hs[i][1] += 0.16 * g; hs[i][2] += 0.16 * g; hs[i][0] += (-1 if i == 0 else 1) * 0.06 * g
         p['hands'] = [tuple(v) for v in hs]
     base = ex.split('_')[0]
+    hit = math.exp(-age * 9.0)            # 'hit' on every expression change, gone after ~0.35 s
+    p['sq'] = p.get('sq', 0) - 0.05 * hit * math.cos(age * 26); h[0] -= 9 * hit
     if base in ('shock', 'nervous'):
-        p['roll'] = p.get('roll', 0) + 1.3 * math.sin(t * 38 + seed); p['sq'] += 0.012 * math.sin(t * 31)
-    elif base in ('angry', 'stern'):
-        p['pitch'] = p.get('pitch', 0) + 4; h[0] -= 4
-        if base == 'angry': p['roll'] = p.get('roll', 0) + 1.6 * math.sin(t * 24 + seed)
-    elif base in ('smile', 'beam', 'grin', 'laugh', 'smirk'):
-        if not sit and not walking: p['hip'] = p.get('hip', C3['LEG']) - 0.018 * abs(math.sin(t * 4.2 + seed))
-        h[2] += 5 * math.sin(t * 2.1 + seed) * hk
-    elif base in ('sleepy', 'bored'):
-        p['pitch'] = p.get('pitch', 0) + 5; h[0] += 6; p['sq'] += 0.012 * math.sin(t * 1.4 + seed)
+        p['pitch'] = p.get('pitch', 0) - 6 * min(1.0, age * 6); h[0] -= 4
+        p['roll'] = p.get('roll', 0) + 3 * hit * math.sin(age * 45)
+    elif base in ('angry', 'stern', 'fume'):
+        p['pitch'] = p.get('pitch', 0) + 5; h[0] -= 5
+        p['roll'] = p.get('roll', 0) + (3.5 if base == 'fume' else 2) * hit * math.sin(age * 40)
+    elif base in ('smile', 'beam', 'grin', 'laugh', 'smirk', 'smugsmile', 'scheme', 'sly'):
+        h[2] += 6 * hk; p['pitch'] = p.get('pitch', 0) - 2          # head cocked, chest up: smug, not bouncy
+    elif base in ('sleepy', 'bored', 'deadpan', 'unimpressed'):
+        p['pitch'] = p.get('pitch', 0) + 3; h[0] += 4
     elif base == 'think':
         h[2] += 9 * hk; h[0] -= 5 * hk
-    # hands drift with the breath (never frozen in space)
-    hs = [list(v) for v in p['hands']]
-    for i in range(2): hs[i][1] += 0.012 * math.sin(t * 2.6 + seed + i * 0.8); hs[i][0] += 0.008 * math.sin(t * 1.7 + i * 2)
+    hs = [list(v) for v in p['hands']]   # hands ride the breath very slightly
+    for i in range(2): hs[i][1] += 0.006 * math.sin(t * 2.2 + seed + i * 0.8)
     p['hands'] = [tuple(v) for v in hs]; p['head'] = h
     return p
 
@@ -657,6 +749,8 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     ex = o.get('expr', 'neutral'); sit = o.get('pose') == 'sit'
     if speed > 0.18 and not sit:
         p = act_walk(t, max(0.5, min(1.6, speed)), ex, seed=seed)
+    elif o.get('pose') == 'crouch':
+        p = P_crouch(ex)
     elif sit:
         # thighs run forward over the seat edge, shins hang down in front of it (a straight hip-to-floor leg cut through sofas)
         p = dict(hip=0.0, pitch=-2, feet=[(-0.12, -0.42, 0.3), (0.12, -0.42, 0.3)], knees=[(-0.05, 1, 0.3), (0.05, 1, 0.3)])
@@ -669,6 +763,7 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
         nm = o.get(k_, 'hang')
         if sit and nm == 'hang': nm = 'lap'
         if sit and nm == 'hold': nm = 'desk'
+        if o.get('pose') == 'crouch' and nm == 'hang': continue
         if speed > 0.18 and not sit and nm in ('hang', None): continue
         hands[i], elbows[i] = _arm_target(nm, s_, t)
     p['hands'], p['elbows'] = hands, elbows; p['hands_body'] = (True, True)
@@ -685,4 +780,12 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     else: p['expr'] = ex
     if ex == 'laugh' and not m: p['expr'] = ex if (int(t * 30) // 4) % 2 == 0 else ex + '_m2'
     if o.get('squash'): p['sq'] = p.get('sq', 0) + o['squash']
-    return acting(p, o, t, seed, sit, speed > 0.18 and not sit, ex)
+    p = acting(p, o, t, seed, sit, speed > 0.18 and not sit, ex)
+    ln = o.get('lean', 0) or 0
+    if ln:   # lean IN toward the camera / the other character to make a point (whole body tips from the ankles, head stays up)
+        p['pitch'] = p.get('pitch', 0) + 24 * ln; p['hipz'] = p.get('hipz', 0) + 0.06 * ln
+        h = list(p['head']); h[0] -= 16 * ln; p['head'] = h
+    if o.get('fume'): p['fume'] = o['fume']
+    if o.get('tint'): p['tint'] = o['tint'] if isinstance(o['tint'], (list, tuple)) else ('#7b3fa6', float(o['tint']))
+    p['t'] = t
+    return p

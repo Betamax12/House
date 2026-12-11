@@ -153,6 +153,12 @@ def place_chars3d(f, st, C):
             bpy.context.view_layer.update(); px, pz = _w2t(_solve_body(ch)); RAW_PUSH[ck] = [px, pz]
         elif ck in COLL and not sit: px, pz = COLL[ck]; ch.place(x + px, a['y'], z + pz, yaw)
         oo = dict(o); oo.pop('pose', None) if lie else None
+        ex0 = o.get('expr', 'neutral'); age = 0                 # seconds since this expression started (drives the one-off 'hit')
+        while age < 30:
+            pa_ = _actor_at(f - age - 1, st['sid'], who, n)
+            if not pa_ or (pa_.get('opts') or {}).get('expr', 'neutral') != ex0: break
+            age += 1
+        oo['_age'] = age / 30.0 if age < 30 else 9.0
         pz_ = card_pose(oo, t, _seed(who, n), sp, k)
         h_ = list(pz_.get('head', (0, 0, 0)))
         if lie:     # flat in bed: no weight shift / toe taps, legs straight, arms by the sides

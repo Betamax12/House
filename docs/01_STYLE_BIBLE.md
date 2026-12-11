@@ -24,11 +24,33 @@ Every character in every video uses this exact style. The renderer is `character
 | Hats | Sit **on** the crown (worn, not floating), brows always show under the brim |
 | Facial hair | Moustache sits under where the nose would be, never in the mouth. Beards start **below** the mouth. |
 
-FACES available: neutral, grin, beam, smile, smugsmile, smirk, sly, bored, sleepy, stern, angry, shock, nervous, think, laugh, wink.
-ARM POSES: hang, hip, wave, up, point, hold, holdUp, staff, chin, mouth, cross, thumb. Blend two with `{a:'hang', b:'up', t:0.4}`.
-OPTS: `pose` stand/sit, `expr`, `look` (-1..1), `L`/`R`, `propL`/`propR`, `headTilt`, `weight`, `blink`, `talk` (0..1 mouth flap), `walk` (0..1 leg phase), `squash`.
+FACES available: neutral, deadpan, grin, beam, smile, smugsmile, smirk, sly, scheme, unimpressed, bored, sleepy, stern, angry, fume, shock, nervous, think, laugh, wink.
+ARM POSES: hang, hip, wave, up, point, hold, holdUp, staff, chin, mouth, cross, thumb, cane, behind, shrug, fist, lapel, saw, knee. Blend two with `{a:'hang', b:'up', t:0.4}`.
+OPTS: `pose` stand/sit/crouch, `lean` (0..1), `tint` (amount or [hex, amount]), `fume` (0..1), `expr`, `look` (-1..1), `L`/`R`, `propL`/`propR`, `headTilt`, `weight`, `blink`, `talk` (0..1 mouth flap), `walk` (0..1 leg phase), `squash`.
 
 Design sheets: `characters/sheets/`. Branding renders (pfp/banner) use `weight: 1.35` so outlines and limbs hold up at small sizes.
+
+
+## 1b. 2026-12-11 update: the railroad reference ("Why Perfect Railroads Don't Work")
+
+The user asked us to match this reference's characters and movement. What changed (code: blender/char3d.py, tools/faces3d.cjs,
+characters/rick.js, characters/rick_ext.js):
+
+| Part | Before | Now |
+|---|---|---|
+| Head | soft 3D-shaded ball | **flat white** (mostly emission), drawn-face look; thinner ink |
+| Eyes | big white eyeballs + pupils | **small solid dots**, heavy ink lids (deadpan/smug/mad); whites only for shock |
+| Brows | 7.5 wide, high | **12 wide, lower, angled** |
+| New faces | – | deadpan, fume (gritted teeth + vein), scheme, unimpressed |
+| Hats (3D) | cap, sunhat, beret, beanie, veil | + **bowler, tophat, engineer (pin-stripes), conductor**; hair patch shows under |
+| Outfits | – | + **waistcoat** (vest, buttons, watch chain), **engineer** (braces, pocket, neckerchief) |
+| Hands / shoes | 0.034 balls / big ovals | **0.026 / small shoes**; limbs thinner |
+| Stand | symmetric | **contrapposto**: weight on one leg, other knee soft |
+| New poses | – | `pose:'crouch'`; arms `cane, behind, shrug, fist, lapel, saw, knee` |
+| Acting | constant sine breathing/bob, jitter on shock/angry | **pose-to-pose**: snap + overshoot + hold; one 'hit' on each expression change (`_age`), talk = held head accents |
+| Gags | – | `lean` 0..1 (lean in), `tint` (face colour, default purple), `fume` (steam puffs) |
+
+Test scene: projects/style_test (render_test.sh → style_test.mp4).
 
 ## 2. Something moves EVERY frame (the #1 difference between us and Ricks)
 

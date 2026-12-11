@@ -1,0 +1,4 @@
+clip/
+check/
+*.log
+blender3d/*_run.py

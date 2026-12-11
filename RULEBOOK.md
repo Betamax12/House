@@ -37,7 +37,13 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
 17. Master to -14 LUFS, true peak -2 dBTP. End about 0.3 s after the last word.
 
 ## D. CHARACTERS AND CAST
-18. Locked style only (characters/rick.js): white round head, thick dark-brown brush outline, pear body, chunky limbs, expressive Ricks faces, brows always visible, hats worn on the crown.
+18. Locked style only (characters/rick.js + blender/char3d.py), **updated 2026-12-11 from the railroad reference**:
+    - **Flat pure-white head**: no 3D shading on the face; it reads as a drawing, not a plastic ball. Thinner, even ink outline.
+    - **Attitude faces**: small solid dot eyes (no eyeball whites except shock), heavy lids for deadpan/smug/angry, **thick angled brows set low**.
+      Faces: neutral, deadpan, smirk, sly, scheme, unimpressed, stern, angry, fume (gritted teeth), shock, nervous, think, grin, beam, smile, laugh, wink, bored, sleepy.
+    - **Hats on most of the cast** (bowler, tophat, engineer stripes, conductor, cap, beanie…), with a flat hair patch showing at the sides/back.
+    - **Tailored costumes in deeper colours** (mustard, teal, navy, black) with 3+ details: buttons, watch chain, braces, neckerchief, pockets.
+    - Thin stick limbs, **small hands and small shoes** (no big ball hands/feet), knees and elbows that bend.
 19. **New cast every video.** Show a design sheet and get an OK before building.
 20. **Faces stay PURE WHITE in every scene.** Characters are rendered unlit (white base + fixed soft shade). Scene lights, tints and color grades never touch characters.
 21. Extras: **3+ characters on screen in ≥ 25% of frames** (crowds, rivals, witnesses). Every shot has someone who can react.
@@ -45,7 +51,7 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
 22b. **ONLY the characters are 2D cards. EVERYTHING else is real 3D geometry with the ink outline**: coins, chips, banknotes, paper, smoke, dust puffs,
     sweat drops, sparkles, flies/bugs, lamps, props, signs, "!" marks, energy rings, confetti. No flat 2D stickers/particles, ever.
 
-## E. MOTION: SOMETHING HAPPENS EVERY FRAME
+## E. MOTION: SOMETHING HAPPENS EVERY FRAME (camera, face, world), BODIES ACT POSE-TO-POSE
 23. Build a **word-by-word action timeline** first: every clause gets (a) a story action and (b) a camera move. No clause without both.
 24. Every shot stacks **at least 4 of the 7 layers, always including A or D, plus F and G**:
     - **A. Story action**: the character does exactly what the narrator says, ON that word.
@@ -57,6 +63,14 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
     - **G. Parallax**: foreground objects close to the lens while the camera glides.
 25. Something new starts about every 1 s (a gesture, an entrance, an FX pop, a prop move).
 26. **No procedural wiggle as a substitute for acting.** No beat-pulsed nods or hops on syllables (his motion is measured flat around words).
+26b. **Pose-to-pose acting (2026-12-11 railroad reference).** A character SNAPS into a new pose in ≤ 0.25 s on a stressed word, overshoots slightly,
+    then HOLDS. Between poses only small held things move: a weight shift, a glance, a blink, breathing. No constant jiggle, tremble or wobble
+    (`tremble`/`wobble` only for literal shaking: cold, fear spasm, an earthquake). The frame keeps moving through the camera, the face and the world.
+26c. **The face carries the acting**: a new expression on (almost) every phrase, eyebrows doing the work. Big emotions get a visual gag:
+    `tint` (face turns purple/red), `fume` (steam puffs), the '!' pop, sweat.
+26d. **Real poses with bent joints**: crouch (`pose:'crouch'`), hand on hip, cane/umbrella lean, arms crossed, hands behind the back, thumb in the lapel,
+    shrug, raised fist, sitting with legs dangling. Characters DO tasks with props (saw, read, pour, hammer), hands touching the prop.
+26e. **Lean in** (`lean` 0..1) to make a point to the camera or the other character. In two-person shots the **listener reacts** while the other talks.
 27. Every noun and verb in the narration gets a visual. Abstract ideas become **labelled physical props** (a box labelled "LAW").
 
 ## F. CAMERA AND TRANSITIONS
@@ -74,6 +88,9 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
     - speed whip with motion blur
     - X-ray/cutaway dive
 31. Alternate scale: macro → wide → face. Never two medium shots in a row. Typical head size is small (~7% of frame width); save big close-ups for reactions and punchlines.
+31b. **Low and wide** (railroad reference): ground-level and low-angle cameras with wide lenses (16–24 mm) so the world looms; characters are often
+    small inside a big set; whole shots on the story OBJECT (the rail gap, the tool, the sign) with no character, inside a move that returns to one.
+    While a character holds a pose, the camera does the moving.
 32. **No body-part-only frames** (feet, legs, torso with no face): every frame shows a face or a named story object in action, with context around it (Ricks never does this).
     No hat-only or cropped-face frames, no over-zoom, no slow straight-line moves, and never an empty set. A no-face frame is allowed only as a macro of a named object doing something, inside a move that returns to a character.
 33. White flashes: 0–1 per video, only for literal light (explosion, lightning).
@@ -82,6 +99,8 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
 34. Bright overall (target brightness ≈ 0.64). Night = saturated readable blue, not dark grey.
 35. **≥ 4 distinct hue families per frame** (complementary accents in costumes, props and signs). Never a one-color grade or a heavy orange tint.
 36. Dense, detailed, inked 3D sets. Backgrounds readable but softened by depth of field, never empty dark voids.
+36b. **Richer, contrastier worlds** (railroad reference): detailed ground (gravel, pebbles, planks, rivets), warm-vs-cool complementary colour
+    (orange rock against deep blue sky), a sun behind or beside the characters for a rim light, glare/haze/bloom on bright skies.
 37. **3–6 in-world signs/labels per video** that carry a joke or a fact.
 38. Captions: 1–2 words, Lilita One, white with a black outline, centred at y ≈ 1250–1350 of 1920 (tools/captions.py).
 
@@ -106,6 +125,7 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
 - [ ] Every clause has a story action + camera move on the timeline (E23)
 - [ ] Every shot has ≥ 4 motion layers incl. A/D + F + G (E24)
 - [ ] New cast approved; faces pure white; extras in ≥ 25% of frames (D19–D21)
+- [ ] Railroad-reference look and acting: flat white heads, dot eyes + thick brows, hats/costumes, small hands; bodies snap-and-hold (no constant wobble), a new expression on almost every phrase, listeners react (D18, E26b–e)
 - [ ] Only characters are 2D; every particle/prop/FX is real 3D (D22b); no feet/legs/body-only frames (F32)
 - [ ] ≥ 4 hue families, bright, 3–6 in-world signs (G34–G37)
 - [ ] Mid-shot stills of EVERY shot checked: no empty, cropped, hat-only or over-zoomed frames (I43)

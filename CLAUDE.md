@@ -5,11 +5,11 @@
 Read RULEBOOK.md, then docs/01, docs/05 and docs/07 (the measured 19-video Ricks study) before doing anything.
 **Before any full render, run `python3 tools/study/qa_motion.py <preview.mp4>` and fix it until it passes.** Then:
 
-1. **Style is locked.** Every character uses characters/rick.js in the approved Ricks-style look. Compare against
+1. **Style is locked.** Every character uses characters/rick.js + blender/char3d.py in the approved look (updated 2026-12-11 to the railroad reference: flat white heads, dot eyes + thick angled brows, hats, tailored costumes, small hands; see docs/01 §1b). Compare against
    reference/ricks-study/ before showing anything. Never fall back to the kit's default characters.
 2. **New cast for every video.** Never reuse old characters. Show a design sheet before building the video.
 3. **Something moves every frame.** Plan a word-by-word action timeline: every clause gets a story action and a camera move. Stack ≥ 4 of the
-   7 motion layers per shot (docs/07 §3). Transitions are camera moves, and the composition changes every ≤ 2.2 s.
+   7 motion layers per shot (docs/07 §3). Bodies act **pose-to-pose** (snap, then hold; RULEBOOK 26b–e): the camera, face and world keep the frame alive, not body wobble. Transitions are camera moves, and the composition changes every ≤ 2.2 s.
    No empty shots, no parked or slow straight-line camera, no hat-only or cropped-face frames, no over-zoom, no camera through walls.
 4. **Check a still from the middle of every shot** before handing over a render package.
 5. **ElevenLabs: one take, state the credit cost first, wait for an OK.**

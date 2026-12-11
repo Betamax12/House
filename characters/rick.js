@@ -63,6 +63,11 @@ const FACES = {
   think:     { eyes: ["dot", "dot"],   brows: [[-8, 0, 6], [4, -6, 6]],     mouth: "tinyfrown" },
   laugh:     { eyes: ["chev", "chev"], brows: [[-6, -4, 8], [-6, -4, 8]],   mouth: "open" },
   wink:      { eyes: ["wink", "dot"],  brows: [[0, -2, 7], [-6, -8, 9]],    mouth: "grin" },
+  // 2026-12 railroad-reference faces: heavy-lidded attitude reads better than wide eyes
+  deadpan:   { eyes: ["half", "half"], brows: [[2, 2, 2], [2, 2, 2]],       mouth: "flat" },
+  fume:      { eyes: ["half", "half"], brows: [[14, -8, 0], [14, -8, 0]],   mouth: "grit" },
+  scheme:    { eyes: ["smug", "smug"], brows: [[8, -6, 2], [8, -6, 2]],     mouth: "grin" },
+  unimpressed: { eyes: ["smug", "half"], brows: [[0, 2, 3], [-6, -10, 6]], mouth: "smirk" },
 };
 const RMOUTH = {
   small: (g, x, y) => line(g, [[x - 9, y + 2], [x + 9, y + 2]], 6.5, FC),
@@ -73,6 +78,7 @@ const RMOUTH = {
   frown: (g, x, y) => line(g, qc([x - 30, y + 18], [x, y - 12], [x + 30, y + 18]), 7.5, FC),
   tinyfrown: (g, x, y) => { P(g, [...qc([x - 12, y + 8], [x, y - 2], [x + 12, y + 8]), ...qc([x + 12, y + 8], [x, y + 4], [x - 12, y + 8])]); fillLine(g, FC, 5, FC); },
   o: (g, x, y) => ell(g, x, y + 8, 11, 13, FC, 0),
+  grit: (g, x, y) => { const pts = sup(x, y + 8, 30, 13, 3, 3); P(g, pts); fillLine(g, "#ffffff", 0); g.save(); P(g, pts); g.clip(); for (let i = -2; i <= 2; i++) line(g, [[x + i * 11, y - 8], [x + i * 11, y + 24]], 3.2, FC); line(g, [[x - 34, y + 8], [x + 34, y + 8]], 3.2, FC); g.restore(); P(g, pts); fillLine(g, null, 6, FC); },
   squiggle: (g, x, y) => { const p = []; for (let i = 0; i <= 10; i++) p.push([x - 10 + i * 2, y + 6 + 2.6 * Math.sin(i * 1.6)]); line(g, p, 4.5, FC); },
   grin: (g, x, y) => { const top = qc([x - 50, y - 8], [x, y + 4], [x + 50, y - 8], 18), bot = qc([x + 50, y - 8], [x, y + 60], [x - 50, y - 8], 18);
     P(g, [...top, ...bot]); fillLine(g, FC, 0);
@@ -86,8 +92,8 @@ const face = (g, cx, cy, expr, look = 0, o = {}) => {
   [-1, 1].forEach((s, i) => {
     const ek = o.blink && !['dash', 'happy', 'chev', 'wink'].includes(F.eyes[i]) ? 'dash' : F.eyes[i];
     EYES[ek](g, cx + s * ex + lx, ey, s);
-    if (!o.noBrows) { const [di, dout, arch] = F.brows[i], by = ey - 38, a = [cx + s * 12 + lx, by + di], b = [cx + s * 46 + lx, by + dout];
-      line(g, qc(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - arch], b), 7.5, o.browCol ?? FC); }
+    if (!o.noBrows) { const [di, dout, arch] = F.brows[i], by = ey - (o.browUp ?? 38), a = [cx + s * 12 + lx, by + di], b = [cx + s * 46 + lx, by + dout];
+      line(g, qc(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - arch], b), o.browW ?? 7.5, o.browCol ?? FC); }
   });
   if (F.sweat) { P(g, [[cx + 62, cy - 52], [cx + 54, cy - 36], [cx + 62, cy - 28], [cx + 70, cy - 36]]); fillLine(g, "#8fd0f5", 3.5, FC); }
   const mx = cx + lx * 0.6, my = cy + 28;

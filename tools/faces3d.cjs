@@ -31,12 +31,19 @@ const __lid = (g, x, y, rx, ry, s, ly, slant) => {     // skin-coloured lid over
   g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = FC; g.stroke();
   line(g, [a2, b2], 7, FC);
 };
-EYES.dot = (g, x, y) => { __ball(g, x, y + 1, 15.5, 18); ell(g, x + 1, y + 4, 7, 8.5, FC, 0); };
-EYES.ring = (g, x, y) => { __ball(g, x, y, 22, 22); ell(g, x, y + 1, 4.2, 4.2, FC, 0); };
-EYES.half = (g, x, y, s) => { __ball(g, x, y + 2, 16, 15); ell(g, x + 2, y + 8, 7, 7.5, FC, 0); __lid(g, x, y + 2, 16, 15, s, -1, 4); };
-EYES.smug = (g, x, y, s) => { __ball(g, x, y + 2, 16, 15); ell(g, x + 5, y + 9, 6.5, 6.5, FC, 0); __lid(g, x, y + 2, 16, 15, s, 1, -1.5); };
-EYES.mad = (g, x, y, s) => { __ball(g, x, y + 3, 16, 13); ell(g, x + 1, y + 9, 6.5, 6.5, FC, 0); __lid(g, x, y + 3, 16, 13, s, 2, 7); };
-FACES.angry = { ...FACES.angry, eyes: ['mad', 'mad'] };
+// 2026-12 (railroad reference): small solid ink dot eyes, no eyeball whites except on shock; lids are a heavy ink bar
+// across a clipped dot (deadpan / smug / mad). The attitude comes from the thick angled brows (browW 12, set lower).
+const __dotlid = (g, x, y, s, cut, slant, rx = 9, ry = 12) => {
+  g.save(); g.beginPath(); g.moveTo(x - 30, y + cut + slant * s); g.lineTo(x + 30, y + cut - slant * s); g.lineTo(x + 30, y + 40); g.lineTo(x - 30, y + 40); g.closePath(); g.clip();
+  ell(g, x, y + 3, rx, ry, FC, 0); g.restore();
+  line(g, [[x - 14, y + cut + slant * s * 0.47], [x + 14, y + cut - slant * s * 0.47]], 7, FC);
+};
+EYES.dot = (g, x, y) => ell(g, x, y + 3, 8.5, 12, FC, 0);
+EYES.ring = (g, x, y) => { __ball(g, x, y, 19, 19); ell(g, x, y + 1, 5, 5, FC, 0); };
+EYES.half = (g, x, y, s) => __dotlid(g, x, y, s, -1, 0);
+EYES.smug = (g, x, y, s) => __dotlid(g, x, y, s, 2, -2.5);
+EYES.mad = (g, x, y, s) => __dotlid(g, x, y, s, 0, 6);
+FACES.angry = { ...FACES.angry, eyes: ['mad', 'mad'] }; FACES.fume = { ...FACES.fume, eyes: ['mad', 'mad'] };
 const __glasses = (g, o) => { if (o.glasses !== 'round') return; for (const sx of [-1, 1]) ell(g, sx * 33, -14, 27, 25, 'rgba(255,255,255,0.18)', 4.5); line(g, [[-7, -16], [7, -16]], 4.5); for (const sx of [-1, 1]) line(g, [[sx * 60, -18], [sx * 92, -24]], 4.5); };
 export { __glasses };
 const __vein = (g, x, y) => { g.save(); g.translate(x, y); g.scale(0.8, 0.8); g.translate(-x, -y); for (const [dx, dy, r] of [[-1, -1, 0.6], [1, -1, 2.2], [1, 1, 3.8], [-1, 1, 5.4]]) line(g, qc([x + dx * 4, y + dy * 4], [x + dx * 14 * Math.cos(r), y + dy * 14 * Math.sin(r)], [x + dx * 13, y + dy * 3]), 4.5, "#d8262a"); g.restore(); };
@@ -59,7 +66,7 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
         const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d');
         g.translate(300, 300); g.scale(2, 2);                       // 1 head unit = 2 px; canvas spans head units [-150,150]
         g.translate(0, -8); g.scale(1.2, 1.2); g.translate(0, 8);
-        R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee }); if (ex === 'angry') R.__vein(g, -58, -44);
+        R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, browW: 12, browUp: 33 }); if (ex === 'angry' || ex === 'fume') R.__vein(g, -58, -44);
         g.setTransform(1, 0, 0, 1, 0, 0); g.translate(300, 300); g.scale(2, 2); R.__glasses(g, o);
         outp[`face_${name}_${ex}`] = c.toDataURL('image/png');
         const curve = ['smile', 'smirk', 'grin', 'beam', 'laugh', 'smugsmile', 'wink'].includes(ex) ? 9 : ['stern', 'angry', 'think'].includes(ex) ? -5 : 2;
@@ -68,7 +75,7 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
           if (m) R.__RMOUTH.o = (g3, x, y) => R.__M3D[m](g3, x, y, curve);
           const c2 = document.createElement('canvas'); c2.width = c2.height = 600; const g2 = c2.getContext('2d');
           g2.translate(300, 300); g2.scale(2, 2); g2.translate(0, -8); g2.scale(1.2, 1.2); g2.translate(0, 8);
-          R.__face(g2, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, ...extra }); if (ex === 'angry') R.__vein(g2, -58, -44);
+          R.__face(g2, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, browW: 12, browUp: 33, ...extra }); if (ex === 'angry' || ex === 'fume') R.__vein(g2, -58, -44);
           g2.setTransform(1, 0, 0, 1, 0, 0); g2.translate(300, 300); g2.scale(2, 2); R.__glasses(g2, o);
           outp[`face_${name}_${ex}_${suf}`] = c2.toDataURL('image/png');
           R.__RMOUTH.o = origO;

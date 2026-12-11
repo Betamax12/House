@@ -72,3 +72,12 @@ Every mistake that has already happened once, so it never happens twice.
   - Set the Facebook cover by hand. Put an easy, specific question in the first description line, and pin a comment within the first minute.
 - **qa_motion composition metric vs EEVEE.** The final EEVEE render measures about 2.6 s per composition change, while the WORKBENCH proxy of the same cut measured 1.67 s.
   Real lighting evens out the color histograms, so same-room shot changes stop registering. Leave margin on the proxy (target ≤ 1.6 s) or re-check on an EEVEE preview.
+
+## 2026-12-11: match the railroad reference's characters and motion
+- **Feedback:** the user compared our characters with "Why Perfect Railroads Don't Work" and asked to update everything.
+- **What was different:** our heads were shaded 3D balls with big white eyes; theirs are flat white with dot eyes, heavy lids and thick
+  angled brows. They wear hats and tailored costumes; ours had hair and plain pastel tops. Our hands and feet were big balls. Our bodies
+  wobbled and bounced all the time; theirs snap into a pose and hold, with the face, camera and world carrying the motion.
+- **Fix:** style bible §1b and rulebook 18, 26b–e, 31b, 36b. Code changes are in blender/char3d.py, blender/drive3d.py (new template,
+  computes the expression `_age`), tools/faces3d.cjs, characters/rick.js and characters/rick_ext.js.
+- **Rule of thumb:** if a body moves without a story reason, hold it. Move the camera, the face or the world instead.

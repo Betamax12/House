@@ -28,3 +28,27 @@ PROPS.envelope = (g, x, y) => { P(g, [[x - 34, y - 22], [x + 34, y - 22], [x + 3
 PROPS.bill = (g, x, y) => { P(g, [[x - 26, y - 30], [x + 26, y - 30], [x + 30, y + 190], [x - 22, y + 196]]); fillLine(g, "#fbf6e8", 4, FC); for (let i = 0; i < 12; i++) line(g, [[x - 16, y - 14 + i * 16], [x + 16 + (i % 3) * 3, y - 14 + i * 16]], 3, "#8a8a9a"); g.fillStyle = "#c0392b"; g.font = "bold 30px sans-serif"; g.fillText("$$$", x - 22, y + 184); ell(g, x, y - 32, 30, 8, "#e8dfc8", 3.5); };
 PROPS.cash = (g, x, y) => { for (let i = 0; i < 3; i++) { P(g, [[x - 34, y - 14 + i * 7], [x + 34, y - 18 + i * 7], [x + 36, y + 10 + i * 7], [x - 32, y + 14 + i * 7]]); fillLine(g, "#8fbf6a", 3.5, FC); } ell(g, x, y + 4, 9, 9, "#5f8a3c", 2.5); };
 PROPS.cigar = (g, x, y) => { line(g, [[x, y], [x + 34, y + 6]], 11, FC); line(g, [[x, y], [x + 34, y + 6]], 6.5, "#7a4a2a"); ell(g, x + 36, y + 6, 5, 5, "#ff8a3d", 0); };
+
+// ---------- 2026-12 railroad-reference costumes: deeper colours, real tailoring detail ----------
+// waistcoat: shirt + sleeves, buttoned vest with pocket flaps and a gold watch chain (o.top = vest, o.shirt, o.chain)
+OUTFIT.waistcoat = (g, b, o) => {
+  const v = o.top ?? "#c9a227", sh = o.shirt ?? "#f3efe6"; g.fillStyle = sh; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
+  for (const s of [-1, 1]) { P(g, [[b.cx + s * 6, b.y0 + 34], [b.cx + s * 26, b.y0 - 20], [b.cx + s * 120, b.y0 - 20], [b.cx + s * 120, b.y1 + 20], [b.cx + s * 4, b.y1 + 20], [b.cx + s * 8, b.y1 - 28]]); fillLine(g, v, 3); }
+  for (const s of [-1, 1]) line(g, [[b.cx + s * 4, b.y0 + 30], [b.cx + s * 22, b.y0 - 12]], 3, mulc(v, 0.62));
+  for (const k of [52, 82, 112, 142]) ell(g, b.cx + 10, b.y0 + k, 4.5, 4.5, mulc(v, 0.55), 2);
+  for (const s of [-1, 1]) { P(g, [[b.cx + s * 24, b.y0 + 118], [b.cx + s * 56, b.y0 + 118], [b.cx + s * 56, b.y0 + 128], [b.cx + s * 24, b.y0 + 128]]); fillLine(g, mulc(v, 0.8), 2.2); }
+  const ch = o.chain ?? "#e8c25a"; const pts = qc([b.cx + 10, b.y0 + 100], [b.cx + 30, b.y0 + 132], [b.cx + 50, b.y0 + 120]); line(g, pts, 3.4, mulc(ch, 0.6)); line(g, pts, 2, ch);
+  P(g, [[b.cx - 10, b.y0 - 18], [b.cx + 10, b.y0 - 18], [b.cx + 6, b.y0 + 4], [b.cx - 6, b.y0 + 4]]); fillLine(g, o.tie ?? "#2b2f3d", 2.5);
+  g.fillStyle = o.pants ?? "#2f2c34"; g.fillRect(b.x0 - 20, b.y1 - 40, b.w + 40, 80); line(g, [[b.x0 - 20, b.y1 - 40], [b.x1 + 20, b.y1 - 40]], 3);
+};
+// engineer: work jacket with braces, chest pocket, big buttons and a knotted neckerchief (o.top, o.scarf, o.pants)
+OUTFIT.engineer = (g, b, o) => {
+  const c = o.top ?? "#2fa596", sc = o.scarf ?? "#d9363e"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
+  for (const s of [-1, 1]) { line(g, [[b.cx + s * 34, b.y0 - 10], [b.cx + s * 30, b.y1 - 30]], 9, mulc(c, 0.55)); line(g, [[b.cx + s * 34, b.y0 - 10], [b.cx + s * 30, b.y1 - 30]], 5, mulc(c, 0.8)); ell(g, b.cx + s * 31, b.y0 + 120, 5, 5, "#e8c25a", 2); }
+  line(g, [[b.cx, b.y0 + 10], [b.cx, b.y1 - 30]], 2.5, mulc(c, 0.6));
+  for (const k of [50, 90, 130]) ell(g, b.cx - 8, b.y0 + k, 5, 5, mulc(c, 0.5), 2);
+  P(g, [[b.cx + 40, b.y0 + 44], [b.cx + 66, b.y0 + 44], [b.cx + 66, b.y0 + 70], [b.cx + 40, b.y0 + 70]]); fillLine(g, mulc(c, 0.85), 2.5);
+  P(g, [[b.cx - 30, b.y0 - 14], [b.cx + 30, b.y0 - 14], [b.cx + 6, b.y0 + 30], [b.cx - 6, b.y0 + 30]]); fillLine(g, sc, 3);
+  for (let i = 0; i < 6; i++) ell(g, b.cx - 14 + (i % 3) * 14, b.y0 - 4 + Math.floor(i / 3) * 12, 2.2, 2.2, "#f6f1e6", 0);
+  g.fillStyle = o.pants ?? "#3a2e2a"; g.fillRect(b.x0 - 20, b.y1 - 40, b.w + 40, 80); line(g, [[b.x0 - 20, b.y1 - 40], [b.x1 + 20, b.y1 - 40]], 3);
+};
