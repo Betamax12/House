@@ -486,9 +486,9 @@ obj('sdframe', beams([((1.43, 0.0, 0.06), (1.43, 2.4, 0.06)), ((2.47, 0.0, 0.06)
 obj('sdtransom', g_box(1.1, 0.5, 0.3), FAC, (1.95, 2.72, 0), parent=LB, ink=0.006)
 obj('sdleaf', g_plane(0.94, 2.28), GLASS2, (-0.5, 1.18, 0), parent=SDH, ink=0)
 obj('sdrail', beams([((-0.98, 0.04, 0), (-0.02, 0.04, 0)), ((-0.98, 2.32, 0), (-0.02, 2.32, 0)), ((-0.98, 0.04, 0), (-0.98, 2.32, 0)), ((-0.02, 0.04, 0), (-0.02, 2.32, 0))], 0.04), BRONZE, parent=SDH, ink=0.003)
-obj('sdbar', g_box(0.8, 0.07, 0.07), mat_toon('#d8342c'), (-0.5, 1.05, 0.08), parent=SDH, ink=0.003)
-obj('sdpull', g_box(0.05, 0.4, 0.05), mat_toon('#e5c158', 0.3, 0.6), (-0.88, 1.1, -0.08), parent=SDH, ink=0.002)
-obj('sdpush', g_plane(0.3, 0.11), mat_tex('push', unlit=True), (-0.5, 1.3, 0.035), parent=SDH, ink=0)
+obj('sdbar', g_box(0.8, 0.07, 0.07), mat_toon('#d8342c'), (-0.5, 1.05, -0.08), parent=SDH, ink=0.003)   # push bar inside (door swings out)
+obj('sdpull', g_box(0.05, 0.4, 0.05), mat_toon('#e5c158', 0.3, 0.6), (-0.88, 1.1, 0.08), parent=SDH, ink=0.002)   # pull handle on the street side
+obj('sdpush', g_plane(0.3, 0.11), mat_tex('push', unlit=True), (-0.5, 1.3, -0.035), (0, math.pi, 0), parent=SDH, ink=0)
 sign(LB, 'exitsgn', 'exit', 0.5, 0.19, (1.95, 2.62, -0.17), (0, math.pi, 0))
 # ---- street life outside
 for x_ in (-3.2, 4.2):
@@ -570,9 +570,14 @@ def anim_lobby(f):
     spin = FXS.get('spin', 0.0); fold = FXS.get('fold', 0.0); jam = FXS.get('rvjam', 0.0)
     # book-fold: the wings swing parallel to the walking direction (all along the z axis), opening two wide lanes
     RVW.rotation_euler = (0, math.radians(spin) * (1 - fold) + jam * 0.02 * math.sin(f * 2.3), 0)
+    F2 = FXS.get('fold2', 0.0)
     for k, Wg in enumerate(WINGS):
         tgt = math.radians(90 if k < 2 else 270); base = k * P2
         Wg.rotation_euler = (0, base + (tgt - base) * fold, 0)
+        if F2:   # fold all four wings flat onto the -x radius, each swinging the long way round so none sweeps the jammed lobby-side wedge
+            a0 = math.radians(spin) + base; a1 = math.radians((-180, 180, 180, 180)[k])
+            Wg.rotation_euler = (0, a0 + (a1 - a0) * F2 - math.radians(spin), 0)
+    if F2: RVW.rotation_euler = (0, math.radians(spin) + jam * 0.02 * math.sin(f * 2.3), 0)
     SDH.rotation_euler = (0, math.radians(100) * FXS.get('sdoor', 0.0), 0)
     for i, (cg, k) in enumerate(CARS):
         d = 1 if k != 1 else -1; x = ((f * 0.09 * (1 + 0.3 * k) + k * 13) % 34) - 17

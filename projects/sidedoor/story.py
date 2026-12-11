@@ -123,8 +123,10 @@ def spin_at(f, sid):
     return 30 + 0.9 * f                                    # a slow, busy idle turn
 GARY_IN = (2.4, -1.0)
 GROUP = {'brenda': (0.25, -2.75), 'tyler': (-0.65, -2.5), 'w1': (1.05, -3.2), 'w2': (-1.35, -3.1), 'w4': (-0.2, -3.55)}
-CRAM = [('brenda', (-0.22, -0.42)), ('tyler', (0.22, -0.45)), ('w1', (0.0, -0.72)), ('w2', (-0.3, -0.8)), ('w3', (0.3, -0.85)), ('w4', (0.0, -1.05))]
-PILE = [('w4', (0.05, 0.0, 2.1)), ('w1', (-0.35, 0.02, 1.85)), ('w3', (0.4, 0.04, 1.95)), ('w2', (-0.1, 0.22, 2.0)), ('tyler', (0.25, 0.3, 1.9)), ('brenda', (0.0, 0.48, 1.95))]
+CRAM = [('brenda', (-0.25, -0.64)), ('tyler', (0.25, -0.64)), ('w1', (0.0, -1.1)), ('w2', (-0.52, -1.28)), ('w3', (0.52, -1.28)), ('w4', (0.0, -1.62))]
+PILE = [('brenda', (0.05, 0.0, 2.1)), ('tyler', (-0.35, 0.02, 1.85)), ('w1', (0.5, 0.04, 1.95)), ('w2', (-0.1, 0.22, 2.0)), ('w3', (0.25, 0.3, 1.9)), ('w4', (0.0, 0.48, 1.95))]   # front of the jam flies first, lands first
+CRUSH = [(0.0, 4.0), (0.25, 3.4), (-0.25, 3.4), (0.75, 3.4), (-0.75, 3.4), (0.0, 2.8), (0.5, 2.8), (-0.5, 2.8), (-0.5, 4.0), (0.5, 4.0)]   # s07 end slots, no overlaps
+RANK = [1, 3, 4, 5, 6, 7, 8, 9, 0, 2]   # s07 start order: front of the room first
 def actors(f, sid):
     out = []
     if sid == 's01':     # Gary walks the sidewalk; Tyler spins out of the revolving door, dizzy
@@ -137,12 +139,14 @@ def actors(f, sid):
         bx, bz = path(f, [(0, (-0.5, -2.5)), (150, (-1.4, -3.4))])
         out.append(A('w2', {'expr': 'neutral', 'R': 'hold', 'blink': blink(f, 3)}, (bx, 0, bz)))
     elif sid == 's02':   # veers right, squeezes through the side door (opened only a crack)
-        gx, gz = path(f, [(151, (-0.6, 1.6)), (186, (1.6, 1.35)), (212, (1.6, 0.05)), (230, (1.65, -0.9))])
-        sq = 0.18 if 196 <= f < 214 else 0
-        out.append(A('gary', {'expr': 'deadpan' if f < 196 else 'smugsmile', 'L': 'pocket', 'R': 'hang', 'squash': sq, 'blink': blink(f, 1)}, (gx, 0, gz)))
+        gx, gz = path(f, [(151, (-0.6, 1.6)), (182, (1.3, 0.8)), (197, (1.3, 0.8)), (205, (1.92, 0.3)), (214, (1.92, -0.4)), (230, (1.95, -0.95))])
+        pull = 182 <= f < 198
+        sq = 0.1 if 203 <= f < 212 else 0
+        out.append(A('gary', {'expr': 'deadpan' if f < 198 else 'smugsmile', 'L': 'pocket', 'R': 'point' if pull else 'hang', 'squash': sq, 'blink': blink(f, 1),
+                              'yaw': face((1.3, 0.8), (1.62, 0.2)) if pull else None}, (gx, 0, gz)))
         out.append(A('tyler', {'expr': 'think', 'L': 'hip', 'R': 'hang', 'look': -0.4, 'blink': blink(f, 2)}, (-0.9, 0, 2.7)))
     elif sid in ('s03', 's04'):   # the whole office laughs; Brenda: "Scared of spinning, Gary?"; Tyler: "It's a door, not a roller coaster!"
-        gx, gz = path(f, [(231, (1.65, -0.9)), (290, GARY_IN)])
+        gx, gz = path(f, [(231, (1.95, -0.95)), (290, GARY_IN)])
         out.append(A('gary', {'expr': 'deadpan', 'L': 'pocket', 'R': 'pocket', 'blink': blink(f, 1), 'yaw': face((gx, gz), (0, -2.8)) if f > 290 else None}, (gx, 0, gz)))
         laugh = f >= 262
         bt = 287 <= f < 330
@@ -177,21 +181,21 @@ def actors(f, sid):
         crowd = [('g1', -0.9, -1.0), ('l1', 0.6, -1.3), ('g2', -0.3, -2.1), ('g3', 0.9, -2.4), ('l2', -1.2, -2.6), ('g4', 0.2, -3.2),
                  ('g1', 1.3, -3.6), ('l2', -0.6, -3.9), ('g3', -1.4, -0.6), ('l1', 1.4, -1.0)]
         for k, (w, x0, z0) in enumerate(crowd):
-            u = smooth(ramp(f, 656 + k * 3, 790)); z = lerp(z0, 4.1 - 0.55 * (k // 3), u); x = lerp(x0, x0 * 0.55, u)
+            sx, sz = CRUSH[k]; u = smooth(ramp(f, 656 + RANK[k] * 3, 790)); x = lerp(x0, sx, u); z = lerp(z0, sz, u)
             out.append(A(w, {'expr': 'shock', 'L': 'up' if k % 3 == 0 else 'holdUp', 'R': 'up' if k % 2 else 'holdUp', 'blink': False}, (CX + x, 0, z)))
     elif sid == 's08':   # the turnstile shove: Tyler vs Brenda... then a hundred people behind each
         many = f >= 894
         TS = (-2.15, -3.6)
-        out.append(A('tyler', {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 1.0, 'tremble': 1, 'tint': ('#d9363e', 0.35), 'blink': False, 'yaw': 180}, (TS[0], 0, TS[1] + 0.5)))
-        out.append(A('brenda', {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 1.0, 'tremble': 1, 'tint': ('#d9363e', 0.35), 'blink': False, 'yaw': 0}, (TS[0], 0, TS[1] - 0.5)))
+        out.append(A('tyler', {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 0.5, 'tremble': 1, 'tint': ('#d9363e', 0.35), 'blink': False, 'yaw': 180}, (TS[0], 0, TS[1] + 0.6)))
+        out.append(A('brenda', {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 0.5, 'tremble': 1, 'tint': ('#d9363e', 0.35), 'blink': False, 'yaw': 0}, (TS[0], 0, TS[1] - 0.6)))
         if many:
             u = back(ramp(f, 894, 912))
             for k, w in enumerate(('w1', 'w2', 'w4', 'w3', 'w1', 'w2')):
-                row = k // 2; sx = -0.35 if k % 2 else 0.35
-                out.append(A(w, {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 1.0, 'tremble': 1, 'blink': False, 'yaw': 180}, (TS[0] + sx, 0, TS[1] + 0.95 + row * 0.5 + (1 - u) * 1.5)))
+                row = k // 2; sx = -0.3 if k % 2 else 0.3
+                out.append(A(w, {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 0.3, 'tremble': 1, 'blink': False, 'yaw': 180}, (TS[0] + sx, 0, TS[1] + 1.25 + row * 0.6 + (1 - u) * 0.8)))
             for k, w in enumerate(('w3', 'w4', 'w1', 'w2', 'w3', 'w4')):
-                row = k // 2; sx = -0.35 if k % 2 else 0.35
-                out.append(A(w, {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 1.0, 'tremble': 1, 'blink': False, 'yaw': 0}, (TS[0] + sx, 0, TS[1] - 0.95 - row * 0.5 - (1 - u) * 1.5)))
+                row = k // 2; sx = -0.3 if k % 2 else 0.3
+                out.append(A(w, {'expr': 'fume', 'L': 'holdUp', 'R': 'holdUp', 'lean': 0.3, 'tremble': 1, 'blink': False, 'yaw': 0}, (TS[0] + sx, 0, TS[1] - 1.25 - row * 0.6 - (1 - u) * 1.5)))
     elif sid == 's09':   # the door locks solid; then smoke, a dropped hat
         if f < 1004:
             jam = [('g1', -0.35, 4.15), ('l1', 0.3, 4.1), ('g2', 0.0, 3.6), ('g3', -0.7, 3.5), ('l2', 0.65, 3.45), ('g4', -0.2, 3.0), ('g1', 0.4, 2.9)]
@@ -217,19 +221,21 @@ def actors(f, sid):
     elif sid == 's13':   # six coworkers cram into ONE wedge, all pushing at once
         for k, (w, p) in enumerate(CRAM):
             u = smooth(ramp(f, 1481 + k * 4, 1530 + k * 4)); x = lerp(p[0] * 2.4, p[0], u); z = lerp(p[1] - 2.2 - k * 0.3, p[1], u)
-            out.append(A(w, {'expr': 'fume' if f > 1560 else 'shock', 'L': 'holdUp', 'R': 'holdUp', 'lean': 0.9 if f > 1540 else 0.3, 'tremble': 1 if f > 1540 else 0, 'squash': 0.1 if f > 1540 else 0,
+            out.append(A(w, {'expr': 'fume' if f > 1560 else 'shock', 'L': 'holdUp', 'R': 'holdUp', 'lean': 0.2 if f > 1540 else 0.1, 'tremble': 1 if f > 1540 else 0, 'squash': 0.1 if f > 1540 else 0,
                              'blink': False, 'yaw': 0}, (x, 0, z)))
     elif sid == 's14':   # the wings fold flat and dump them on the sidewalk in a pile
         for k, (w, (px, py, pz)) in enumerate(PILE):
-            c0 = dict(CRAM)[w]; u = ramp(f, 1650 + k * 3, 1700 + k * 2)
+            c0 = dict(CRAM)[w]; u = ramp(f, 1656 + k * 5, 1702 + k * 3)
             if u < 1:
-                x = lerp(c0[0] * 1.6, px, smooth(u)); z = lerp(c0[1], pz, easeout(u)); y = 0.35 * math.sin(math.pi * u) + py * u
+                ez = easeout(u); z = lerp(c0[1], pz, ez); xm = (0.3, 0.62, 0.4, 0.3, 0.45, 0.36)[k]   # cross the centre line clear of the folded wings (-x)
+                x = lerp(c0[0], xm, smooth(min(1, (z - c0[1]) / max(1e-3, -c0[1])))) if z < 0 else lerp(xm, px, smooth(z / pz))
+                y = 0.35 * math.sin(math.pi * u) + py * u
                 out.append(A(w, {'expr': 'shock', 'L': 'up', 'R': 'up', 'blink': False, 'wobble': 1, 'yaw': 0}, (x, y, z)))
             else:
                 out.append(A(w, {'pose': 'lie', 'expr': 'sleepy' if k % 2 else 'shock', 'L': 'hang', 'R': 'hang', 'blink': False}, (px, py, pz)))
     elif sid == 's15':   # Gary strolls out the side door... and holds it open
         gx, gz = path(f, [(1736, (1.9, -0.9)), (1772, (1.9, -0.3)), (1790, (2.05, 0.75))])
-        out.append(A('gary', {'expr': 'deadpan' if f < 1790 else 'smugsmile', 'L': 'pocket', 'R': 'holdUp' if f >= 1790 else 'hang', 'blink': blink(f, 1),
+        out.append(A('gary', {'expr': 'deadpan' if f < 1790 else 'smugsmile', 'L': 'pocket', 'R': 'holdUp' if f >= 1790 else ('point' if 1748 <= f < 1774 else 'hang'), 'blink': blink(f, 1),
                               'yaw': face((2.05, 0.75), (0.0, 2.0)) if f >= 1790 else None}, (gx, 0, gz)))
         for k, (w, (px, py, pz)) in enumerate(PILE):
             out.append(A(w, {'pose': 'lie', 'expr': 'sleepy' if k % 2 else 'nervous', 'L': 'hang', 'R': 'hang', 'blink': blink(f, k)}, (px, py, pz)))
@@ -251,12 +257,12 @@ def fx(f, sid):
     st = SHOTS[[s[0] for s in SHOTS].index(sid)][3]
     if st == 'lobby':
         o['spin'] = spin_at(f, sid); o['fold'] = 0.0; o['sdoor'] = 0.0
-        if sid == 's02': o['sdoor'] = 0.5 * smooth(ramp(f, 180, 194)) * (1 - smooth(ramp(f, 220, 230)))
+        if sid == 's02': o['sdoor'] = 0.85 * smooth(ramp(f, 184, 198)) * (1 - smooth(ramp(f, 216, 229)))
         if sid == 's05': o['sdoor'] = 0.0
         if sid == 's10': o['sdoor'] = back(ramp(f, 1150, 1172)) * (1 - smooth(ramp(f, 1200, 1215)))
         if sid == 's11': o['fold'] = smooth(ramp(f, 1252, 1272)) * (1 - smooth(ramp(f, 1318, 1340))); o['spin'] = 30 + 0.9 * 1240
-        if sid == 's13': o['rvjam'] = 1 if f > 1540 else 0; o['fold'] = smooth(ramp(f, 1630, 1645)) * 0.6
-        if sid == 's14': o['fold'] = 0.6 + 0.4 * smooth(ramp(f, 1646, 1656))
+        if sid == 's13': o['rvjam'] = 1 if f > 1540 else 0; o['fold2'] = smooth(ramp(f, 1630, 1645)) * 0.6
+        if sid == 's14': o['fold2'] = 0.6 + 0.4 * smooth(ramp(f, 1646, 1656))
         if sid == 's15': o['fold'] = 1.0 - smooth(ramp(f, 1795, 1820)); o['sdoor'] = smooth(ramp(f, 1752, 1772))
         if sid in ('s16', 's17'): o['sdoor'] = 0.0
         if sid == 's08': o['tstrain'] = 1
