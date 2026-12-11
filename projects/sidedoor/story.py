@@ -15,10 +15,10 @@ def L3(a, b, t): return [lerp(x, y, t) for x, y in zip(a, b)]
 CX = 120   # club x offset
 
 SHOTS = [  # id, first, last, set, dissolve frames into the next shot
-    ('s01', 0, 150, 'lobby', 0), ('s02', 151, 230, 'lobby', 6), ('s03', 231, 330, 'lobby', 0), ('s04', 331, 400, 'lobby', 0),
-    ('s05', 401, 525, 'lobby', 12), ('s06', 526, 655, 'club', 0), ('s07', 656, 800, 'club', 10), ('s08', 801, 945, 'lobby', 10),
-    ('s09', 946, 1080, 'club', 12), ('s10', 1081, 1215, 'lobby', 0), ('s11', 1216, 1340, 'lobby', 8), ('s12', 1341, 1480, 'lobby', 0),
-    ('s13', 1481, 1645, 'lobby', 0), ('s14', 1646, 1735, 'lobby', 0), ('s15', 1736, 1820, 'lobby', 8), ('s16', 1821, 1984, 'lobby', 0)]
+    ('s01', 0, 150, 'lobby', 6), ('s02', 151, 230, 'lobby', 6), ('s03', 231, 330, 'lobby', 6), ('s04', 331, 400, 'lobby', 6),
+    ('s05', 401, 525, 'lobby', 12), ('s06', 526, 655, 'club', 6), ('s07', 656, 800, 'club', 10), ('s08', 801, 945, 'lobby', 10),
+    ('s09', 946, 1080, 'club', 12), ('s10', 1081, 1215, 'lobby', 6), ('s11', 1216, 1340, 'lobby', 8), ('s12', 1341, 1480, 'lobby', 6),
+    ('s13', 1481, 1645, 'lobby', 6), ('s14', 1646, 1735, 'lobby', 6), ('s15', 1736, 1820, 'lobby', 8), ('s16', 1821, 1984, 'lobby', 6)]
 def shot_at(f):
     for s in SHOTS:
         if s[1] <= f <= s[2]: return s
@@ -83,7 +83,7 @@ def cam_at(f, sid):
     Ta, Tb = target(a[1], acts, club), target(b[1], acts, club)
     T = L3(Ta, Tb, u)
     k = (0, 0, lerp(a[2], b[2], u), lerp(a[3], b[3], u), lerp(a[4], b[4], u))
-    p = campos(k, T); fov = lerp(a[5], b[5], u); roll = lerp(a[6], b[6], u); l = [T[0], T[1] + lerp(a[8], b[8], u), T[2]]
+    p = campos(k, T); fov = lerp(a[5], b[5], u); roll = 1.4 * lerp(a[6], b[6], u); l = [T[0], T[1] + lerp(a[8], b[8], u), T[2]]
     z = ZONE[sid]; ox = CX if club else 0
     if z == 'out': p[2] = max(p[2], 0.4)
     if z == 'in': p[2] = min(max(p[2], -9.1), -0.3); p[0] = max(-7.0, min(7.0, p[0]))
