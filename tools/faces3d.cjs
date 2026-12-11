@@ -69,7 +69,7 @@ const src = fs.readFileSync(rickPath, 'utf8') + MOUTHS;
         R.__face(g, 0, 0, ex, 0, { moustache: o.moustache, goatee: o.goatee, browW: 12, browUp: 33 }); if (ex === 'angry' || ex === 'fume') R.__vein(g, -58, -44);
         g.setTransform(1, 0, 0, 1, 0, 0); g.translate(300, 300); g.scale(2, 2); R.__glasses(g, o);
         outp[`face_${name}_${ex}`] = c.toDataURL('image/png');
-        const curve = ['smile', 'smirk', 'grin', 'beam', 'laugh', 'smugsmile', 'wink'].includes(ex) ? 9 : ['stern', 'angry', 'think'].includes(ex) ? -5 : 2;
+        const curve = ['smile', 'smirk', 'grin', 'beam', 'laugh', 'smugsmile', 'wink'].includes(ex) ? 9 : ['stern', 'angry', 'think', 'fume', 'deadpan', 'unimpressed'].includes(ex) ? -6 : 2;
         const origO = R.__RMOUTH.o;
         for (const [suf, extra, m] of [['m1', { talk: 0.8 }, 'm1'], ['m2', { talk: 0.8 }, 'm2'], ['m3', { talk: 0.8 }, 'm3'], ['mo', { talk: 0.8 }, 'mo'], ['blink', { blink: true }, null]]) {
           if (m) R.__RMOUTH.o = (g3, x, y) => R.__M3D[m](g3, x, y, curve);

@@ -493,7 +493,7 @@ def P_stand(expr='neutral', head=(0, 0, 0)):
                 hands=[(-0.27, 0.12, 0.03), (0.27, 0.12, 0.03)], expr=expr, head=head)
 def P_crouch(expr='smirk', head=(-10, 0, 0)):
     # deep work crouch (sawing a rail, inspecting the ground): hips low, knees wide and forward, body pitched over
-    return dict(hip=0.33, pitch=30, hipz=-0.08, feet=[(-0.13, 0, 0.12), (0.14, 0, 0.18)], knees=[(-0.2, 0.3, 1), (0.2, 0.3, 1)],
+    return dict(hip=0.33, pitch=30, hipz=-0.08, feet=[(-0.13, 0, 0.12), (0.14, 0, 0.18)], knees=[(-0.55, 0.2, 0.8), (0.55, 0.2, 0.8)],
                 hands=[(-0.17, 0.33, 0.24), (0.2, 0.3, 0.26)], hands_body=(False, False), elbows=[(-1, -0.4, 0.2), (1, -0.4, 0.2)], expr=expr, head=head)
 def P_hips(expr='smirk', head=(0, 0, 0)):
     return dict(feet=[(-0.13, 0, 0.02), (0.13, 0, 0.02)], hands=[(-0.24, 0.27, 0.06), (0.24, 0.27, 0.06)],

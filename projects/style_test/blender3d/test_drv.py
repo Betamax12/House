@@ -35,7 +35,7 @@ BEATS = [
  (4.5, 'boss', dict(expr='shock', L='shrug', R='shrug', lean=0.0)),
  (5.2, 'eng', dict(expr='grin', L='lapel', R='hip', look=-0.3)),
 ]
-POS = {'eng': (0.55, 0, 0.0), 'boss': (-0.55, 0, -0.35)}
+POS = {'eng': (0.6, 0, 0.0), 'boss': (-0.7, 0, -0.35)}
 def opts_at(who, t):
     cur, start = None, 0.0
     for s0, w, o in BEATS:
@@ -53,8 +53,8 @@ def arm_blend(who, t, o, start):   # arms snap from the previous beat's pose ove
             a_, b_ = prev.get(k_, 0) or 0, o.get(k_, 0) or 0
             if a_ != b_: o[k_] = a_ + (b_ - a_) * min(1.0, (t - start) / (0.3 if k_ == 'lean' else 0.5))
     return o
-CAMK = [(0, (1.9, 0.35, 2.1), (0.3, 0.8, -0.2)), (1.8, (1.3, 0.55, 1.5), (0.0, 0.95, -0.2)), (2.6, (-0.1, 0.42, 1.25), (-0.45, 1.05, -0.35)),
-        (4.2, (0.6, 0.5, 1.7), (0.1, 0.9, -0.2)), (6.0, (1.6, 0.9, 2.6), (0.0, 0.85, -0.3))]
+CAMK = [(0, (1.9, 0.35, 2.1), (0.3, 0.8, -0.2)), (1.8, (1.3, 0.55, 1.5), (0.0, 0.95, -0.2)), (2.6, (0.15, 0.5, 2.0), (-0.25, 1.0, -0.25)),
+        (4.2, (0.3, 0.55, 2.2), (-0.25, 0.95, -0.2)), (6.0, (1.6, 0.9, 2.6), (0.0, 0.85, -0.3))]
 def camat(t):
     for i in range(len(CAMK) - 1):
         a, b = CAMK[i], CAMK[i + 1]
