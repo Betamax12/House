@@ -54,6 +54,8 @@ characters/rick.js, characters/rick_ext.js):
 - Limbs are **thick rubber hoses**: measured **~9–10% of the body width** for arms and legs alike (ARM 0.024, LIMB 0.025; third pass,
   user: "Look at the arms"). They are **flat near-black ink** (`limb_ink`: #120d0c, 88% emission, no shine, no sky tint), never
   lit navy or brown. A hanging arm **hugs the body side**, the hand resting by the pants, not floating out from the body.
+- Arms **bend in ONE smooth arc** (rubber hose) from shoulder to hand, elbows out and down (gravity): a clean "<" for hand on hip,
+  a bow out to the knees in a crouch. Never a straight bone with a kink, a zig-zag fold, or an arm tracing the body outline (`_hose_arm`).
   They bend in **one smooth arc**, not two sticks with a joint (_noodle r = 0.42).
 - **Shoulders sit high**, just under the neck (BH − 0.12). The **legs leave the body close together** (±0.07).
 - **Hands are a rounded end only ~1.5× the arm's thickness**. They often disappear: `pocket` tucks them into the front pockets.

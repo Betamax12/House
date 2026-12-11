@@ -294,6 +294,27 @@ def _noodle(H, K, F, n=18, r=0.42):
     for i in range(1, 4): out.append(tuple(Bp + (F - Bp) * (i / 3)))
     return out
 
+def _hose_arm(S, T, bend, Mb, Mi, margin, s, n=16):
+    """Rubber-hose arm (railroad reference): ONE smooth arc from the shoulder to the hand, the elbow always swinging OUT
+    to the side, never a straight bone + kink, never tracing the body outline. Arm length adapts to the reach so a hand
+    near the shoulder gives a soft curve instead of a folded zig-zag."""
+    d = (T - S).length; L = min(0.58, max(d * 1.03, d * 1.3))
+    b = Mb.to_3x3() @ (Vector(bend).normalized() * 0.35 + Vector((s * 0.9, -0.7, 0.08)))   # elbows hang OUT and DOWN (gravity)
+    E = _ik(S, T, L, b)
+    q = Mi @ E   # elbow: clear of the body by a full arm thickness
+    ax, az = _body_half(min(max(q.y, 0.0), C3['BH'])); ax += margin * 2.6; az += margin * 2.6
+    if q.y > -margin and q.y < C3['BH'] + margin:
+        e = (q.x / ax) ** 2 + (q.z / az) ** 2
+        if e < 1.0:
+            k = 1 / math.sqrt(max(e, 1e-6)); q.x = q.x * k if abs(q.x) > 1e-4 else s * ax; q.z *= k; E = Mb @ q
+    C = E * 2 - (S + T) * 0.5      # quadratic Bezier through E at u = 0.5
+    out = []
+    for j in range(n + 1):
+        u = j / n; P_ = (1 - u) ** 2 * S + 2 * (1 - u) * u * C + u * u * T
+        out.append(_push_out(P_, Mb, Mi, margin, s) if 0 < j < n else P_)
+    # smooth once so any push-out doesn't leave a dent
+    return [out[0]] + [(out[j - 1] + out[j] * 2 + out[j + 1]) / 4 for j in range(1, n)] + [out[-1]]
+
 LIMB_MAT = None
 def limb_mat():
     global LIMB_MAT
@@ -436,8 +457,7 @@ class Char3D:
             if p.get('hands_body', (True, True))[i]: T = Mb @ T
             T = _push_out(T, Mb, Mi, P['HAND'] + 0.012, s)
             if self.collide: T = self.collide(self, T, P['HAND'] + 0.012, False)
-            E = _push_out(_ik(S, T, 0.6, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i])), Mb, Mi, mA, s)
-            pts = [S] + [_push_out(q, Mb, Mi, mA, s) for q in _noodle(S, E, T)[1:]]
+            pts = _hose_arm(S, T, Vector(p.get('elbows', [(-1, -0.2, -0.4), (1, -0.2, -0.4)])[i]), Mb, Mi, mA, s)
             segs.append([tuple(q) for q in pts]); self.hands[i].location = tuple(T); self.hands[i].hide_render = bool(p.get('hide_hands', (False, False))[i]) or self.root.hide_render
         if self.limbs: bpy.data.objects.remove(self.limbs, do_unlink=True)
         bm = bmesh.new()
@@ -658,7 +678,7 @@ def _arm_target(name, s, t, R=None):
         'hang':   (s * 0.27, 0.03, 0.07),           # arm hugs the body side, hand resting by the pants (reference)
         'lap':    (s * 0.16, 0.07, 0.26),
         'desk':   (s * 0.13, 0.3, 0.42),            # seated 'hold': hand forward on the desk / book           # seated: hand resting on the thigh
-        'hip':    (s * 0.24, 0.27, 0.06),
+        'hip':    (s * 0.23, 0.34, 0.05),          # knuckles on the waist, elbow out level with it
         'wave':   (s * (0.42 + 0.06 * math.sin(t * 2 * math.pi * 2.2)), 0.98, 0.1),
         'up':     (s * 0.3, 1.12, 0.06),
         'point':  (s * 0.62, 0.56, 0.24),

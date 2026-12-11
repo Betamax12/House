@@ -91,3 +91,7 @@ Every mistake that has already happened once, so it never happens twice.
 - Fix: ARM 0.024, LIMB 0.025, HAND 0.034; the flat `limb_ink` material (#120d0c, emission); the 'hang' pose and P_stand hands moved in to the body.
 - Lesson: measure limb thickness as a fraction of **body width** on full-resolution crops of both videos side by side, and check the
   colour after exposure (a dark brown base renders medium brown at exposure 0.45).
+- Follow-up, user: "the arms, its bent so strange". Cause: every arm point was pushed onto the body surface (arms traced the body
+  outline), and a fixed 0.6 arm length folded into a zig-zag when the hand was near the shoulder. Fix: `_hose_arm`, one quadratic
+  curve through an IK elbow that swings out and down, a reach-adaptive length (d x 1.3, max 0.58), and the elbow kept clear of the body by about 2.6x the arm
+  margin; 'hip' target raised to the waist.
