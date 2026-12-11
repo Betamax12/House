@@ -18,7 +18,7 @@ SHOTS = [  # id, first, last, set, dissolve frames into the next shot
     ('s01', 0, 150, 'lobby', 6), ('s02', 151, 230, 'lobby', 6), ('s03', 231, 330, 'lobby', 6), ('s04', 331, 400, 'lobby', 6),
     ('s05', 401, 525, 'lobby', 12), ('s06', 526, 655, 'club', 6), ('s07', 656, 800, 'club', 10), ('s08', 801, 945, 'lobby', 10),
     ('s09', 946, 1080, 'club', 12), ('s10', 1081, 1215, 'lobby', 6), ('s11', 1216, 1340, 'lobby', 8), ('s12', 1341, 1480, 'lobby', 6),
-    ('s13', 1481, 1645, 'lobby', 6), ('s14', 1646, 1735, 'lobby', 6), ('s15', 1736, 1820, 'lobby', 8), ('s16', 1821, 1984, 'lobby', 6)]
+    ('s13', 1481, 1645, 'lobby', 6), ('s14', 1646, 1735, 'lobby', 6), ('s15', 1736, 1820, 'lobby', 8), ('s16', 1821, 1895, 'lobby', 6), ('s17', 1896, 1984, 'lobby', 0)]
 def shot_at(f):
     for s in SHOTS:
         if s[1] <= f <= s[2]: return s
@@ -28,21 +28,21 @@ def shot_at(f):
 # target = actor name, list of names (centroid), or a point; camera = target + dist * (sin az cos el, sin el, cos az cos el)
 def K(f, t, az, el, d, fov=44, roll=0.0, ease='smooth', dy=-0.08): return (f, t, az, el, d, fov, roll, ease, dy)
 ZONE = {'s01': 'out', 's02': 'out', 's03': 'in', 's04': 'in', 's05': 'in', 's06': 'club', 's07': 'club', 's08': 'in', 's09': 'club',
-        's10': 'out', 's11': 'out', 's12': 'in', 's13': 'out', 's14': 'out', 's15': 'out', 's16': 'out'}
+        's10': 'out', 's11': 'out', 's12': 'in', 's13': 'out', 's14': 'out', 's15': 'out', 's16': 'out', 's17': 'in'}
 CAM = {
   's01': [K(0, 'gary', 40, 6, 2.5, 42, -3), K(45, 'gary', 15, 9, 2.7, 44, 2.5, 'easeout'), K(95, 'gary', -32, 8, 2.9, 46, -2),
           K(150, 'gary', -15, 7, 2.6, 42, 2, 'easeout')],
-  's02': [K(151, 'gary', 70, 6, 2.6, 42, 3, 'easeout'), K(185, 'gary', 45, 8, 2.4, 40, -2.5), K(212, 'gary', 22, 10, 2.5, 42, 2.5, 'easeout'),
-          K(230, (1.85, 1.2, -0.4), 12, 8, 2.9, 44, -2)],
+  's02': [K(151, 'gary', 70, 6, 2.6, 42, 3, 'easeout'), K(185, 'gary', 45, 8, 2.4, 40, -2.5), K(212, 'gary', -35, 10, 2.6, 42, 2.5, 'easeout'),
+          K(230, (1.65, 1.2, -0.3), -25, 8, 3.0, 44, -2)],
   's03': [K(231, ['brenda', 'tyler', 'w1', 'w2'], 42, 10, 4.2, 48, 2.5, 'easeout'), K(268, ['brenda', 'tyler', 'w1', 'w2'], 22, 7, 3.5, 46, -2),
-          K(290, 'brenda', 18, 5, 2.2, 40, 2.5, 'easeout'), K(330, 'brenda', 2, 3, 1.9, 38, -2)],
-  's04': [K(331, 'tyler', 58, 4, 2.0, 40, -3, 'easeout'), K(365, 'tyler', 22, 12, 2.4, 44, 3, 'easeout'), K(400, 'tyler', -8, 6, 2.1, 40, -2)],
-  's05': [K(401, 'gary', -128, 4, 1.9, 38, 2, 'easeout'), K(444, 'gary', -150, 8, 2.3, 40, -2.5), K(485, (1.78, 1.25, -0.75), -150, 7, 2.8, 42, 2, 'easeout'),
-          K(525, (1.78, 1.25, -0.75), -172, 5, 2.6, 40, -1.5)],
+          K(290, 'brenda', 5, 5, 2.2, 40, 2.5, 'easeout'), K(330, 'brenda', -8, 3, 2.0, 38, -2)],
+  's04': [K(331, 'tyler', 30, 4, 2.1, 40, -3, 'easeout'), K(365, 'tyler', 22, 12, 2.4, 44, 3, 'easeout'), K(400, 'tyler', -8, 6, 2.1, 40, -2)],
+  's05': [K(401, 'gary', -128, 4, 1.9, 38, 2, 'easeout'), K(444, 'gary', -150, 8, 2.3, 40, -2.5), K(485, (2.15, 1.25, -0.5), -150, 7, 2.8, 42, 2, 'easeout'),
+          K(525, (2.15, 1.25, -0.5), -172, 5, 2.6, 40, -1.5)],
   's06': [K(526, (0.0, 1.6, 0.2), 0, 20, 4.2, 52, -2), K(572, (0.3, 1.6, 0.9), 10, 12, 3.3, 48, 2.5, 'easeout'),
           K(615, ['g4', 'l2'], 22, 6, 2.6, 44, -2.5), K(655, (-2.0, 1.9, -5.2), 22, 6, 3.2, 44, 2, 'easeout')],
   's07': [K(656, (0.0, 1.3, -1.0), 0, 14, 4.4, 50, 3, 'easeout'), K(710, (0.0, 1.3, 0.5), 20, 22, 3.6, 50, -3),
-          K(760, (0.0, 1.4, 4.2), 160, 18, 3.2, 46, 2.5, 'easeout'), K(800, (0.0, 1.4, 4.6), 174, 10, 2.8, 40, -2)],
+          K(760, (0.0, 1.4, 4.0), 160, 28, 3.8, 48, 2.5, 'easeout'), K(800, (0.0, 1.4, 4.6), 174, 10, 2.8, 40, -2)],
   's08': [K(801, (-2.15, 1.2, -3.6), 90, 10, 3.8, 46, -2.5, 'easeout'), K(845, 'tyler', 150, 12, 2.6, 42, 2.5), K(876, 'brenda', 55, 4, 1.9, 38, -2, 'easeout'),
           K(912, (-2.15, 1.1, -3.6), 70, 24, 4.0, 50, 2.5, 'easeout'), K(945, (-2.15, 1.0, -3.6), 100, 28, 4.6, 52, -2)],
   's09': [K(946, (0.0, 1.3, 3.8), 140, 10, 2.8, 44, 2.5, 'easeout'), K(985, (0.0, 1.3, 4.0), 215, 22, 3.6, 46, -2.5),
@@ -57,8 +57,9 @@ CAM = {
           K(1580, (0.0, 1.3, -0.6), 20, 4, 2.6, 42, -2.5), K(1620, (0.0, 1.3, -0.6), -15, 3, 2.4, 40, 2.5, 'easeout'), K(1645, (0.0, 1.1, 0.3), 10, 15, 3.4, 46, -2)],
   's14': [K(1646, (0.0, 1.0, 1.4), 20, 16, 4.0, 48, 2.5, 'easeout'), K(1690, (0.1, 0.4, 1.95), 35, 30, 3.4, 46, -2.5), K(1735, (0.1, 0.4, 1.95), -25, 28, 3.4, 46, 2)],
   's15': [K(1736, 'gary', 10, 6, 2.8, 42, -2.5, 'easeout'), K(1790, 'gary', 30, 12, 3.4, 46, 2.5, 'smooth', -0.35), K(1820, 'gary', -40, 6, 2.4, 42, -2, 'easeout')],
-  's16': [K(1821, (2.6, 1.2, 2.2), -50, 8, 4.0, 46, 2.5, 'easeout'), K(1862, 'brenda', -60, 4, 2.3, 40, -2.5), K(1876, 'brenda', -45, 6, 2.4, 40, 2), K(1892, 'gary', 0, 6, 2.8, 44, 2.5, 'easeout'), K(1912, 'gary', 5, 6, 3.0, 44, -2),
-          K(1950, 'gary', 22, 10, 3.2, 44, -2.5), K(1984, 'gary', 8, 12, 3.6, 46, 2)],
+  's16': [K(1821, (2.6, 1.2, 2.2), -50, 8, 4.0, 46, 2.5, 'easeout'), K(1862, 'brenda', -60, 4, 2.3, 40, -2.5), K(1876, 'brenda', -45, 6, 2.4, 40, 2), K(1895, 'gary', 0, 6, 2.8, 44, 2.5, 'easeout')],
+  's17': [K(1896, (0.0, 1.25, 0.0), 185, 8, 3.4, 46, -2.5, 'easeout'), K(1930, (0.0, 1.25, 0.0), 160, 10, 3.0, 44, 2.5),
+          K(1955, 'gary', 195, 6, 2.6, 42, -2, 'easeout'), K(1984, 'gary', 170, 8, 2.3, 40, 2)],
 }
 EASE = {'smooth': smooth, 'easeout': easeout, 'linear': lambda t: t}
 def head(a):
@@ -89,6 +90,14 @@ def cam_at(f, sid):
     if z == 'in': p[2] = min(max(p[2], -9.1), -0.3); p[0] = max(-7.0, min(7.0, p[0]))
     if z == 'club': p[2] = min(max(p[2], -5.7), 4.6); p[0] = ox + max(-6.7, min(6.7, p[0] - ox))
     p[1] = max(0.35, min(p[1], 3.9))
+    for a in acts:                                  # never inside a character
+        if a['opts'].get('pose') == 'lie' or p[1] > a['y'] + 2.0 * a['s'] / 0.65: continue
+        dx, dz = p[0] - a['x'], p[2] - a['z']; dd = math.hypot(dx, dz)
+        if dd < 0.75: k_ = 0.75 / max(dd, 1e-3); p[0] = a['x'] + dx * k_; p[2] = a['z'] + dz * k_
+    cx_, cz_ = (CX, 5.0) if club else (0.0, 0.0)    # never inside a revolving door drum
+    dx, dz = p[0] - cx_, p[2] - cz_; dd = math.hypot(dx, dz)
+    if dd < 1.35 and p[1] < 2.9: k_ = 1.35 / max(dd, 1e-3); p[0] = cx_ + dx * k_; p[2] = cz_ + dz * k_
+    if z == 'club': p[2] = min(p[2], 4.6)
     n = [0.010 * math.sin(f * 0.21 + i * 1.7) + 0.005 * math.sin(f * 0.53 + i * 2.9) for i in range(3)]
     p = [p[0] + n[0], p[1] + n[1], p[2] + n[2]]; l = [l[0] + n[1] * 0.5, l[1] + n[2] * 0.5, l[2]]
     return {'pos': p, 'look': l, 'fov': fov, 'roll': roll + 0.6 * math.sin(f * 0.07)}
@@ -110,9 +119,9 @@ def spin_at(f, sid):
     if sid == 's01': return 150 - 45 + 2.5 * f            # Tyler rides wedge phi = spin + 45: 150 at f0 -> 270 at f48
     if sid in ('s13',): return 45.0
     if sid == 's14': return 45.0
-    if sid == 's16': return 225 + (1.9 * (f - 1890) if f >= 1890 else 0.6 * (f - 1890))
+    if sid in ('s16', 's17'): return 225 + (3.0 * min(f - 1890, 60) if f >= 1890 else 0.6 * (f - 1890))
     return 30 + 0.9 * f                                    # a slow, busy idle turn
-GARY_IN = (1.6, -1.3)
+GARY_IN = (2.4, -1.0)
 GROUP = {'brenda': (0.25, -2.75), 'tyler': (-0.65, -2.5), 'w1': (1.05, -3.2), 'w2': (-1.35, -3.1), 'w4': (-0.2, -3.55)}
 CRAM = [('brenda', (-0.22, -0.42)), ('tyler', (0.22, -0.45)), ('w1', (0.0, -0.72)), ('w2', (-0.3, -0.8)), ('w3', (0.3, -0.85)), ('w4', (0.0, -1.05))]
 PILE = [('w4', (0.05, 0.0, 2.1)), ('w1', (-0.35, 0.02, 1.85)), ('w3', (0.4, 0.04, 1.95)), ('w2', (-0.1, 0.22, 2.0)), ('tyler', (0.25, 0.3, 1.9)), ('brenda', (0.0, 0.48, 1.95))]
@@ -128,12 +137,12 @@ def actors(f, sid):
         bx, bz = path(f, [(0, (-0.5, -2.5)), (150, (-1.4, -3.4))])
         out.append(A('w2', {'expr': 'neutral', 'R': 'hold', 'blink': blink(f, 3)}, (bx, 0, bz)))
     elif sid == 's02':   # veers right, squeezes through the side door (opened only a crack)
-        gx, gz = path(f, [(151, (-0.6, 1.6)), (188, (1.5, 1.0)), (212, (1.75, 0.15)), (230, (1.85, -0.9))])
+        gx, gz = path(f, [(151, (-0.6, 1.6)), (186, (1.6, 1.35)), (212, (1.6, 0.05)), (230, (1.65, -0.9))])
         sq = 0.18 if 196 <= f < 214 else 0
         out.append(A('gary', {'expr': 'deadpan' if f < 196 else 'smugsmile', 'L': 'pocket', 'R': 'hang', 'squash': sq, 'blink': blink(f, 1)}, (gx, 0, gz)))
-        out.append(A('tyler', {'expr': 'think', 'L': 'hip', 'R': 'hang', 'look': -0.4, 'blink': blink(f, 2)}, (0.4, 0, 2.4)))
+        out.append(A('tyler', {'expr': 'think', 'L': 'hip', 'R': 'hang', 'look': -0.4, 'blink': blink(f, 2)}, (-0.9, 0, 2.7)))
     elif sid in ('s03', 's04'):   # the whole office laughs; Brenda: "Scared of spinning, Gary?"; Tyler: "It's a door, not a roller coaster!"
-        gx, gz = path(f, [(231, (1.85, -0.8)), (290, GARY_IN)])
+        gx, gz = path(f, [(231, (1.65, -0.9)), (290, GARY_IN)])
         out.append(A('gary', {'expr': 'deadpan', 'L': 'pocket', 'R': 'pocket', 'blink': blink(f, 1), 'yaw': face((gx, gz), (0, -2.8)) if f > 290 else None}, (gx, 0, gz)))
         laugh = f >= 262
         bt = 287 <= f < 330
@@ -166,7 +175,7 @@ def actors(f, sid):
         out.append(A('l1', {'expr': 'smile', 'L': 'hang', 'R': 'hold', 'blink': blink(f, 14)}, (CX + 2.4, 0, 1.4)))
     elif sid == 's07':   # everyone rushes the one revolving door
         crowd = [('g1', -0.9, -1.0), ('l1', 0.6, -1.3), ('g2', -0.3, -2.1), ('g3', 0.9, -2.4), ('l2', -1.2, -2.6), ('g4', 0.2, -3.2),
-                 ('g1', 1.3, -3.6), ('l2', -0.6, -3.9), ('g3', -1.7, -1.8), ('l1', 1.7, -1.6)]
+                 ('g1', 1.3, -3.6), ('l2', -0.6, -3.9), ('g3', -1.4, -0.6), ('l1', 1.4, -1.0)]
         for k, (w, x0, z0) in enumerate(crowd):
             u = smooth(ramp(f, 656 + k * 3, 790)); z = lerp(z0, 4.1 - 0.55 * (k // 3), u); x = lerp(x0, x0 * 0.55, u)
             out.append(A(w, {'expr': 'shock', 'L': 'up' if k % 3 == 0 else 'holdUp', 'R': 'up' if k % 2 else 'holdUp', 'blink': False}, (CX + x, 0, z)))
@@ -224,7 +233,7 @@ def actors(f, sid):
                               'yaw': face((2.05, 0.75), (0.0, 2.0)) if f >= 1790 else None}, (gx, 0, gz)))
         for k, (w, (px, py, pz)) in enumerate(PILE):
             out.append(A(w, {'pose': 'lie', 'expr': 'sleepy' if k % 2 else 'nervous', 'L': 'hang', 'R': 'hang', 'blink': blink(f, k)}, (px, py, pz)))
-    elif sid == 's16':   # next morning: a line for the little door; Gary spins through the revolving door alone
+    elif sid in ('s16', 's17'):   # next morning: a line for the little door; Gary spins through the revolving door alone
         Q = [('brenda', (2.1, 0.95)), ('tyler', (2.35, 1.6)), ('w1', (2.6, 2.25)), ('w2', (2.95, 2.85)), ('w3', (3.4, 3.4)), ('w4', (3.9, 3.85))]
         for k, (w, p) in enumerate(Q):
             step = 0.12 * smooth(ramp(f, 1860 + k * 5, 1880 + k * 5))
@@ -232,8 +241,9 @@ def actors(f, sid):
                              'yaw': -60}, (p[0] - step * 0.4, 0, p[1] - step)))
         phi = spin_at(f, sid) + 45
         if f < 1890: gx, gz = path(f, [(1821, (-1.6, 2.4)), (1890, rider(270))])
-        else: gx, gz = rider(phi)
-        out.append(A('gary', {'expr': 'beam' if f >= 1895 else 'smugsmile', 'L': 'up' if f >= 1905 else 'pocket', 'R': 'up' if f >= 1905 else 'hang', 'blink': blink(f, 1)}, (gx, 0, gz)))
+        elif f < 1950: gx, gz = rider(phi)
+        else: gx, gz = path(f, [(1950, rider(90)), (1972, (0.15, -1.9))])
+        out.append(A('gary', {'expr': 'beam' if f >= 1895 else 'smugsmile', 'L': 'up' if 1905 <= f < 1972 else ('hip' if f >= 1972 else 'pocket'), 'R': 'up' if f >= 1905 else 'hang', 'blink': blink(f, 1)}, (gx, 0, gz)))
     return out
 
 def fx(f, sid):
@@ -241,19 +251,19 @@ def fx(f, sid):
     st = SHOTS[[s[0] for s in SHOTS].index(sid)][3]
     if st == 'lobby':
         o['spin'] = spin_at(f, sid); o['fold'] = 0.0; o['sdoor'] = 0.0
-        if sid == 's02': o['sdoor'] = 0.3 * smooth(ramp(f, 186, 198)) * (1 - smooth(ramp(f, 218, 228)))
+        if sid == 's02': o['sdoor'] = 0.5 * smooth(ramp(f, 180, 194)) * (1 - smooth(ramp(f, 220, 230)))
         if sid == 's05': o['sdoor'] = 0.0
         if sid == 's10': o['sdoor'] = back(ramp(f, 1150, 1172)) * (1 - smooth(ramp(f, 1200, 1215)))
         if sid == 's11': o['fold'] = smooth(ramp(f, 1252, 1272)) * (1 - smooth(ramp(f, 1318, 1340))); o['spin'] = 30 + 0.9 * 1240
         if sid == 's13': o['rvjam'] = 1 if f > 1540 else 0; o['fold'] = smooth(ramp(f, 1630, 1645)) * 0.6
         if sid == 's14': o['fold'] = 0.6 + 0.4 * smooth(ramp(f, 1646, 1656))
         if sid == 's15': o['fold'] = 1.0 - smooth(ramp(f, 1795, 1820)); o['sdoor'] = smooth(ramp(f, 1752, 1772))
-        if sid == 's16': o['sdoor'] = 0.0
+        if sid in ('s16', 's17'): o['sdoor'] = 0.0
         if sid == 's08': o['tstrain'] = 1
         if sid == 's12':
             o['mw'] = 1; o['pop'] = 1 if 1368 <= f < 1440 else 0; o['smoke'] = smooth(ramp(f, 1380, 1440)); o['alarm'] = 1 if f >= 1432 else 0
         if sid == 's13': o['alarm'] = 1; o['smoke'] = 0.6
-        if sid == 's16': o['morning'] = 1
+        if sid in ('s16', 's17'): o['morning'] = 1
     else:
         o['cspin'] = 20 + 0.5 * f if sid == 's06' else 20 + 0.5 * 655
         if sid == 's06':

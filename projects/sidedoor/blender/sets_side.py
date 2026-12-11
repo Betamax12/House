@@ -325,7 +325,7 @@ for x_, z_ in ((-4.5, -3.5), (4.5, -3.5), (-4.5, 1.5), (4.5, 1.5), (-2.0, -5.2),
     for k in range(7): obj('ptr', g_cyl(0.16, 0.2, 0.42, 12), mat_toon('#a8794a' if k % 2 else '#8f633a'), (0, 0.21 + k * 0.42, 0), parent=pg, ink=0.004, share='ptr%d' % (k % 2))
     for k in range(7):
         a = k * 0.9; obj('pfr', g_rbox(1.3, 0.05, 0.3, 0.02, 1, 0.3, 0.6), mat_toon('#5f8a3a' if k % 2 else '#4f7a30'), (0.55 * math.cos(a), 3.05, 0.55 * math.sin(a)), (0.35 * math.sin(a), -a, 0.35), pg, ink=0.004)
-for x_, z_ in ((-2.5, -1.5), (0.0, -2.8), (2.5, -1.5), (-2.8, 1.8), (2.8, 1.8), (0.0, 0.6)):
+for x_, z_ in ((-2.5, -1.5), (2.5, -1.5), (-2.8, 1.8), (2.8, 1.8)):
     tg = grp('ctable', (x_, 0, z_), parent=CB)
     obj('ctop', g_cyl(0.5, 0.5, 0.05, 20), mat_toon('#f6efe0'), (0, 0.75, 0), parent=tg, ink=0.004)
     obj('ccloth', g_cyl(0.52, 0.56, 0.3, 20, caps=False), mat_toon('#f6efe0'), (0, 0.6, 0), parent=tg, ink=0.004)

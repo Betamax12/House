@@ -95,3 +95,10 @@ Every mistake that has already happened once, so it never happens twice.
   outline), and a fixed 0.6 arm length folded into a zig-zag when the hand was near the shoulder. Fix: `_hose_arm`, one quadratic
   curve through an IK elbow that swings out and down, a reach-adaptive length (d x 1.3, max 0.58), and the elbow kept clear of the body by about 2.6x the arm
   margin; 'hip' target raised to the waist.
+
+## Side Door (2026-12-11) – user: "some walls are blocking camera, he walks through the door, spot other mistakes"
+- Camera targets an actor/point with azimuth/elevation/distance (story.py K()), clamped to the subject's side of every wall (zones out/in/club), and is pushed out of every character (0.75 m) and every revolving-door drum (1.35 m). The first pass put the lens inside Gary's head and inside Brenda.
+- Never follow a subject who passes behind a wall/glass drum from the other side: split the shot and cut to the side he ends up on (s16 outside -> s17 inside).
+- Doors: open a door wide enough for the walker's body (leaf tip clear of the body radius ~0.22 m at s 0.65) and route the path through the gap; check the leaf line against the path numerically.
+- Clear props out of crowd lanes and dance floors (club tables were under the dancers and in the rush lane).
+- Preview in EEVEE (scale 0.25, 4 samples), not Workbench: Workbench draws glass as solid grey walls and the user reads them as walls blocking the camera.
