@@ -102,3 +102,10 @@ Every mistake that has already happened once, so it never happens twice.
 - Doors: open a door wide enough for the walker's body (leaf tip clear of the body radius ~0.22 m at s 0.65) and route the path through the gap; check the leaf line against the path numerically.
 - Clear props out of crowd lanes and dance floors (club tables were under the dancers and in the rush lane).
 - Preview in EEVEE (scale 0.25, 4 samples), not Workbench: Workbench draws glass as solid grey walls and the user reads them as walls blocking the camera.
+
+### Side Door, pass 2 (EEVEE contact-sheet review)
+- A zone clamp (camera can't go past the wall) silently pulls the camera in and over-zooms. When the subject stands near a wall, aim the camera along the wall (from the side), never into it. After every camera edit, print the camera's real position and distance to the subject.
+- Check which way the subject is facing: a camera on the wrong side shows the back of the head. Put the camera on the side the character faces.
+- Through-glass shots: pick the angle where the door's centre post and frame posts land between faces, not across them. Test ±30° and keep whichever angle is clear.
+- Signs and handles on glass doors cover faces at eye level. Raise the camera (el 25–30) so the line of sight passes over them.
+- After editing CAM, always re-run story.py: rebuild.sh does NOT regenerate frames.json.
