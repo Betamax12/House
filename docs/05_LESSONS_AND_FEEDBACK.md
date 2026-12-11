@@ -109,3 +109,11 @@ Every mistake that has already happened once, so it never happens twice.
 - Through-glass shots: pick the angle where the door's centre post and frame posts land between faces, not across them. Test ±30° and keep whichever angle is clear.
 - Signs and handles on glass doors cover faces at eye level. Raise the camera (el 25–30) so the line of sight passes over them.
 - After editing CAM, always re-run story.py: rebuild.sh does NOT regenerate frames.json.
+
+### Side Door, pass 3 (user: "Gary's door entrance, turnstile heads glitching through each other, people passing through things")
+- Collision only covers solid set objects. Glass, doors, revolving wings and other characters are NOT covered. Run `work/clip_check.py`, which checks body vs body (with lean), facade glass, door leaf, wings, drum walls and turnstiles, and fix until it is clean.
+- `lean` tips the head forward ~0.5 m at 1.0. Two characters leaning into each other need ~1.2 m between their feet and lean ≤ 0.5, so they meet forehead to forehead instead of passing through.
+- Doors need real choreography: walk up, reach for the handle on the correct side, the door swings clear of the body, walk through the middle of the opening, the door closes behind. Hardware must match the swing direction: a pull handle on the side it opens toward, a push bar on the other side.
+- Crowds converging on one spot need fixed end slots (≥ 0.5 m apart), and they leave in front-to-back order so nobody walks through anybody.
+- Anything that sweeps (wings, doors) must never sweep through a character: choose the sweep direction, or move the people first.
+- Check crowd positions against furniture footprints (the reception desk swallowed one row of the turnstile crowd).
