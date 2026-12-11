@@ -43,7 +43,7 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
       Faces: neutral, deadpan, smirk, sly, scheme, unimpressed, stern, angry, fume (gritted teeth), shock, nervous, think, grin, beam, smile, laugh, wink, bored, sleepy.
     - **Hats on most of the cast** (bowler, tophat, engineer stripes, conductor, cap, beanie…), with a flat hair patch showing at the sides/back.
     - **Tailored costumes in deeper colours** (mustard, teal, navy, black) with 3+ details: buttons, watch chain, braces, neckerchief, pockets.
-    - **Thick rubber-hose limbs** (~6–7% of head width) bending in one smooth arc, shoulders high under the neck, legs close together,
+    - **Thick rubber-hose limbs** (~9–10% of body width, flat near-black ink, hanging arms hug the body) bending in one smooth arc, shoulders high under the neck, legs close together,
       **hands a small rounded end (or tucked in pockets)**, small boots, stitched costume seams.
 19. **New cast every video.** Show a design sheet and get an OK before building.
 20. **Faces stay PURE WHITE in every scene.** Characters are rendered unlit (white base + fixed soft shade). Scene lights, tints and color grades never touch characters.

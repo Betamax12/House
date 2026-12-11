@@ -8,7 +8,7 @@
 import bpy, bmesh, math, os
 from mathutils import Vector, Matrix, Euler
 
-C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.02, ARM=0.0175, HAND=0.027, LINE='#2b1f1c')
+C3 = dict(LEG=0.7, BH=0.68, BWB=0.25, BWT=0.17, BD=0.2, RH=0.255, LIMB=0.025, ARM=0.024, HAND=0.034, LINE='#2b1f1c')
 # 2026-12 railroad-reference pass: flat unshaded white heads (a drawn face, not a plastic ball), thinner ink, small hands,
 # small shoes, hats on most characters, face-tint + steam gags, and pose-to-pose acting (snap, then hold) instead of wobble.
 INKW = dict(head=0.0088, body=0.0076)   # measured on the reference: head ink ~3.3% of head width (thick), limbs solid with no outline
@@ -297,7 +297,8 @@ def _noodle(H, K, F, n=18, r=0.42):
 LIMB_MAT = None
 def limb_mat():
     global LIMB_MAT
-    if LIMB_MAT is None: LIMB_MAT = mat_toon(C3['LINE'], 0.55, 0.25)
+    # flat ink (reference: limbs are solid near-black strokes, no shine, no sky-blue tint)
+    if LIMB_MAT is None: LIMB_MAT = _flat(mat_toon('#120d0c', 0.9, 0.0).copy(), 0.88); LIMB_MAT.name = 'limb_ink'
     return LIMB_MAT
 
 # props: real-world size (largest side, metres) and grip point inside the item's outline (0..1 from left / top)
@@ -490,7 +491,7 @@ def _bh(x, y, z): return (x, y, z)
 def P_stand(expr='neutral', head=(0, 0, 0)):
     # relaxed contrapposto (reference): weight on the left leg, right knee soft and a touch forward, hips dropped a little
     return dict(hip=C3['LEG'] - 0.012, roll=-2, hipx=-0.015, feet=[(-0.09, 0, 0.0), (0.12, 0, 0.07)], knees=[(0, 0, 1), (0.25, 0, 1)],
-                hands=[(-0.27, 0.12, 0.03), (0.27, 0.12, 0.03)], expr=expr, head=head)
+                hands=[(-0.25, 0.08, 0.07), (0.25, 0.08, 0.07)], elbows=[(-1, 0.15, -0.2), (1, 0.15, -0.2)], expr=expr, head=head)
 def P_crouch(expr='smirk', head=(-10, 0, 0)):
     # deep work crouch (sawing a rail, inspecting the ground): hips low, knees wide and forward, body pitched over
     return dict(hip=0.24, pitch=34, hipz=-0.12, feet=[(-0.14, 0, 0.16), (0.15, 0, 0.22)], knees=[(-0.9, 0.45, 0.45), (0.9, 0.45, 0.45)],
@@ -654,7 +655,7 @@ def _arm_target(name, s, t, R=None):
     """Body-space hand target for a rick.js arm pose name (s = -1 left, +1 right)."""
     R = C3['RH']; BH = C3['BH']; hy = BH + R * 0.62        # head centre (body space)
     T = {
-        'hang':   (s * 0.33, -0.02, 0.04),          # nearly straight arm down the side (no bent 'gorilla' elbows)
+        'hang':   (s * 0.27, 0.03, 0.07),           # arm hugs the body side, hand resting by the pants (reference)
         'lap':    (s * 0.16, 0.07, 0.26),
         'desk':   (s * 0.13, 0.3, 0.42),            # seated 'hold': hand forward on the desk / book           # seated: hand resting on the thigh
         'hip':    (s * 0.24, 0.27, 0.06),
@@ -678,7 +679,7 @@ def _arm_target(name, s, t, R=None):
         'knee':   (s * 0.16, -0.04, 0.24),          # hand on the knee (crouched / leaning in)
         'pocket': (s * 0.17, 0.2, 0.13),            # hands tucked into the front pockets (relaxed, smug) - hand hidden
     }
-    E = {'hang': (s, 0.0, -0.35), 'lap': (s, -0.3, -0.2), 'desk': (s, -0.5, -0.2), 'hip': (s, 0.25, -0.5), 'wave': (s, -0.6, 0), 'up': (s, -0.3, 0), 'point': (s, 0, -0.3), 'hold': (s, -0.6, -0.2),
+    E = {'hang': (s, 0.15, -0.2), 'lap': (s, -0.3, -0.2), 'desk': (s, -0.5, -0.2), 'hip': (s, 0.25, -0.5), 'wave': (s, -0.6, 0), 'up': (s, -0.3, 0), 'point': (s, 0, -0.3), 'hold': (s, -0.6, -0.2),
          'holdUp': (s, -0.8, 0), 'staff': (s, -0.4, -0.2), 'chin': (s * 0.7, -1, 0.1), 'mouth': (s, -1, 0.05), 'cross': (s, -0.5, 0.3), 'thumb': (s, -0.5, 0),
          'cane': (s, -0.3, -0.3), 'behind': (s, -0.4, -0.6), 'shrug': (s, -1, -0.1), 'fist': (s, -0.8, 0), 'lapel': (s, -0.6, 0.1), 'saw': (s, 0.2, -0.6), 'knee': (s, -0.2, -0.3), 'pocket': (s, 0.1, -0.7)}
     if isinstance(name, dict):    # {a, b, t} blend between two arm poses

@@ -44,14 +44,16 @@ characters/rick.js, characters/rick_ext.js):
 | New faces | – | deadpan, fume (gritted teeth + vein), scheme, unimpressed |
 | Hats (3D) | cap, sunhat, beret, beanie, veil | + **bowler, tophat, engineer (pin-stripes), conductor**; hair patch shows under |
 | Outfits | – | + **waistcoat** (vest, buttons, watch chain), **engineer** (braces, pocket, neckerchief) |
-| Hands / shoes | 0.034 balls / big ovals | **0.027 rounded ends / small boots**; limbs THICK rubber hose (see below) |
+| Hands / shoes | 0.034 balls / big ovals | **0.034 mitten ends (~1.4× the arm) / small boots**; limbs THICK rubber hose (see below) |
 | Stand | symmetric | **contrapposto**: weight on one leg, other knee soft |
 | New poses | – | `pose:'crouch'`; arms `cane, behind, shrug, fist, lapel, saw, knee, pocket` |
 | Acting | constant sine breathing/bob, jitter on shock/angry | **pose-to-pose**: snap + overshoot + hold; one 'hit' on each expression change (`_age`), talk = held head accents |
 | Gags | – | `lean` 0..1 (lean in), `tint` (face colour, default purple), `fume` (steam puffs) |
 
 **Limbs, measured close up on the reference (second pass, same day):**
-- Limbs are **thick rubber hoses**, about 6–7% of the head width (ARM 0.0175, LIMB 0.02), solid dark brown with no outline.
+- Limbs are **thick rubber hoses**: measured **~9–10% of the body width** for arms and legs alike (ARM 0.024, LIMB 0.025; third pass,
+  user: "Look at the arms"). They are **flat near-black ink** (`limb_ink`: #120d0c, 88% emission, no shine, no sky tint), never
+  lit navy or brown. A hanging arm **hugs the body side**, the hand resting by the pants, not floating out from the body.
   They bend in **one smooth arc**, not two sticks with a joint (_noodle r = 0.42).
 - **Shoulders sit high**, just under the neck (BH − 0.12). The **legs leave the body close together** (±0.07).
 - **Hands are a rounded end only ~1.5× the arm's thickness**. They often disappear: `pocket` tucks them into the front pockets.

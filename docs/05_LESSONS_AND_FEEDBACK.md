@@ -84,3 +84,10 @@ Every mistake that has already happened once, so it never happens twice.
 - **Second pass ("look at the details thoroughly, like the arms"):** a close-up comparison showed our limbs were too thin and
   stick-like, the shoulders too low and the outline too thin. Their limbs are thick rubber hoses in one smooth arc, the hands are
   small or tucked away, and the ink is bold. Lesson: **measure details on crops at full resolution, never guess them from a contact sheet.**
+
+### 2026-12-11 (third pass): "Look at the arms"
+- Our arms were about half as thick as the reference (5% vs 9–10% of body width), lit navy-blue with shine, and the hanging arm
+  floated away from the body. The reference limbs are solid, flat, near-black ink strokes as thick as the legs, and a hanging arm hugs the side.
+- Fix: ARM 0.024, LIMB 0.025, HAND 0.034; the flat `limb_ink` material (#120d0c, emission); the 'hang' pose and P_stand hands moved in to the body.
+- Lesson: measure limb thickness as a fraction of **body width** on full-resolution crops of both videos side by side, and check the
+  colour after exposure (a dark brown base renders medium brown at exposure 0.45).
