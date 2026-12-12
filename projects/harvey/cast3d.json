@@ -1,0 +1,8 @@
+{"exprs": "all", "props": [], "chars": {
+"kid": {"outfit": "tee", "top": "#3f86c9", "pants": "#2f3a55", "hairStyle": "messy", "hair": "#8a5a2e", "hat": "cap", "hatCol": "#e8443c"},
+"pip": {"outfit": "tee", "top": "#b48cf0", "pants": "#7b5ea8", "hairStyle": "spiky", "hair": "#ff7ad9", "hat": "tophat", "hatCol": "#5a3a8a"},
+"david": {"outfit": "cardigan", "top": "#b39a6a", "pants": "#4a4038", "hairStyle": "curly", "hair": "#241a16"},
+"doc": {"outfit": "suit", "top": "#3a3a46", "pants": "#2a2a33", "hairStyle": "horseshoe", "hair": "#d8d4cc", "glasses": "round", "tie": "#7b3fa6"},
+"cop": {"outfit": "uniform", "top": "#2c3a5c", "pants": "#222a40", "hairStyle": "short", "hair": "#5a3a22", "hat": "cap", "hatCol": "#1e2640", "moustache": true},
+"cacilia": {"outfit": "dress", "top": "#d9763a", "hairStyle": "bun", "hair": "#8a8580"}
+}}

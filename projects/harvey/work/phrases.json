@@ -1,0 +1,388 @@
+{
+ "duration": 79.424688,
+ "frames30": 2383,
+ "source": "silence-align (cost 4.26)",
+ "segments": [
+  [
+   0.0,
+   3.03317
+  ],
+  [
+   3.42931,
+   4.75775
+  ],
+  [
+   5.52931,
+   7.0089
+  ],
+  [
+   7.16571,
+   10.702
+  ],
+  [
+   11.2696,
+   11.9551
+  ],
+  [
+   12.3265,
+   13.5185
+  ],
+  [
+   13.911,
+   14.2911
+  ],
+  [
+   14.5836,
+   15.696
+  ],
+  [
+   16.0919,
+   17.9269
+  ],
+  [
+   18.2888,
+   19.2606
+  ],
+  [
+   19.5642,
+   20.4155
+  ],
+  [
+   21.0133,
+   23.2234
+  ],
+  [
+   23.862,
+   25.7219
+  ],
+  [
+   25.8847,
+   26.2721
+  ],
+  [
+   26.4175,
+   27.3003
+  ],
+  [
+   27.6728,
+   28.3762
+  ],
+  [
+   28.6864,
+   32.2396
+  ],
+  [
+   32.6537,
+   33.6816
+  ],
+  [
+   33.8277,
+   35.7507
+  ],
+  [
+   36.1309,
+   38.034
+  ],
+  [
+   38.2969,
+   39.4808
+  ],
+  [
+   39.8633,
+   40.7857
+  ],
+  [
+   41.127,
+   44.5318
+  ],
+  [
+   44.6659,
+   45.143
+  ],
+  [
+   45.4974,
+   46.9555
+  ],
+  [
+   47.31,
+   48.9709
+  ],
+  [
+   49.3231,
+   50.1531
+  ],
+  [
+   50.4964,
+   52.3105
+  ],
+  [
+   52.695,
+   54.5727
+  ],
+  [
+   54.9239,
+   56.4335
+  ],
+  [
+   56.8374,
+   57.0694
+  ],
+  [
+   57.409,
+   58.9297
+  ],
+  [
+   59.2739,
+   59.699
+  ],
+  [
+   59.8696,
+   61.0323
+  ],
+  [
+   61.1732,
+   63.5722
+  ],
+  [
+   63.9774,
+   64.8615
+  ],
+  [
+   65.0776,
+   66.8125
+  ],
+  [
+   67.1928,
+   67.8907
+  ],
+  [
+   68.2776,
+   68.8222
+  ],
+  [
+   68.9615,
+   69.7999
+  ],
+  [
+   70.1337,
+   72.9052
+  ],
+  [
+   73.251,
+   73.816
+  ],
+  [
+   73.9884,
+   75.1109
+  ],
+  [
+   75.4528,
+   76.0656
+  ],
+  [
+   76.4394,
+   78.0236
+  ],
+  [
+   78.3965,
+   79.1344
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Your imaginary friend tells you to jump out the window.",
+   "s": 0.0,
+   "e": 3.033
+  },
+  {
+   "text": "You'd laugh, right?",
+   "s": 3.429,
+   "e": 4.758
+  },
+  {
+   "text": "In 1977,",
+   "s": 5.529,
+   "e": 7.009
+  },
+  {
+   "text": "a man in New York said his friend ordered something far worse...",
+   "s": 7.166,
+   "e": 10.702
+  },
+  {
+   "text": "and that friend was his neighbor's dog.",
+   "s": 11.27,
+   "e": 13.518
+  },
+  {
+   "text": "You see,",
+   "s": 13.911,
+   "e": 14.291
+  },
+  {
+   "text": "for a whole year,",
+   "s": 14.584,
+   "e": 15.696
+  },
+  {
+   "text": "a gunman stalks New York at night.",
+   "s": 16.092,
+   "e": 17.927
+  },
+  {
+   "text": "Six people dead.",
+   "s": 18.289,
+   "e": 19.261
+  },
+  {
+   "text": "Seven wounded.",
+   "s": 19.564,
+   "e": 20.416
+  },
+  {
+   "text": "Whole neighborhoods stay inside after dark.",
+   "s": 21.013,
+   "e": 23.223
+  },
+  {
+   "text": "He even mails the police letters,",
+   "s": 23.862,
+   "e": 25.722
+  },
+  {
+   "text": "signed \"Son of Sam.\"",
+   "s": 25.885,
+   "e": 27.3
+  },
+  {
+   "text": "Then one night,",
+   "s": 27.673,
+   "e": 28.376
+  },
+  {
+   "text": "a woman walking her dog sees a man pull a parking ticket off his car.",
+   "s": 28.686,
+   "e": 32.24
+  },
+  {
+   "text": "That little ticket leads detectives straight to his door.",
+   "s": 32.654,
+   "e": 35.751
+  },
+  {
+   "text": "His name is David Berkowitz,",
+   "s": 36.131,
+   "e": 38.034
+  },
+  {
+   "text": "a quiet postal worker.",
+   "s": 38.297,
+   "e": 39.481
+  },
+  {
+   "text": "And his excuse?",
+   "s": 39.863,
+   "e": 40.786
+  },
+  {
+   "text": "A demon living inside his neighbor Sam's black Labrador,",
+   "s": 41.127,
+   "e": 44.532
+  },
+  {
+   "text": "Harvey.",
+   "s": 44.666,
+   "e": 45.143
+  },
+  {
+   "text": "The dog gave the orders.",
+   "s": 45.497,
+   "e": 46.956
+  },
+  {
+   "text": "The oldest excuse there is...",
+   "s": 47.31,
+   "e": 48.971
+  },
+  {
+   "text": "blame the dog.",
+   "s": 49.323,
+   "e": 50.153
+  },
+  {
+   "text": "The papers go wild.",
+   "s": 50.496,
+   "e": 52.31
+  },
+  {
+   "text": "But one psychiatrist isn't buying it:",
+   "s": 52.695,
+   "e": 54.573
+  },
+  {
+   "text": "\"He knows exactly what he did.\"",
+   "s": 54.924,
+   "e": 56.434
+  },
+  {
+   "text": "Wait,",
+   "s": 56.837,
+   "e": 57.069
+  },
+  {
+   "text": "why would anyone fake that?",
+   "s": 57.409,
+   "e": 58.93
+  },
+  {
+   "text": "Because \"a voice told me\" can mean a hospital bed instead of a prison cell.",
+   "s": 59.274,
+   "e": 63.572
+  },
+  {
+   "text": "Two years later,",
+   "s": 63.977,
+   "e": 64.862
+  },
+  {
+   "text": "Berkowitz writes that doctor a letter.",
+   "s": 65.078,
+   "e": 66.812
+  },
+  {
+   "text": "The demon dog?",
+   "s": 67.193,
+   "e": 67.891
+  },
+  {
+   "text": "He made the whole thing up.",
+   "s": 68.278,
+   "e": 69.8
+  },
+  {
+   "text": "Most people who hear voices never hurt anyone.",
+   "s": 70.134,
+   "e": 72.905
+  },
+  {
+   "text": "This man never heard one at all.",
+   "s": 73.251,
+   "e": 75.111
+  },
+  {
+   "text": "And Harvey?",
+   "s": 75.453,
+   "e": 76.066
+  },
+  {
+   "text": "The only order he ever gave...",
+   "s": 76.439,
+   "e": 78.024
+  },
+  {
+   "text": "was \"walk me.\"",
+   "s": 78.397,
+   "e": 79.134
+  }
+ ]
+}
