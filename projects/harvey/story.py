@@ -37,7 +37,7 @@ CAM = {
           K(107, ['kid', 'pip'], -32, 8, 2.1, 42, 2)],
   's02': [K(108, 'kid', 15, 6, 1.9, 40, -2.5, 'easeout'), K(136, ['kid', 'pip'], 42, 10, 3.0, 46, 2.5), K(164, 'pip', 35, 6, 2.2, 42, -2, 'easeout')],
   's03': [K(165, 'david', 55, 30, 5.0, 50, -2, 'easeout'), K(215, 'david', 60, 14, 3.2, 48, 2.5), K(260, 'david', 68, 6, 2.6, 42, -2, 'easeout')],
-  's04': [K(261, 'david', -64, 8, 2.6, 42, 2.5, 'easeout'), K(300, 'david', -70, 4, 2.2, 38, -2.5), K(335, 'david', 30, 32, 3.0, 44, 2, 'easeout')],
+  's04': [K(261, 'david', -64, 8, 2.6, 42, 2.5, 'easeout'), K(300, 'david', -70, 4, 2.6, 40, -2.5), K(335, 'david', 30, 32, 3.0, 44, 2, 'easeout')],
   's05': [K(336, (-4.8, 7.0, -5.0), 12, -4, 6.5, 46, -2, 'easeout'), K(362, 'harvey', 14, 8, 3.4, 44, 2.5), K(392, 'harvey', 16, 10, 2.0, 40, 2.5, 'easeout'),
           K(415, 'harvey', -20, 8, 1.8, 40, -2)],
   's06': [K(416, 'cop', 62, 8, 3.0, 46, 2.5, 'easeout'), K(460, 'cop', 70, 4, 2.6, 44, -2.5), K(500, ['cop', (-1.0, 1.9, -0.2)], 35, 30, 3.4, 44, 2.5), K(528, 'cop', -65, 10, 2.4, 42, -2.5, 'easeout'), K(547, 'cop', -70, 14, 2.8, 44, 2)],
@@ -193,9 +193,9 @@ def actors(f, sid):
         cx, cz = path(f, [(830, (-6.0, 0.8)), (899, (-2.7, 0.8))])
         out.append(A('cacilia', {'expr': pick(f, [(830, 'smile'), (899, 'shock'), (940, 'think')]), 'L': 'hold', 'R': pick(f, [(830, 'hang'), (899, 'mouth')]),
                                  'blink': blink(f, 4), 'yaw': 75 if f >= 899 else None}, (cx, 0, cz), ADULT, ox))
-        dx, dz = path(f, [(830, (0.9, 1.0)), (880, (-0.45, 1.55))])
+        dx, dz = (-0.45, 1.55)
         out.append(A('david', {'expr': pick(f, [(830, 'sly'), (940, 'smirk')]), 'L': pick(f, [(830, 'hang'), (955, 'pocket')]), 'R': pick(f, [(830, 'hang'), (915, 'holdUp'), (955, 'pocket')]),
-                               'blink': blink(f, 2), 'yaw': pick(f, [(830, None), (880, 160), (950, 60)])}, (dx, 0, dz), ADULT, ox))
+                               'blink': blink(f, 2), 'yaw': pick(f, [(830, 160), (950, 60)])}, (dx, 0, dz), ADULT, ox))
     elif sid == 's11':   # the ticket leads a detective to the door
         px, pz = path(f, [(979, (-1.2, 1.1)), (1060, (1.9, 1.05))])
         out.append(A('cop', {'expr': pick(f, [(979, 'stern'), (1063, 'scheme')]), 'L': 'hang', 'R': pick(f, [(979, 'hang'), (1063, 'point')]), 'blink': blink(f, 3),
@@ -318,9 +318,9 @@ def fx(f, sid, Cm):
     if sid == 's19':
         k = back(ramp(f, 1918, 1930)) * (1 - smooth(ramp(f, 1958, 1970)))
         if k > 0.01: cards.append(hud('y1979', Cm, 0, 0.25, 0.62 * k, CW['y1979'], roll=3))
-        if f < 1994: cards.append(placed('hoax', [ox + 9.21, 0.82, -2.42], Cm, 0.45, roll=-8))
+        if f < 1994: cards.append(placed('hoax', [ox + 9.42, 0.58, -2.45], Cm, 0.32, roll=-8))
         else:        # the letter slips out between the bars, toward the lens
-            u = smooth(ramp(f, 1994, 2040)); P = Cm['pos']; p = L3([ox + 9.21, 0.82, -2.42], [ox + 9.21, 1.2, -1.2], u)
+            u = smooth(ramp(f, 1994, 2040)); P = Cm['pos']; p = L3([ox + 9.42, 0.58, -2.45], [ox + 9.21, 1.2, -1.2], u)
             cards.append(placed('hoax', p, Cm, 0.6, roll=20 * math.sin(u * 6)))
     if sid == 's20':
         u = smooth(ramp(f, 2048, 2060)); c = placed('hoax', [ox + 2.78, lerp(0.85, 1.0, u), -2.0], Cm, 0.62, roll=-6); c['pitch'] = lerp(-80, c['pitch'], u); cards.append(c)
