@@ -243,7 +243,7 @@ obj('slanding', g_box(1.6, 0.6, 0.3), mat_toon('#b8ab92'), (3.2, 0.3, 0.0), pare
 for sx in (-0.82, 0.82): obj('srail', beams([((3.2 + sx, 0.9, 0.95), (3.2 + sx, 1.5, 0.05))], 0.025), mat_toon('#1e1e24'), parent=ST, ink=0.002)
 # street lamps
 STL = []
-for x_ in (-5.5, 0.6, 6.8):
+for x_ in (-7.5, -3.6, 5.6):
     obj('slp', g_cyl(0.06, 0.08, 4.2, 10), mat_toon('#2c3a3a'), (x_, 2.1, 1.95), parent=ST, ink=0.004)
     obj('slarm', g_box(0.7, 0.06, 0.06), mat_toon('#2c3a3a'), (x_, 4.2, 2.2), (0, P2, 0), ST, ink=0.003)
     obj('slh', g_rbox(0.4, 0.14, 0.24, 0.04, 2), mat_toon('#2c3a3a'), (x_, 4.15, 2.55), parent=ST, ink=0.003)
@@ -262,7 +262,7 @@ def car(name, x_, col, l=4.2, z_=3.1, galaxie=False):
     return G
 GALAXIE = car('galaxie', -1.6, '#e8dcb8', 4.6, galaxie=True)
 car('car2', -7.4, '#3f7a5a'); car('car3', 4.9, '#8a2a34', 4.0); car('car4', 10.2, '#c9852e')
-hyd = grp('shyd', (1.05, 0, 1.85), parent=ST)
+hyd = grp('shyd', (4.3, 0, 1.85), parent=ST)
 obj('shy', g_cyl(0.13, 0.15, 0.6, 14), mat_toon('#d8342c'), (0, 0.3, 0), parent=hyd, ink=0.005)
 obj('shyt', g_sphere(0.14, 12, 8), mat_toon('#d8342c'), (0, 0.6, 0), parent=hyd, ink=0.004, smooth=True)
 obj('shyn', g_cyl(0.05, 0.05, 0.36, 8), mat_toon('#d8342c'), (0, 0.38, 0), (0, 0, P2), hyd, ink=0.003)
@@ -347,13 +347,13 @@ for sx in (-0.45, 0.45):
 obj('hiv', g_cyl(0.015, 0.015, 1.8, 6), mat_toon('#d8d8dc'), (0.7, 0.9, -0.8), parent=hb, ink=0.002)
 obj('hivb', g_rbox(0.14, 0.22, 0.05, 0.03, 2), mat_fade('#cfe8f5'), (0.7, 1.7, -0.8), parent=hb, ink=0.002)
 obj('ccellw', g_box(2.4, 3.4, 0.2), mat_toon('#8a8f9c', 0.6, 0.1), (9.3, 1.7, -3.9), parent=OF, ink=0.004)
-obj('ccot', g_rbox(0.8, 0.1, 1.8, 0.03, 2), mat_toon('#5a6070'), (9.9, 0.45, -2.9), parent=OF, ink=0.004)
-obj('ccotb', g_rbox(0.75, 0.08, 1.7, 0.04, 2), mat_toon('#b8b8a8'), (9.9, 0.53, -2.9), parent=OF, ink=0.003)
-for k in range(8): obj('cbar', g_cyl(0.025, 0.025, 3.0, 8), mat_toon('#3a3f4a', 0.3, 0.7), (9.1 + k * 0.17, 1.5, -1.4), parent=OF, ink=0.002, share='cbar')
-for k in range(15): obj('cbarS', g_cyl(0.025, 0.025, 3.0, 8), mat_toon('#3a3f4a', 0.3, 0.7), (8.1, 1.5, -1.4 - k * 0.17), parent=OF, ink=0.002, share='cbar')
+obj('ccot', g_rbox(0.8, 0.1, 1.8, 0.03, 2), mat_toon('#5a6070'), (9.3, 0.45, -2.9), parent=OF, ink=0.004)
+obj('ccotb', g_rbox(0.75, 0.08, 1.7, 0.04, 2), mat_toon('#b8b8a8'), (9.3, 0.53, -2.9), parent=OF, ink=0.003)
+for k in range(6): obj('cbar', g_cyl(0.017, 0.017, 3.0, 8), mat_toon('#3a3f4a', 0.3, 0.7), (9.1 + k * 0.22, 1.5, -1.4), parent=OF, ink=0.002, share='cbar')
+for k in range(10): obj('cbarS', g_cyl(0.017, 0.017, 3.0, 8), mat_toon('#3a3f4a', 0.3, 0.7), (8.1, 1.5, -1.4 - k * 0.25), parent=OF, ink=0.002, share='cbar')
 obj('cbart', g_box(2.3, 0.08, 0.08), mat_toon('#3a3f4a'), (9.3, 2.95, -1.4), parent=OF, ink=0.002)
 CDOOR = grp('cdoor', (0, 0, 0), parent=OF)
-for k in range(6): obj('cdbar', g_cyl(0.025, 0.025, 2.6, 8), mat_toon('#3a3f4a', 0.3, 0.7), (6.9 + k * 0.17, 1.3, -1.32), parent=CDOOR, ink=0.002, share='cbar')
+for k in range(4): obj('cdbar', g_cyl(0.017, 0.017, 2.6, 8), mat_toon('#3a3f4a', 0.3, 0.7), (6.89 + k * 0.22, 1.3, -1.32), parent=CDOOR, ink=0.002, share='cbar')
 obj('cdbt', g_box(1.0, 0.07, 0.07), mat_toon('#3a3f4a'), (7.32, 2.55, -1.32), parent=CDOOR, ink=0.002)
 OFFL = [lamp(OF, -3.4, 3.0, -1.0, 140, (1.0, 0.92, 0.8), 1.2), lamp(OF, 2.6, 3.0, -1.2, 140, (1.0, 0.88, 0.72), 1.2), lamp(OF, 8.4, 3.0, -1.6, 120, (0.85, 0.9, 1.0), 1.2)]
 def anim_office(f):
@@ -413,8 +413,8 @@ for sx in (-1, 1):
     obj('hhorn', g_cone(0.05, 0.16, 10), mat_toon('#d8342c', 0.3, 0.4), (sx * 0.1, 0.19, -0.02), (0, 0, -sx * 0.35), DEMON, ink=0.004)
     obj('hglow', g_sphere(0.03, 8, 6), mat_emit('#ff2a1a', 8), (sx * 0.082, 0.06, 0.205), parent=DEMON, ink=0)
 DLEASH = grp('dleash', (0, 0, 0), parent=HV_['head'])
-obj('dlh', g_torus(0.09, 0.015, 16, 6), mat_toon('#d8342c'), (0, -0.1, 0.32), (0.3, 0, 0), DLEASH, ink=0.002)
-obj('dlr', g_cyl(0.012, 0.012, 0.5, 6), mat_toon('#d8342c'), (0.02, -0.38, 0.3), (0.2, 0, 0.1), DLEASH, ink=0.002)
+obj('dlh', g_torus(0.08, 0.014, 16, 6), mat_toon('#d8342c'), (0.0, -0.2, 0.36), (0, P2, 0), DLEASH, ink=0.002)   # handle loop hangs from the mouth, side-on
+obj('dlr', g_cyl(0.012, 0.012, 0.36, 6), mat_toon('#d8342c'), (0.0, -0.44, 0.38), (0.15, 0, 0), DLEASH, ink=0.002)
 LEASH = obj('leash', g_cyl(0.008, 0.008, 1.0, 6), mat_toon('#3f86c9'), (0, 0, 0), parent=None, ink=0, shadow=False)
 HCARDS = {}
 for tx, w, h in (('y1977', 1.2, 0.6), ('y1979', 1.2, 0.6), ('namecard', 1.6, 0.4), ('letter', 0.5, 0.62), ('hoax', 0.5, 0.62), ('envelope', 0.6, 0.3),
