@@ -46,8 +46,8 @@ CAM = {
   's08': [K(630, 'cacilia', -60, 8, 2.8, 46, 2.5, 'easeout'), K(672, ['cacilia', (0.5, 4.2, 0.0)], -14, 22, 7.0, 50, -2.5), K(715, ['cacilia', (0.5, 4.6, 0.0)], 10, 28, 9.0, 52, 2, 'easeout')],
   's09': [K(716, 'cop', 10, 12, 2.6, 44, 2, 'easeout'), K(754, 'cop', -25, 8, 2.0, 40, -2.5), K(792, (-3.4, 1.05, -1.7), -10, 22, 1.7, 40, 2, 'easeout'),
           K(829, (-3.4, 1.05, -1.7), 14, 30, 1.45, 38, -2)],
-  's10': [K(830, ['david', 'cacilia'], -72, 10, 3.4, 46, 2.5, 'easeout'), K(872, 'cacilia', -62, 8, 2.6, 44, -2.5), K(899, ['david', 'cacilia'], -80, 10, 3.6, 46, 2, 'easeout'), K(926, ['david', (-0.6, 1.05, 2.3)], -70, 8, 2.0, 40, -2.5, 'easeout'), K(958, ['david', 'cacilia'], -85, 6, 3.0, 44, 2.5), K(978, 'cacilia', -62, 6, 2.4, 42, -2, 'easeout')],
-  's11': [K(979, 'cop', -70, 10, 3.2, 46, 2.5, 'easeout'), K(1022, 'cop', -60, 6, 2.6, 42, -2.5), K(1063, ['cop', (3.2, 1.7, -0.1)], -35, 25, 3.2, 44, 2, 'easeout'), K(1083, ['cop', (3.2, 1.7, -0.1)], -20, 30, 3.0, 42, -2)],
+  's10': [K(830, ['david', 'cacilia'], -58, 10, 3.4, 46, 2.5, 'easeout'), K(872, 'cacilia', -50, 8, 2.6, 44, -2.5), K(899, ['david', 'cacilia'], -80, 10, 3.6, 46, 2, 'easeout'), K(926, ['david', (-0.6, 1.05, 2.3)], 95, 8, 2.4, 40, -2.5, 'easeout'), K(958, ['david', 'cacilia'], -85, 6, 3.0, 44, 2.5), K(978, 'cacilia', -62, 6, 2.4, 42, -2, 'easeout')],
+  's11': [K(979, 'cop', -70, 10, 3.2, 46, 2.5, 'easeout'), K(1022, 'cop', -60, 6, 2.6, 42, -2.5), K(1063, ['cop', (3.2, 1.3, -0.1)], -66, 10, 3.4, 44, 2, 'easeout'), K(1083, ['cop', (3.2, 1.3, -0.1)], -56, 12, 3.4, 42, -2)],
   's12': [K(1084, 'david', -25, 2, 2.4, 42, 2.5, 'easeout'), K(1119, 'david', 5, 0, 2.0, 40, -2.5), K(1162, 'david', 30, 4, 2.3, 42, 2, 'easeout'),
           K(1193, ['david', 'cop'], 40, 8, 3.4, 46, -2)],
   's13a': [K(1194, ['david', 'cop'], -20, 8, 3.0, 44, 2.5, 'easeout'), K(1233, 'david', 10, 6, 2.2, 42, -2.5)],
@@ -61,11 +61,11 @@ CAM = {
   's17': [K(1705, 'kid', -20, 6, 1.9, 40, 2.5, 'easeout'), K(1747, 'kid', 15, 4, 1.7, 38, -2.5), K(1768, ['kid', 'pip'], 30, 8, 2.6, 44, 2, 'easeout')],
   's18': [K(1769, 'david', -20, 6, 2.4, 42, 2.5, 'easeout'), K(1808, 'david', 12, 4, 1.9, 40, -2.5), K(1845, ['david', (6.4, 0.9, -2.4)], -30, 20, 2.6, 44, 2, 'easeout'),
           K(1886, ['david', (8.6, 1.4, -1.5)], 10, 8, 3.0, 46, -2.5, 'easeout'), K(1917, 'david', -15, 6, 2.6, 44, 2)],
-  's19': [K(1918, (9.3, 1.2, -2.4), -10, 14, 3.4, 46, 2.5, 'easeout'), K(1966, 'david', 12, 10, 2.2, 42, -2.5), K(2010, 'david', -15, 6, 2.4, 42, 2.5, 'easeout'),
-          K(2047, (9.0, 1.2, -1.6), 0, 6, 1.9, 40, -2)],
+  's19': [K(1918, (9.3, 1.2, -2.4), -10, 14, 3.4, 46, 2.5, 'easeout'), K(1966, 'david', 0, 10, 2.2, 42, -2.5), K(2010, 'david', -15, 6, 2.4, 42, 2.5, 'easeout'),
+          K(2047, ['david', (9.4, 1.2, -1.2)], 0, 6, 2.2, 40, -2)],
   's20': [K(2048, 'doc', -15, 8, 2.2, 42, 2.5, 'easeout'), K(2083, (2.4, 1.05, -1.95), 0, 16, 1.3, 38, -2.5, 'easeout'), K(2102, 'doc', 20, 6, 1.9, 40, 2)],
   's21': [K(2103, ['doc', 'cacilia'], 72, 8, 4.0, 46, 2.5, 'easeout'), K(2150, ['cop', 'cacilia'], 60, 6, 3.0, 42, -2.5), K(2196, ['doc', 'cop'], 80, 8, 3.0, 44, 2, 'easeout')],
-  's22': [K(2197, (9.3, 1.2, -2.5), 0, 10, 3.6, 46, -2.5, 'easeout'), K(2228, 'david', 15, 4, 2.2, 40, 2.5), K(2262, 'david', -10, 4, 1.8, 38, -2, 'easeout')],
+  's22': [K(2197, (9.525, 1.2, -2.5), 0, 10, 3.6, 46, -2.5, 'easeout'), K(2228, 'david', 0, 4, 2.2, 40, 2.5), K(2262, 'david', 0, 3, 2.0, 38, -2, 'easeout')],
   's23': [K(2263, 'harvey', 10, 16, 3.4, 46, 2.5, 'easeout'), K(2305, 'harvey', -35, 8, 2.6, 42, -2.5), K(2350, 'harvey', 0, 4, 2.1, 38, 2.5, 'easeout'),
           K(2389, 'harvey', 0, 6, 1.8, 36, -2)],
 }
@@ -226,7 +226,7 @@ def actors(f, sid):
     elif sid in ('s19', 's22'):   # in the cell, alone
         out.append(A('david', {'pose': 'sit', 'expr': pick(f, [(1918, 'think'), (1966, 'scheme'), (1994, 'sly')]) if sid == 's19' else pick(f, [(2197, 'bored'), (2235, 'sleepy')]),
                                'L': pick(f, [(1918, 'desk'), (1994, 'hang')]) if sid == 's19' else 'hang', 'R': pick(f, [(1918, 'desk'), (1994, 'holdUp'), (2010, 'hang')]) if sid == 's19' else 'chin',
-                               'blink': blink(f, 2), 'yaw': 0}, (9.6, 0.0, -2.75), ADULT, ox))
+                               'blink': blink(f, 2), 'yaw': 0}, (9.525, 0.0, -2.75), ADULT, ox))
     elif sid == 's20':   # the hoax letter
         out.append(A('doc', {'pose': 'sit', 'expr': pick(f, [(2048, 'think'), (2064, 'shock'), (2083, 'smugsmile')]), 'L': 'hold', 'R': 'hold', 'blink': blink(f, 6), 'yaw': 0}, (2.4, 0, -2.7), ADULT, ox))
     elif sid == 's21':   # daytime: ordinary people, nobody hurt
@@ -315,10 +315,10 @@ def fx(f, sid, Cm):
     if sid == 's19':
         k = back(ramp(f, 1918, 1930)) * (1 - smooth(ramp(f, 1958, 1970)))
         if k > 0.01: cards.append(hud('y1979', Cm, 0, 0.25, 0.62 * k, CW['y1979'], roll=3))
-        if f < 1994: cards.append(placed('letter', [ox + 9.6, 0.62, -2.35], Cm, 0.6, flat=True))
+        if f < 1994: cards.append(placed('hoax', [ox + 9.525, 0.62, -2.35], Cm, 0.6, flat=True))
         else:        # the letter slips out between the bars, toward the lens
-            u = smooth(ramp(f, 1994, 2040)); P = Cm['pos']; p = L3([ox + 9.6, 0.95, -2.3], [ox + 9.0, 1.2, -1.0], u)
-            cards.append(placed('letter', p, Cm, 0.6, roll=360 * u))
+            u = smooth(ramp(f, 1994, 2040)); P = Cm['pos']; p = L3([ox + 9.525, 0.95, -2.3], [ox + 9.4, 1.2, -1.2], u)
+            cards.append(placed('hoax', p, Cm, 0.6, roll=20 * math.sin(u * 6)))
     if sid == 's20':
         u = smooth(ramp(f, 2048, 2060)); c = placed('hoax', [ox + 2.4, lerp(0.85, 1.05, u), -2.05], Cm, 0.75, roll=-3); c['pitch'] = lerp(-80, c['pitch'], u); cards.append(c)
     if sid == 's21': o['day'] = 1
