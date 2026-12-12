@@ -243,7 +243,7 @@ obj('slanding', g_box(1.6, 0.6, 0.3), mat_toon('#b8ab92'), (3.2, 0.3, 0.0), pare
 for sx in (-0.82, 0.82): obj('srail', beams([((3.2 + sx, 0.9, 0.95), (3.2 + sx, 1.5, 0.05))], 0.025), mat_toon('#1e1e24'), parent=ST, ink=0.002)
 # street lamps
 STL = []
-for x_ in (-7.5, -3.6, 5.6):
+for x_ in (-10.5, 9.5):
     obj('slp', g_cyl(0.06, 0.08, 4.2, 10), mat_toon('#2c3a3a'), (x_, 2.1, 1.95), parent=ST, ink=0.004)
     obj('slarm', g_box(0.7, 0.06, 0.06), mat_toon('#2c3a3a'), (x_, 4.2, 2.2), (0, P2, 0), ST, ink=0.003)
     obj('slh', g_rbox(0.4, 0.14, 0.24, 0.04, 2), mat_toon('#2c3a3a'), (x_, 4.15, 2.55), parent=ST, ink=0.003)
@@ -266,7 +266,7 @@ hyd = grp('shyd', (4.3, 0, 1.85), parent=ST)
 obj('shy', g_cyl(0.13, 0.15, 0.6, 14), mat_toon('#d8342c'), (0, 0.3, 0), parent=hyd, ink=0.005)
 obj('shyt', g_sphere(0.14, 12, 8), mat_toon('#d8342c'), (0, 0.6, 0), parent=hyd, ink=0.004, smooth=True)
 obj('shyn', g_cyl(0.05, 0.05, 0.36, 8), mat_toon('#d8342c'), (0, 0.38, 0), (0, 0, P2), hyd, ink=0.003)
-nb = grp('snewsbox', (-3.4, 0, 1.55), parent=ST)
+nb = grp('snewsbox', (-6.8, 0, 1.55), parent=ST)
 obj('snb', g_rbox(0.5, 0.9, 0.45, 0.04, 2), mat_toon('#2f6ab0'), (0, 0.45, 0), parent=nb, ink=0.005)
 obj('snbw', g_plane(0.38, 0.3), mat_tex('news1', unlit=True), (0, 0.72, 0.23), parent=nb, ink=0)
 mb = grp('smailbox', (5.6, 0, 1.55), parent=ST)
@@ -332,7 +332,6 @@ shelf = grp('dshelf', (0.6, 0, -3.75), parent=OF)
 obj('dsf', g_box(1.4, 2.2, 0.4), mat_toon('#5a3420'), (0, 1.1, 0), parent=shelf, ink=0.006)
 for r_ in range(4):
     for k in range(7): obj('dsb', g_box(0.13, 0.36, 0.28), mat_toon(['#8a2a34', '#2f3d5c', '#3f7a5a', '#c9a24a', '#5a4632'][(r_ * 7 + k) % 5]), (-0.5 + k * 0.16, 0.45 + r_ * 0.5, 0.08), parent=shelf, ink=0.002, share='dsb%d' % ((r_ * 7 + k) % 5))
-obj('dchair', g_rbox(0.5, 0.08, 0.5, 0.03, 2), mat_toon('#2b2a33'), (2.4, 0.48, -2.75), parent=OF, ink=0.004)
 obj('ddip', g_plane(0.6, 0.4), mat_tex('diploma', unlit=True), (2.4, 2.1, -3.97), parent=OF, ink=0.003)
 obj('dplant', g_cyl(0.18, 0.14, 0.4, 12), mat_toon('#c9852e'), (3.6, 0.2, -3.5), parent=OF, ink=0.004)
 for k in range(5): obj('dleaf', g_sphere(0.2, 10, 8), mat_toon('#4f9a45'), (3.6 + 0.12 * math.cos(k), 0.6 + 0.12 * (k % 2), -3.5 + 0.12 * math.sin(k)), parent=OF, ink=0.004, smooth=True)
@@ -347,8 +346,9 @@ for sx in (-0.45, 0.45):
 obj('hiv', g_cyl(0.015, 0.015, 1.8, 6), mat_toon('#d8d8dc'), (0.7, 0.9, -0.8), parent=hb, ink=0.002)
 obj('hivb', g_rbox(0.14, 0.22, 0.05, 0.03, 2), mat_fade('#cfe8f5'), (0.7, 1.7, -0.8), parent=hb, ink=0.002)
 obj('ccellw', g_box(2.4, 3.4, 0.2), mat_toon('#8a8f9c', 0.6, 0.1), (9.3, 1.7, -3.9), parent=OF, ink=0.004)
-obj('ccot', g_rbox(0.8, 0.1, 1.8, 0.03, 2), mat_toon('#5a6070'), (9.3, 0.45, -2.9), parent=OF, ink=0.004)
-obj('ccotb', g_rbox(0.75, 0.08, 1.7, 0.04, 2), mat_toon('#b8b8a8'), (9.3, 0.53, -2.9), parent=OF, ink=0.003)
+obj('ccot', g_rbox(0.8, 0.1, 1.8, 0.03, 2), mat_toon('#5a6070'), (9.95, 0.45, -2.9), parent=OF, ink=0.004)
+obj('cstool', g_cyl(0.2, 0.18, 0.46, 14), mat_toon('#6a5a48'), (9.21, 0.23, -2.8), parent=OF, ink=0.004)
+obj('ccotb', g_rbox(0.75, 0.08, 1.7, 0.04, 2), mat_toon('#b8b8a8'), (9.95, 0.53, -2.9), parent=OF, ink=0.003)
 for k in range(6): obj('cbar', g_cyl(0.017, 0.017, 3.0, 8), mat_toon('#3a3f4a', 0.3, 0.7), (9.1 + k * 0.22, 1.5, -1.4), parent=OF, ink=0.002, share='cbar')
 for k in range(10): obj('cbarS', g_cyl(0.017, 0.017, 3.0, 8), mat_toon('#3a3f4a', 0.3, 0.7), (8.1, 1.5, -1.4 - k * 0.25), parent=OF, ink=0.002, share='cbar')
 obj('cbart', g_box(2.3, 0.08, 0.08), mat_toon('#3a3f4a'), (9.3, 2.95, -1.4), parent=OF, ink=0.002)

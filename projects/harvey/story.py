@@ -36,7 +36,7 @@ CAM = {
   's01': [K(0, ['kid', 'pip'], -28, 8, 3.4, 46, -2.5, 'easeout'), K(40, 'pip', 22, 6, 2.3, 42, 2.5), K(74, ['pip', (1.1, 1.55, -3.0)], 8, 4, 2.7, 44, -2, 'easeout'),
           K(107, ['kid', 'pip'], -32, 8, 2.1, 42, 2)],
   's02': [K(108, 'kid', 15, 6, 1.9, 40, -2.5, 'easeout'), K(136, ['kid', 'pip'], 42, 10, 3.0, 46, 2.5), K(164, 'pip', 35, 6, 2.2, 42, -2, 'easeout')],
-  's03': [K(165, (0.0, 3.2, 0.0), 0, 26, 9.0, 52, -2, 'easeout'), K(215, 'david', 60, 14, 3.2, 48, 2.5), K(260, 'david', 68, 6, 2.6, 42, -2, 'easeout')],
+  's03': [K(165, 'david', 55, 30, 5.0, 50, -2, 'easeout'), K(215, 'david', 60, 14, 3.2, 48, 2.5), K(260, 'david', 68, 6, 2.6, 42, -2, 'easeout')],
   's04': [K(261, 'david', -64, 8, 2.6, 42, 2.5, 'easeout'), K(300, 'david', -70, 4, 2.2, 38, -2.5), K(335, 'david', 30, 32, 3.0, 44, 2, 'easeout')],
   's05': [K(336, (-4.8, 7.0, -5.0), 12, -4, 6.5, 46, -2, 'easeout'), K(362, 'harvey', 14, 8, 3.4, 44, 2.5), K(392, 'harvey', 16, 10, 2.0, 40, 2.5, 'easeout'),
           K(415, 'harvey', -20, 8, 1.8, 40, -2)],
@@ -45,10 +45,10 @@ CAM = {
           K(629, 'cop', 50, 8, 2.6, 44, 2)],
   's08': [K(630, 'cacilia', -60, 8, 2.8, 46, 2.5, 'easeout'), K(672, ['cacilia', (0.5, 4.2, 0.0)], -14, 22, 7.0, 50, -2.5), K(715, ['cacilia', (0.5, 4.6, 0.0)], 10, 28, 9.0, 52, 2, 'easeout')],
   's09': [K(716, 'cop', 25, 8, 2.8, 44, 2, 'easeout'), K(754, 'cop', -15, 6, 2.3, 42, -2.5), K(792, ['cop', (-1.85, 0.95, -0.78)], 8, 4, 1.9, 40, 2, 'easeout'), K(829, ['cop', (-1.85, 0.95, -0.78)], -12, 6, 1.8, 38, -2)],
-  's10': [K(830, ['david', 'cacilia'], 72, 10, 3.6, 46, 2.5, 'easeout'), K(872, 'cacilia', 58, 8, 2.7, 44, -2.5), K(899, ['david', 'cacilia'], 78, 10, 3.6, 46, 2, 'easeout'), K(926, ['david', (-0.6, 1.05, 2.3)], 95, 8, 2.4, 40, -2.5, 'easeout'), K(958, ['david', 'cacilia'], 82, 6, 3.4, 44, 2.5), K(978, 'cacilia', 55, 6, 2.6, 42, -2, 'easeout')],
+  's10': [K(830, ['david', 'cacilia'], 72, 10, 3.6, 46, 2.5, 'easeout'), K(872, ['david', 'cacilia'], 80, 8, 3.4, 44, -2.5), K(899, ['david', 'cacilia'], 78, 10, 3.6, 46, 2, 'easeout'), K(926, ['david', (-0.6, 1.05, 2.3)], 95, 8, 2.4, 40, -2.5, 'easeout'), K(958, ['david', 'cacilia'], 82, 6, 3.6, 44, 2.5), K(978, ['david', 'cacilia'], 72, 6, 3.6, 42, -2, 'easeout')],
   's11': [K(979, 'cop', -70, 10, 3.2, 46, 2.5, 'easeout'), K(1022, 'cop', -60, 6, 2.6, 42, -2.5), K(1063, ['cop', (3.2, 1.3, -0.1)], -66, 10, 3.4, 44, 2, 'easeout'), K(1083, ['cop', (3.2, 1.3, -0.1)], -56, 12, 3.4, 42, -2)],
   's12': [K(1084, 'david', -25, 2, 2.4, 42, 2.5, 'easeout'), K(1119, 'david', 5, 0, 2.0, 40, -2.5), K(1162, 'david', 30, 4, 2.3, 42, 2, 'easeout'),
-          K(1193, ['david', 'cop'], 40, 8, 3.4, 46, -2)],
+          K(1193, ['david', 'cop'], 40, 3, 3.4, 46, -2)],
   's13a': [K(1194, ['david', 'cop'], -20, 8, 3.0, 44, 2.5, 'easeout'), K(1233, 'david', 10, 6, 2.2, 42, -2.5)],
   's13': [K(1234, 'harvey', 25, 10, 2.4, 42, 2.5, 'easeout'), K(1250, 'harvey', 10, 6, 1.9, 40, -2.5, 'easeout'), K(1283, 'harvey', -30, 10, 2.2, 42, 2.5),
           K(1335, 'harvey', 5, 4, 1.6, 38, -2, 'easeout'), K(1363, 'harvey', 25, 8, 1.8, 40, 2)],
@@ -75,7 +75,7 @@ BOUND = {'room': (-3.4, 3.4, -2.7, 3.6, 2.9), 'street': (-11, 11, 0.25, 12, 9.0)
 def BX(x, z, w, d, h, m=0.3): return (x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m, h)
 OBST = {'room': [BX(-2.3, -1.6, 1.2, 2.1, 1.3), BX(2.7, -1.2, 0.6, 1.3, 1.4), BX(-3.1, 0.9, 0.8, 0.5, 0.7)],
         'street': [BX(-1.6, 3.1, 4.6, 1.7, 1.6), BX(-7.4, 3.1, 4.2, 1.7, 1.6), BX(4.9, 3.1, 4.0, 1.7, 1.6), BX(10.2, 3.1, 4.2, 1.7, 1.6),
-                   BX(-7.5, 1.95, 0.2, 0.2, 4.4), BX(-3.6, 1.95, 0.2, 0.2, 4.4), BX(5.6, 1.95, 0.2, 0.2, 4.4), BX(3.2, 0.4, 1.7, 1.2, 0.9)],
+                   BX(-10.5, 1.95, 0.2, 0.2, 4.4), BX(9.5, 1.95, 0.2, 0.2, 4.4), BX(3.2, 0.4, 1.7, 1.2, 0.9)],
         'office': [BX(-3.4, -1.7, 1.8, 0.9, 1.3), BX(2.4, -2.0, 1.7, 0.85, 1.3), BX(6.4, -2.4, 1.0, 2.0, 1.1), BX(4.9, -3.0, 2.0, 0.9, 1.1), BX(-5.8, -3.5, 0.6, 0.6, 1.6)],
         'yard': [BX(2.2, -1.8, 1.4, 1.4, 1.6), BX(-3.2, -1.5, 1.6, 1.6, 4.0)]}
 def head(a):
@@ -133,7 +133,7 @@ def cam_at(f, sid):
     p[2] = max(z0, min(z1, p[2]))
     if st == 'street' and p[1] < 2.4: p[2] = min(p[2], 2.05)
     if st == 'street':                       # never parked against a lamp post (they fill the frame)
-        for px_ in (-7.5, -3.6, 5.6):
+        for px_ in (-10.5, 9.5):
             lx = p[0] - ox
             if abs(lx - px_) < 0.7 and p[2] > 1.2 and p[1] < 4.4: p[0] = ox + px_ + math.copysign(0.7, lx - px_ if lx != px_ else 1)
     n = [0.010 * math.sin(f * 0.21 + i * 1.7) + 0.005 * math.sin(f * 0.53 + i * 2.9) for i in range(3)]
@@ -232,7 +232,7 @@ def actors(f, sid):
                                'L': pick(f, [(1918, 'desk'), (1994, 'hang')]) if sid == 's19' else 'hang', 'R': pick(f, [(1918, 'desk'), (1994, 'holdUp'), (2010, 'hang')]) if sid == 's19' else 'chin',
                                'blink': blink(f, 2), 'yaw': 0}, (9.21, 0.0, -2.75), ADULT, ox))
     elif sid == 's20':   # the hoax letter
-        out.append(A('doc', {'pose': 'sit', 'expr': pick(f, [(2048, 'think'), (2064, 'shock'), (2083, 'smugsmile')]), 'L': 'desk', 'R': 'point', 'blink': blink(f, 6), 'yaw': 15}, (2.3, 0, -2.7), ADULT, ox))
+        out.append(A('doc', {'expr': pick(f, [(2048, 'think'), (2064, 'shock'), (2083, 'smugsmile')]), 'L': 'hip', 'R': 'point', 'blink': blink(f, 6), 'yaw': 15}, (2.3, 0, -2.85), ADULT, ox))
     elif sid == 's21':   # daytime: ordinary people, nobody hurt
         cx, cz = path(f, [(2103, (-4.5, 1.0)), (2196, (-1.2, 1.0))])
         out.append(A('cacilia', {'expr': 'smile', 'L': 'hold', 'R': 'hang', 'blink': blink(f, 4)}, (cx, 0, cz), ADULT, ox))
@@ -318,9 +318,9 @@ def fx(f, sid, Cm):
     if sid == 's19':
         k = back(ramp(f, 1918, 1930)) * (1 - smooth(ramp(f, 1958, 1970)))
         if k > 0.01: cards.append(hud('y1979', Cm, 0, 0.25, 0.62 * k, CW['y1979'], roll=3))
-        if f < 1994: cards.append(placed('hoax', [ox + 9.21, 0.62, -2.35], Cm, 0.6, flat=True))
+        if f < 1994: cards.append(placed('hoax', [ox + 9.21, 0.82, -2.42], Cm, 0.45, roll=-8))
         else:        # the letter slips out between the bars, toward the lens
-            u = smooth(ramp(f, 1994, 2040)); P = Cm['pos']; p = L3([ox + 9.21, 0.95, -2.3], [ox + 9.21, 1.2, -1.2], u)
+            u = smooth(ramp(f, 1994, 2040)); P = Cm['pos']; p = L3([ox + 9.21, 0.82, -2.42], [ox + 9.21, 1.2, -1.2], u)
             cards.append(placed('hoax', p, Cm, 0.6, roll=20 * math.sin(u * 6)))
     if sid == 's20':
         u = smooth(ramp(f, 2048, 2060)); c = placed('hoax', [ox + 2.78, lerp(0.85, 1.0, u), -2.0], Cm, 0.62, roll=-6); c['pitch'] = lerp(-80, c['pitch'], u); cards.append(c)
