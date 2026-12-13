@@ -1,0 +1,25 @@
+{
+"exprs": "all",
+"props": [],
+"chars": {
+"you": {
+"outfit": "tee",
+"top": "#8fb8e8",
+"pants": "#6d93c4",
+"hairStyle": "messy",
+"hair": "#5a3a22",
+"hat": "beanie",
+"hatCol": "#e8a23a",
+"glasses": "round"
+},
+"blinkman": {
+"outfit": "suit",
+"top": "#7d8088",
+"pants": "#5c5f66",
+"hairStyle": "bald",
+"hair": "#1a1a1e",
+"tie": "#2a2a30",
+"shoes": "#1a1a1e"
+}
+}
+}
