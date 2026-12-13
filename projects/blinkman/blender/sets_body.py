@@ -74,7 +74,8 @@ obj('hbhead', g_rbox(1.16, 1.25, 0.1, 0.05, 2), BW, (0, 0.62, -1.06), parent=BED
 obj('hbfoot', g_rbox(1.16, 0.85, 0.1, 0.05, 2), BW, (0, 0.42, 1.06), parent=BED, ink=0.006)
 obj('hbpil', g_rbox(0.7, 0.16, 0.36, 0.07, 2), mat_toon('#ffffff'), (0, 0.86, -0.76), parent=BED, ink=0.004)
 QUILT = grp('hquilt', (0, 0, 0), parent=BED)
-obj('hbq', g_box(1.16, 0.08, 1.45), mat_tex('quilt', rep=(1, 1)), (0, 0.84, 0.27), parent=QUILT, ink=0.005)
+obj('hbq', g_rbox(1.18, 0.1, 1.45, 0.04, 2), mat_toon('#e8a23a', 0.7, 0.1), (0, 0.84, 0.27), parent=QUILT, ink=0.005)
+for k in range(4): obj('hbqs', g_box(1.2, 0.102, 0.08), mat_toon('#3f86c9', 0.7, 0.1), (0, 0.84, -0.3 + k * 0.38), parent=QUILT, ink=0, share='hbqs')
 obj('hunder', g_plane(1.0, 1.9), mat_toon('#05050a', 0.9, 0.0), (0, 0.004, 0), (-P2, 0, 0), BED, ink=0, shadow=False)   # the dark under the bed
 SOCKPILE = grp('hsocks', (-2.45, 0, -1.3), parent=HS)
 for k in range(9):
@@ -87,7 +88,7 @@ obj('hclkf', g_plane(0.26, 0.13), mat_tex('clock213', unlit=True), (0, 0, 0.062)
 CLKL = bpy.data.lights.new('clkl', 'POINT'); CLKL.energy = 1.5; CLKL.color = (1.0, 0.15, 0.1); CLKL.shadow_soft_size = 0.05
 _cl = bpy.data.objects.new('clkl', CLKL); S.collection.objects.link(_cl); _cl.parent = CLOCK; _cl.location = (0, 0.05, 0.25)
 GLASS = obj('hglass', g_cyl(0.045, 0.04, 0.13, 14), mat_fade('#cfe8f5'), (0.17, 0.665, 0.0), parent=NS, ink=0.002)
-obj('hrug', g_cyl(1.0, 1.0, 0.012, 40), mat_tex('rug'), (-0.85, 0.006, -0.9), parent=HS, ink=0)
+obj('hrug', g_cyl(0.9, 0.9, 0.012, 40), mat_tex('rug'), (-0.5, 0.006, -0.1), parent=HS, ink=0)
 obj('hchest', g_rbox(0.8, 0.5, 0.5, 0.04, 2), mat_toon('#e8b04a'), (1.9, 0.25, -2.6), parent=HS, ink=0.005)
 obj('hball', g_sphere(0.13, 14, 10), mat_toon('#e8443c'), (1.2, 0.13, -2.4), parent=HS, ink=0.004, smooth=True)
 obj('hposter', g_plane(0.5, 0.75), mat_tex('poster', unlit=True), (1.6, 1.7, -2.99), parent=HS, ink=0.003)
@@ -112,7 +113,7 @@ HOUSEL = [lamp(HS, -0.3, 1.8, -2.4, 90, (0.55, 0.65, 1.0), 1.0), lamp(HS, 0.5, 2
           lamp(HS, 7.5, 2.6, 0.0, 30, (0.55, 0.6, 0.95), 1.0), lamp(HS, 4.0, 2.6, 0.0, 22, (0.55, 0.6, 0.95), 1.0)]
 def anim_house(f):
     DOOR.rotation_euler = (0, math.radians(-100 * FXS.get('door', 0.0)), 0)       # opens into the bedroom
-    q = FXS.get('covers', 0.0); QUILT.location = (0, 0.13 * q, -0.06 * q)
+    q = FXS.get('covers', 0.0); QUILT.location = (0, 0.2 * q, -0.06 * q)
     sh = FXS.get('bedshake', 0.0); BED.location = (-2.3 + 0.02 * sh * math.sin(f * 2.1), 0.03 * sh * abs(math.sin(f * 1.7)), -1.4)
     GLASS.hide_render = FXS.get('noglass', 0) > 0.5
 ANIM['house'] = anim_house
