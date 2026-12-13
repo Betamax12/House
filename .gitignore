@@ -35,3 +35,5 @@ projects/*/proxy6/
 projects/*/frames7*/
 projects/*/proxy7/
 projects/*/Claude/*.zip
+projects/*/logs_*.txt
+projects/*/data_dbg/
