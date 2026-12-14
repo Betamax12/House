@@ -299,7 +299,7 @@ sun.data.energy = 2.2; sun.data.color = (1.0, 0.95, 0.88); sun.data.angle = math
 fill = bpy.data.objects.new('fill', bpy.data.lights.new('fill', 'AREA')); S.collection.objects.link(fill)
 fill.data.energy = 350; fill.data.size = 6; fill.data.color = (0.85, 0.9, 1.0); fill.location = (0, -9, 4); fill.rotation_euler = (math.radians(70), 0, 0)
 
-# Slender vs Jeff sets (passed to blender/build.py with --sets).
+# SCP-096 vs Smile Dog sets (passed to blender/build.py with --sets).
 # Set X offsets: stage 0, house 120.
 
 SETS = {}; SET_X = {}; SET_LOOK = {}; ANIM = {}; SPOT = []
@@ -506,8 +506,8 @@ def wheel(key, x, col, kinds):
     obj('gwptr', g_cone(0.16, 0.38, 3), mat_toon('#f2c14e', 0.2, 0.7), (0, -0.05, 0), (math.pi, 0, 0), PT, ink=0.004)
     obj('gwptrg', g_sphere(0.09, 12, 8), mat_emit(col, 3.0), (0, 0.12, 0.02), parent=PT, ink=0)
     WHEELS[key] = {'g': G, 'd': D_, 'cards': cards, 'bulbs': bulbs, 'ptr': PT, 'rays': RY}
-wheel('R', -1.75, '#ff3b3b', ['slender', 'rake', 'smiledog', 'siren', 'momo', 'hatman'])
-wheel('B', 1.75, '#3fa8ff', ['jeff', 'eyeless', 'ljack', 'toby', 'masky', 'mary'])
+wheel('R', -1.75, '#ff3b3b', ['scp096', 'rake', 'slender', 'scp173', 'momo', 'hatman'])
+wheel('B', 1.75, '#3fa8ff', ['smiledog', 'jeff', 'eyeless', 'ljack', 'toby', 'mary'])
 obj('glblR', g_plane(1.7, 0.5), mat_tex('lbl_hunt', alpha=True, unlit=True), (-1.75, 4.35, -3.55), parent=SG, ink=0, shadow=False)
 obj('glblB', g_plane(1.7, 0.5), mat_tex('lbl_save', alpha=True, unlit=True), (1.75, 4.35, -3.55), parent=SG, ink=0, shadow=False)
 VSB = grp('gvs', (0, 1.25, 0.2), parent=SG)
@@ -628,6 +628,37 @@ HOUSEL = [lamp(HS, -0.3, 1.8, -2.4, 90, (0.55, 0.65, 1.0), 1.0), lamp(HS, 0.5, 2
           lamp(HS, 7.5, 2.6, 0.0, 30, (0.55, 0.6, 0.95), 1.0)]
 HALLD = bpy.data.lights.new('halll', 'POINT'); HALLD.color = (1.0, 0.82, 0.55); HALLD.shadow_soft_size = 0.4; HALLD.energy = 0
 _hl = bpy.data.objects.new('halll', HALLD); S.collection.objects.link(_hl); _hl.parent = HS; _hl.location = (4.2, 1.9, 0.0)
+# ---- mirror over the dresser (glass + the pale face that fades in), window glass, bedside lamp with cord + socket
+MIR = grp('hmirror', (1.5, 1.78, -2.97), parent=HS)
+obj('hmirf', g_rbox(0.86, 1.06, 0.05, 0.02, 2), mat_toon('#c9a24a', 0.35, 0.6), (0, 0, 0.0), parent=MIR, ink=0.005)
+MGLASS = obj('hmirg', g_plane(0.74, 0.94), mat_tex('mirror', unlit=True), (0, 0, 0.028), parent=MIR, ink=0, shadow=False)
+MFACE = obj('hmirface', g_plane(0.74, 0.94), mat_tex('mirror_face', alpha=True, unlit=True), (0, 0, 0.031), parent=MIR, ink=0, shadow=False)
+MBACK = obj('hmirback', g_plane(0.74, 0.94), mat_toon('#0b0b10', 0.9, 0.0), (0, 0, 0.026), parent=MIR, ink=0, shadow=False)
+WGLASS = obj('hwglass', g_plane(1.4, 1.2), mat_fade('#9fc4e8'), (-0.3, 1.6, -2.99), parent=HS, ink=0, shadow=False)
+try: set_alpha(WGLASS.data.materials[0], 0.18)
+except Exception: pass
+SOCK = obj('hsocket', g_rbox(0.08, 0.12, 0.02, 0.01, 1), mat_toon('#f2efe6'), (-0.6, 0.56, -2.99), parent=HS, ink=0.003)
+CORD = obj('hcord', g_tube([(-1.42, 0.62, -2.84), (-1.32, 0.5, -2.95), (-1.0, 0.55, -2.96), (-0.6, 0.56, -2.975)], 0.012), mat_toon('#1c1c22'), parent=HS, ink=0, smooth=True)
+SHARDS = []
+for k in range(16):
+    bm = bmesh.new(); r_ = 0.05 + 0.05 * ((k * 37) % 5) / 5
+    vs = [bm.verts.new((r_ * math.cos(a_), r_ * math.sin(a_), 0)) for a_ in (0.3 + k, 2.4 + k * 0.7, 4.4 + k * 0.3)]; bm.faces.new(vs)
+    SHARDS.append(obj('fx_shard', bm, mat_toon('#bcd8f2', 0.1, 0.9, emit='#9fc4e8', emit_s=0.6), parent=HS, ink=0.002, shadow=False))
+STATIC = []
+for k in range(42):
+    STATIC.append(obj('fx_static', g_box(0.05, 0.05, 0.05), mat_tex('static%d' % (k % 3), unlit=True), parent=ROOT, ink=0, shadow=False))
+STL = bpy.data.lights.new('stl', 'POINT'); STL.color = (0.85, 0.9, 1.0); STL.shadow_soft_size = 0.3; STL.energy = 0
+STLO = bpy.data.objects.new('stl', STL); S.collection.objects.link(STLO); STLO.parent = ROOT
+SPK = spark_pool(None, 12, '#fff3a0', 5)
+def _flyers(pool, c, t, seed, spd=2.2, g=4.5, out=(0, 0, 1)):
+    for k, o_ in enumerate(pool):
+        if t < 0 or t > 1.6: o_.hide_render = True; continue
+        o_.hide_render = False; h = (k * 97 + seed) % 360; e = ((k * 53 + seed) % 70) - 20
+        v = (spd * math.cos(math.radians(h)) * 0.6 + out[0] * spd, spd * math.sin(math.radians(e)) * 0.8 + 0.6, spd * math.sin(math.radians(h)) * 0.6 + out[2] * spd)
+        y = c[1] + v[1] * t - 0.5 * g * t * t
+        if y < 0.02: y = 0.02
+        o_.location = (c[0] + v[0] * t, y, c[2] + v[2] * t); o_.rotation_euler = (t * (3 + k), t * (2 + k % 3), t * 5)
+HBASE = {}
 def anim_house(f):
     DOOR.rotation_euler = (0, math.radians(-100 * FXS.get('door', 0.0)), 0)
     q = FXS.get('covers', 0.0); QUILT.location = (0, 0.2 * q, -0.06 * q)
@@ -645,6 +676,26 @@ def anim_house(f):
     cu = FXS.get('curtain', 0.0)
     for k, o_ in enumerate(CURT): o_.rotation_euler = (math.radians(-35 * cu * (0.7 + 0.3 * math.sin(f * 0.9 + k))), 0, 0); o_.location.z = -2.9 + 0.35 * cu
     HALLD.energy = 260 * FXS.get('hall', 0.0)
+    # blackout: every light in the room falls to a trace of moonlight; the world goes almost black
+    dk = FXS.get('dark', 0.0)
+    if not HBASE: HBASE.update({id(L_): L_.data.energy for L_ in HOUSEL}); HBASE['clk'] = CLKL.energy
+    for L_ in HOUSEL: L_.data.energy = HBASE[id(L_)] * (1 - 0.93 * dk)
+    CLKL.energy = HBASE['clk'] * (1 - dk)
+    bg.inputs[1].default_value = 0.4 * (1 - 0.9 * dk); sun.data.energy = 0.3 * (1 - 0.92 * dk); fill.data.energy = 350 * (1 - 0.95 * dk)
+    # mirror: the face fades in; then the glass explodes
+    mf = FXS.get('mface', 0.0); mb = FXS.get('mbreak', -1.0)
+    MFACE.hide_render = mf < 0.02 or mb >= 0; MFACE.scale = (1, 1, 1)
+    try: set_alpha(MFACE.data.materials[0], mf)
+    except Exception: pass
+    MGLASS.hide_render = mb >= 0
+    wb = FXS.get('wbreak', -1.0); WGLASS.hide_render = wb >= 0
+    if mb >= 0: _flyers(SHARDS, (1.5, 1.78, -2.9), mb, 11, 2.6, 5.0, (0, 0, 0.9))
+    elif wb >= 0: _flyers(SHARDS, (-0.3, 1.6, -2.95), wb, 29, 1.8, 5.0, (0, 0, -0.6))
+    else:
+        for o_ in SHARDS: o_.hide_render = True
+    _nc = bpy.data.objects.get('NOCEILh')
+    if _nc and FXS.get('ceil'): _nc.hide_render = False
+    zp = FXS.get('zap'); run_sparks(SPK, (120 - 0.66, 0.6, -2.9) if zp else (0, -9, 0), f, zp is not None)
 ANIM['house'] = anim_house
 
 # ================================================================== TENTACLES, THE DESK LAMP, FLOATING CARDS (world space) ==================================================================
@@ -657,18 +708,33 @@ obj('wlbulb', g_sphere(0.035, 10, 8), mat_emit('#fff2c0', 5), (0, 0.37, 0.07), p
 LMPD = bpy.data.lights.new('lmpl', 'POINT'); LMPD.energy = 25; LMPD.color = (1.0, 0.85, 0.55); LMPD.shadow_soft_size = 0.08
 _ll = bpy.data.objects.new('lmpl', LMPD); S.collection.objects.link(_ll); _ll.parent = WLAMP; _ll.location = (0, 0.33, 0.12)
 HCARDS = {}
-for tx, w, h in (('fx_burst', 1.0, 1.0), ('fx_bonk', 1.0, 1.0), ('fx_pow', 1.0, 1.0), ('fx_smash', 1.0, 1.0), ('fx_crash', 1.0, 1.0), ('fx_splat', 1.0, 1.0), ('fx_smear', 1.0, 1.0), ('name_slender', 1.6, 0.4), ('name_jeff', 1.6, 0.4), ('name_mom', 1.6, 0.4), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5),
+for tx, w, h in (('fx_burst', 1.0, 1.0), ('fx_bonk', 1.0, 1.0), ('fx_pow', 1.0, 1.0), ('fx_smash', 1.0, 1.0), ('fx_crash', 1.0, 1.0), ('fx_splat', 1.0, 1.0), ('fx_smear', 1.0, 1.0), ('fx_slam', 1.0, 1.0), ('fx_crunch', 1.0, 1.0), ('fx_chomp', 1.0, 1.0), ('fx_rip', 1.0, 1.0), ('fx_zap', 1.0, 1.0), ('fx_scream', 1.0, 1.0), ('name_096', 1.6, 0.4), ('name_dog', 1.6, 0.4), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5),
                  ('glitch0', 0.5625, 1.0), ('glitch1', 0.5625, 1.0), ('glitch2', 0.5625, 1.0), ('black', 1.0, 1.0), ('black2', 1.0, 1.0)):
     G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=tx not in ('black', 'black2', 'clock307'), unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
 DUST = puff_pool(None, 10, '#cdbfa8')
 def anim_world(f):
     t = f / 30.0; tn = FXS.get('tent')
     du = FXS.get('dust'); run_steam(DUST, du['pos'] if du else (0, -9, 0), f, du is not None, (0.0, 0.0), du.get('s', 0.16) if du else 0.16, 0.45, 0.6, 0.08)
-    if tn: pose_tents(TENTS, tn['base'], tn.get('yaw', 0), tn.get('spread', 1), t, tn.get('reach'), tn.get('rw', 0))
-    else: pose_tents(TENTS, (0, -9, 0), 0, 0, t)
+    pose_tents(TENTS, (0, -9, 0), 0, 0, t)
     lp = FXS.get('lamp')
     if lp: WLAMP.location = tuple(lp['pos']); WLAMP.rotation_mode = 'ZXY'; WLAMP.rotation_euler = tuple(math.radians(v) for v in lp.get('rot', (0, 0, 0)))
-    show(WLAMP, lp is not None); LMPD.energy = 25 if lp else 0
+    show(WLAMP, lp is not None); LMPD.energy = (25 if FXS.get('lampon', 1) else 0) if lp else 0
+    for o_ in WLAMP.children:
+        if o_.name.startswith('wlbulb'): o_.hide_render = not FXS.get('lampon', 1)
+    st_ = FXS.get('static')
+    if st_:
+        c = st_['pos']; amt = st_.get('amt', 1.0); n_ = int(len(STATIC) * amt)
+        for k, o_ in enumerate(STATIC):
+            if k >= n_: o_.hide_render = True; continue
+            o_.hide_render = False; ph = ((f * 0.045 + k * 0.6180339) % 1.0); sd = (k * 0.7548776) % 1.0
+            src = c[k % len(c)] if isinstance(c[0], (list, tuple)) else c
+            o_.location = (src[0] + 0.22 * (sd - 0.5) + 0.05 * math.sin(f * 0.3 + k), max(0.02, src[1] - 1.5 * ph * ph - 0.1 * ph), src[2] + 0.22 * (((k * 0.5698) % 1.0) - 0.5))
+            sc_ = 0.6 + 0.8 * ((k * 0.39) % 1.0); o_.scale = (sc_, sc_, sc_); o_.rotation_euler = (f * 0.2 + k, k, f * 0.13)
+        src = c[0] if isinstance(c[0], (list, tuple)) else c
+        STLO.location = (src[0], src[1] + 0.2, src[2]); STL.energy = st_.get('light', 60) * (0.75 + 0.25 * math.sin(f * 1.9) * math.sin(f * 0.7))
+    else:
+        STL.energy = 0
+        for o_ in STATIC: o_.hide_render = True
     on = {c['tex']: c for c in FXS.get('cards', [])}
     for tx, G in HCARDS.items():
         c = on.get(tx); show(G, c is not None)
@@ -1543,6 +1609,213 @@ def card_pose(o, t, seed=0.0, speed=0.0, k=1.0):
     p['t'] = t
     return p
 
+# Smile Dog: a husky built from simple shapes (Y-up, under ROOT), facing +z at yaw 0, ground at y = 0.
+# make_dog(name) -> dict ; pose_dog(D, pos, yaw, t, run=0, rip=0, mouth=0, tilt=0, sit=0, show=True)
+# The whole dog is split at the mouth line into an UPPER half (skull, ears, back) and a LOWER half (jaw, belly, legs) so it can be ripped apart.
+def _half(bm, y, keep_top):
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, y, 0), plane_no=(0, 1, 0), clear_inner=keep_top, clear_outer=not keep_top)
+    return bm
+def _ell(r, sc, y_cut=None, top=True, u=28, v=18):
+    bm = g_sphere(r, u, v); bmesh.ops.scale(bm, vec=sc, verts=bm.verts)
+    if y_cut is not None: _half(bm, y_cut, top)
+    return bm
+def _decal_shell(r, path, y_cut=None, top=True, sc=(1, 1, 1), off=(0, 0, 0), R0=None, zmin=0.25):
+    R0 = R0 or r; bm = g_sphere(r, 40, 28); bmesh.ops.scale(bm, vec=sc, verts=bm.verts); uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        for l in f.loops:
+            co = l.vert.co; l[uv].uv = ((co.x + off[0]) / (2 * R0 * 0.98) + 0.5, (co.y + off[1]) / (2 * R0 * 0.98) + 0.5)
+    bmesh.ops.delete(bm, geom=[v_ for v_ in bm.verts if v_.co.z < zmin * r * sc[2]], context='VERTS')
+    if y_cut is not None: _half(bm, y_cut, top)
+    m = bpy.data.materials.new('decal'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path, check_existing=True); t.extension = 'CLIP'
+    nt.links.new(t.outputs['Color'], b.inputs['Base Color']); nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
+    nt.links.new(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.35
+    b.inputs['Roughness'].default_value = 0.8; set_render_method(m, 'BLENDED' if False else 'DITHERED')
+    return bm, m
+def _static_mat():
+    m = bpy.data.materials.new('static'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 180.0; n.inputs['Detail'].default_value = 0.0
+    r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.interpolation = 'CONSTANT'; r.color_ramp.elements[1].position = 0.5
+    nt.links.new(n.outputs['Fac'], r.inputs[0]); nt.links.new(r.outputs['Color'], b.inputs['Base Color'])
+    nt.links.new(r.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.4
+    m['noise'] = n.name; return m
+def _o(*a, **k):
+    k.setdefault('ink', 0.006); return obj(*a, **k)
+def make_dog(name='dog'):
+    D = {}; G = grp(name); D['G'] = G
+    U = grp(name + '_U', parent=G); L = grp(name + '_L', parent=G); D['U'] = U; D['L'] = L
+    FUR = mat_toon('#33221b', 0.9, 0.03); BEL = mat_toon('#f3ebe0', 0.9, 0.03, emit='#f3ebe0', emit_s=0.25); HEAD = mat_toon('#f4ede4', 0.9, 0.03, emit='#f4ede4', emit_s=0.35)
+    DARK = mat_toon('#5c6370', 0.85, 0.05); ST = _static_mat(); D['static'] = ST
+    by, hy, hz, hr = 0.48, 0.74, 0.32, 0.22; CY = -0.07; cut_h = hy + CY; D['cut'] = (by, cut_h)
+    # body: grey back on top, white belly below
+    _o(name + '_back', _ell(1.0, (0.2, 0.19, 0.38), 0.0, True), FUR, loc=(0, by, -0.08), parent=U, smooth=True)
+    _o(name + '_belly', _ell(1.0, (0.19, 0.17, 0.37), 0.0, False), BEL, loc=(0, by, -0.08), parent=L, smooth=True)
+    # head (white face, flat-white style) split at the mouth line
+    _o(name + '_skull', _ell(hr, (1, 0.95, 0.92), CY, True), HEAD, loc=(0, hy, hz), parent=U, smooth=True)
+    _o(name + '_jaw', _ell(hr, (1, 0.95, 0.92), CY, False), HEAD, loc=(0, hy, hz), parent=L, smooth=True)
+    _o(name + '_cap', _ell(hr * 1.015, (1.02, 0.8, 0.95), 0.12 * hr, True), FUR, loc=(0, hy + 0.035, hz - 0.035), parent=U, smooth=True)
+    MZ = (0, -0.075, 0.13); MS = (0.125, 0.085, 0.13)
+    _o(name + '_mzu', _ell(1.0, MS, CY - MZ[1], True), HEAD, loc=(0, hy + MZ[1], hz + MZ[2]), parent=U, smooth=True, ink=0.005)
+    _o(name + '_mzl', _ell(1.0, MS, CY - MZ[1], False), HEAD, loc=(0, hy + MZ[1], hz + MZ[2]), parent=L, smooth=True, ink=0.005)
+    _o(name + '_nose', _ell(1.0, (0.038, 0.028, 0.03)), mat_toon('#a8675a', 0.6, 0.2), loc=(0, hy + MZ[1] + 0.06, hz + MZ[2] + 0.115), parent=U, smooth=True, ink=0)
+    D['mz'] = (MZ, MS)
+    for sx in (-1, 1):   # long dark fur hanging at the sides of the head + white fluffy chest
+        _o(name + '_side', _ell(1.0, (0.07, 0.2, 0.13)), FUR, loc=(sx * 0.2, hy - 0.06, hz - 0.06), rot=(0.2, 0, sx * 0.18), parent=U, smooth=True)
+    _o(name + '_chest', _ell(1.0, (0.17, 0.2, 0.12), 0.0, False), BEL, loc=(0, by + 0.12, 0.18), parent=L, smooth=True)
+    _o(name + '_chestu', _ell(1.0, (0.17, 0.2, 0.12), 0.0, True), BEL, loc=(0, by + 0.12, 0.18), parent=U, smooth=True)
+    for sx in (-1, 1):   # pointed husky ears
+        _o(name + '_ear', g_cone(0.09, 0.19, 4), FUR, loc=(sx * 0.15, hy + 0.2, hz - 0.08), rot=(-0.5, 0.6, -sx * 0.55), parent=U)
+        _o(name + '_eari', g_cone(0.045, 0.12, 4), mat_toon('#c98a80', 0.9, 0.04), loc=(sx * 0.15, hy + 0.19, hz - 0.05), rot=(-0.3, 0.6, -sx * 0.55), parent=U, ink=0)
+    # grin decal shells (closed / open), split the same way
+    D['face'] = {}
+    for k, fn in (('c', 'dog_grin.png'), ('o', 'dog_grin_open.png')):
+        p = os.path.join(C3_TEX, fn)
+        bu, m = _decal_shell(hr * 1.012, p, CY / 0.95, True); bl, _ = _decal_shell(hr * 1.012, p, CY / 0.95, False)
+        D['face'][k] = (_o(f'{name}_fu{k}', bu, m, loc=(0, hy, hz), parent=U, ink=0, shadow=False),
+                        _o(f'{name}_fl{k}', bl, m, loc=(0, hy, hz), parent=L, ink=0, shadow=False))
+        for o_ in D['face'][k]: o_.scale = (1, 0.95, 0.92)
+        MZ, MS = D['mz']; sc = (MS[0] * 1.02, MS[1] * 1.02, MS[2] * 1.02)
+        mu, _ = _decal_shell(1.0, p, (CY - MZ[1]), True, sc=sc, off=MZ, R0=hr * 1.012, zmin=0.0)
+        ml, _ = _decal_shell(1.0, p, (CY - MZ[1]), False, sc=sc, off=MZ, R0=hr * 1.012, zmin=0.0)
+        D['face'][k] += (_o(f'{name}_mu{k}', mu, m, loc=(0, hy + MZ[1], hz + MZ[2]), parent=U, ink=0, shadow=False),
+                         _o(f'{name}_ml{k}', ml, m, loc=(0, hy + MZ[1], hz + MZ[2]), parent=L, ink=0, shadow=False))
+    # static where it tears (hidden until ripped)
+    D['caps'] = [_o(name + '_s1', g_circle(0.19), ST, loc=(0, by, -0.08), rot=(P2, 0, 0), parent=U, ink=0),
+                 _o(name + '_s2', g_circle(0.19), ST, loc=(0, by, -0.08), rot=(-P2, 0, 0), parent=L, ink=0),
+                 _o(name + '_s3', g_circle(hr * 0.98), ST, loc=(0, cut_h, hz + 0.04), rot=(P2, 0, 0), parent=U, ink=0),
+                 _o(name + '_s4', g_circle(hr * 0.98), ST, loc=(0, cut_h, hz + 0.04), rot=(-P2, 0, 0), parent=L, ink=0)]
+    for o_ in D['caps']: o_.scale = (1, 1.9, 1) if o_.name.endswith(('s1', 's2')) else (1, 0.92, 1)
+    # legs: hip pivots + thin limbs + paws (in the lower half)
+    D['legs'] = []
+    for sx, zz in ((-1, 0.17), (1, 0.17), (-1, -0.32), (1, -0.32)):
+        h = grp(name + '_hip', loc=(sx * 0.11, 0.39, zz), parent=L)
+        _o(name + '_leg', g_cyl(0.045, 0.04, 0.36, 10), FUR if zz < 0 else BEL, loc=(0, -0.18, 0), parent=h, smooth=True)
+        _o(name + '_paw', _ell(1.0, (0.06, 0.04, 0.075)), BEL, loc=(0, -0.36, 0.02), parent=h, smooth=True)
+        D['legs'].append(h)
+    # tail: curled up husky tail
+    D['muzzle'] = grp(name + '_muz', loc=(0, hy - 0.07, hz + 0.26), parent=U); D['mid'] = grp(name + '_mid', loc=(0, by, 0), parent=G)
+    D['jawpt'] = grp(name + '_jpt', loc=(0, hy - 0.16, hz + 0.18), parent=L); D['toppt'] = grp(name + '_tpt', loc=(0, hy + 0.2, hz), parent=U)
+    tg = grp(name + '_tailp', loc=(0, by + 0.1, -0.42), parent=U); D['tail'] = tg
+    _o(name + '_tail', g_tube([(0, 0, 0), (0, 0.14, -0.1), (0, 0.26, -0.04), (0, 0.28, 0.06)], 0.05), FUR, parent=tg, smooth=True)
+    return D
+def pose_dog(D, pos, yaw, t, run=0.0, rip=0.0, mouth=0.0, tilt=0.0, sit=0.0, show=True, f=0, pitch=0.0, roll=0.0, glow=0.0, flail=0.0):
+    G = D['G']; G.location = pos; G.rotation_mode = 'YXZ'; G.rotation_euler = (math.radians(pitch), math.radians(yaw), math.radians(roll))
+    for o_ in G.children_recursive: o_.hide_render = not show
+    if not show: return
+    op = mouth > 0.5
+    for k, fs in D['face'].items():
+        for o_ in fs: o_.hide_render = (k == 'o') != op
+    by, cut_h = D['cut']
+    # running gallop / idle breathing
+    for i, h in enumerate(D['legs']):
+        ph = t * 14 + (0 if i in (0, 3) else math.pi)
+        h.rotation_euler = (0.7 * run * math.sin(ph) - sit * (1.2 if i >= 2 else -0.15) + flail * 0.9 * math.sin(t * 23 + i * 1.7), 0, flail * 0.4 * math.sin(t * 19 + i))
+    D['tail'].rotation_euler = (0, 0, 0.4 * math.sin(t * (9 if run else 3)))
+    bob = 0.04 * run * abs(math.sin(t * 14)) + 0.008 * math.sin(t * 3)
+    D['U'].location = (0, bob + rip * 0.42, -rip * 0.08); D['U'].rotation_euler = (-tilt - rip * 0.45, 0, rip * 0.12)
+    D['L'].location = (0, bob - rip * 0.02, rip * 0.1); D['L'].rotation_euler = (rip * 0.3, 0, -rip * 0.1)
+    for o_ in D['caps']: o_.hide_render = rip < 0.02
+    for k, fs in D['face'].items():   # the grin glows in the dark
+        for o_ in fs:
+            m = o_.data.materials[0]; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = 0.35 + 6.0 * glow
+    n = D['static'].node_tree.nodes.get(D['static']['noise'])
+    if n:
+        n.noise_dimensions = '4D'; n.inputs[1].default_value = f * 0.37 if False else n.inputs[1].default_value
+        for inp in n.inputs:
+            if inp.name == 'W': inp.default_value = f * 0.37
+
+# SCP-096: custom emaciated rig (Y-up under ROOT, faces +z at yaw 0, feet on y = 0, ~2.35 m tall). Needs blender/dog.py helpers.
+# make_shy(name) -> dict ; pose_shy(D, pos, yaw, t, arms='hang', walk=0, run=0, hunch=0.25, scream=0, show=True, hands=None, head_turn=0)
+#   arms: 'hang' | 'up' | 'cover' | 'reach' | 'wide' | 'hands' (then hands=((lx,ly,lz),(rx,ry,rz)) local targets)
+SKIN = '#e7e0e0'
+def _seg(name, r0, r1, M, parent):
+    return _o(name, g_cyl(r1, r0, 1.0, 12), M, parent=parent, smooth=True, ink=0.009)
+def _place(o, a, b, k=1.0):
+    a = Vector(a); b = Vector(b); v = b - a; ln = max(v.length, 1e-4)
+    o.location = (a + b) / 2; o.rotation_mode = 'QUATERNION'
+    o.rotation_quaternion = Vector((0, 1, 0)).rotation_difference(v.normalized()); o.scale = (1, ln * k, 1)
+def _ik2(A, T, l1, l2, pole):
+    A = Vector(A); T = Vector(T); d = T - A; L = min(d.length, (l1 + l2) * 0.999); d = d.normalized()
+    a = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = math.sqrt(max(l1 * l1 - a * a, 0))
+    p = Vector(pole); p = (p - d * p.dot(d)).normalized() if (p - d * p.dot(d)).length > 1e-5 else Vector((0, 0, 1))
+    return A + d * a + p * h, A + d * L
+def make_shy(name='shy'):
+    D = {'name': name}; G = grp(name); D['G'] = G
+    M = mat_toon(SKIN, 0.95, 0.0, emit=SKIN, emit_s=0.3); H = mat_toon('#f4f0ee', 0.95, 0.0, emit='#f4f0ee', emit_s=0.45); HAND = mat_toon('#ead2d3', 0.95, 0.0, emit='#ead2d3', emit_s=0.3); D['M'] = M
+    D['segs'] = {k: _seg(f'{name}_{k}', *rr, M, G) for k, rr in {
+        'uaL': (0.04, 0.032), 'uaR': (0.04, 0.032), 'faL': (0.032, 0.026), 'faR': (0.032, 0.026),
+        'thL': (0.05, 0.038), 'thR': (0.05, 0.038), 'shL': (0.038, 0.03), 'shR': (0.038, 0.03),
+        'waist': (0.075, 0.1), 'neck': (0.045, 0.04)}.items()}
+    D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(0.042, 12, 8), M, parent=G, smooth=True, ink=0.009) for k in ('elL', 'elR', 'knL', 'knR')}
+    # ribcage + rib decal, pelvis
+    D['chest'] = grp(name + '_chest', parent=G)
+    _o(name + '_rib', _ell(1.0, (0.165, 0.23, 0.1)), M, parent=D['chest'], smooth=True, ink=0.009)
+    bm, m = _decal_shell(1.0, os.path.join(C3_TEX, 'shy_ribs.png'), sc=(0.167, 0.232, 0.102), R0=0.24, zmin=0.0)
+    _o(name + '_ribd', bm, m, parent=D['chest'], ink=0, shadow=False)
+    D['pelvis'] = _o(name + '_pel', _ell(1.0, (0.13, 0.09, 0.09)), M, parent=G, smooth=True, ink=0.009)
+    # head: tall bald skull with face decal; jaw on a pivot that stretches down when screaming
+    D['head'] = grp(name + '_head', parent=G)
+    _o(name + '_skull', _ell(1.0, (0.105, 0.17, 0.12)), H, parent=D['head'], smooth=True, ink=0.009)
+    bm, m = _decal_shell(1.0, os.path.join(C3_TEX, 'shy_skull.png'), sc=(0.107, 0.172, 0.122), R0=0.19, zmin=0.0)
+    _o(name + '_skd', bm, m, parent=D['head'], ink=0, shadow=False)
+    for sx in (-1, 1): _o(name + '_ear', _ell(1.0, (0.018, 0.04, 0.025)), H, loc=(sx * 0.105, 0.0, -0.01), parent=D['head'], smooth=True, ink=0.004)
+    D['jawp'] = grp(name + '_jawp', loc=(0, -0.09, 0.015), parent=D['head'])
+    _o(name + '_jaw', _ell(1.0, (0.08, 0.085, 0.095)), H, loc=(0, -0.05, 0), parent=D['jawp'], smooth=True, ink=0.009)
+    D['jawd'] = {}
+    for k, fn in (('c', 'shy_jaw.png'), ('o', 'shy_jaw_open.png')):
+        bm, m = _decal_shell(1.0, os.path.join(C3_TEX, fn), sc=(0.082, 0.087, 0.097), R0=0.09, zmin=0.0)
+        D['jawd'][k] = _o(f'{name}_jd{k}', bm, m, loc=(0, -0.05, 0), parent=D['jawp'], ink=0, shadow=False)
+    # hands: palm + four long fingers + thumb (on a wrist group)
+    D['hand'] = {}
+    for sd in ('L', 'R'):
+        w = grp(f'{name}_wr{sd}', parent=G); D['hand'][sd] = w; sx = -1 if sd == 'L' else 1
+        _o(f'{name}_palm{sd}', _ell(1.0, (0.055, 0.075, 0.022)), HAND, loc=(0, -0.07, 0), parent=w, smooth=True, ink=0.004)
+        for i in range(4):
+            xo = (i - 1.5) * 0.026; ln = 0.17 - abs(i - 1.5) * 0.02
+            f_ = _o(f'{name}_fg{sd}{i}', g_cyl(0.009, 0.012, ln, 8), HAND, parent=w, smooth=True, ink=0.003)
+            f_.location = (xo * 1.2, -0.14 - ln / 2, 0.0); f_.rotation_euler = (0, 0, xo * 1.6)
+        t_ = _o(f'{name}_th{sd}', g_cyl(0.009, 0.012, 0.1, 8), HAND, parent=w, smooth=True, ink=0.003)
+        t_.location = (-sx * 0.06, -0.08, 0.02); t_.rotation_euler = (0.3, 0, sx * 0.9)
+    D['foot'] = {sd: _o(f'{name}_ft{sd}', _ell(1.0, (0.05, 0.03, 0.12)), M, parent=G, smooth=True, ink=0.004) for sd in ('L', 'R')}
+    return D
+def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15):
+    G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
+    for o_ in G.children_recursive: o_.hide_render = not show
+    if not show: return
+    gait = max(walk, run); ph = t * (7.0 if run > walk else 4.0)
+    P = Vector((0, 1.12 - 0.12 * crouch + 0.03 * gait * abs(math.sin(ph)), 0.04 * run))
+    hu = hunch + 0.25 * run; sp = Vector((0, math.cos(hu), math.sin(hu)))
+    C = P + sp * 0.42; N = C + sp * 0.3; Hd = N + Vector((0, 0.16, 0.09 + 0.1 * hu))
+    D['pelvis'].location = P; _place(D['segs']['waist'], P, C + sp * -0.1)
+    D['chest'].location = C + sp * 0.05; D['chest'].rotation_mode = 'XYZ'; D['chest'].rotation_euler = (-hu, 0, 0)
+    _place(D['segs']['neck'], C + sp * 0.18, Hd + Vector((0, -0.1, -0.03)))
+    D['head'].location = Hd; D['head'].rotation_mode = 'XYZ'; D['head'].rotation_euler = (-0.15 * scream, math.radians(head_turn), 0.05 * math.sin(t * 1.3))
+    D['jawp'].scale = (1 + 0.15 * scream, 1 + 3.4 * scream, 1)
+    for k, o_ in D['jawd'].items(): o_.hide_render = (k == 'o') != (scream > 0.15)
+    # legs: gait
+    for i, sd in enumerate('LR'):
+        sx = -1 if sd == 'L' else 1; ph2 = ph + (0 if sd == 'L' else math.pi)
+        hip = P + Vector((sx * 0.1, -0.04, 0))
+        fz = (0.34 if run > walk else 0.22) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
+        foot = Vector((sx * 0.19, 0.05 + fy, fz + 0.06))
+        K, F = _ik2(hip, foot, 0.55, 0.55, (0, 0, 1)); K = K + Vector((sx * 0.04, 0, 0))
+        _place(D['segs']['th' + sd], hip, K); _place(D['segs']['sh' + sd], K, F); D['knobs']['kn' + sd].location = K
+        D['foot'][sd].location = F + Vector((0, -0.03, 0.06)); D['foot'][sd].rotation_euler = (0, 0, 0)
+    # arms
+    for i, sd in enumerate('LR'):
+        sx = -1 if sd == 'L' else 1; S_ = C + sp * 0.2 + Vector((sx * 0.19, 0, 0))
+        sw = 0.2 * gait * math.sin(ph + (math.pi if sd == 'L' else 0))
+        tg = {'hang': (sx * 0.62, 0.34, 0.18 + sw), 'up': (sx * 0.45, 2.85, 0.15), 'reach': (sx * 0.2, 1.75, 1.05),
+              'cover': (sx * 0.06, Hd.y + 0.02, Hd.z + 0.16), 'wide': (sx * 0.95, 1.5, 0.45)}.get(arms, (sx * 0.62, 0.34, 0.18))
+        if arms == 'hands' and hands: tg = hands[i]
+        T = Vector(tg) + Vector((0, 0.03 * math.sin(t * 2 + i), 0))
+        pole = (sx * 0.6, -0.3, -0.6) if arms in ('hang', 'wide') else (sx * 0.8, -0.6, -0.2)
+        E, W_ = _ik2(S_, T, 0.8, 0.78, pole)
+        _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
+        h = D['hand'][sd]; h.location = W_; h.rotation_mode = 'QUATERNION'
+        h.rotation_quaternion = Vector((0, -1, 0)).rotation_difference((W_ - E).normalized()); h.scale = (1.3, 1.3, 1.3)
+
 # Side Door (from the Ten Alarms template): story cards -> 3D Ricks-style characters (blender/char3d.py).
 # Each card's rick.js opts (pose, expr, arms, props, talk, blink, look, headTilt) map to a 3D pose; walking is read
 # from the card's motion between frames. One Char3D per (who, n-th appearance in the frame).
@@ -1669,11 +1942,12 @@ def place_chars3d(f, st, C):
     bpy.context.view_layer.update()
     sn = st.get('set') or st['sid']
     CUR_OBJS = _set_objs(sn)
-    seen = {}; live = set(); cx, cz = C['pos'][0], C['pos'][2]; t = f / 30.0
+    seen = {}; live = set(); cx, cz = C['pos'][0], C['pos'][2]; t = f / 30.0; RIGQ.clear()
     for a in st['actors']:
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
+        if who in ('shy', 'dog'): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -1730,6 +2004,7 @@ def place_chars3d(f, st, C):
             b.hide_render = True
             for c_ in b.children: c_.hide_render = True
         ch.set_props([o.get('propL'), o.get('propR')], cam_yaw, yaw)
+    place_rigs(f, t)
     for key, ch in INST3D.items():
         if key not in live: ch.show(False)
     for key, sh in SHADOWS.items():
@@ -1770,6 +2045,50 @@ def attach_lamp():
     R_ = WLAMP.rotation_euler.to_matrix()
     WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))
 
+# ---------------- custom rigs: SCP-096 (blender/shy.py) and Smile Dog (blender/dog.py) ----------------
+RIGQ = []; RIGS = {}
+def _rig(k):
+    if k not in RIGS: RIGS[k] = make_shy('shyR') if k == 'shy' else make_dog('dogR')
+    return RIGS[k]
+def _w(o): bpy.context.view_layer.update(); return ROOT.matrix_world.inverted() @ o.matrix_world.translation
+def _to_local(p, a):   # ROOT-space point -> shy local (undo position + yaw)
+    ya = math.radians((a.get('opts') or {}).get('yaw', 0)); dx, dy, dz = p[0] - a['x'], p[1] - a['y'], p[2] - a['z']
+    return (dx * math.cos(-ya) + dz * math.sin(-ya), dy, -dx * math.sin(-ya) + dz * math.cos(-ya))
+def _snap(D, pt, target):
+    """Move the dog so its attachment empty sits on a ROOT-space target point."""
+    w = _w(pt); D['G'].location = D['G'].location + (Vector(target) - w)
+def _pose_dog(a, t, f):
+    o = a.get('opts') or {}; D = _rig('dog')
+    pose_dog(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, run=o.get('run', 0), rip=o.get('rip', 0), mouth=o.get('mouth', 0), tilt=o.get('tilt', 0),
+             sit=o.get('sit', 0), f=f, pitch=o.get('pitch', 0), roll=o.get('roll', 0), glow=o.get('glow', 0), flail=o.get('flail', 0))
+    D['G'].scale = (o.get('sc', 1.0),) * 3
+    return D
+def _pose_shy(a, t, hands=None):
+    o = a.get('opts') or {}; D = _rig('shy')
+    pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands, head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15))
+    if o.get('handR'):   # one arm reaches to a ROOT-space point (slam / grab), the other follows the base arms pose
+        pass
+    return D
+def place_rigs(f, t):
+    sa = next((a for a in RIGQ if a['who'] == 'shy'), None); da = next((a for a in RIGQ if a['who'] == 'dog'), None)
+    for k, a in (('shy', sa), ('dog', da)):
+        if a is None and k in RIGS: pose_shy(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'shy' else pose_dog(RIGS[k], (0, -20, 0), 0, t, show=False)
+    so = (sa.get('opts') or {}) if sa else {}; do = (da.get('opts') or {}) if da else {}
+    if sa and da and so.get('grip'):        # 096 holds the dog by both jaws: pose the dog, then put his hands on it
+        D = _pose_dog(da, t, f); top = _w(D['toppt']); jaw = _w(D['jawpt'])
+        _pose_shy(sa, t, hands=(_to_local(top, sa), _to_local(jaw, sa)))
+        return
+    if sa and da and do.get('held'):        # the dog dangles from 096's hand (slams): pose 096, then hang the dog's middle on his right hand
+        S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f); _snap(D, D['mid'], _w(S_['hand']['R']))
+        return
+    if sa and da and do.get('bite'):        # the dog clamps onto 096's forearm
+        S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f)
+        p = (_w(S_['hand']['R']) * 0.6 + _w(S_['knobs']['elR']) * 0.4); _snap(D, D['muzzle'], p)
+        return
+    if sa: _pose_shy(sa, t, hands=so.get('hands'))
+    if da: _pose_dog(da, t, f)
+
 # Blender stage, part 6: the per-frame driver. Reads data/frames.json (exported from your story.js in the browser),
 # shows the right set, moves the camera, places the character cards, renders, and mixes dissolves. Resumable.
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
@@ -1793,7 +2112,7 @@ def apply(f, st):
     q = d.to_track_quat('-Z', 'Y'); q = q @ Quaternion((0, 0, 1), math.radians(C.get('roll', 0))); cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = q
     camd.angle_y = math.radians(C['fov'])
     D = st.get('dof', {'focus': 6, 'cinf': 0}); camd.dof.focus_distance = D['focus']; camd.dof.aperture_fstop = 2.2 if D.get('cinf', 0) > 5 else 4.5
-    used = set(); GRADE['g'] = st.get('grade'); place_chars3d(f, st, C); attach_lamp()
+    used = set(); GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)
     for o_ in CARDS: show(o_, False)
     return used
 if DEMO:   # no browser export: a slow orbit over each example set, --demo-n frames each (default 3 stills)

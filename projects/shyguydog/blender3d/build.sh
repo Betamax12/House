@@ -18,6 +18,6 @@ def render_to(p):
     S.render.filepath = p; bpy.ops.render.render(write_still=True)
     if GRADE['g']: _sepia(p, GRADE['g'])""")
 drv=drv.replace("    used = set(); place_chars3d(f, st, C)\n", "    used = set(); GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)\n")
-drv=drv.replace("GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)\n", "GRADE['g'] = st.get('grade'); place_chars3d(f, st, C); attach_lamp()\n")
-open('scene3d.py','w').write(s[:i]+open('../../blender/char3d.py').read()+'\n'+open('blender3d/drive3d.py').read()+'\n'+drv)
+drv=drv.replace("GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)\n", "GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)\n")
+open('scene3d.py','w').write(s[:i]+open('../../blender/char3d.py').read()+'\n'+open('blender/dog.py').read()+'\n'+open('blender/shy.py').read()+'\n'+open('blender3d/drive3d.py').read()+'\n'+drv)
 PY

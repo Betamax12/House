@@ -83,11 +83,13 @@ def make_dog(name='dog'):
         _o(name + '_paw', _ell(1.0, (0.06, 0.04, 0.075)), BEL, loc=(0, -0.36, 0.02), parent=h, smooth=True)
         D['legs'].append(h)
     # tail: curled up husky tail
+    D['muzzle'] = grp(name + '_muz', loc=(0, hy - 0.07, hz + 0.26), parent=U); D['mid'] = grp(name + '_mid', loc=(0, by, 0), parent=G)
+    D['jawpt'] = grp(name + '_jpt', loc=(0, hy - 0.16, hz + 0.18), parent=L); D['toppt'] = grp(name + '_tpt', loc=(0, hy + 0.2, hz), parent=U)
     tg = grp(name + '_tailp', loc=(0, by + 0.1, -0.42), parent=U); D['tail'] = tg
     _o(name + '_tail', g_tube([(0, 0, 0), (0, 0.14, -0.1), (0, 0.26, -0.04), (0, 0.28, 0.06)], 0.05), FUR, parent=tg, smooth=True)
     return D
-def pose_dog(D, pos, yaw, t, run=0.0, rip=0.0, mouth=0.0, tilt=0.0, sit=0.0, show=True, f=0):
-    G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
+def pose_dog(D, pos, yaw, t, run=0.0, rip=0.0, mouth=0.0, tilt=0.0, sit=0.0, show=True, f=0, pitch=0.0, roll=0.0, glow=0.0, flail=0.0):
+    G = D['G']; G.location = pos; G.rotation_mode = 'YXZ'; G.rotation_euler = (math.radians(pitch), math.radians(yaw), math.radians(roll))
     for o_ in G.children_recursive: o_.hide_render = not show
     if not show: return
     op = mouth > 0.5
@@ -97,12 +99,15 @@ def pose_dog(D, pos, yaw, t, run=0.0, rip=0.0, mouth=0.0, tilt=0.0, sit=0.0, sho
     # running gallop / idle breathing
     for i, h in enumerate(D['legs']):
         ph = t * 14 + (0 if i in (0, 3) else math.pi)
-        h.rotation_euler = (0.7 * run * math.sin(ph) - sit * (1.2 if i >= 2 else -0.15), 0, 0)
+        h.rotation_euler = (0.7 * run * math.sin(ph) - sit * (1.2 if i >= 2 else -0.15) + flail * 0.9 * math.sin(t * 23 + i * 1.7), 0, flail * 0.4 * math.sin(t * 19 + i))
     D['tail'].rotation_euler = (0, 0, 0.4 * math.sin(t * (9 if run else 3)))
     bob = 0.04 * run * abs(math.sin(t * 14)) + 0.008 * math.sin(t * 3)
     D['U'].location = (0, bob + rip * 0.42, -rip * 0.08); D['U'].rotation_euler = (-tilt - rip * 0.45, 0, rip * 0.12)
     D['L'].location = (0, bob - rip * 0.02, rip * 0.1); D['L'].rotation_euler = (rip * 0.3, 0, -rip * 0.1)
     for o_ in D['caps']: o_.hide_render = rip < 0.02
+    for k, fs in D['face'].items():   # the grin glows in the dark
+        for o_ in fs:
+            m = o_.data.materials[0]; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = 0.35 + 6.0 * glow
     n = D['static'].node_tree.nodes.get(D['static']['noise'])
     if n:
         n.noise_dimensions = '4D'; n.inputs[1].default_value = f * 0.37 if False else n.inputs[1].default_value

@@ -1,4 +1,4 @@
-"""Slender vs Jeff textures -> data/tex/*.png (wheel cards, clock, VS badge, labels, house surfaces). Run: python3 tex_blink.py"""
+"""SCP-096 vs Smile Dog textures -> data/tex/*.png (wheel cards, clock, VS badge, labels, house surfaces). Run: python3 tex_blink.py"""
 import os, random, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(H, 'data', 'tex'); os.makedirs(D, exist_ok=True)
@@ -28,7 +28,29 @@ def portrait(kind):
         d.line((150, 200, 210, 200), fill=INK, width=5)
         for s_ in (-1, 1):
             for k in range(3): d.line((cx + s_ * (90 + k * 14), 300, cx + s_ * (110 + k * 18), 355), fill=INK, width=5)
-    elif kind == 'smiledog':   # Smile Dog: husky with a huge human grin
+    elif kind == 'scp096':  # SCP-096: pale stretched bald head, glowing white eyes, jaw dropped to the chest
+        d.polygon([(70, 360), (290, 360), (250, 280), (110, 280)], fill='#e7e0e0', outline=INK)
+        for s_ in (-1, 1): d.line([(cx + s_ * 60, 290), (cx + s_ * 80, 360)], fill='#b9a9b0', width=5)
+        d.ellipse((cx - 48, 175, cx + 48, 355), fill='#f1ecea', outline=INK, width=8)
+        head(d, cx, 140, 70, 98, '#f1ecea')
+        for s_ in (-1, 1):
+            d.ellipse((cx + s_ * 30 - 24, 100, cx + s_ * 30 + 24, 140), fill='#6c5a76'); d.ellipse((cx + s_ * 30 - 14, 108, cx + s_ * 30 + 14, 132), fill='#f4ffff', outline=INK, width=4)
+        d.ellipse((cx - 30, 170, cx + 30, 345), fill='#1a0a10', outline=INK, width=6); d.ellipse((cx - 18, 270, cx + 18, 335), fill='#a04656')
+        for k in range(3): d.arc((cx - 40 + k * 4, 50 + k * 14, cx + 40 - k * 4, 90 + k * 14), 200, 340, fill='#a8909c', width=4)
+    elif kind == 'scp173':  # SCP-173: concrete peanut statue with spray-paint face
+        d.ellipse((110, 150, 250, 360), fill='#b8ad98', outline=INK, width=8); head(d, cx, 120, 62, 72, '#c4b8a2')
+        d.ellipse((140, 90, 220, 150), fill='#6a8a3a'); d.ellipse((150, 100, 168, 118), fill='#c8323a'); d.ellipse((192, 100, 210, 118), fill='#c8323a')
+        d.line((150, 140, 210, 140), fill='#c8323a', width=6)
+        for s_ in (-1, 1): d.line((cx + s_ * 60, 230, cx + s_ * 110, 330), fill='#b8ad98', width=16)
+    elif kind == 'smiledog':   # Smile Dog: dark husky fur, white mask, red lips, huge human teeth, ringed eyes
+        d.ellipse((50, 60, 310, 330), fill='#33221b', outline=INK, width=8)
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 105 - 40, 120, cx + s_ * 105 + 40, 330), fill='#33221b', outline=INK, width=6)
+        d.ellipse((85, 95, 275, 335), fill='#f4ede4'); d.polygon([(168, 70), (192, 70), (184, 170), (176, 170)], fill='#33221b')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 42 - 20, 150, cx + s_ * 42 + 20, 186), fill='#faeed7', outline=INK, width=5); d.ellipse((cx + s_ * 42 - 4, 164, cx + s_ * 42 + 4, 172), fill=INK)
+        d.ellipse((165, 195, 195, 215), fill='#a8675a', outline=INK, width=3)
+        d.chord((70, 180, 290, 320), 0, 180, fill='#c41e1e', outline=INK, width=6); d.chord((92, 200, 268, 300), 0, 180, fill='#3c0a10')
+        for i in range(9): d.rectangle((98 + i * 18, 250, 113 + i * 18, 280 - abs(i - 4) * 2), fill='#f6eed2', outline=INK)
+    elif kind == 'smiledog_old':
         for s_ in (-1, 1): d.polygon([(cx + s_ * 40, 110), (cx + s_ * 100, 30), (cx + s_ * 110, 130)], fill='#8a8f98', outline=INK)
         d.ellipse((60, 80, 300, 320), fill='#8a8f98', outline=INK, width=8); d.ellipse((100, 160, 260, 320), fill='#f2f0ea')
         dots(d, cx, 160, 50, 12); d.chord((90, 190, 270, 290), 0, 180, fill='#5e1a20', outline=INK, width=6)
@@ -84,8 +106,8 @@ def portrait(kind):
         for s_ in (-1, 1): d.ellipse((cx + s_ * 22 - 9, 165, cx + s_ * 22 + 9, 185), fill=INK)
         d.line((165, 215, 195, 215), fill=INK, width=4); d.line((95, 80, 125, 60), fill='#ffffff', width=5)
     return im
-HUNT = [('slender', 'SLENDER MAN'), ('rake', 'THE RAKE'), ('smiledog', 'SMILE DOG'), ('siren', 'SIREN HEAD'), ('momo', 'MOMO'), ('hatman', 'THE HAT MAN')]
-SAVE = [('jeff', 'JEFF THE KILLER'), ('eyeless', 'EYELESS JACK'), ('ljack', 'LAUGHING JACK'), ('toby', 'TICCI TOBY'), ('masky', 'MASKY'), ('mary', 'BLOODY MARY')]
+HUNT = [('scp096', 'SCP-096'), ('rake', 'THE RAKE'), ('slender', 'SLENDER MAN'), ('scp173', 'SCP-173'), ('momo', 'MOMO'), ('hatman', 'THE HAT MAN')]
+SAVE = [('smiledog', 'SMILE DOG'), ('jeff', 'JEFF THE KILLER'), ('eyeless', 'EYELESS JACK'), ('ljack', 'LAUGHING JACK'), ('toby', 'TICCI TOBY'), ('mary', 'BLOODY MARY')]
 def wcard(kind, name, col, bg, num):
     im = Image.new('RGB', (400, 560), bg); d = ImageDraw.Draw(im)
     d.rounded_rectangle((10, 10, 389, 549), 26, outline=col, width=14); d.rounded_rectangle((34, 60, 365, 420), 16, fill='#0e1020', outline=col, width=6)
@@ -98,14 +120,14 @@ def banner(name, big, small, col, bg):
     im = Image.new('RGBA', (1024, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((20, 40, 1004, 260), 40, fill=bg, outline=col, width=12)
     ctext(d, (0, 50, 1024, 190), big, font(130), col, 6, '#0b0b12'); ctext(d, (0, 180, 1024, 250), small, font(48), '#ffffff'); im.save(f'{D}/{name}.png')
-banner('lbl_hunt', 'NIGHTMARE', 'WHAT HUNTS YOU', '#ff3b3b', '#2a0d14'); banner('lbl_save', 'SAVIOR', 'WHAT SAVES YOU', '#3fa8ff', '#0b1a33')
+banner('lbl_hunt', 'NIGHTMARE', 'WHAT HUNTS YOU', '#ff3b3b', '#2a0d14'); banner('lbl_save', 'FIGHTER', 'WHAT FIGHTS FOR YOU', '#3fa8ff', '#0b1a33')
 im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 d.ellipse((30, 30, 482, 482), fill='#12121c', outline='#ffffff', width=22); ctext(d, (0, 40, 512, 472), 'VS', font(240), '#ffffff', 8, '#ff3b3b'); im.save(f'{D}/vs.png')
-for nm, txt, col, sc in (('name_slender', 'SLENDER MAN', '#ff4b4b', '#140608'), ('name_jeff', 'JEFF THE KILLER', '#4fb4ff', '#06101c'), ('name_mom', 'MOM', '#ff8fc0', '#1c0612')):
+for nm, txt, col, sc in (('name_096', 'SCP-096', '#ff4b4b', '#140608'), ('name_dog', 'SMILE DOG', '#4fb4ff', '#06101c')):
     im = Image.new('RGBA', (1024, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ctext(d, (0, 0, 1024, 256), txt, font(150 if len(txt) < 13 else 120), col, 10, sc); im.save(f'{D}/{nm}.png')
 im = Image.new('RGBA', (768, 384), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-d.rounded_rectangle((10, 10, 758, 374), 30, fill='#f6f1e6', outline=INK, width=14); ctext(d, (0, 20, 768, 260), 'WINNER:', font(130), INK); ctext(d, (0, 210, 768, 360), 'MOM', font(150), '#e8508a', 6, INK); im.save(f'{D}/winner.png')
-im = Image.new('RGB', (512, 256), '#0a0a0e'); d = ImageDraw.Draw(im); ctext(d, (0, 0, 512, 256), '3:07', font(200), '#ff3a3a'); d.text((440, 40), 'AM', font=font(40), fill='#ff3a3a'); im.save(f'{D}/clock307.png')
+d.rounded_rectangle((10, 10, 758, 374), 30, fill='#f6f1e6', outline=INK, width=14); ctext(d, (0, 20, 768, 260), 'WINNER:', font(130), INK); ctext(d, (0, 210, 768, 360), 'SCP-096', font(130), '#e8243a', 6, INK); im.save(f'{D}/winner.png')
+im = Image.new('RGB', (512, 256), '#0a0a0e'); d = ImageDraw.Draw(im); ctext(d, (0, 0, 512, 256), '3:33', font(200), '#ff3a3a'); d.text((440, 40), 'AM', font=font(40), fill='#ff3a3a'); im.save(f'{D}/clock307.png')
 # glitch overlay: RGB-split bars + snow (alpha)
 for k in range(3):
     im = Image.new('RGBA', (270, 480), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RR = random.Random(k * 7 + 1)
@@ -167,6 +189,20 @@ for i in range(16):
 im.save(f'{D}/trees.png')
 im = Image.new('RGB', (64, 64), '#000000'); im.save(f'{D}/black.png')
 import shutil; shutil.copy(f'{D}/black.png', f'{D}/black2.png')
+# TV static (opaque tile) + mirror glass + cracked glass
+for k in range(3):
+    im = Image.effect_noise((256, 256), 160).convert('L').point(lambda v: 255 if v > 150 else (120 if v > 110 else 20)).convert('RGB'); im.save(f'{D}/static{k}.png')
+im = Image.new('RGB', (256, 320), '#26364a'); d = ImageDraw.Draw(im)
+for k in range(5): d.line((40 + k * 50, 0, k * 50 - 60, 320), fill='#3a5068', width=14)
+im.save(f'{D}/mirror.png')
+# the pale face in the mirror (alpha): dark room behind, 096's head and shoulders, ghostly blur
+im = Image.new('RGBA', (256, 320), (0, 0, 0, 0)); d = ImageDraw.Draw(im); cx = 128
+d.polygon([(40, 320), (216, 320), (196, 240), (60, 240)], fill=(226, 218, 220, 255))
+d.ellipse((cx - 30, 170, cx + 30, 300), fill=(238, 232, 230, 255))
+d.ellipse((cx - 48, 60, cx + 48, 200), fill=(242, 238, 236, 255), outline=(20, 16, 22, 255), width=5)
+for s_ in (-1, 1): d.ellipse((cx + s_ * 21 - 16, 105, cx + s_ * 21 + 16, 133), fill=(105, 85, 115, 255)); d.ellipse((cx + s_ * 21 - 9, 111, cx + s_ * 21 + 9, 127), fill=(240, 255, 255, 255))
+d.line((cx - 18, 168, cx + 18, 170), fill=(20, 16, 22, 255), width=4)
+im = im.filter(ImageFilter.GaussianBlur(1.6)); a = im.split()[3].point(lambda v: int(v * 0.85)); im.putalpha(a); im.save(f'{D}/mirror_face.png')
 print('tex ok', len(os.listdir(D)))
 # ---------- comic impact cards (alpha) ----------
 def burst(name, txt, fill, edge, tcol):
@@ -184,6 +220,12 @@ burst('fx_pow', 'WHAM!', '#ff5a5a', '#7a0d1c', '#ffffff')
 burst('fx_smash', 'SMASH!', '#7fd0ff', '#1d4f9a', '#ffffff')
 burst('fx_crash', 'CRASH!', '#ffd34d', '#b0401a', '#ffffff')
 burst('fx_splat', 'SPLAT!', '#c9f27a', '#3a7a1a', '#ffffff')
+burst('fx_slam', 'SLAM!', '#ff5a5a', '#7a0d1c', '#ffffff')
+burst('fx_crunch', 'CRUNCH!', '#ffd34d', '#b0401a', '#ffffff')
+burst('fx_chomp', 'CHOMP!', '#ffffff', '#c41e1e', '#c41e1e')
+burst('fx_rip', 'RRRIP!', '#2a2a34', '#e8e8e8', '#ffffff')
+burst('fx_zap', 'ZZZT!', '#fff36b', '#3a6aff', '#ffffff')
+burst('fx_scream', 'AAAAH!', '#ffffff', '#3a3a44', '#c41e1e')
 im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)     # swing smear: a white crescent
 for k in range(14): d.arc((40 + k * 3, 40 + k * 3, 472 - k * 3, 472 - k * 3), 200, 340, fill=(255, 255, 255, 30 + k * 14), width=6)
 im.save(f'{D}/fx_smear.png')

@@ -1,4 +1,4 @@
-# Slender vs Jeff sets (passed to blender/build.py with --sets).
+# SCP-096 vs Smile Dog sets (passed to blender/build.py with --sets).
 # Set X offsets: stage 0, house 120.
 
 SETS = {}; SET_X = {}; SET_LOOK = {}; ANIM = {}; SPOT = []
@@ -205,8 +205,8 @@ def wheel(key, x, col, kinds):
     obj('gwptr', g_cone(0.16, 0.38, 3), mat_toon('#f2c14e', 0.2, 0.7), (0, -0.05, 0), (math.pi, 0, 0), PT, ink=0.004)
     obj('gwptrg', g_sphere(0.09, 12, 8), mat_emit(col, 3.0), (0, 0.12, 0.02), parent=PT, ink=0)
     WHEELS[key] = {'g': G, 'd': D_, 'cards': cards, 'bulbs': bulbs, 'ptr': PT, 'rays': RY}
-wheel('R', -1.75, '#ff3b3b', ['slender', 'rake', 'smiledog', 'siren', 'momo', 'hatman'])
-wheel('B', 1.75, '#3fa8ff', ['jeff', 'eyeless', 'ljack', 'toby', 'masky', 'mary'])
+wheel('R', -1.75, '#ff3b3b', ['scp096', 'rake', 'slender', 'scp173', 'momo', 'hatman'])
+wheel('B', 1.75, '#3fa8ff', ['smiledog', 'jeff', 'eyeless', 'ljack', 'toby', 'mary'])
 obj('glblR', g_plane(1.7, 0.5), mat_tex('lbl_hunt', alpha=True, unlit=True), (-1.75, 4.35, -3.55), parent=SG, ink=0, shadow=False)
 obj('glblB', g_plane(1.7, 0.5), mat_tex('lbl_save', alpha=True, unlit=True), (1.75, 4.35, -3.55), parent=SG, ink=0, shadow=False)
 VSB = grp('gvs', (0, 1.25, 0.2), parent=SG)
@@ -327,6 +327,37 @@ HOUSEL = [lamp(HS, -0.3, 1.8, -2.4, 90, (0.55, 0.65, 1.0), 1.0), lamp(HS, 0.5, 2
           lamp(HS, 7.5, 2.6, 0.0, 30, (0.55, 0.6, 0.95), 1.0)]
 HALLD = bpy.data.lights.new('halll', 'POINT'); HALLD.color = (1.0, 0.82, 0.55); HALLD.shadow_soft_size = 0.4; HALLD.energy = 0
 _hl = bpy.data.objects.new('halll', HALLD); S.collection.objects.link(_hl); _hl.parent = HS; _hl.location = (4.2, 1.9, 0.0)
+# ---- mirror over the dresser (glass + the pale face that fades in), window glass, bedside lamp with cord + socket
+MIR = grp('hmirror', (1.5, 1.78, -2.97), parent=HS)
+obj('hmirf', g_rbox(0.86, 1.06, 0.05, 0.02, 2), mat_toon('#c9a24a', 0.35, 0.6), (0, 0, 0.0), parent=MIR, ink=0.005)
+MGLASS = obj('hmirg', g_plane(0.74, 0.94), mat_tex('mirror', unlit=True), (0, 0, 0.028), parent=MIR, ink=0, shadow=False)
+MFACE = obj('hmirface', g_plane(0.74, 0.94), mat_tex('mirror_face', alpha=True, unlit=True), (0, 0, 0.031), parent=MIR, ink=0, shadow=False)
+MBACK = obj('hmirback', g_plane(0.74, 0.94), mat_toon('#0b0b10', 0.9, 0.0), (0, 0, 0.026), parent=MIR, ink=0, shadow=False)
+WGLASS = obj('hwglass', g_plane(1.4, 1.2), mat_fade('#9fc4e8'), (-0.3, 1.6, -2.99), parent=HS, ink=0, shadow=False)
+try: set_alpha(WGLASS.data.materials[0], 0.18)
+except Exception: pass
+SOCK = obj('hsocket', g_rbox(0.08, 0.12, 0.02, 0.01, 1), mat_toon('#f2efe6'), (-0.6, 0.56, -2.99), parent=HS, ink=0.003)
+CORD = obj('hcord', g_tube([(-1.42, 0.62, -2.84), (-1.32, 0.5, -2.95), (-1.0, 0.55, -2.96), (-0.6, 0.56, -2.975)], 0.012), mat_toon('#1c1c22'), parent=HS, ink=0, smooth=True)
+SHARDS = []
+for k in range(16):
+    bm = bmesh.new(); r_ = 0.05 + 0.05 * ((k * 37) % 5) / 5
+    vs = [bm.verts.new((r_ * math.cos(a_), r_ * math.sin(a_), 0)) for a_ in (0.3 + k, 2.4 + k * 0.7, 4.4 + k * 0.3)]; bm.faces.new(vs)
+    SHARDS.append(obj('fx_shard', bm, mat_toon('#bcd8f2', 0.1, 0.9, emit='#9fc4e8', emit_s=0.6), parent=HS, ink=0.002, shadow=False))
+STATIC = []
+for k in range(42):
+    STATIC.append(obj('fx_static', g_box(0.05, 0.05, 0.05), mat_tex('static%d' % (k % 3), unlit=True), parent=ROOT, ink=0, shadow=False))
+STL = bpy.data.lights.new('stl', 'POINT'); STL.color = (0.85, 0.9, 1.0); STL.shadow_soft_size = 0.3; STL.energy = 0
+STLO = bpy.data.objects.new('stl', STL); S.collection.objects.link(STLO); STLO.parent = ROOT
+SPK = spark_pool(None, 12, '#fff3a0', 5)
+def _flyers(pool, c, t, seed, spd=2.2, g=4.5, out=(0, 0, 1)):
+    for k, o_ in enumerate(pool):
+        if t < 0 or t > 1.6: o_.hide_render = True; continue
+        o_.hide_render = False; h = (k * 97 + seed) % 360; e = ((k * 53 + seed) % 70) - 20
+        v = (spd * math.cos(math.radians(h)) * 0.6 + out[0] * spd, spd * math.sin(math.radians(e)) * 0.8 + 0.6, spd * math.sin(math.radians(h)) * 0.6 + out[2] * spd)
+        y = c[1] + v[1] * t - 0.5 * g * t * t
+        if y < 0.02: y = 0.02
+        o_.location = (c[0] + v[0] * t, y, c[2] + v[2] * t); o_.rotation_euler = (t * (3 + k), t * (2 + k % 3), t * 5)
+HBASE = {}
 def anim_house(f):
     DOOR.rotation_euler = (0, math.radians(-100 * FXS.get('door', 0.0)), 0)
     q = FXS.get('covers', 0.0); QUILT.location = (0, 0.2 * q, -0.06 * q)
@@ -344,6 +375,26 @@ def anim_house(f):
     cu = FXS.get('curtain', 0.0)
     for k, o_ in enumerate(CURT): o_.rotation_euler = (math.radians(-35 * cu * (0.7 + 0.3 * math.sin(f * 0.9 + k))), 0, 0); o_.location.z = -2.9 + 0.35 * cu
     HALLD.energy = 260 * FXS.get('hall', 0.0)
+    # blackout: every light in the room falls to a trace of moonlight; the world goes almost black
+    dk = FXS.get('dark', 0.0)
+    if not HBASE: HBASE.update({id(L_): L_.data.energy for L_ in HOUSEL}); HBASE['clk'] = CLKL.energy
+    for L_ in HOUSEL: L_.data.energy = HBASE[id(L_)] * (1 - 0.93 * dk)
+    CLKL.energy = HBASE['clk'] * (1 - dk)
+    bg.inputs[1].default_value = 0.4 * (1 - 0.9 * dk); sun.data.energy = 0.3 * (1 - 0.92 * dk); fill.data.energy = 350 * (1 - 0.95 * dk)
+    # mirror: the face fades in; then the glass explodes
+    mf = FXS.get('mface', 0.0); mb = FXS.get('mbreak', -1.0)
+    MFACE.hide_render = mf < 0.02 or mb >= 0; MFACE.scale = (1, 1, 1)
+    try: set_alpha(MFACE.data.materials[0], mf)
+    except Exception: pass
+    MGLASS.hide_render = mb >= 0
+    wb = FXS.get('wbreak', -1.0); WGLASS.hide_render = wb >= 0
+    if mb >= 0: _flyers(SHARDS, (1.5, 1.78, -2.9), mb, 11, 2.6, 5.0, (0, 0, 0.9))
+    elif wb >= 0: _flyers(SHARDS, (-0.3, 1.6, -2.95), wb, 29, 1.8, 5.0, (0, 0, -0.6))
+    else:
+        for o_ in SHARDS: o_.hide_render = True
+    _nc = bpy.data.objects.get('NOCEILh')
+    if _nc and FXS.get('ceil'): _nc.hide_render = False
+    zp = FXS.get('zap'); run_sparks(SPK, (120 - 0.66, 0.6, -2.9) if zp else (0, -9, 0), f, zp is not None)
 ANIM['house'] = anim_house
 
 # ================================================================== TENTACLES, THE DESK LAMP, FLOATING CARDS (world space) ==================================================================
@@ -356,18 +407,33 @@ obj('wlbulb', g_sphere(0.035, 10, 8), mat_emit('#fff2c0', 5), (0, 0.37, 0.07), p
 LMPD = bpy.data.lights.new('lmpl', 'POINT'); LMPD.energy = 25; LMPD.color = (1.0, 0.85, 0.55); LMPD.shadow_soft_size = 0.08
 _ll = bpy.data.objects.new('lmpl', LMPD); S.collection.objects.link(_ll); _ll.parent = WLAMP; _ll.location = (0, 0.33, 0.12)
 HCARDS = {}
-for tx, w, h in (('fx_burst', 1.0, 1.0), ('fx_bonk', 1.0, 1.0), ('fx_pow', 1.0, 1.0), ('fx_smash', 1.0, 1.0), ('fx_crash', 1.0, 1.0), ('fx_splat', 1.0, 1.0), ('fx_smear', 1.0, 1.0), ('name_slender', 1.6, 0.4), ('name_jeff', 1.6, 0.4), ('name_mom', 1.6, 0.4), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5),
+for tx, w, h in (('fx_burst', 1.0, 1.0), ('fx_bonk', 1.0, 1.0), ('fx_pow', 1.0, 1.0), ('fx_smash', 1.0, 1.0), ('fx_crash', 1.0, 1.0), ('fx_splat', 1.0, 1.0), ('fx_smear', 1.0, 1.0), ('fx_slam', 1.0, 1.0), ('fx_crunch', 1.0, 1.0), ('fx_chomp', 1.0, 1.0), ('fx_rip', 1.0, 1.0), ('fx_zap', 1.0, 1.0), ('fx_scream', 1.0, 1.0), ('name_096', 1.6, 0.4), ('name_dog', 1.6, 0.4), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5),
                  ('glitch0', 0.5625, 1.0), ('glitch1', 0.5625, 1.0), ('glitch2', 0.5625, 1.0), ('black', 1.0, 1.0), ('black2', 1.0, 1.0)):
     G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=tx not in ('black', 'black2', 'clock307'), unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
 DUST = puff_pool(None, 10, '#cdbfa8')
 def anim_world(f):
     t = f / 30.0; tn = FXS.get('tent')
     du = FXS.get('dust'); run_steam(DUST, du['pos'] if du else (0, -9, 0), f, du is not None, (0.0, 0.0), du.get('s', 0.16) if du else 0.16, 0.45, 0.6, 0.08)
-    if tn: pose_tents(TENTS, tn['base'], tn.get('yaw', 0), tn.get('spread', 1), t, tn.get('reach'), tn.get('rw', 0))
-    else: pose_tents(TENTS, (0, -9, 0), 0, 0, t)
+    pose_tents(TENTS, (0, -9, 0), 0, 0, t)
     lp = FXS.get('lamp')
     if lp: WLAMP.location = tuple(lp['pos']); WLAMP.rotation_mode = 'ZXY'; WLAMP.rotation_euler = tuple(math.radians(v) for v in lp.get('rot', (0, 0, 0)))
-    show(WLAMP, lp is not None); LMPD.energy = 25 if lp else 0
+    show(WLAMP, lp is not None); LMPD.energy = (25 if FXS.get('lampon', 1) else 0) if lp else 0
+    for o_ in WLAMP.children:
+        if o_.name.startswith('wlbulb'): o_.hide_render = not FXS.get('lampon', 1)
+    st_ = FXS.get('static')
+    if st_:
+        c = st_['pos']; amt = st_.get('amt', 1.0); n_ = int(len(STATIC) * amt)
+        for k, o_ in enumerate(STATIC):
+            if k >= n_: o_.hide_render = True; continue
+            o_.hide_render = False; ph = ((f * 0.045 + k * 0.6180339) % 1.0); sd = (k * 0.7548776) % 1.0
+            src = c[k % len(c)] if isinstance(c[0], (list, tuple)) else c
+            o_.location = (src[0] + 0.22 * (sd - 0.5) + 0.05 * math.sin(f * 0.3 + k), max(0.02, src[1] - 1.5 * ph * ph - 0.1 * ph), src[2] + 0.22 * (((k * 0.5698) % 1.0) - 0.5))
+            sc_ = 0.6 + 0.8 * ((k * 0.39) % 1.0); o_.scale = (sc_, sc_, sc_); o_.rotation_euler = (f * 0.2 + k, k, f * 0.13)
+        src = c[0] if isinstance(c[0], (list, tuple)) else c
+        STLO.location = (src[0], src[1] + 0.2, src[2]); STL.energy = st_.get('light', 60) * (0.75 + 0.25 * math.sin(f * 1.9) * math.sin(f * 0.7))
+    else:
+        STL.energy = 0
+        for o_ in STATIC: o_.hide_render = True
     on = {c['tex']: c for c in FXS.get('cards', [])}
     for tx, G in HCARDS.items():
         c = on.get(tx); show(G, c is not None)

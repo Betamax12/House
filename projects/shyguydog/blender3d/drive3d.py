@@ -124,11 +124,12 @@ def place_chars3d(f, st, C):
     bpy.context.view_layer.update()
     sn = st.get('set') or st['sid']
     CUR_OBJS = _set_objs(sn)
-    seen = {}; live = set(); cx, cz = C['pos'][0], C['pos'][2]; t = f / 30.0
+    seen = {}; live = set(); cx, cz = C['pos'][0], C['pos'][2]; t = f / 30.0; RIGQ.clear()
     for a in st['actors']:
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
+        if who in ('shy', 'dog'): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -185,6 +186,7 @@ def place_chars3d(f, st, C):
             b.hide_render = True
             for c_ in b.children: c_.hide_render = True
         ch.set_props([o.get('propL'), o.get('propR')], cam_yaw, yaw)
+    place_rigs(f, t)
     for key, ch in INST3D.items():
         if key not in live: ch.show(False)
     for key, sh in SHADOWS.items():
@@ -224,3 +226,47 @@ def attach_lamp():
     hl = ROOT.matrix_world.inverted() @ hw
     R_ = WLAMP.rotation_euler.to_matrix()
     WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))
+
+# ---------------- custom rigs: SCP-096 (blender/shy.py) and Smile Dog (blender/dog.py) ----------------
+RIGQ = []; RIGS = {}
+def _rig(k):
+    if k not in RIGS: RIGS[k] = make_shy('shyR') if k == 'shy' else make_dog('dogR')
+    return RIGS[k]
+def _w(o): bpy.context.view_layer.update(); return ROOT.matrix_world.inverted() @ o.matrix_world.translation
+def _to_local(p, a):   # ROOT-space point -> shy local (undo position + yaw)
+    ya = math.radians((a.get('opts') or {}).get('yaw', 0)); dx, dy, dz = p[0] - a['x'], p[1] - a['y'], p[2] - a['z']
+    return (dx * math.cos(-ya) + dz * math.sin(-ya), dy, -dx * math.sin(-ya) + dz * math.cos(-ya))
+def _snap(D, pt, target):
+    """Move the dog so its attachment empty sits on a ROOT-space target point."""
+    w = _w(pt); D['G'].location = D['G'].location + (Vector(target) - w)
+def _pose_dog(a, t, f):
+    o = a.get('opts') or {}; D = _rig('dog')
+    pose_dog(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, run=o.get('run', 0), rip=o.get('rip', 0), mouth=o.get('mouth', 0), tilt=o.get('tilt', 0),
+             sit=o.get('sit', 0), f=f, pitch=o.get('pitch', 0), roll=o.get('roll', 0), glow=o.get('glow', 0), flail=o.get('flail', 0))
+    D['G'].scale = (o.get('sc', 1.0),) * 3
+    return D
+def _pose_shy(a, t, hands=None):
+    o = a.get('opts') or {}; D = _rig('shy')
+    pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands, head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15))
+    if o.get('handR'):   # one arm reaches to a ROOT-space point (slam / grab), the other follows the base arms pose
+        pass
+    return D
+def place_rigs(f, t):
+    sa = next((a for a in RIGQ if a['who'] == 'shy'), None); da = next((a for a in RIGQ if a['who'] == 'dog'), None)
+    for k, a in (('shy', sa), ('dog', da)):
+        if a is None and k in RIGS: pose_shy(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'shy' else pose_dog(RIGS[k], (0, -20, 0), 0, t, show=False)
+    so = (sa.get('opts') or {}) if sa else {}; do = (da.get('opts') or {}) if da else {}
+    if sa and da and so.get('grip'):        # 096 holds the dog by both jaws: pose the dog, then put his hands on it
+        D = _pose_dog(da, t, f); top = _w(D['toppt']); jaw = _w(D['jawpt'])
+        _pose_shy(sa, t, hands=(_to_local(top, sa), _to_local(jaw, sa)))
+        return
+    if sa and da and do.get('held'):        # the dog dangles from 096's hand (slams): pose 096, then hang the dog's middle on his right hand
+        S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f); _snap(D, D['mid'], _w(S_['hand']['R']))
+        return
+    if sa and da and do.get('bite'):        # the dog clamps onto 096's forearm
+        S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f)
+        p = (_w(S_['hand']['R']) * 0.6 + _w(S_['knobs']['elR']) * 0.4); _snap(D, D['muzzle'], p)
+        return
+    if sa: _pose_shy(sa, t, hands=so.get('hands'))
+    if da: _pose_dog(da, t, f)

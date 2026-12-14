@@ -1,12 +1,13 @@
-"""Slender Man vs Jeff the Killer: shot timeline -> data/frames.json for the Blender 3D driver.
-Timed to work/voice_tight.wav (63.9 s; word frames in work/words_aligned.json) -> 1917 frames @ 30 fps. World coords: three.js Y-up metres.
+"""SCP-096 vs Smile Dog: shot timeline -> data/frames.json for the Blender 3D driver.
+Timed to work/voice_tight.wav (84.8 s; word frames in work/words_aligned.json) -> 2543 frames @ 30 fps. World coords: three.js Y-up metres.
+Mirror over the dresser (1.5, 1.78, -2.97); 096 lurks in the front-right corner; Smile Dog starts on the bed; lamp + cord on the nightstand.
 Sets: 'stage' (x 0: two card wheels at x -1.75 / +1.75, z -3.6; VS platforms at x -1.6 / +1.6, z -0.6),
       'house' (x 120: bedroom x -3..3, z -3..3; bed along the left wall x -2.9..-1.7, z -2.4..-0.4 (foot at +z);
                dresser (1.5, -2.7) top y 1.0; wardrobe x 2.45..3.05, z -2.45..-1.25 (doors face -x); desk (-2.6, 1.6);
                window in the back wall x -1..0.4; door in the right wall x 3, z -0.5..0.5; hallway x 3..12).
 Every clause gets a story action and a camera move. Shot changes are moving dissolves; Slender's teleports are glitch flashes."""
 import json, math, os
-H = os.path.dirname(os.path.abspath(__file__)); TOTAL = 1917
+H = os.path.dirname(os.path.abspath(__file__)); TOTAL = 2543
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
 def ramp(f, a, b): return clamp((f - a) / float(b - a))
 def smooth(t): t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10)
@@ -17,79 +18,85 @@ def L3(a, b, t): return [lerp(x, y, t) for x, y in zip(a, b)]
 SX = {'stage': 0, 'house': 120}
 KID, ADULT, JEFF, TALL = 0.49, 0.65, 0.58, 1.5
 
+KID = 0.49
 SHOTS = [  # id, first, last, set, dissolve frames into the next shot
-    ('s01', 0, 58, 'stage', 8), ('s02', 59, 120, 'stage', 8), ('s03', 121, 158, 'stage', 8), ('s04', 159, 230, 'stage', 8),
-    ('s05', 231, 282, 'stage', 6), ('s06', 283, 312, 'stage', 6), ('s07', 313, 350, 'stage', 6), ('s08', 351, 407, 'stage', 6), ('s09', 408, 486, 'stage', 10),
-    ('s10', 487, 536, 'house', 6), ('s11', 537, 604, 'house', 6), ('s12', 605, 658, 'house', 6), ('s13', 659, 691, 'house', 0),
-    ('s14', 692, 737, 'house', 4), ('s15', 738, 782, 'house', 4), ('s16', 783, 838, 'house', 4), ('s17', 839, 878, 'house', 6),
-    ('s18', 879, 956, 'house', 4), ('s19', 957, 1034, 'house', 6), ('s20', 1035, 1117, 'house', 6), ('s21', 1118, 1183, 'house', 4),
-    ('s22', 1184, 1235, 'house', 4), ('s23', 1236, 1266, 'house', 0), ('s24', 1267, 1289, 'house', 0), ('s25', 1290, 1311, 'house', 0),
-    ('s26', 1312, 1333, 'house', 0), ('s27', 1334, 1357, 'house', 4), ('s28', 1358, 1399, 'house', 4), ('s29', 1400, 1445, 'house', 8),
-    ('s30', 1446, 1512, 'house', 6), ('s31', 1513, 1546, 'house', 4), ('s32', 1547, 1575, 'house', 6), ('s33', 1576, 1622, 'house', 4),
-    ('s34', 1623, 1689, 'house', 6), ('s35', 1690, 1735, 'house', 6), ('s36', 1736, 1784, 'house', 6), ('s37', 1785, 1840, 'house', 6),
-    ('s38', 1841, 1882, 'house', 8), ('s39', 1883, 1916, 'stage', 0)]
+    ('s01', 0, 61, 'stage', 6), ('s02', 62, 122, 'stage', 6), ('s03', 123, 217, 'stage', 0), ('s04', 218, 268, 'stage', 0), ('s05', 269, 295, 'stage', 0),
+    ('s06', 296, 335, 'stage', 4), ('s07', 336, 395, 'stage', 4), ('s08', 396, 431, 'stage', 0), ('s09', 432, 510, 'stage', 0), ('s10', 511, 537, 'stage', 4),
+    ('s11', 538, 617, 'stage', 4), ('s12', 618, 676, 'stage', 4), ('s13', 677, 737, 'stage', 0), ('s14', 738, 795, 'stage', 6),
+    ('s15', 796, 855, 'house', 4), ('s16', 856, 896, 'house', 4), ('s17', 897, 961, 'house', 4), ('s18', 962, 1029, 'house', 0), ('s19', 1030, 1076, 'house', 4),
+    ('s20', 1077, 1132, 'house', 0), ('s21', 1133, 1173, 'house', 0), ('s22', 1174, 1235, 'house', 0), ('s23', 1236, 1282, 'house', 0), ('s24', 1283, 1327, 'house', 0),
+    ('s25', 1328, 1387, 'house', 0), ('s26', 1388, 1432, 'house', 0), ('s27', 1433, 1461, 'house', 0), ('s28', 1462, 1520, 'house', 0), ('s29', 1521, 1572, 'house', 0),
+    ('s30', 1573, 1601, 'house', 0), ('s31', 1602, 1633, 'house', 0), ('s32', 1634, 1693, 'house', 0), ('s33', 1694, 1719, 'house', 0), ('s34', 1720, 1782, 'house', 4),
+    ('s35', 1783, 1861, 'house', 4), ('s36', 1862, 1915, 'house', 0), ('s37', 1916, 1958, 'house', 0), ('s38', 1959, 1994, 'house', 0), ('s39', 1995, 2078, 'house', 0),
+    ('s40', 2079, 2132, 'house', 4), ('s41', 2133, 2190, 'house', 0), ('s42', 2191, 2252, 'house', 0), ('s43', 2253, 2330, 'house', 4), ('s44', 2331, 2382, 'house', 0),
+    ('s45', 2383, 2432, 'house', 0), ('s46', 2433, 2488, 'house', 4), ('s47', 2489, 2542, 'house', 0)]
 SID = {s[0]: s for s in SHOTS}
 def shot_at(f):
     for s in SHOTS:
         if s[1] <= f <= s[2]: return s
     return SHOTS[-1]
-
 WR, WB = (-1.75, 2.35, -3.6), (1.75, 2.35, -3.6)
 CLK = (-1.35, 0.68, -2.65)
-DOORP = (3.0, 1.2, 0.0)
-# key places in the bedroom (local x, z)
-S1 = (-2.2, 0.35)     # Slender at the foot of the bed
-S2 = (-0.7, 1.5)      # where he glitches to
-S3 = (-2.55, 0.45)    # behind Jeff, by the desk
-JD = (1.45, -2.66)    # Jeff on the dresser
-JW = (-2.62, 0.75)    # Jeff splats on the left wall
-JC = (2.15, -1.85)    # Jeff in front of the wardrobe
-JL = (-1.95, 1.0)     # Jeff by the desk with the lamp
-WIN = (-0.3, -2.55)   # the window
+MIRROR = (1.5, 1.78, -2.97)
+WIN = (-0.3, 1.6, -2.97)
+CORNER = (2.45, 2.55)      # 096 facing into the front-right corner
+BEDSIDE = (-1.25, -0.55)   # where 096 lands after crossing the room
+DOGBED = (-2.15, 0.8, -1.3)
+KIDHEAD = (-2.3, 1.0, -1.95)
 BED_LIE = (-2.3, 0.93, -1.0)
-# ---------- camera keys: K(frame, target, azimuth, elevation, distance, fov, roll, ease, dy)
+CORD = (-1.12, 0.06, -2.9)
+SLAMP = (-1.3, 0.0, -0.4)  # 096's spot for the slams (facing the left wall)
+RIPP = (-0.3, 0.0, -0.9)
+DOGCORD = (-0.62, -2.38)    # dog sits sideways at the wall, biting the cord by the lamp   # where he rips the dog (near the window)
 def K(f, t, az, el, d, fov=44, roll=0.0, ease='smooth', dy=-0.08): return (f, t, az, el, d, fov, roll, ease, dy)
 CAM = {
-  's01': [K(0, WR, 18, 2, 4.2, 46, -2.5, 'easeout'), K(30, WR, 8, 0, 3.4, 44, 2.5), K(58, ['you', WR], -12, 6, 4.0, 46, -2)],
-  's02': [K(59, WB, -16, 2, 3.6, 44, 2.5, 'easeout'), K(92, WB, -6, 0, 3.2, 44, -2.5), K(120, (0, 2.3, -3.6), 0, 4, 5.6, 46, 2, 'easeout')],
-  's03': [K(121, (-1.75, 3.6, -3.25), 10, 4, 2.4, 40, -2.5, 'easeout'), K(158, (-1.75, 3.55, -3.25), -6, 2, 1.9, 38, 2)],
-  's04': [K(159, 'slender', 25, 4, 4.0, 44, 2.5, 'easeout'), K(186, ['slender', (1.6, 1.2, -0.6)], 6, 8, 5.2, 46, -2.5), K(206, 'jeff', -20, 8, 2.6, 42, 2.5, 'easeout'),
-          K(230, ['slender', 'jeff'], 0, 8, 5.4, 46, -2)],
-  's05': [K(231, (-1.6, 0.6, -0.6), 30, -14, 3.0, 50, -2.5, 'easeout'), K(256, (-1.6, 1.4, -0.6), 22, -18, 3.2, 52, 2.5), K(282, (-1.6, 2.0, -0.6), 15, -10, 3.0, 48, -2)],
-  's06': [K(283, 'slender', -10, 2, 2.6, 40, 2.5, 'easeout'), K(312, 'slender', 6, 0, 2.1, 38, -2.5)],
-  's07': [K(313, ['slender', (0.0, 1.6, 0.6)], 0, 8, 4.6, 46, 2.5, 'easeout'), K(350, (0.0, 1.6, 0.6), -10, 6, 3.4, 44, -2)],
-  's08': [K(351, 'jeff', -25, 2, 2.0, 40, -2.5, 'easeout'), K(380, 'jeff', -10, 0, 1.7, 38, 2.5), K(407, 'jeff', 0, 0, 1.5, 36, -2)],
-  's09': [K(408, 'jeff', 25, -12, 2.4, 46, 2.5, 'easeout'), K(450, 'jeff', 10, -16, 2.0, 46, -2.5), K(486, 'jeff', -5, -10, 1.7, 44, 2)],
-  's10': [K(487, CLK, 25, 6, 1.0, 38, -2.5, 'easeout'), K(512, CLK, 5, 4, 0.85, 36, 2.5), K(536, ['you', CLK], 30, 22, 2.0, 42, -2)],
-  's11': [K(537, 'you', 175, 14, 1.2, 46, 2.5, 'easeout', 0.25), K(575, ['you', 'slender'], 170, 10, 1.5, 50, -2.5, 'smooth', 0.4), K(604, 'slender', 160, -6, 2.6, 48, 2, 'easeout')],
-  's12': [K(605, (JD[0], 1.65, JD[1]), 30, 6, 2.4, 42, -2.5, 'easeout'), K(632, 'jeff', 15, 4, 2.0, 40, 2.5), K(658, 'jeff', 0, 2, 1.8, 38, -2)],
-  's13': [K(659, 'slender', 40, 8, 2.8, 46, 2.5, 'easeout'), K(681, (-2.3, 0.95, -1.0), 20, 40, 1.8, 46, -3), K(691, (-2.3, 0.9, -1.0), 28, 36, 1.6, 44, 2.5)],
-  's14': [K(692, 'jeff', 5, 10, 2.5, 44, 2.5, 'easeout'), K(712, 'jeff', 20, 4, 2.0, 42, -2.5), K(737, 'jeff', 35, -6, 1.6, 42, 2.5)],
-  's15': [K(738, 'jeff', -30, 6, 3.2, 48, 2.5, 'easeout'), K(760, 'jeff', 10, 4, 3.6, 50, -3), K(782, ['jeff', 'slender'], 10, 8, 4.0, 48, 2)],
-  's16': [K(783, 'slender', 20, 4, 2.6, 44, -2.5, 'easeout'), K(812, ['slender', 'jeff'], 35, 8, 3.6, 46, 2.5), K(838, 'jeff', 60, 6, 2.8, 44, -2)],
-  's17': [K(839, 'jeff', 80, 4, 2.2, 42, 2.5, 'easeout'), K(860, 'jeff', 95, 2, 1.8, 40, -3), K(878, 'jeff', 85, 8, 1.9, 42, 2)],
-  's18': [K(879, 'slender', 120, -14, 3.0, 50, -2.5, 'easeout'), K(915, 'slender', 145, -10, 3.4, 52, 2.5), K(956, ['slender', 'jeff'], 165, 6, 4.0, 50, -2)],
-  's19': [K(957, ['slender', 'jeff'], 150, 10, 4.2, 50, 2.5, 'easeout'), K(990, 'jeff', 40, 10, 3.8, 50, -3), K(1012, (2.3, 1.1, -1.85), -70, 6, 3.0, 46, 3, 'easeout'), K(1034, (2.3, 1.1, -1.85), -82, 4, 2.6, 44, -2)],
-  's20': [K(1035, (2.3, 1.1, -1.85), -78, 4, 2.8, 46, 2.5, 'easeout'), K(1066, 'jeff', -85, 2, 2.2, 42, -2.5), K(1096, 'jeff', -90, 0, 1.7, 38, 2.5, 'easeout'), K(1117, 'jeff', -92, 0, 1.45, 36, -2)],
-  's21': [K(1118, (0.2, 1.0, -0.4), -150, 12, 2.4, 48, 2.5, 'easeout'), K(1145, 'jeff', -140, 8, 2.6, 46, -2.5), K(1183, ['jeff', 'slender'], -120, 8, 3.2, 48, 3)],
-  's22': [K(1184, ['jeff', 'slender'], -15, 10, 3.4, 48, -2.5, 'easeout'), K(1210, ['jeff', 'slender'], 15, 8, 3.2, 48, 2.5), K(1235, ['jeff', 'slender'], 55, 6, 3.0, 46, -2)],
-  's23': [K(1236, 'jeff', 70, 4, 1.9, 42, 3, 'easeout'), K(1266, 'jeff', 95, 2, 1.6, 40, -3)],
-  's24': [K(1267, ['jeff', 'slender'], 120, 6, 3.0, 50, -4, 'easeout'), K(1289, ['jeff', 'slender'], 105, 12, 2.6, 48, 4)],
-  's25': [K(1290, ['jeff', 'slender'], 95, 22, 2.4, 46, 4, 'easeout'), K(1311, ['jeff', 'slender'], 78, 8, 2.7, 50, -4)],
-  's26': [K(1312, ['jeff', 'slender'], 140, 14, 3.0, 50, -4, 'easeout'), K(1333, ['jeff', 'slender'], 120, 6, 2.6, 48, 4)],
-  's27': [K(1334, ['jeff', 'slender'], 150, 16, 2.8, 52, 4, 'easeout'), K(1357, ['jeff', 'slender'], 105, 4, 3.2, 50, -3)],
-  's28': [K(1358, (-2.9, 1.75, 1.0), 75, 4, 2.4, 46, -2.5, 'easeout'), K(1370, (-1.0, 1.7, 0.5), 30, 8, 3.6, 48, 2.5), K(1385, (1.5, 1.9, -2.9), 15, 4, 2.6, 44, -2.5), K(1399, (0.0, 1.5, -1.0), 20, 12, 4.4, 50, 2)],
-  's29': [K(1400, (-2.0, 1.0, -1.0), 30, 18, 3.8, 50, -3, 'easeout'), K(1420, (-2.0, 0.95, -1.0), 40, 14, 3.6, 48, 3), K(1445, (-2.1, 0.9, -1.1), 50, 10, 3.3, 46, -2)],
-  's30': [K(1446, DOORP, -60, 8, 4.0, 46, 2.5, 'easeout'), K(1480, DOORP, -70, 4, 3.6, 44, -2.5), K(1512, DOORP, -80, 2, 3.3, 42, 2)],
-  's31': [K(1513, DOORP, -95, 2, 3.4, 44, -2.5, 'easeout'), K(1546, 'mom', -92, 0, 2.6, 42, 2)],
-  's32': [K(1547, 'mom', -80, -4, 1.8, 40, 2.5, 'easeout'), K(1575, 'mom', -90, -6, 1.5, 38, -2)],
-  's33': [K(1576, ['slender', 'jeff'], 60, 6, 3.6, 48, -2.5, 'easeout'), K(1600, ['slender', 'jeff'], 80, 10, 3.2, 46, 2.5), K(1622, ['slender', 'jeff'], 95, 8, 3.0, 46, -2)],
-  's34': [K(1623, 'mom', -80, -6, 2.4, 42, 2.5, 'easeout'), K(1646, 'mom', -88, -8, 1.8, 40, -3), K(1663, 'mom', -92, -10, 1.25, 38, 4, 'easeout'), K(1689, 'mom', -95, -8, 1.4, 40, -2)],
-  's35': [K(1690, 'slender', 30, 8, 4.0, 50, 2.5, 'easeout'), K(1715, (WIN[0], 1.6, WIN[1]), 25, 8, 3.4, 48, -2.5), K(1735, (WIN[0], 1.6, -2.9), 10, 2, 2.6, 44, 2)],
-  's36': [K(1736, 'jeff', 60, 10, 2.8, 46, -2.5, 'easeout'), K(1766, (-2.0, 0.4, -1.2), 70, 14, 2.8, 46, 2.5), K(1784, (-2.1, 0.4, -1.3), 80, 14, 2.8, 44, -2)],
-  's37': [K(1785, 'you', 20, 50, 1.6, 42, 2.5, 'easeout'), K(1815, 'you', 35, 44, 1.5, 40, -2.5), K(1840, 'you', 45, 40, 1.7, 42, 2)],
-  's38': [K(1841, 'mom', -80, 0, 2.2, 42, -2.5, 'easeout'), K(1862, 'mom', -90, 2, 1.8, 40, 2.5), K(1882, 'mom', -95, 4, 2.0, 42, -2)],
-  's39': [K(1883, ['you', (0, 2.3, -3.6)], 8, 8, 4.2, 44, -2.5, 'easeout'), K(1900, (0, 2.0, -3.0), -4, 6, 5.4, 46, 2.5), K(1916, (0, 2.1, -3.2), 0, 8, 6.2, 48, -2)],
+  's01': [K(0, WR, 22, 2, 4.0, 46, -2.5, 'easeout'), K(30, WR, 8, 0, 3.3, 44, 2.5), K(61, WR, -10, 4, 3.0, 44, -2)],
+  's02': [K(62, WB, -20, 2, 3.8, 46, 2.5, 'easeout'), K(95, WB, -6, 0, 3.2, 44, -2.5), K(122, WB, 8, 4, 3.0, 44, 2)],
+  's03': [K(123, (0, 2.3, -3.6), 0, 4, 6.0, 46, 2, 'easeout'), K(160, (0, 2.3, -3.6), -8, 6, 5.4, 46, -2.5), K(190, (-1.75, 3.5, -3.3), 8, 4, 2.6, 40, 2.5, 'easeout'), K(217, (1.75, 3.5, -3.3), -8, 4, 2.6, 40, -2.5)],
+  's04': [K(218, (-1.75, 3.55, -3.25), 0, 2, 1.7, 36, 2.5, 'easeout'), K(236, ['shy', (-1.6, 1.2, -0.6)], 20, 6, 4.4, 46, -2.5), K(268, 'shy', 30, 0, 2.8, 42, 2)],
+  's05': [K(269, [(-1.6, 1.2, -0.6), (1.6, 1.0, -0.6)], -8, 8, 5.6, 46, 2.5, 'easeout'), K(295, (0, 1.2, -0.2), 6, 6, 4.4, 44, -2.5)],
+  's06': [K(296, (1.75, 3.55, -3.25), 0, 2, 1.7, 36, -2.5, 'easeout'), K(312, 'dog', -25, 6, 2.6, 44, 2.5), K(335, 'dog', -10, 2, 1.8, 40, -2)],
+  's07': [K(336, 'shy', 35, 4, 3.2, 44, 2.5, 'easeout'), K(370, 'shy', 20, 2, 2.6, 42, -2.5), K(395, 'shy', 10, 0, 2.2, 40, 2)],
+  's08': [K(396, 'shy', -20, 8, 1.6, 38, -2.5, 'easeout'), K(431, 'shy', -8, 4, 1.3, 36, 2.5)],
+  's09': [K(432, 'shy', 0, 2, 2.4, 42, 2.5, 'easeout'), K(470, 'shy', 0, 0, 1.4, 38, -2.5), K(486, 'shy', 4, -2, 1.05, 40, 3, 'easeout'), K(510, 'shy', 0, -4, 1.2, 44, -2)],
+  's10': [K(511, (-1.6, 1.4, -0.6), 60, 6, 3.4, 48, -4, 'easeout'), K(537, (0.0, 1.4, 0.8), 10, 6, 2.6, 46, 3)],
+  's11': [K(538, 'dog', -35, 6, 2.2, 42, -2.5, 'easeout'), K(580, 'dog', -15, 4, 1.8, 40, 2.5), K(617, 'dog', -5, 2, 1.5, 38, -2)],
+  's12': [K(618, 'dog', -10, 2, 1.5, 40, 2.5, 'easeout'), K(650, 'dog', -22, 0, 1.25, 38, -2.5), K(676, 'dog', -30, 0, 1.15, 38, 2)],
+  's13': [K(677, 'you', 0, 6, 1.7, 42, -2.5, 'easeout'), K(705, ['you', 'dog'], -15, 8, 3.2, 46, 2.5), K(737, ['you', 'dog'], -25, 6, 3.0, 46, -2)],
+  's14': [K(738, ['you', 'shy'], 20, 8, 3.6, 46, 2.5, 'easeout'), K(760, ['you', 'shy'], 28, 6, 3.4, 46, -2.5), K(776, 'shy', 15, 0, 1.4, 40, 3, 'easeout'), K(795, 'shy', 5, -2, 1.1, 42, -2)],
+  's15': [K(796, CLK, 25, 6, 0.95, 38, -2.5, 'easeout'), K(825, CLK, 5, 4, 0.8, 36, 2.5), K(855, ['you', CLK], 40, 26, 1.9, 42, -2)],
+  's16': [K(856, KIDHEAD, 150, 55, 0.95, 40, 2.5, 'easeout'), K(896, KIDHEAD, 165, 62, 0.8, 38, -2.5)],
+  's17': [K(897, [KIDHEAD, DOGBED], 70, 18, 2.0, 44, -2.5, 'easeout'), K(930, [KIDHEAD, DOGBED], 85, 14, 1.8, 44, 2.5), K(961, (-2.2, 1.05, -1.75), 100, 12, 1.3, 40, -2)],
+  's18': [K(962, (-2.2, 1.05, -1.8), 120, 10, 1.1, 40, 2.5, 'easeout'), K(1000, (-2.25, 1.0, -1.85), 135, 20, 0.95, 38, -2.5), K(1029, KIDHEAD, 150, 40, 0.8, 38, 2)],
+  's19': [K(1030, 'dog', 150, 8, 1.3, 40, -2.5, 'easeout'), K(1053, 'dog', 165, 4, 1.05, 38, 2.5), K(1076, 'dog', 175, 2, 0.95, 38, -2)],
+  's20': [K(1077, KIDHEAD, 110, 30, 1.6, 44, 2.5, 'easeout'), K(1105, (-0.4, 1.4, -2.4), 60, 12, 3.4, 46, -2.5), K(1132, MIRROR, 25, 4, 2.6, 42, 2)],
+  's21': [K(1133, MIRROR, 18, 2, 2.0, 40, -2.5, 'easeout'), K(1173, MIRROR, 6, 0, 1.3, 38, 2.5)],
+  's22': [K(1174, KIDHEAD, 160, 58, 0.75, 38, 3, 'easeout'), K(1205, KIDHEAD, 165, 62, 0.62, 36, -3), K(1235, KIDHEAD, 170, 66, 0.58, 36, 2)],
+  's23': [K(1236, 'shy', -150, 10, 3.4, 46, -2.5, 'easeout'), K(1250, 'shy', -175, 6, 2.6, 44, 3), K(1282, 'shy', -190, 2, 1.9, 42, -3)],
+  's24': [K(1283, MIRROR, 25, 6, 2.6, 44, 3, 'easeout'), K(1300, MIRROR, 10, 2, 2.0, 46, -4), K(1327, [MIRROR, 'shy'], 40, 10, 4.2, 50, 2)],
+  's25': [K(1328, 'shy', -120, 8, 3.4, 48, -2.5, 'easeout'), K(1346, 'shy', -60, 6, 3.6, 52, 4), K(1362, 'shy', -10, 4, 2.8, 50, -4, 'easeout'), K(1387, ['shy', KIDHEAD], 20, 12, 3.2, 48, 2)],
+  's26': [K(1388, ['shy', 'dog'], 70, 8, 3.4, 48, -2.5, 'easeout'), K(1410, ['shy', 'dog'], 95, 6, 3.0, 50, 3), K(1432, ['shy', (-1.4, 1.5, -0.4)], 110, 4, 2.6, 48, -2)],
+  's27': [K(1433, ['shy', (-1.1, 1.3, -0.3)], -35, 6, 2.9, 46, 3, 'easeout'), K(1461, ['shy', (-1.1, 1.3, -0.3)], -45, 4, 2.3, 44, -3)],
+  's28': [K(1462, ['shy', (-1.0, 1.2, -0.2)], 20, -6, 3.0, 46, -2.5, 'easeout'), K(1490, 'shy', 5, -10, 2.2, 44, 2.5), K(1520, 'shy', -10, -12, 1.8, 42, -2)],
+  's29': [K(1521, [SLAMP, (-2.7, 1.2, -0.4)], 30, 8, 3.4, 50, 2.5, 'easeout'), K(1545, [SLAMP, (-2.7, 1.2, -0.4)], 15, 6, 3.0, 50, -3), K(1572, (-2.4, 1.2, -0.4), 40, 4, 2.6, 48, 3)],
+  's30': [K(1573, (-1.6, 2.4, -0.4), 25, -20, 2.8, 52, -4, 'easeout'), K(1601, (-1.6, 2.2, -0.4), 40, -14, 3.0, 52, 3)],
+  's31': [K(1602, (-1.7, 0.6, -0.4), -20, 30, 2.8, 50, 4, 'easeout'), K(1633, (-1.7, 0.5, -0.4), -35, 24, 2.6, 48, -3)],
+  's32': [K(1634, (-1.4, 0.5, -1.5), 60, 14, 2.6, 46, -2.5, 'easeout'), K(1660, (-0.75, 0.6, -2.6), 72, 16, 2.9, 44, 2.5), K(1693, (-0.75, 0.6, -2.65), 85, 12, 2.6, 42, -3)],
+  's33': [K(1694, (-0.8, 1.3, -1.0), 30, 8, 3.6, 50, 2.5, 'easeout'), K(1719, (-0.8, 1.3, -1.0), 10, 6, 3.3, 48, -2.5)],
+  's34': [K(1720, (-0.9, 1.0, -0.8), -20, 10, 3.0, 48, -2.5, 'easeout'), K(1782, (-0.9, 0.9, -0.8), 15, 6, 2.6, 46, 2.5)],
+  's35': [K(1783, 'dog', 10, 6, 2.0, 42, 2.5, 'easeout'), K(1826, 'dog', -5, 2, 1.4, 40, -2.5), K(1861, 'dog', 0, 0, 1.15, 38, 2)],
+  's36': [K(1862, ['shy', 'dog'], 80, 8, 3.4, 48, -2.5, 'easeout'), K(1890, ['shy', 'dog'], 60, 6, 3.0, 46, 2.5), K(1915, 'shy', 40, 0, 2.0, 42, -2)],
+  's37': [K(1916, (RIPP[0], 1.45, RIPP[2] + 0.5), 30, 6, 2.8, 46, 2.5, 'easeout'), K(1958, (RIPP[0], 1.5, RIPP[2] + 0.5), 12, 4, 2.4, 44, -2.5)],
+  's38': [K(1959, (RIPP[0], 1.3, RIPP[2] + 0.6), -35, 4, 2.2, 44, -2.5, 'easeout'), K(1994, (RIPP[0], 1.3, RIPP[2] + 0.6), -20, 2, 1.9, 42, 2.5)],
+  's39': [K(1995, (RIPP[0], 1.4, RIPP[2] + 0.5), 25, 6, 2.9, 46, 2.5, 'easeout'), K(2020, (RIPP[0], 1.5, RIPP[2] + 0.5), 10, 4, 2.8, 48, -4), K(2050, ['shy', (RIPP[0], 1.4, RIPP[2] + 0.5)], 40, 8, 3.0, 48, 3), K(2078, ['shy', (RIPP[0], 1.4, RIPP[2] + 0.5)], 25, 6, 2.8, 46, -2)],
+  's40': [K(2079, (RIPP[0], 1.45, RIPP[2] + 0.5), -35, 6, 3.3, 46, -2.5, 'easeout'), K(2132, (RIPP[0], 1.45, RIPP[2] + 0.5), -18, 4, 3.0, 44, 2.5)],
+  's41': [K(2133, (RIPP[0], 1.2, RIPP[2] + 0.5), 45, 10, 2.7, 46, 2.5, 'easeout'), K(2190, (RIPP[0], 1.0, RIPP[2] + 0.5), 60, 16, 2.5, 44, -2.5)],
+  's42': [K(2191, ['shy', WIN], 45, 8, 3.0, 50, -2.5, 'easeout'), K(2215, ['shy', WIN], 35, 6, 2.9, 50, 3), K(2252, WIN, 20, 2, 2.3, 46, -2)],
+  's43': [K(2253, 'shy', -30, -10, 3.0, 46, 2.5, 'easeout'), K(2290, 'shy', -15, -14, 2.4, 44, -2.5), K(2330, 'shy', 0, -16, 2.1, 42, 2)],
+  's44': [K(2331, ['shy', KIDHEAD], 60, 12, 3.6, 48, -2.5, 'easeout'), K(2382, ['shy', KIDHEAD], 80, 10, 3.2, 48, 2.5)],
+  's45': [K(2383, KIDHEAD, 160, 58, 0.72, 38, 2.5, 'easeout'), K(2432, KIDHEAD, 170, 64, 0.6, 36, -2.5)],
+  's46': [K(2433, ['shy', KIDHEAD], 40, 14, 3.0, 46, -2.5, 'easeout'), K(2460, ['shy', KIDHEAD], 25, 10, 2.8, 46, 2.5), K(2488, 'shy', 15, 4, 2.0, 42, -2)],
+  's47': [K(2489, [KIDHEAD, 'shy'], 150, 30, 2.4, 44, 2.5, 'easeout'), K(2520, [KIDHEAD, 'shy'], 140, 22, 2.2, 42, -2.5), K(2542, 'shy', 160, 6, 1.4, 38, 2)],
 }
 EASE = {'smooth': smooth, 'easeout': easeout, 'linear': lambda t: t}
 BOUND = {'stage': (-6.5, 6.5, -3.0, 6.0, 5.5), 'house': (-2.85, 12.0, -2.8, 3.6, 2.85)}
@@ -98,6 +105,9 @@ OBST = {'stage': [BX(-1.6, -0.6, 1.8, 1.8, 0.3), BX(1.6, -0.6, 1.8, 1.8, 0.3)],
         'house': [BX(-2.3, -1.4, 1.2, 2.2, 1.35), BX(-1.35, -2.7, 0.55, 0.5, 0.85), BX(1.5, -2.7, 1.1, 0.5, 1.0), BX(2.75, -1.85, 0.6, 1.2, 2.3), BX(-2.6, 1.6, 0.65, 1.1, 0.85)]}
 def head(a):
     st = a['opts'].get('stretch', 1.0)
+    if a['who'] == 'shy': return (a['x'], a['y'] + 2.05 - 0.12 * max(0, a['opts'].get('crouch', 0.15) - 0.15), a['z'])
+    if a['who'] == 'dog':
+        yw = math.radians(a['opts'].get('yaw', 0)); return (a['x'] + 0.36 * math.sin(yw), a['y'] + 0.72, a['z'] + 0.36 * math.cos(yw))
     if a['opts'].get('pose') == 'lie': return (a['x'], a['y'] + 0.1, a['z'] - 1.25 * a['s'] / 0.65)
     if a['opts'].get('pose') == 'sit': return (a['x'], a['y'] + 0.95 * a['s'] / 0.65, a['z'])
     return (a['x'], a['y'] + 1.3 * a['s'] / 0.65 * st, a['z'])
@@ -117,8 +127,7 @@ def target(t, acts, ox, want_pts=None):
 def campos(k, T):
     az, el = math.radians(k[2]), math.radians(k[3])
     return [T[0] + k[4] * math.sin(az) * math.cos(el), T[1] + k[4] * math.sin(el), T[2] + k[4] * math.cos(az) * math.cos(el)]
-HITS = [(849, 0.06, 16), (1005, 0.08, 20), (1040, 0.05, 14), (1160, 0.03, 8), (1196, 0.03, 8), (1268, 0.05, 12), (1290, 0.06, 12), (1312, 0.05, 12), (1334, 0.06, 12),
-        (1405, 0.08, 22), (1663, 0.05, 16)]
+HITS = []
 def shake(f):
     a = 0.0
     for c, amp, ln in HITS:
@@ -169,142 +178,152 @@ def cam_at(f, sid):
     return {'pos': p, 'look': l, 'fov': fov, 'roll': roll + 0.6 * math.sin(f * 0.07) + 12 * sk * math.sin(f * 1.3)}
 
 # ---------- actors ----------
-def A(who, opts, pos, s=ADULT, ox=0): return {'id': 0, 'who': who, 'opts': opts, 'flip': False, 'x': pos[0] + ox, 'y': pos[1], 'z': pos[2], 's': s}
-def blink(f, seed): return ((f + seed * 37) % 97) < 4
-def path(f, pts):
+def A(who, opts, pos, s=0.65, ox=0): return {'id': 0, 'who': who, 'opts': opts, 'flip': False, 'x': pos[0] + ox, 'y': pos[1], 'z': pos[2], 's': s}
+def path(f, pts, ease=None):
+    ease = ease or smooth
     if f <= pts[0][0]: return pts[0][1]
     for (f0, p0), (f1, p1) in zip(pts, pts[1:]):
-        if f0 <= f <= f1: u = smooth((f - f0) / float(f1 - f0)); return tuple(lerp(a, b, u) for a, b in zip(p0, p1))
+        if f0 <= f <= f1: u = ease((f - f0) / float(f1 - f0)); return tuple(lerp(a, b, u) for a, b in zip(p0, p1))
     return pts[-1][1]
 def pick(f, keys):
     v = keys[0][1]
     for k, x in keys:
         if f >= k: v = x
     return v
-GLITCH = [330, 800, 1199, 1720]          # Slender teleports (glitch flash centred here)
-def glitch_mix(f, g, a, b):
-    """Teleport from a to b around frame g: flickers between the two for a few frames."""
-    if f < g - 1: return a
-    if f > g + 1: return b
-    return b if (f - g) % 2 == 0 else a
-def SL(f, pos, opts, ox):   # Slender Man: stretched tall, faceless, never blinks
-    o = {'expr': 'neutral', 'L': 'hang', 'R': 'hang', 'blink': False, 'stretch': TALL}; o.update(opts)
-    return A('slender', o, pos, ADULT, ox)
-def JF(f, pos, opts, ox):   # Jeff: grin, never blinks (no eyelids)
-    o = {'expr': 'grin', 'L': 'hang', 'R': 'hang', 'blink': False}; o.update(opts)
-    return A('jeff', o, pos, JEFF, ox)
-def slender_xz(f):
-    """Slender Man's spot in the bedroom (teleports snap with a glitch)."""
-    if f < 800: return S1
-    if f < 1199: return glitch_mix(f, 800, S1, S2)
-    if f < 1690: return glitch_mix(f, 1199, S2, S3)
-    return S3
-SWINGS = [1160, 1196, 1290, 1334]     # lamp contact frames ("swings", Slender teleports at 1199, "Lamp." x2)
-KB = (0.74, 0.67)                       # knock-back direction for Jeff (away from Slender at S3)
-def swing(f):
-    """Jeff's lamp swing: (R arm, lamp pitch, lunge m, lean, yaw twist)."""
-    for c in SWINGS:
-        if c - 9 <= f < c - 3: u = smooth(ramp(f, c - 9, c - 5)); return 'up', lerp(-15, -75, u), -0.08 * u, 0.0, 25 * u       # wind-up over the head
-        if c - 3 <= f < c + 10: u = easeout(ramp(f, c - 3, c)); return 'point', lerp(-75, 85, u), 0.3 * u, 0.5 * u, lerp(25, -15, u)  # strike + follow-through
-        if c + 10 <= f < c + 16: u = smooth(ramp(f, c + 10, c + 16)); return 'holdUp', lerp(85, -15, u), 0.3 * (1 - u), 0.5 * (1 - u), -15 * (1 - u)
-    return 'holdUp', -15, 0.0, 0.0, 0.0
-def knock(f):
-    """Tentacle hits on Jeff: (knock-back m, hop y, hit flag)."""
-    for c in (1268, 1312):
-        if c <= f < c + 16:
-            return 0.5 * easeout(ramp(f, c, c + 6)) * (1 - smooth(ramp(f, c + 8, c + 15))), 0.3 * math.sin(math.pi * ramp(f, c, c + 8)), f < c + 9
-    return 0.0, 0.0, False
-def stagger(f):
-    """Slender reels back from a lamp hit: 0..1."""
-    for c in (1290, 1334):
-        if c <= f < c + 20: return back(ramp(f, c, c + 4)) * (1 - smooth(ramp(f, c + 9, c + 19)))
-    return 0.0
-def dodge(f):
-    """Slender sways away from the first swing (miss)."""
-    return max(0.0, 1 - abs(f - 1160) / 7.0)
-def jeff_state(f):
-    """Jeff in the bedroom: (x, y, z, yaw, opts)."""
-    if f < 712:  return JD[0], 1.0, JD[1] + 0.06, 15, {'pose': 'sit', 'L': 'lap', 'R': pick(f, [(0, 'lap'), (640, 'wave'), (660, 'lap')])}
-    if f < 742:  return JD[0], 1.0 + 0.18 * math.sin(math.pi * ramp(f, 712, 720)), JD[1] + 0.06 - 0.06 * smooth(ramp(f, 712, 720)), lerp(15, -110, smooth(ramp(f, 712, 722))), {'L': 'up', 'R': 'up', 'expr': 'grin', 'lean': 0.4 * smooth(ramp(f, 720, 738))}     # crouch on top of the dresser
-    if f < 790:  # the leap: dresser -> foot of the bed
-        u = ramp(f, 742, 790); x, z = lerp(JD[0], -1.6, u), lerp(JD[1] + 0.05, 0.45, u); y = 1.0 * (1 - u) + 1.4 * math.sin(math.pi * u) * 0.9
-        return x, y, z, -110, {'L': 'up', 'R': 'point', 'lean': 0.5}
-    if f < 849:  # sails on past where Slender was and hits the wall
-        u = ramp(f, 790, 849); x, z = lerp(-1.6, JW[0], u), lerp(0.45, JW[1], u); y = lerp(0.6, 1.1, u)
-        return x, y, z, -95, {'L': 'up', 'R': 'up', 'lean': 0.5}
-    if f < 870: return JW[0], lerp(1.1, 1.0, ramp(f, 849, 856)), JW[1], -90, {'L': 'up', 'R': 'up', 'expr': 'shock'}    # splat on the wall
-    if f < 960: return JW[0] + 0.2, lerp(1.0, 0.0, easeout(ramp(f, 870, 880))) , JW[1], 90, {'L': 'hip', 'R': 'fist', 'expr': 'grin'}
-    if f < 1012:  # grabbed by the tentacles, lifted, flung into the wardrobe
-        u = smooth(ramp(f, 966, 1006)); x, z = lerp(JW[0] + 0.2, JC[0] + 0.3, u), lerp(JW[1], JC[1], u); y = lerp(0.0, 0.3, ramp(f, 960, 970)) + 1.0 * math.sin(math.pi * u)
-        return x, y, z, 90 + 360 * u, {'L': 'up', 'R': 'up', 'expr': 'shock'}
-    if f < 1040: return None                                      # inside the wardrobe
-    if f < 1124: return JC[0], 0.0, JC[1], -90, {'L': 'hip', 'R': pick(f, [(1040, 'fist'), (1074, 'hip')]), 'expr': 'grin', 'lean': 0.25 if f >= 1088 else 0}
-    if f < 1145:  # dash to the desk
-        x, z = path(f, [(1124, JC), (1145, JL)]); return x, 0.0, z, -60, {'L': 'hang', 'R': 'point', 'walk': 1, 'lean': 0.4}
-    if f < 1400:   # lamp fight: wind-up / strike swings; knocked back by the tentacles
-        yw = 75 if f < 1239 else lerp(75, -132, smooth(ramp(f, 1239, 1247)))
-        R, pit, lun, lean, tw = swing(f)
-        kb, hop, hit = knock(f)
-        fx_, fz_ = math.sin(math.radians(yw)), math.cos(math.radians(yw))
-        x = JL[0] + fx_ * lun + KB[0] * kb; z = JL[1] + fz_ * lun + KB[1] * kb
-        o = {'L': 'up' if hit else ('hip' if R != 'point' else 'up'), 'R': R, 'expr': 'shock' if hit else 'grin', 'lean': lean}
-        return x, hop, z, yw + tw, o
-    if f < 1440:   # slammed onto the bed (it breaks), rolls off
-        u = smooth(ramp(f, 1400, 1406)); x, z = lerp(JL[0], -1.6, u), lerp(JL[1], -0.9, u); y = lerp(0.0, 0.7, u) - 0.5 * smooth(ramp(f, 1416, 1430))
-        return x, max(0.0, y), z, 60, {'L': 'up', 'R': 'up', 'expr': 'shock'}
-    if f < 1745: return -1.3, 0.0, -0.6, pick(f, [(1440, 45), (1556, 80)]), {'L': 'hip', 'R': 'holdUp' if f < 1605 else 'hang', 'expr': pick(f, [(1440, 'grin'), (1556, 'shock'), (1600, 'nervous')]), 'tremble': 1 if 1576 <= f < 1745 else 0}
-    if f < 1770:   # dives under the bed
-        u = smooth(ramp(f, 1745, 1766)); x, z = lerp(-1.3, -2.2, u), lerp(-0.6, -1.4, u); y = 0.25 * math.sin(math.pi * u) - 0.9 * smooth(ramp(f, 1755, 1768))
-        return x, y, z, -60, {'L': 'up', 'R': 'up', 'expr': 'shock', 'lean': 0.6}
+def yaw_to(a, b): return math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
+def ylerp(a, b, u): d = (b - a + 180) % 360 - 180; return a + d * u
+SLAMS = [(1558, (0.5, 2.3, -0.4), (0.35, 1.05, 1.3)), (1582, (0.4, 0.8, 0.9), (0.3, 2.75, 0.6)), (1611, (0.4, 2.6, 0.3), (0.3, 0.3, 0.95))]
+def slam_hand(f):
+    """096's right hand during the slams (local coords) + dog spin."""
+    rest = (0.45, 1.35, 0.6); prev = rest
+    for c, wind, hit in SLAMS:
+        if f < c - 14: return prev, 0.0
+        if f < c - 4: u = smooth(ramp(f, c - 14, c - 4)); return tuple(lerp(a, b, u) for a, b in zip(prev, wind)), u
+        if f < c + 1: u = easeout(ramp(f, c - 4, c)); return tuple(lerp(a, b, u) for a, b in zip(wind, hit)), 1.0
+        if f < c + 7: return hit, 0.0
+        prev = hit
+    if f < 1634: return prev, 0.0
+    return rest, 0.0
+def shy_house(f):
+    """096 in the bedroom: (x, z, opts)."""
+    o = {'arms': 'hang', 'hunch': 0.3, 'scream': 0.0, 'yaw': 45}
+    if f < 1240:
+        x, z = CORNER; o['yaw'] = 45 + 4 * math.sin(f * 0.05); o['head_turn'] = 6 * math.sin(f * 0.03); return x, z, o
+    if f < 1344:
+        x, z = CORNER; o['yaw'] = ylerp(45, yaw_to(CORNER, BED_LIE[::2]), smooth(ramp(f, 1240, 1247)))
+        o['scream'] = back(ramp(f, 1242, 1252)); o['arms'] = 'up' if f < 1305 else 'reach'; o['hunch'] = 0.1 if f < 1305 else 0.45
+        return x, z, o
+    if f < 1388:   # half a second across the room
+        x, z = path(f, [(1344, CORNER), (1360, BEDSIDE)], easeout); o.update(yaw=yaw_to(CORNER, BEDSIDE) if f < 1360 else yaw_to(BEDSIDE, KIDHEAD[::2]), run=1 if f < 1362 else 0, scream=1.0, arms='reach', hunch=0.55)
+        return x, z, o
+    if f < 1433:
+        x, z = BEDSIDE; o.update(yaw=yaw_to(BEDSIDE, KIDHEAD[::2]), scream=1.0, arms='reach', hunch=0.55); return x, z, o
+    if f < 1521:   # the dog hangs off his arm; he doesn't even flinch
+        x, z = BEDSIDE; o.update(yaw=ylerp(yaw_to(BEDSIDE, KIDHEAD[::2]), -60, smooth(ramp(f, 1433, 1450))), scream=1.0 - smooth(ramp(f, 1462, 1478)), hunch=0.35,
+                               hands=((-0.6, 0.4, 0.2), (0.45, 1.35, 0.6)), head_turn=-18 * smooth(ramp(f, 1462, 1480)))
+        return x, z, o
+    if f < 1634:   # the slams
+        x, z = path(f, [(1521, BEDSIDE), (1534, SLAMP[::2])]); hR, w = slam_hand(f)
+        o.update(yaw=ylerp(-60, -90, smooth(ramp(f, 1521, 1534))), hunch=0.35 + 0.2 * w, scream=0.0, hands=((-0.6, 0.4, 0.2), hR))
+        return x, z, o
+    if f < 1862:   # watches the dog run, then stands in the dark
+        x, z = SLAMP[::2]; o.update(yaw=ylerp(-90, 170, smooth(ramp(f, 1640, 1665))), hunch=0.3); return x, z, o
+    if f < 1916:   # follows the glow
+        x, z = path(f, [(1862, SLAMP[::2]), (1905, (RIPP[0], RIPP[2]))]); o.update(yaw=ylerp(140, 0, smooth(ramp(f, 1890, 1912))) if f >= 1890 else 140, walk=1 if f < 1905 else 0, hunch=0.5)
+        return x, z, o
+    if f < 2191:   # grips both jaws and rips
+        x, z = RIPP[0], RIPP[2]; o.update(yaw=0, grip=1, hunch=0.3, scream=back(ramp(f, 2000, 2010)) * (1 - smooth(ramp(f, 2060, 2075))), crouch=0.2); return x, z, o
+    if f < 2253:   # turns to the window and throws both halves
+        x, z = RIPP[0], RIPP[2]; yw = ylerp(0, 180, smooth(ramp(f, 2191, 2203)))
+        o.update(yaw=yw, hunch=0.3)
+        if f < 2210: o['grip'] = 1
+        elif f < 2228: o['arms'] = 'up'
+        return x, z, o
+    if f < 2331:   # winner
+        x, z = RIPP[0], RIPP[2]; o.update(yaw=ylerp(180, 0, smooth(ramp(f, 2253, 2268))), scream=back(ramp(f, 2258, 2266)) * (1 - smooth(ramp(f, 2290, 2305))), arms='up' if 2258 <= f < 2300 else 'hang', hunch=0.15)
+        return x, z, o
+    FOOT = (-2.3, 0.3)
+    if f < 2440:   # turns to you, walks to the foot of the bed
+        x, z = path(f, [(2340, (RIPP[0], RIPP[2])), (2425, FOOT)]); o.update(yaw=ylerp(0, yaw_to((RIPP[0], RIPP[2]), FOOT), smooth(ramp(f, 2331, 2342))) if f < 2425 else ylerp(yaw_to((RIPP[0], RIPP[2]), FOOT), 180, smooth(ramp(f, 2425, 2440))),
+                                                                                walk=1 if 2340 <= f < 2425 else 0, hunch=0.4)
+        return x, z, o
+    x, z = FOOT; o.update(yaw=180, crouch=lerp(0.15, 3.2, smooth(ramp(f, 2440, 2458))), hunch=lerp(0.4, 0.7, smooth(ramp(f, 2440, 2458))), head_turn=4 * math.sin(f * 0.04)); return x, z, o
+def dog_house(f):
+    """Smile Dog in the bedroom: (x, y, z, opts) or None."""
+    o = {'yaw': 180, 'mouth': 0.0}
+    if f < 1388:
+        x, y, z = DOGBED; o['tilt'] = 0.0
+        if 897 <= f < 962: o['tilt'] = 0.25 + 0.2 * math.sin(f * 0.6); o['mouth'] = 1.0 if (f // 7) % 2 else 0.0; z += 0.04 * math.sin(f * 0.6)
+        if 962 <= f < 1030: o['tilt'] = 0.3; z -= 0.08 * smooth(ramp(f, 962, 990))
+        if 1030 <= f < 1236: o['mouth'] = 1.0 if f < 1080 else 0.0; o['tilt'] = 0.1
+        if f >= 1236: o['yaw'] = ylerp(180, yaw_to((x, z), BEDSIDE), smooth(ramp(f, 1300, 1312))); o['tilt'] = -0.1
+        return x, y, z, o
+    if f < 1433:   # leaps into the way
+        u = ramp(f, 1404, 1430); x = lerp(DOGBED[0], -1.25, u); z = lerp(DOGBED[2], -0.2, u); y = lerp(DOGBED[1], 1.0, u) + 0.5 * math.sin(math.pi * u)
+        o.update(yaw=yaw_to((DOGBED[0], DOGBED[2]), BEDSIDE) + 30, run=1 if f >= 1400 else 0, mouth=1.0, pitch=-20 * math.sin(math.pi * u)); return x, y, z, o
+    if f < 1521:
+        o.update(bite=1, mouth=1.0, yaw=60, pitch=25, flail=0.6 if f < 1470 else 0.2); return BEDSIDE[0], 1.0, BEDSIDE[1], o
+    if f < 1634:
+        _, w = slam_hand(f); o.update(held=1, mouth=1.0, yaw=-90 + 40 * math.sin(f * 0.3), pitch=60 * math.sin(f * 0.21), roll=90 * w + 30 * math.sin(f * 0.37), flail=1.0); return SLAMP[0], 1.0, SLAMP[2], o
+    if f < 1694:   # scrambles to the lamp cord and bites it
+        x, z = path(f, [(1634, (-2.0, -0.3)), (1660, DOGCORD)])
+        o.update(yaw=yaw_to((-2.0, -0.3), DOGCORD) if f < 1652 else ylerp(yaw_to((-2.0, -0.3), DOGCORD), 180, smooth(ramp(f, 1652, 1662))), run=1 if 1636 <= f < 1660 else 0, mouth=1.0 if f >= 1660 else 0.0, tilt=0.45 if f >= 1660 else 0.0, sit=0.3 if f >= 1660 else 0)
+        return x, 0.0, z, o
+    if f < 1916:   # in the dark: only the grin, creeping to where 096 will catch it
+        x, z = path(f, [(1720, DOGCORD), (1880, (RIPP[0], RIPP[2] + 0.9))])
+        o.update(yaw=ylerp(180, 20, smooth(ramp(f, 1720, 1760))) if f < 1880 else ylerp(20, 0, smooth(ramp(f, 1880, 1900))), glow=smooth(ramp(f, 1700, 1790)), mouth=1.0 if f >= 1800 else 0.0, walk=1, tilt=0.1 * math.sin(f * 0.1))
+        return x, 0.0, z, o
+    hold = (RIPP[0], 0.72, RIPP[2] + 0.55)
+    if f < 2191:   # gripped by both jaws, then ripped
+        u = smooth(ramp(f, 1916, 1932)); x, y, z = lerp(RIPP[0], hold[0], u), lerp(0.0, hold[1], u), lerp(RIPP[2] + 0.9, hold[2], u)
+        rp = back(ramp(f, 2003, 2034)) if f >= 2003 else 0.0
+        o.update(yaw=0, glow=1.0 - 0.6 * smooth(ramp(f, 2005, 2030)), mouth=1.0, rip=rp, flail=0.8 if f < 2040 else 0.15); return x, y, z, o
+    if f < 2252:   # swung round to the window and thrown out
+        yw = math.radians(ylerp(0, 180, smooth(ramp(f, 2191, 2203)))); px, pz = RIPP[0] + math.sin(yw) * 0.55, RIPP[2] + math.cos(yw) * 0.55
+        o.update(yaw=math.degrees(yw), rip=1.0, mouth=1.0, glow=0.4)
+        if f < 2210: return px, 0.72, pz, o
+        u = ramp(f, 2210, 2240); x = lerp(px, WIN[0], u); z = lerp(pz, -3.6, u); y = lerp(0.72, 1.2, u) + 0.5 * math.sin(math.pi * u)
+        o.update(roll=400 * u, pitch=200 * u)
+        if f >= 2240: return None
+        return x, y, z, o
     return None
 def actors(f, sid):
     out = []; st = SID[sid][3]; ox = SX[st]
-    if sid in ('s01', 's02', 's39'):
-        out.append(A('you', {'expr': pick(f, [(0, 'nervous'), (40, 'shock'), (90, 'think')]) if sid != 's39' else 'smile', 'L': 'hang',
-                             'R': pick(f, [(0, 'mouth'), (50, 'hang')]) if sid != 's39' else pick(f, [(1883, 'wave'), (1905, 'hang')]),
-                             'blink': blink(f, 1), 'yaw': pick(f, [(0, 200), (59, 160)]) if sid != 's39' else 10}, (0.0, 0, -1.3), KID, ox))
-    elif st == 'stage':                       # the intro: both on their platforms
-        sx, sz = (-1.6, -0.6)
-        if sid == 's07' and f >= 329: sx, sz = glitch_mix(f, 330, (-1.6, -0.6), (0.0, 0.6))
-        out.append(SL(f, (sx, 0.12 if sx < -1 else 0.0, sz), {'yaw': 25 if sx < -1 else 0, 'tilt': pick(f, [(159, 0), (186, 6), (230, -4), (290, 8)])}, ox))
-        jy = 0.12 if f >= 192 else -3.0
-        if 192 <= f < 206: jy = lerp(-0.6, 0.12, back(ramp(f, 192, 204)))
-        out.append(JF(f, (1.6, jy, -0.6), {'yaw': -25, 'L': pick(f, [(159, 'hip'), (420, 'cross')]), 'R': pick(f, [(159, 'wave'), (220, 'hip'), (420, 'cross')]),
-                                           'expr': pick(f, [(159, 'grin'), (438, 'smirk'), (458, 'grin')]), 'tilt': pick(f, [(351, 0), (395, 8), (430, -6)])}, ox))
-    else:
-        # you: asleep, then under the covers (the lump) until the end
-        if f < 690:
-            out.append(A('you', {'pose': 'lie', 'expr': pick(f, [(487, 'sleepy'), (560, 'nervous'), (600, 'shock')]), 'L': 'hang', 'R': 'hang',
-                                 'blink': f < 556, 'tremble': 1 if f >= 600 else 0, 'look': pick(f, [(487, 0), (600, 0.4), (640, -0.5)])}, BED_LIE, KID, ox))
-        elif f >= 1782:
-            out.append(A('you', {'pose': 'lie', 'expr': pick(f, [(1790, 'nervous'), (1830, 'think'), (1862, 'smile')]), 'L': 'hang', 'R': 'hang', 'blink': blink(f, 2),
-                                 'look': -0.5}, (BED_LIE[0] + 0.12, BED_LIE[1] - 0.2, BED_LIE[2] + 0.05), KID, ox))
-        # Slender Man
-        if f < 1721:
-            x, z = slender_xz(f)
-            if 1690 <= f < 1720: x, z = path(f, [(1690, S3), (1712, WIN)])
-            yaw = 180 if f < 800 else (-90 if f < 1199 else 90)
-            if f >= 1690: yaw = 160
-            o = {'yaw': yaw, 'tilt': pick(f, [(0, 0), (560, 10), (620, -8), (690, 12), (1556, 0)]), 'L': 'hang', 'R': 'hang', 'tremble': 1 if 1576 <= f < 1690 else 0,
-                 'lean': 0.35 if (1262 <= f < 1274 or 1306 <= f < 1318) else (0.2 if 900 <= f < 915 else 0), 'walk': 1 if 1690 <= f < 1712 else 0}
-            if 1556 <= f < 1690: o['tilt'] = 18 * smooth(ramp(f, 1556, 1566))    # turns his blank head towards Mom
-            sg = stagger(f); dg = dodge(f)
-            if sg > 0: x -= 0.74 * 0.3 * sg; z -= 0.67 * 0.3 * sg; o['tilt'] = o['tilt'] - 28 * sg
-            if dg > 0: x += 0.4 * 0.25 * dg; z += 0.92 * 0.25 * dg; o['tilt'] = o['tilt'] + 22 * dg
-            out.append(SL(f, (x, 0, z), o, ox))
-        js = jeff_state(f)
-        if js:
-            x, y, z, yaw, o = js; o = dict(o); o['yaw'] = yaw
-            out.append(JF(f, (x, y, z), o, ox))
-        if f >= 1515:   # Mom in the doorway
-            mx = lerp(3.4, 2.55, smooth(ramp(f, 1515, 1540)))
-            out.append(A('mom', {'yaw': -90, 'expr': pick(f, [(1515, 'stern'), (1623, 'angry'), (1663, 'fume'), (1736, 'stern'), (1841, 'smugsmile')]),
-                                 'L': pick(f, [(1515, 'hip'), (1841, 'cross')]), 'R': pick(f, [(1515, 'hip'), (1623, 'point'), (1700, 'hip'), (1841, 'cross')]),
-                                 'blink': blink(f, 3), 'walk': 1 if 1515 <= f < 1540 else 0, 'lean': 0.3 if 1663 <= f < 1680 else 0}, (mx, 0, 0.05), ADULT, ox))
-    for a in out:
-        if a['opts'].get('yaw') is None: a['opts'].pop('yaw', None)
+    if st == 'stage':
+        sy = 0.12
+        if f < 218: sy = None
+        elif f < 242: sy = lerp(-2.6, 0.12, back(ramp(f, 218, 238)))
+        if sy is not None:
+            o = {'yaw': 25, 'arms': 'hang', 'hunch': 0.3, 'head_turn': pick(f, [(218, 0), (336, -10), (432, -25)])}
+            x, z = -1.6, -0.6
+            if 480 <= f < 511: o.update(scream=back(ramp(f, 482, 490)), arms='up')
+            if 511 <= f < 538: x, z = path(f, [(511, (-1.6, -0.6)), (530, (-0.2, 0.7))], easeout); o.update(run=1 if f < 530 else 0, scream=1.0, arms='reach', yaw=60, hunch=0.6); sy = 0.0
+            if 538 <= f < 738: x, z = -1.6, -0.6
+            if 738 <= f < 796:
+                x, z = path(f, [(752, (-1.6, -0.6)), (772, (-0.55, 0.3))], easeout); sy = 0.12 if f < 752 else 0.0
+                o.update(yaw=lerp(25, 75, smooth(ramp(f, 740, 752))), scream=back(ramp(f, 750, 758)), arms='reach' if f >= 752 else 'hang', run=1 if 752 <= f < 772 else 0, hunch=0.5)
+            out.append(A('shy', o, (x, sy, z), 0.65, ox))
+        dy_ = 0.12
+        if f < 296: dy_ = None
+        elif f < 316: dy_ = lerp(-1.4, 0.12, back(ramp(f, 296, 312)))
+        if dy_ is not None:
+            o = {'yaw': -25, 'mouth': 1.0 if (622 <= f < 677 or f >= 700) else 0.0, 'tilt': pick(f, [(296, 0), (560, 0.15), (600, -0.1)])}
+            x, z = 1.6, -0.6
+            if 690 <= f < 796: x, z = path(f, [(695, (1.6, -0.6)), (725, (0.75, 0.3))]); o.update(walk=1 if 695 <= f < 725 else 0, yaw=lerp(-25, -70, smooth(ramp(f, 690, 700))))
+            out.append(A('dog', o, (x, dy_ if f < 695 else 0.0, z), 0.65, ox))
+        if 677 <= f < 796:
+            look = pick(f, [(677, 'dog'), (738, 'shy')])
+            out.append(A('you', {'expr': pick(f, [(677, 'nervous'), (700, 'shock'), (738, 'think'), (752, 'shock')]), 'L': 'hang', 'R': pick(f, [(677, 'mouth'), (720, 'hang')]),
+                                 'yaw': -60 if look == 'dog' else 60, 'blink': False, 'tremble': 1 if f >= 752 else 0}, (0.0, 0.0, 0.3), KID, ox))
+        return out
+    # house: you in bed the whole time
+    shut = f < 1009 or f >= 1290
+    ex = pick(f, [(796, 'sleepy'), (962, 'nervous'), (1009, 'shock'), (1290, 'nervous')])
+    out.append(A('you', {'pose': 'lie', 'expr': ex, 'L': 'hang', 'R': 'hang', 'blink': shut, 'tremble': 1 if f >= 1236 else 0, 'look': pick(f, [(796, 0), (1009, 0.5), (1100, -0.3)])}, BED_LIE, KID, ox))
+    x, z, o = shy_house(f); out.append(A('shy', o, (x, 0.0, z), 0.65, ox))
+    d = dog_house(f)
+    if d: x, y, z, o = d; out.append(A('dog', o, (x, y, z), 0.65, ox))
     return out
-
 def hud(tex, Cm, u, v, frac, w, dist=None, roll=0.0):
     P, Lk = Cm['pos'], Cm['look']; fw = [Lk[i] - P[i] for i in range(3)]; n = math.sqrt(sum(c * c for c in fw)); fw = [c / n for c in fw]
     rt = [-fw[2], 0, fw[0]]; rn = math.hypot(rt[0], rt[2]) or 1; rt = [rt[0] / rn, 0, rt[2] / rn]
@@ -312,113 +331,64 @@ def hud(tex, Cm, u, v, frac, w, dist=None, roll=0.0):
     D = dist or min(0.5, 0.6 * n); Hh = 2 * D * math.tan(math.radians(Cm['fov']) / 2); W = Hh * 9 / 16
     pos = [P[i] + fw[i] * D + rt[i] * u * W + up[i] * v * Hh for i in range(3)]
     return {'tex': tex, 'pos': pos, 'yaw': math.degrees(math.atan2(-fw[0], -fw[2])), 'pitch': math.degrees(math.asin(fw[1])), 'roll': roll, 's': max(0.001, frac * W / w)}
-def tent_fx(f, sid, ox, acts):
-    """Slender's tentacles: hidden until they burst out (903); reach for Jeff / the posters on the beats."""
-    sl = next((a for a in acts if a['who'] == 'slender'), None); jf = next((a for a in acts if a['who'] == 'jeff'), None)
-    if sl is None or f < 900 or f >= 1690: return None
-    yaw = sl['opts'].get('yaw', 0); ya = math.radians(yaw)
-    base = [sl['x'] - math.sin(ya) * 0.12, 1.42 * sl['s'] / 0.65 * TALL * 0.75, sl['z'] - math.cos(ya) * 0.12]
-    spread = back(ramp(f, 903, 915)) if f < 1556 else 1.0 - 0.3 * smooth(ramp(f, 1556, 1570))
-    reach = None; rw = 0.0
-    def at_jeff(h=0.7): return [jf['x'], jf['y'] + h * jf['s'] / 0.65, jf['z']] if jf else None
-    if 957 <= f < 1012 and jf: reach = at_jeff(); rw = smooth(ramp(f, 957, 966)) * (1 - smooth(ramp(f, 1004, 1012)))
-    for c in (1268, 1312):          # "Tentacles." strikes
-        if c - 4 <= f < c + 14 and jf: reach = at_jeff(1.0); rw = back(ramp(f, c - 4, c + 2)) * (1 - smooth(ramp(f, c + 6, c + 14)))
-    for c, tgt in ((1362, (-2.95, 1.75, 1.0)), (1372, (2.95, 1.75, 1.6)), (1384, (1.5, 1.95, -2.95))):     # the posters
-        if c - 4 <= f < c + 10: reach = [tgt[0] + ox, tgt[1], tgt[2]]; rw = back(ramp(f, c - 4, c + 1)) * (1 - smooth(ramp(f, c + 3, c + 10)))
-    if 1396 <= f < 1412 and jf: reach = at_jeff(0.6); rw = back(ramp(f, 1396, 1402)) * (1 - smooth(ramp(f, 1404, 1412)))
-    if 1576 <= f < 1690: reach = [sl['x'] + 0.6, 2.3, sl['z'] + 0.3]; rw = 0.25          # frozen, mid-air
-    return {'base': base, 'yaw': yaw, 'spread': spread, 'reach': reach, 'rw': rw}
-def lamp_fx(f, ox, acts):
-    jf = next((a for a in acts if a['who'] == 'jeff'), None)
-    desk = {'pos': [ox - 2.55, 0.79, 1.95], 'rot': [0, 30, 0]}
-    if f < 1145 or jf is None: return desk if f < 1145 else ({'pos': [ox - 1.1, 0.02, -0.4], 'rot': [80, 20, 0]} if f >= 1745 else None)
-    ya = math.radians(jf['opts'].get('yaw', 0)); fx_, fz_ = math.sin(ya), math.cos(ya); rx_, rz_ = math.cos(ya), -math.sin(ya)
-    k = jf['s'] / 0.65; y = jf['y'] + 1.2 * k
-    pit = swing(f)[1] if f < 1400 else -15
-    pos = [jf['x'] - rx_ * 0.22 + fx_ * 0.1, y, jf['z'] - rz_ * 0.22 + fz_ * 0.1]
-    if f >= 1605: pos = [jf['x'] - rx_ * 0.25, jf['y'] + 0.55 * k, jf['z'] - rz_ * 0.25]     # lowered, sheepish
-    return {'pos': pos, 'rot': [pit, jf['opts'].get('yaw', 0), 15], 'hold': 1}
 def bill(tex, pos, Cm, size, roll=0.0, toward=0.0):
     P, Lk = Cm['pos'], Cm['look']; fw = [Lk[i] - P[i] for i in range(3)]; n = math.sqrt(sum(c * c for c in fw)); fw = [c / n for c in fw]
     p = [pos[i] - fw[i] * toward for i in range(3)]
     return {'tex': tex, 'pos': p, 'yaw': math.degrees(math.atan2(-fw[0], -fw[2])), 'pitch': math.degrees(math.asin(fw[1])), 'roll': roll, 's': max(0.001, size)}
 def pop(f, c, ln=9): return back(ramp(f, c, c + 3)) * (1 - smooth(ramp(f, c + ln - 3, c + ln))) if c <= f < c + ln else 0.0
-def impacts(f, ox, acts, Cm, o, cards):
-    jf = next((a for a in acts if a['who'] == 'jeff'), None); sl = next((a for a in acts if a['who'] == 'slender'), None)
-    def at(a, h): return [a['x'], a['y'] + h, a['z']]
-    ev = [(849, 'fx_splat', lambda: [ox - 2.8, 1.55, 0.75], 0.95, (ox - 2.75, 1.2, 0.75)),
-          (1005, 'fx_smash', lambda: [ox + 2.3, 1.45, -1.85], 0.95, (ox + 2.4, 0.9, -1.85)),
-          (1040, 'fx_pow', lambda: [ox + 2.3, 1.35, -1.85], 0.85, (ox + 2.3, 0.6, -1.85)),
-          (1268, 'fx_pow', lambda: at(jf, 0.95) if jf else None, 0.7, 0.4),
-          (1290, 'fx_bonk', lambda: at(sl, 1.35) if sl else None, 0.75, 0.6),
-          (1312, 'fx_pow', lambda: at(jf, 0.95) if jf else None, 0.7, 0.4),
-          (1334, 'fx_bonk', lambda: at(sl, 1.35) if sl else None, 0.75, 0.6),
-          (1404, 'fx_crash', lambda: [ox - 2.1, 1.35, -1.0], 1.0, (ox - 2.2, 0.55, -1.2))]
-    for c, tx, pf, sz, dust in ev:
-        k = pop(f, c, 10); tw = dust if isinstance(dust, float) else 0.0
-        if isinstance(dust, float): dust = None
-        if k > 0.01:
-            p = pf()
-            if p:
-                cards.append(bill('fx_burst', p, Cm, sz * 1.35 * k, roll=(c * 37) % 40 - 20, toward=tw + 0.02))
-                cards.append(bill(tx, p, Cm, sz * k, roll=(c * 13) % 24 - 12, toward=tw + 0.08))
-        if dust and c <= f < c + 16: o['dust'] = {'pos': list(dust), 's': 0.2}
-    for c in SWINGS:    # smear arc on every swing
-        k = pop(f, c - 3, 6)
-        if k > 0.01 and jf:
-            ya = math.radians(jf['opts'].get('yaw', 0))
-            p = [jf['x'] + math.sin(ya) * 0.4, jf['y'] + 1.05 * jf['s'] / 0.65, jf['z'] + math.cos(ya) * 0.4]
-            cards.append(bill('fx_smear', p, Cm, 0.9 * k, roll=-35, toward=0.0))
-def lids(f, Cm, cards):
-    pass
 def fx(f, sid, Cm):
     st = SID[sid][3]; ox = SX[st]; o = {}; cards = []
     acts = actors(f, sid)
     if st == 'stage':
         def spin(t0, t1, turns): return 360 * turns * (1 - (1 - smooth(ramp(f, t0, t1))) ** 2)
-        o['wheelR'] = spin(0, 118, 4) if sid != 's39' else 360 * 4 + 720 * ramp(f, 1883, 1917)
-        o['wheelB'] = spin(30, 188, 5) if sid != 's39' else 360 * 5 - 720 * ramp(f, 1883, 1917)
-        o['winR'] = back(ramp(f, 122, 134)) if sid != 's39' else 0.0
-        o['winB'] = back(ramp(f, 190, 202)) if sid != 's39' else 0.0
-        o['vs'] = back(ramp(f, 159, 171)) * (1 - smooth(ramp(f, 270, 282))) if sid in ('s04', 's05') else 0.0
+        o['wheelR'] = spin(0, 195, 4); o['wheelB'] = spin(58, 212, 5)
+        o['winR'] = back(ramp(f, 196, 208)); o['winB'] = back(ramp(f, 212, 224))
+        o['vs'] = back(ramp(f, 269, 279)) * (1 - smooth(ramp(f, 290, 296))) if sid == 's05' else 0.0
         if sid == 's04':
-            k = back(ramp(f, 162, 172)) * (1 - smooth(ramp(f, 184, 190)))
-            if k > 0.01: cards.append(hud('name_slender', Cm, 0, 0.36, 0.74 * k, 1.6, roll=-3))
-            k = back(ramp(f, 196, 206)) * (1 - smooth(ramp(f, 222, 230)))
-            if k > 0.01: cards.append(hud('name_jeff', Cm, 0, -0.32, 0.8 * k, 1.6, roll=3))
+            k = back(ramp(f, 238, 248)) * (1 - smooth(ramp(f, 260, 268)))
+            if k > 0.01: cards.append(hud('name_096', Cm, 0, 0.36, 0.74 * k, 1.6, roll=-3))
+        if sid == 's06':
+            k = back(ramp(f, 312, 322)) * (1 - smooth(ramp(f, 328, 335)))
+            if k > 0.01: cards.append(hud('name_dog', Cm, 0, -0.32, 0.74 * k, 1.6, roll=3))
+        for c in (484, 752):
+            k = pop(f, c, 14)
+            if k > 0.01: cards.append(hud('fx_scream', Cm, 0.1, 0.3, 0.6 * k, 1.0, roll=-8))
     if st == 'house':
-        o['door'] = smooth(ramp(f, 1514, 1532))
-        o['hall'] = 0.08 * smooth(ramp(f, 1450, 1500)) + 0.92 * smooth(ramp(f, 1514, 1530))
-        o['covers'] = 0.6 if f < 690 else (smooth(ramp(f, 690, 698)) if f < 1782 else 0.6)
-        o['lump'] = 1 if 690 <= f < 1782 else 0
-        o['closet'] = 1.0 if f < 990 else (1.0 - smooth(ramp(f, 1006, 1012)) if f < 1040 else back(ramp(f, 1040, 1046)))
-        if f < 990: o['closet'] = 0.0
-        if 990 <= f < 1006: o['closet'] = smooth(ramp(f, 990, 998))
-        o['closetw'] = (1 - ramp(f, 1012, 1036)) if 1012 <= f < 1036 else 0.0
-        o['bedbreak'] = back(ramp(f, 1404, 1414)) if f >= 1404 else 0.0
-        o['bedshake'] = 1.0 - ramp(f, 1404, 1440) if 1404 <= f < 1440 else (0.6 if 692 <= f < 704 else 0.0)
-        o['shred'] = {'pdino': 1 if f >= 1364 else 0, 'pspace': 1 if f >= 1374 else 0, 'pband': 1 if f >= 1386 else 0}
-        o['curtain'] = smooth(ramp(f, 1716, 1724)) * (1 - smooth(ramp(f, 1760, 1800)))
-        t = tent_fx(f, sid, ox, acts)
-        if t: o['tent'] = t
-        lp = lamp_fx(f, ox, acts)
-        if lp: o['lamp'] = lp
-        impacts(f, ox, acts, Cm, o, cards)
-        if sid == 's10':
-            k = back(ramp(f, 494, 504)) * (1 - smooth(ramp(f, 528, 536)))
-        if sid == 's32':
-            k = back(ramp(f, 1552, 1562)) * (1 - smooth(ramp(f, 1570, 1576)))
-            if k > 0.01: cards.append(hud('name_mom', Cm, 0, 0.36, 0.6 * k, 1.6, roll=-3))
-        if sid == 's38':
-            k = back(ramp(f, 1852, 1864))
+        o['covers'] = 0.6; o['lump'] = 0; o['lamp'] = {'pos': [ox - 1.55, 0.6, -2.8], 'rot': [0, 30, 0]}
+        o['lampon'] = 0 if f >= 1700 or (1694 <= f < 1700 and f % 2 == 0) else 1
+        dk = 0.0
+        if f >= 1694: dk = 1.0 if f >= 1702 else (1.0 if f % 3 else 0.3)
+        if f >= 2245: dk = 0.82
+        o['dark'] = dk
+        if 1666 <= f < 1700: o['zap'] = 1
+        o['mface'] = 0.9 * smooth(ramp(f, 1140, 1158)); o['mbreak'] = (f - 1298) / 30.0 if f >= 1298 else -1.0
+        o['wbreak'] = (f - 2226) / 30.0 if f >= 2226 else -1.0
+        o['ceil'] = 1 if 1573 <= f < 1602 else 0
+        dg = next((a for a in acts if a['who'] == 'dog'), None)
+        if dg and 2004 <= f < 2245:
+            yw = math.radians(dg['opts'].get('yaw', 0)); fz, fx_ = math.cos(yw), math.sin(yw)
+            c1 = (dg['x'] + fx_ * 0.3, dg['y'] + 0.95, dg['z'] + fz * 0.3); c2 = (dg['x'] + fx_ * 0.3, dg['y'] + 0.4, dg['z'] + fz * 0.3)
+            o['static'] = {'pos': [c1, c2, (dg['x'], dg['y'] + 0.55, dg['z'])], 'amt': smooth(ramp(f, 2004, 2016)) * (1 - smooth(ramp(f, 2228, 2244))), 'light': 90}
+        def at(who, h):
+            a = next((a for a in acts if a['who'] == who), None); return [a['x'], a['y'] + h, a['z']] if a else None
+        ev = [(1250, 'fx_scream', lambda: at('shy', 2.55), 0.9, 0.5), (1298, 'fx_crash', lambda: [ox + MIRROR[0], MIRROR[1], MIRROR[2] + 0.2], 0.9, 0.1),
+              (1440, 'fx_chomp', lambda: at('shy', 2.3), 0.6, 0.6), (1558, 'fx_slam', lambda: [ox - 2.8, 1.2, -0.4], 0.95, 0.1), (1582, 'fx_crunch', lambda: [ox - 1.6, 2.75, -0.4], 0.95, 0.1),
+              (1611, 'fx_pow', lambda: [ox - 1.7, 0.45, -0.4], 0.9, 0.2), (1674, 'fx_zap', lambda: [ox - 0.62, 0.85, -2.75], 0.6, 0.1),
+              (2010, 'fx_rip', lambda: [ox + RIPP[0], 1.75, RIPP[2] + 0.55], 0.85, 0.5), (2228, 'fx_crash', lambda: [ox + WIN[0], WIN[1], WIN[2] + 0.2], 0.9, 0.1)]
+        for c, tx, pf, sz, tw in ev:
+            k = pop(f, c, 12)
+            if k > 0.01:
+                p = pf()
+                if p:
+                    vw = 2 * math.dist(Cm['pos'], p) * math.tan(math.radians(Cm['fov']) / 2) * 9 / 16; sz_ = min(sz, 0.42 * vw)
+                    cards.append(bill('fx_burst', p, Cm, sz_ * 1.35 * k, roll=(c * 37) % 40 - 20, toward=tw + 0.02))
+                    cards.append(bill(tx, p, Cm, sz_ * k, roll=(c * 13) % 24 - 12, toward=tw + 0.08))
+        if sid == 's43':
+            k = back(ramp(f, 2262, 2274))
             if k > 0.01: cards.append(hud('winner', Cm, 0, 0.3, 0.7 * k, 1.0, roll=-4 + 2 * math.sin(f * 0.15)))
-    for g in GLITCH:   # teleport flash: full-frame glitch bars
-        if g - 1 <= f <= g + 1 and not (st == 'stage' and g != 330):
-            cards.append(hud('glitch%d' % (f % 3), Cm, 0.03 * ((f * 7) % 5 - 2), 0, 1.05, 0.5625, dist=0.2, roll=0))
     if cards: o['cards'] = cards
     return o
-
+HITS = [(484, 0.05, 14), (752, 0.05, 14), (1250, 0.06, 18), (1298, 0.07, 16), (1440, 0.04, 10), (1558, 0.08, 16), (1582, 0.08, 16), (1611, 0.08, 16), (1674, 0.03, 10), (2010, 0.07, 20), (2228, 0.06, 14), (2262, 0.04, 12)]
 def state(f, sid):
     s = SID[sid]; Cm = cam_at(f, sid); d = math.dist(Cm['pos'], Cm['look'])
     return {'sid': sid, 'set': s[3], 'cam': Cm, 'dof': {'focus': d, 'cinf': 0}, 'actors': actors(f, sid), 'fx': fx(f, sid, Cm)}
