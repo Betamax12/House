@@ -17,16 +17,17 @@ tgt = bpy.data.objects.new('tgt', None); S.collection.objects.link(tgt)
 tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
 import json
 CAST = json.load(open(os.path.join(C3_TEX, '..', 'cast.json')))['chars']
-ch = {k: Char3D(dict(v, name=k), k) for k, v in CAST.items()}
+ch = {k: Char3D(dict(v, name=k), k) for k, v in CAST.items() if k != 'shy'}
 LINE = [('you', -1.25, 'nervous', {'L': 'hang', 'R': 'mouth'}, (0.66, 0.66, 0.66), 15),
-        ('shy', -0.1, 'neutral', {'L': 'hang', 'R': 'hang'}, (0.8, 1.7, 0.8), 0)]
-DG = make_dog('dog')
+        ]
+DG = make_dog('dog'); SH = make_shy('shy')
 STATE = {'shy': 'neutral', 'mouth': 0.0, 'rip': 0.0}
 def setup(t):
     for k, x, ex, arms, sc, yaw in LINE:
         c = ch[k]; c.root.scale = sc; c.place(x, 0, 0, yaw)
         if k == 'shy': ex = STATE['shy']; arms = {'L': 'up', 'R': 'up'} if ex == 'shock' else arms
         c.pose(card_pose(dict(expr=ex, **arms), t, hash(k) % 7)); c.set_props([None, None], 0, 0)
+    pose_shy(SH, (-0.1, 0, 0), 0, t, arms='up' if STATE['shy'] == 'shock' else 'hang', scream=1.0 if STATE['shy'] == 'shock' else 0.0)
     pose_dog(DG, (1.15, 0, 0.1), -25, t, mouth=STATE['mouth'], rip=STATE['rip'], f=int(t * 30))
 SHOTS_ = [((0.0, 1.5, 5.6), (0.0, 1.15, 0), 0.5, 1800, 900, {}),
           ((0.0, 1.6, 4.6), (0.0, 1.25, 0), 0.5, 540, 960, {}),
