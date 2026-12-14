@@ -1,0 +1,170 @@
+"""Slender vs Jeff textures -> data/tex/*.png (wheel cards, clock, VS badge, labels, house surfaces). Run: python3 tex_blink.py"""
+import os, random, math
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+H = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(H, 'data', 'tex'); os.makedirs(D, exist_ok=True)
+FB = '/home/user/House/tools/fonts'
+def font(sz): return ImageFont.truetype(f'{FB}/LilitaOne.ttf', sz)
+def ctext(d, box, txt, f, fill, stroke=0, sfill=None):
+    x0, y0, x1, y1 = box; bb = d.textbbox((0, 0), txt, font=f, stroke_width=stroke)
+    d.text(((x0 + x1 - (bb[2] - bb[0])) / 2 - bb[0], (y0 + y1 - (bb[3] - bb[1])) / 2 - bb[1]), txt, font=f, fill=fill, stroke_width=stroke, stroke_fill=sfill)
+INK = '#16141a'; R = random.Random(307)
+
+# ---------- monster portraits (flat, thick ink, our look) ----------
+def head(d, cx, cy, rx, ry, col='#f8f6f2'): d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=col, outline=INK, width=9)
+def dots(d, cx, cy, sep=40, r=11, col=INK, hi=True):
+    for s in (-1, 1):
+        d.ellipse((cx + s * sep - r, cy - r * 1.3, cx + s * sep + r, cy + r * 1.3), fill=col)
+        if hi: d.ellipse((cx + s * sep - r * 0.35 - 3, cy - r * 0.9, cx + s * sep - r * 0.35 + 5, cy - r * 0.9 + 8), fill='#ffffff')
+def portrait(kind):
+    im = Image.new('RGBA', (360, 360), (0, 0, 0, 0)); d = ImageDraw.Draw(im); cx, cy = 180, 190
+    if kind == 'slender':   # blank egg head, black suit, white shirt, tie, tentacles
+        for s_ in (-1, 1):
+            for k in range(2): d.line([(cx + s_ * 40, 280), (cx + s_ * (90 + k * 40), 200 - k * 50), (cx + s_ * (120 + k * 30), 120 - k * 50)], fill='#141418', width=14 - 4 * k, joint='curve')
+        d.polygon([(110, 360), (250, 360), (232, 270), (128, 270)], fill='#17171c', outline=INK); d.polygon([(165, 270), (195, 270), (180, 330)], fill='#f6f3ee'); d.polygon([(175, 272), (185, 272), (183, 330), (177, 330)], fill='#0d0d10')
+        head(d, cx, 160, 62, 105)
+    elif kind == 'rake':    # The Rake: pale, hairless, crouching, long claws, black eyes
+        d.ellipse((70, 200, 290, 340), fill='#cfcac0', outline=INK, width=8); head(d, cx, 150, 72, 82, '#d8d2c6')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 30 - 16, 120, cx + s_ * 30 + 16, 160), fill=INK)
+        d.line((150, 200, 210, 200), fill=INK, width=5)
+        for s_ in (-1, 1):
+            for k in range(3): d.line((cx + s_ * (90 + k * 14), 300, cx + s_ * (110 + k * 18), 355), fill=INK, width=5)
+    elif kind == 'smiledog':   # Smile Dog: husky with a huge human grin
+        for s_ in (-1, 1): d.polygon([(cx + s_ * 40, 110), (cx + s_ * 100, 30), (cx + s_ * 110, 130)], fill='#8a8f98', outline=INK)
+        d.ellipse((60, 80, 300, 320), fill='#8a8f98', outline=INK, width=8); d.ellipse((100, 160, 260, 320), fill='#f2f0ea')
+        dots(d, cx, 160, 50, 12); d.chord((90, 190, 270, 290), 0, 180, fill='#5e1a20', outline=INK, width=6)
+        for i in range(9): d.polygon([(100 + i * 18, 240), (116 + i * 18, 240), (108 + i * 18, 258)], fill='#ffffff')
+        d.ellipse((165, 190, 195, 210), fill=INK)
+    elif kind == 'siren':   # Siren Head: thin tall body, two speaker horns for a head
+        d.rectangle((168, 150, 192, 360), fill='#7a6650', outline=INK, width=4); d.line((180, 140, 180, 60), fill='#7a6650', width=10)
+        for s_ in (-1, 1): d.polygon([(180, 70), (cx + s_ * 120, 30), (cx + s_ * 120, 120)], fill='#5a5048', outline=INK); d.ellipse((cx + s_ * 120 - 18, 30, cx + s_ * 120 + 18, 120), fill='#1a1a1a', outline=INK, width=5)
+        d.line((180, 200, 100, 330), fill='#7a6650', width=8); d.line((180, 200, 260, 330), fill='#7a6650', width=8)
+    elif kind == 'momo':    # Momo: bird body, bulging eyes, wide grin, long black hair
+        d.polygon([(70, 360), (290, 360), (250, 250), (110, 250)], fill='#c9a46a', outline=INK)
+        d.ellipse((80, 50, 280, 300), fill='#141414'); head(d, cx, 175, 72, 85, '#e6ddd0')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 34 - 26, 130, cx + s_ * 34 + 26, 182), fill='#ffffff', outline=INK, width=6); d.ellipse((cx + s_ * 34 - 7, 150, cx + s_ * 34 + 7, 164), fill=INK)
+        d.arc((115, 170, 245, 250), 10, 170, fill=INK, width=7)
+    elif kind == 'hatman':  # The Hat Man: a shadow in a wide-brim hat
+        d.polygon([(110, 360), (250, 360), (230, 180), (130, 180)], fill='#050508'); head(d, cx, 150, 52, 58, '#0a0a10')
+        d.ellipse((70, 90, 290, 130), fill='#050508'); d.rectangle((120, 30, 240, 110), fill='#050508')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 20 - 6, 150, cx + s_ * 20 + 6, 160), fill='#d8342c')
+    elif kind == 'jeff':    # white face, ringed eyes, stitched grin, black hair, white hoodie
+        d.polygon([(80, 360), (280, 360), (250, 270), (110, 270)], fill='#efeeea', outline=INK)
+        head(d, cx, 175, 88, 88)
+        d.chord((88, 70, 272, 170), 180, 360, fill='#121214'); [d.polygon([(100 + k * 30, 112), (112 + k * 30, 62), (124 + k * 30, 112)], fill='#121214') for k in range(6)]
+        for s_ in (-1, 1):
+            d.ellipse((cx + s_ * 34 - 24, 150, cx + s_ * 34 + 24, 196), fill='#ffffff', outline=INK, width=7); d.ellipse((cx + s_ * 34 - 5, 168, cx + s_ * 34 + 5, 178), fill=INK)
+        d.chord((108, 170, 252, 250), 0, 180, fill='#3a1220', outline=INK, width=6)
+        for i in range(7): d.polygon([(118 + i * 18, 211), (132 + i * 18, 211), (125 + i * 18, 224)], fill='#ffffff')
+        for s_ in (-1, 1):
+            for k in range(2): x = cx + s_ * (78 + k * 10); d.line((x - 4, 198, x + 4, 214), fill=INK, width=4)
+    elif kind == 'eyeless':  # Eyeless Jack: blue mask with empty black eye holes, black hoodie
+        d.polygon([(80, 360), (280, 360), (250, 270), (110, 270)], fill='#22242c', outline=INK); d.ellipse((80, 50, 280, 290), fill='#22242c')
+        head(d, cx, 175, 78, 92, '#3d63b8')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 32 - 20, 140, cx + s_ * 32 + 20, 185), fill='#050507'); d.line((cx + s_ * 32, 185, cx + s_ * 32, 225), fill='#050507', width=7)
+        d.line((150, 240, 210, 240), fill=INK, width=5)
+    elif kind == 'ljack':   # Laughing Jack: monochrome clown, striped, cone nose, grin
+        for i in range(6): d.rectangle((80 + i * 34, 270, 114 + i * 34, 360), fill=['#f2f0ea', '#141414'][i % 2])
+        head(d, cx, 170, 82, 90, '#e8e8e8'); d.polygon([(cx, 165), (cx + 70, 195), (cx, 190)], fill='#bdbdbd', outline=INK)
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 32 - 14, 128, cx + s_ * 32 + 14, 158), fill=INK)
+        d.arc((120, 180, 240, 250), 10, 170, fill=INK, width=7); d.polygon([(110, 90), (150, 30), (180, 85)], fill='#141414'); d.polygon([(250, 90), (210, 30), (180, 85)], fill='#141414')
+    elif kind == 'toby':    # Ticci Toby: orange goggles, face mask, brown hair, hatchet
+        d.polygon([(80, 360), (280, 360), (250, 270), (110, 270)], fill='#4a6a8a', outline=INK); head(d, cx, 175, 78, 85)
+        d.chord((98, 80, 262, 180), 180, 360, fill='#6a4a2a')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 32 - 24, 145, cx + s_ * 32 + 24, 190), fill='#f08a2a', outline=INK, width=7)
+        d.line((100, 167, 260, 167), fill=INK, width=6); d.rounded_rectangle((128, 200, 232, 250), 16, fill='#3a3a40', outline=INK, width=5)
+        d.line((290, 360, 300, 230), fill='#6a4a2a', width=10); d.polygon([(285, 230), (330, 210), (330, 260)], fill='#bfc4cc', outline=INK)
+    elif kind == 'masky':   # Masky: white mask, black eyes and brows, red lips
+        d.polygon([(80, 360), (280, 360), (250, 270), (110, 270)], fill='#c9a23a', outline=INK); d.chord((92, 70, 268, 180), 180, 360, fill='#4a3a2a')
+        head(d, cx, 175, 76, 88, '#f6f6f2')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 30 - 14, 145, cx + s_ * 30 + 14, 175), fill=INK); d.line((cx + s_ * 14, 128, cx + s_ * 48, 120), fill=INK, width=8)
+        d.ellipse((158, 212, 202, 232), fill='#c8323a', outline=INK, width=3)
+    elif kind == 'mary':    # Bloody Mary: a woman with long black hair in the mirror
+        d.ellipse((60, 30, 300, 340), fill='#7a8a96', outline='#c9a24a', width=16); d.ellipse((110, 80, 250, 330), fill='#141414')
+        head(d, cx, 180, 54, 66, '#e8e4ea')
+        for s_ in (-1, 1): d.ellipse((cx + s_ * 22 - 9, 165, cx + s_ * 22 + 9, 185), fill=INK)
+        d.line((165, 215, 195, 215), fill=INK, width=4); d.line((95, 80, 125, 60), fill='#ffffff', width=5)
+    return im
+HUNT = [('slender', 'SLENDER MAN'), ('rake', 'THE RAKE'), ('smiledog', 'SMILE DOG'), ('siren', 'SIREN HEAD'), ('momo', 'MOMO'), ('hatman', 'THE HAT MAN')]
+SAVE = [('jeff', 'JEFF THE KILLER'), ('eyeless', 'EYELESS JACK'), ('ljack', 'LAUGHING JACK'), ('toby', 'TICCI TOBY'), ('masky', 'MASKY'), ('mary', 'BLOODY MARY')]
+def wcard(kind, name, col, bg, num):
+    im = Image.new('RGB', (400, 560), bg); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((10, 10, 389, 549), 26, outline=col, width=14); d.rounded_rectangle((34, 60, 365, 420), 16, fill='#0e1020', outline=col, width=6)
+    im.paste(portrait(kind).resize((320, 320)), (40, 80), portrait(kind).resize((320, 320)))
+    ctext(d, (0, 14, 400, 60), '%02d' % num, font(36), col); ctext(d, (20, 430, 380, 530), name, font(44 if len(name) < 13 else 34), '#ffffff')
+    im.save(f'{D}/card_{kind}.png')
+for i, (k, n) in enumerate(HUNT): wcard(k, n, '#ff3b3b', '#2a0d14', 13 + i * 6)
+for i, (k, n) in enumerate(SAVE): wcard(k, n, '#3fa8ff', '#0b1a33', 16 + i * 4)
+def banner(name, big, small, col, bg):
+    im = Image.new('RGBA', (1024, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((20, 40, 1004, 260), 40, fill=bg, outline=col, width=12)
+    ctext(d, (0, 50, 1024, 190), big, font(130), col, 6, '#0b0b12'); ctext(d, (0, 180, 1024, 250), small, font(48), '#ffffff'); im.save(f'{D}/{name}.png')
+banner('lbl_hunt', 'NIGHTMARE', 'WHAT HUNTS YOU', '#ff3b3b', '#2a0d14'); banner('lbl_save', 'SAVIOR', 'WHAT SAVES YOU', '#3fa8ff', '#0b1a33')
+im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+d.ellipse((30, 30, 482, 482), fill='#12121c', outline='#ffffff', width=22); ctext(d, (0, 40, 512, 472), 'VS', font(240), '#ffffff', 8, '#ff3b3b'); im.save(f'{D}/vs.png')
+for nm, txt, col, sc in (('name_slender', 'SLENDER MAN', '#ff4b4b', '#140608'), ('name_jeff', 'JEFF THE KILLER', '#4fb4ff', '#06101c'), ('name_mom', 'MOM', '#ff8fc0', '#1c0612')):
+    im = Image.new('RGBA', (1024, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ctext(d, (0, 0, 1024, 256), txt, font(150 if len(txt) < 13 else 120), col, 10, sc); im.save(f'{D}/{nm}.png')
+im = Image.new('RGBA', (768, 384), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+d.rounded_rectangle((10, 10, 758, 374), 30, fill='#f6f1e6', outline=INK, width=14); ctext(d, (0, 20, 768, 260), 'WINNER:', font(130), INK); ctext(d, (0, 210, 768, 360), 'MOM', font(150), '#e8508a', 6, INK); im.save(f'{D}/winner.png')
+im = Image.new('RGB', (512, 256), '#0a0a0e'); d = ImageDraw.Draw(im); ctext(d, (0, 0, 512, 256), '3:07', font(200), '#ff3a3a'); d.text((440, 40), 'AM', font=font(40), fill='#ff3a3a'); im.save(f'{D}/clock307.png')
+# glitch overlay: RGB-split bars + snow (alpha)
+for k in range(3):
+    im = Image.new('RGBA', (270, 480), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RR = random.Random(k * 7 + 1)
+    for i in range(18):
+        y = RR.randint(0, 470); h = RR.randint(3, 26); x = RR.randint(-60, 60)
+        d.rectangle((x, y, x + 270, y + h), fill=[(255, 40, 80, 110), (40, 220, 255, 110), (255, 255, 255, 80), (10, 10, 14, 150)][i % 4])
+    sn = Image.effect_noise((270, 480), 120).convert('L').point(lambda v: 60 if v > 200 else 0); im.putalpha(Image.composite(Image.new('L', im.size, 140), im.split()[3], sn) if False else im.split()[3])
+    im.save(f'{D}/glitch{k}.png')
+# ---------- house surfaces ----------
+im = Image.new('RGB', (512, 512), '#3e5e58'); d = ImageDraw.Draw(im)       # bedroom wallpaper: stars + moons
+for i in range(26):
+    x, y = R.randint(0, 511), R.randint(0, 511)
+    if i % 3: d.regular_polygon((x, y, 12), 5, fill='#5f8a80')
+    else: d.polygon([(x - 16, y + 10), (x, y - 14), (x + 16, y + 10)], fill='#5f8a80')
+im.save(f'{D}/starwall.png')
+im = Image.new('RGB', (512, 512), '#5a4a6a'); d = ImageDraw.Draw(im)       # hallway: tall vertical stripes
+for x in range(0, 512, 64): d.rectangle((x, 0, x + 30, 512), fill='#4c3e5c')
+d.rectangle((0, 380, 512, 512), fill='#3a2e40'); d.rectangle((0, 372, 512, 386), fill='#e8dcc4'); im.save(f'{D}/hallwall.png')
+im = Image.new('RGB', (512, 512), '#8a5a3a'); d = ImageDraw.Draw(im)       # floorboards
+for i in range(8):
+    y = i * 64; d.rectangle((0, y, 512, y + 62), fill=['#8a5a3a', '#7d5034', '#94623f'][i % 3]); d.line((0, y + 63, 512, y + 63), fill='#5a3a24', width=3)
+    xx = R.randint(40, 470); d.line((xx, y, xx, y + 63), fill='#5a3a24', width=3)
+im.save(f'{D}/boards.png')
+im = Image.new('RGB', (256, 1024), '#7a2a34'); d = ImageDraw.Draw(im)      # hall runner rug
+d.rectangle((14, 0, 242, 1024), outline='#e8b04a', width=10)
+for y in range(40, 1024, 120): d.regular_polygon((128, y + 40, 40), 4, fill='#c95a4a', outline='#e8b04a')
+im.save(f'{D}/runner.png')
+im = Image.new('RGB', (512, 512), '#3a8a8a'); d = ImageDraw.Draw(im)       # round bedroom rug: rings
+for r, c in ((250, '#8a3a5a'), (200, '#f2c94c'), (160, '#8a3a5a'), (110, '#3fa8ff'), (60, '#8a3a5a')): d.ellipse((256 - r, 256 - r, 256 + r, 256 + r), fill=c)
+im.save(f'{D}/rug.png')
+im = Image.new('RGB', (512, 512), '#f2c94c'); d = ImageDraw.Draw(im)       # quilt
+for x in range(0, 512, 128):
+    for y in range(0, 512, 128): d.rectangle((x, y, x + 127, y + 127), fill=['#f2c94c', '#3f86c9', '#e8443c', '#5cb85c'][(x // 128 + y // 128) % 4]); d.rectangle((x, y, x + 127, y + 127), outline='#f6f1e6', width=6)
+im.save(f'{D}/quilt.png')
+im = Image.new('RGB', (512, 256), '#0c1430'); d = ImageDraw.Draw(im)       # night sky through the window
+for i in range(60): x, y = R.randint(0, 511), R.randint(0, 255); d.ellipse((x - 2, y - 2, x + 2, y + 2), fill='#dfe8ff')
+d.ellipse((360, 40, 440, 120), fill='#f6efcf'); im.save(f'{D}/nightsky.png')
+def poster(name, draw):
+    im = Image.new('RGBA', (256, 384), (0, 0, 0, 255)); d = ImageDraw.Draw(im); draw(d); im.save(f'{D}/{name}.png')
+    RR = random.Random(len(name)); t = im.copy(); m = Image.new('L', t.size, 255); dm = ImageDraw.Draw(m)
+    for k in range(4):   # four claw slashes cut right through
+        x0 = 30 + k * 55 + RR.randint(-8, 8); dm.polygon([(x0, -10), (x0 + 22, -10), (x0 + 70, 394), (x0 + 44, 394)], fill=0)
+    t.putalpha(m); t = t.rotate(4, resample=Image.BICUBIC); t.save(f'{D}/{name}_torn.png')
+def p_dino(d):
+    d.rectangle((0, 0, 255, 383), fill='#2a6a4a'); d.ellipse((40, 150, 210, 280), fill='#9ad26a', outline=INK, width=6); d.ellipse((150, 80, 230, 160), fill='#9ad26a', outline=INK, width=6)
+    d.ellipse((196, 104, 208, 116), fill=INK); [d.polygon([(60 + k * 30, 160), (75 + k * 30, 125), (90 + k * 30, 160)], fill='#f2c94c', outline=INK) for k in range(4)]; ctext(d, (0, 300, 256, 370), 'RAWR', font(60), '#f2c94c', 3, INK)
+def p_band(d):
+    d.rectangle((0, 0, 255, 383), fill='#141414'); d.polygon([(128, 60), (220, 200), (36, 200)], fill='#e8443c', outline='#ffffff'); ctext(d, (0, 220, 256, 300), 'SKULL', font(62), '#ffffff'); ctext(d, (0, 290, 256, 360), 'RADIO', font(62), '#e8443c')
+def p_space(d):
+    d.rectangle((0, 0, 255, 383), fill='#1e2a5a'); d.ellipse((50, 90, 210, 250), fill='#e8a23a', outline=INK, width=6); d.arc((20, 140, 240, 200), 0, 360, fill='#f6f1e6', width=8)
+    for i in range(30): x, y = R.randint(0, 255), R.randint(0, 383); d.ellipse((x - 2, y - 2, x + 2, y + 2), fill='#ffffff')
+    ctext(d, (0, 290, 256, 360), 'SATURN', font(54), '#f6f1e6', 3, INK)
+poster('pdino', p_dino); poster('pband', p_band); poster('pspace', p_space)
+# forest silhouette behind the window (alpha)
+im = Image.new('RGBA', (1024, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+for i in range(16):
+    x = i * 68 + R.randint(-20, 20); h = R.randint(220, 420); d.rectangle((x - 8, 512 - h * 0.35, x + 8, 512), fill='#070a14')
+    for k in range(5): w = 70 - k * 12; y = 512 - h * (0.3 + k * 0.15); d.polygon([(x - w, y), (x + w, y), (x, y - h * 0.22)], fill='#070a14')
+im.save(f'{D}/trees.png')
+im = Image.new('RGB', (64, 64), '#000000'); im.save(f'{D}/black.png')
+import shutil; shutil.copy(f'{D}/black.png', f'{D}/black2.png')
+print('tex ok', len(os.listdir(D)))
