@@ -1,6 +1,6 @@
 # SCP-096 vs Smile Dog (fight version, wheel format, our 3D look)
 
-User's pick (2026-12-14): a brutal fight with a real winner, no Mom ending. Cartoon brutality (slams, bites, folding), no blood or gore.
+User's pick (2026-12-14): a brutal fight with a real winner, no Mom ending. Cartoon brutality (slams, bites, ripped in half), no blood or gore: the halves spill TV static/glitch, not insides.
 Winner: **SCP-096**.
 Credit line for the description (CC BY-SA 3.0): "SCP-096 by Dr Dan, SCP Wiki (scp-wiki.wikidot.com), CC BY-SA 3.0".
 
@@ -21,7 +21,7 @@ You looked.
 Smile Dog jumps in the way and bites his arm. 096 doesn't even flinch. He slams the dog into the wall. Then the ceiling. Then the floor.
 Smile Dog bites the lamp cord. Blackout.
 Now nobody can see anything... except that grin. It glows.
-096 follows the glow. He grabs the dog by the smile and folds him in half like a lawn chair. Then he throws him out the window.
+096 follows the glow. He grabs the top jaw. Then the bottom jaw. And he rips Smile Dog in half. No blood. Just static, pouring out like TV snow. He throws both halves out the window.
 Winner... SCP-096.
 Then he turns to you. Your eyes are shut tight.
 He sits at the foot of your bed. Waiting for the lights to come on.
