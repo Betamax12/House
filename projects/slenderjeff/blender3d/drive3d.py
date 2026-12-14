@@ -212,3 +212,15 @@ def collide_pass():
     _json.dump(out, open(COLL_PATH, 'w'))
     big = sorted(((math.hypot(*v), k) for k, v in out.items()), reverse=True)[:15]
     print('COLLIDE_DONE', len(out), 'pushed of', len(RAW_PUSH), 'max', big[:15], flush=True)
+
+def attach_lamp():
+    """The desk lamp sits in Jeff's right hand (gripped by the stem) whenever the story says he holds it."""
+    lp = FXS.get('lamp')
+    if not lp or not lp.get('hold'): return
+    ch = INST3D.get(('jeff', 0))
+    if ch is None or ch.root.hide_render: return
+    bpy.context.view_layer.update()
+    hw = ch.hands[1].matrix_world.translation
+    hl = ROOT.matrix_world.inverted() @ hw
+    R_ = WLAMP.rotation_euler.to_matrix()
+    WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))

@@ -1738,6 +1738,18 @@ def collide_pass():
     big = sorted(((math.hypot(*v), k) for k, v in out.items()), reverse=True)[:15]
     print('COLLIDE_DONE', len(out), 'pushed of', len(RAW_PUSH), 'max', big[:15], flush=True)
 
+def attach_lamp():
+    """The desk lamp sits in Jeff's right hand (gripped by the stem) whenever the story says he holds it."""
+    lp = FXS.get('lamp')
+    if not lp or not lp.get('hold'): return
+    ch = INST3D.get(('jeff', 0))
+    if ch is None or ch.root.hide_render: return
+    bpy.context.view_layer.update()
+    hw = ch.hands[1].matrix_world.translation
+    hl = ROOT.matrix_world.inverted() @ hw
+    R_ = WLAMP.rotation_euler.to_matrix()
+    WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))
+
 # Blender stage, part 6: the per-frame driver. Reads data/frames.json (exported from your story.js in the browser),
 # shows the right set, moves the camera, places the character cards, renders, and mixes dissolves. Resumable.
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
@@ -1761,7 +1773,7 @@ def apply(f, st):
     q = d.to_track_quat('-Z', 'Y'); q = q @ Quaternion((0, 0, 1), math.radians(C.get('roll', 0))); cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = q
     camd.angle_y = math.radians(C['fov'])
     D = st.get('dof', {'focus': 6, 'cinf': 0}); camd.dof.focus_distance = D['focus']; camd.dof.aperture_fstop = 2.2 if D.get('cinf', 0) > 5 else 4.5
-    used = set(); GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)
+    used = set(); GRADE['g'] = st.get('grade'); place_chars3d(f, st, C); attach_lamp()
     for o_ in CARDS: show(o_, False)
     return used
 if DEMO:   # no browser export: a slow orbit over each example set, --demo-n frames each (default 3 stills)

@@ -218,11 +218,11 @@ def jeff_state(f):
     if f < 1124: return JC[0], 0.0, JC[1], -90, {'L': 'hip', 'R': pick(f, [(1040, 'fist'), (1074, 'hip')]), 'expr': 'grin', 'lean': 0.25 if f >= 1088 else 0}
     if f < 1145:  # dash to the desk
         x, z = path(f, [(1124, JC), (1145, JL)]); return x, 0.0, z, -60, {'L': 'hang', 'R': 'point', 'walk': 1, 'lean': 0.4}
-    if f < 1239: return JL[0], 0.0, JL[1], 75, {'L': 'hip', 'R': 'holdUp', 'expr': 'grin'}      # lamp up, facing Slender (at S2)
+    if f < 1239: return JL[0], 0.0, JL[1], 75, {'L': 'hip', 'R': 'point' if 1162 <= f < 1178 else 'holdUp', 'expr': 'grin'}      # lamp up, facing Slender (at S2)
     if f < 1400:   # spun round to face Slender behind him: the exchange
         yw = lerp(75, -115, smooth(ramp(f, 1239, 1247)))
         dodge = 0.25 * max(0, 1 - abs(f - 1272) / 8.0) + 0.25 * max(0, 1 - abs(f - 1316) / 8.0)
-        return JL[0] - 0.05, -dodge * 0.4, JL[1], yw, {'L': 'hip', 'R': 'holdUp', 'expr': 'grin', 'lean': 0.4 if (1286 <= f < 1296 or 1330 <= f < 1340) else 0}
+        return JL[0] - 0.05, -dodge * 0.4, JL[1], yw, {'L': 'hip', 'R': 'point' if (1284 <= f < 1298 or 1328 <= f < 1342) else 'holdUp', 'expr': 'grin', 'lean': 0.4 if (1286 <= f < 1296 or 1330 <= f < 1340) else 0}
     if f < 1440:   # slammed onto the bed (it breaks), rolls off
         u = smooth(ramp(f, 1400, 1406)); x, z = lerp(JL[0], -1.6, u), lerp(JL[1], -0.9, u); y = lerp(0.0, 0.7, u) - 0.5 * smooth(ramp(f, 1416, 1430))
         return x, max(0.0, y), z, 60, {'L': 'up', 'R': 'up', 'expr': 'shock'}
@@ -311,7 +311,7 @@ def lamp_fx(f, ox, acts):
         swing = max(swing, back(ramp(f, c - 6, c + 2)) * (1 - smooth(ramp(f, c + 6, c + 16))))
     pos = [jf['x'] - rx_ * 0.22 + fx_ * (0.1 + 0.45 * swing), y - 0.45 * swing, jf['z'] - rz_ * 0.22 + fz_ * (0.1 + 0.45 * swing)]
     if f >= 1605: pos = [jf['x'] - rx_ * 0.25, jf['y'] + 0.55 * k, jf['z'] - rz_ * 0.25]     # lowered, sheepish
-    return {'pos': pos, 'rot': [-20 - 100 * swing, jf['opts'].get('yaw', 0), 15]}
+    return {'pos': pos, 'rot': [-20 - 100 * swing, jf['opts'].get('yaw', 0), 15], 'hold': 1}
 def lids(f, Cm, cards):
     pass
 def fx(f, sid, Cm):
