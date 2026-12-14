@@ -49,16 +49,27 @@ def dog(open_):
     g.polygon(lip_up + lip_lo, fill=(196, 30, 30, 255), outline=INK)
     mouth = Image.new('L', (W, W), 0); ImageDraw.Draw(mouth).polygon(up + lo, fill=255)
     T = Image.new('RGBA', (W, W), (60, 8, 14, 255)); tg = ImageDraw.Draw(T)
-    for row, n, pts, sign in (('u', 15, up, 1), ('l', 13, lo[::-1], -1)):
-        xs = [L[0] + (R[0] - L[0]) * i / n for i in range(n + 1)]
+    upy = lambda x: up[min(60, max(0, int(round((x - L[0]) / (R[0] - L[0]) * 60))))][1]
+    loy = lambda x: lo[::-1][min(60, max(0, int(round((x - L[0]) / (R[0] - L[0]) * 60))))][1]
+    for sign, n in ((1, 11), (-1, 9)):   # separate, tapered teeth with dark gaps; rows never touch (dark gap between)
+        xs = [L[0] + 30 + (R[0] - L[0] - 60) * i / n for i in range(n + 1)]
         for i in range(n):
-            x0, x1 = s(xs[i] + 2), s(xs[i + 1] - 2); mid = pts[int((i + 0.5) * 60 / n)][1]
-            ctr = 1 - abs((i + 0.5) / n - 0.5) * 2; th = s((52 + 40 * ctr) * (0.85 + 0.3 * rnd.random()))
+            xa, xb = xs[i] + 2.5, xs[i + 1] - 2.5; xm = (xa + xb) / 2
+            yu, yl = upy(xm), loy(xm); gap = yl - yu
+            ctr = 1 - abs((i + 0.5) / n - 0.5) * 2
+            ln = gap * (0.47 if sign > 0 else 0.40) * (0.8 + 0.2 * ctr) * (0.88 + 0.2 * rnd.random())
             v_ = rnd.random(); col = (int(252 - 14 * v_), int(244 - 22 * v_), int(222 - 50 * v_), 255)
-            if sign > 0: tg.rounded_rectangle([x0, mid - s(20), x1, mid + th], radius=s(8), fill=col, outline=INK, width=s(3))
-            else: tg.rounded_rectangle([x0, mid - th, x1, mid + s(20)], radius=s(8), fill=col, outline=INK, width=s(3))
+            tip = 0.14 * (xb - xa)
+            if sign > 0:
+                y0 = yu - s(14); y1 = yu + ln
+                poly = [(s(xa), y0), (s(xb), y0), (s(xb - tip), y1 - s(6)), (s(xm), y1), (s(xa + tip), y1 - s(6))]
+            else:
+                y0 = yl + s(14); y1 = yl - ln
+                poly = [(s(xa), y0), (s(xb), y0), (s(xb - tip), y1 + s(6)), (s(xm), y1), (s(xa + tip), y1 + s(6))]
+            tg.polygon(poly, fill=col, outline=INK, width=s(3))
+            tg.line([(s(xm - 0.25 * (xb - xa)), (y0 + y1) / 2), (s(xm - 0.25 * (xb - xa)), y1 - sign * s(14))], fill=(255, 255, 250, 255), width=s(3))   # shine
     # red gums above the top teeth / below the bottom teeth
-    tg.line(up, fill=(170, 25, 30, 255), width=s(22)); tg.line(lo, fill=(170, 25, 30, 255), width=s(22))
+    tg.line(up, fill=(170, 25, 30, 255), width=s(16)); tg.line(lo, fill=(170, 25, 30, 255), width=s(16))
     im.paste(T, (0, 0), mouth)
     g.line(up, fill=INK, width=s(7), joint='curve'); g.line(lo, fill=INK, width=s(7), joint='curve')
     g.line(lip_up, fill=INK, width=s(6), joint='curve'); g.line(lip_lo, fill=INK, width=s(6), joint='curve')

@@ -204,6 +204,18 @@ def slam_hand(f):
         prev = hit
     if f < 1634: return prev, 0.0
     return rest, 0.0
+def slam_pitch(f):
+    """The held dog's body angle, pose-to-pose: wind back, whip into the surface, hold on impact, settle."""
+    amp = {1558: 75, 1582: -80, 1611: 80}; p = 0.0
+    for c, _, _ in SLAMS:
+        A_ = amp[c]
+        if f < c - 14: return p
+        if f < c - 4: return lerp(p, -0.4 * A_, smooth(ramp(f, c - 14, c - 4)))
+        if f < c: return lerp(-0.4 * A_, A_, easeout(ramp(f, c - 4, c)))
+        if f < c + 7: return A_
+        if f < c + 13: return lerp(A_, 0.0, smooth(ramp(f, c + 7, c + 13)))
+        p = 0.0
+    return 0.0
 def shy_house(f):
     """096 in the bedroom: (x, z, opts)."""
     o = {'arms': 'hang', 'hunch': 0.3, 'scream': 0.0, 'yaw': 45}
@@ -264,7 +276,7 @@ def dog_house(f):
     if f < 1521:
         o.update(bite=1, mouth=1.0, yaw=60, pitch=25, flail=0.6 if f < 1470 else 0.2); return BEDSIDE[0], 1.0, BEDSIDE[1], o
     if f < 1634:
-        _, w = slam_hand(f); o.update(held=1, mouth=1.0, yaw=-90 + 40 * math.sin(f * 0.3), pitch=60 * math.sin(f * 0.21), roll=90 * w + 30 * math.sin(f * 0.37), flail=1.0); return SLAMP[0], 1.0, SLAMP[2], o
+        o.update(held=1, mouth=1.0, yaw=-90, pitch=slam_pitch(f), roll=0.0, flail=0.3); return SLAMP[0], 1.0, SLAMP[2], o
     if f < 1694:   # scrambles to the lamp cord and bites it
         x, z = path(f, [(1634, (-2.0, -0.3)), (1660, DOGCORD)])
         o.update(yaw=yaw_to((-2.0, -0.3), DOGCORD) if f < 1652 else ylerp(yaw_to((-2.0, -0.3), DOGCORD), 180, smooth(ramp(f, 1652, 1662))), run=1 if 1636 <= f < 1660 else 0, mouth=1.0 if f >= 1660 else 0.0, tilt=0.45 if f >= 1660 else 0.0, sit=0.3 if f >= 1660 else 0)

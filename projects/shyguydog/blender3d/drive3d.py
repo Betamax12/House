@@ -245,10 +245,10 @@ def _pose_dog(a, t, f):
              sit=o.get('sit', 0), f=f, pitch=o.get('pitch', 0), roll=o.get('roll', 0), glow=o.get('glow', 0), flail=o.get('flail', 0))
     D['G'].scale = (o.get('sc', 1.0),) * 3
     return D
-def _pose_shy(a, t, hands=None):
+def _pose_shy(a, t, hands=None, hand_axes=None):
     o = a.get('opts') or {}; D = _rig('shy')
     pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
-             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands, head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15))
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands, head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=hand_axes)
     if o.get('handR'):   # one arm reaches to a ROOT-space point (slam / grab), the other follows the base arms pose
         pass
     return D
@@ -259,7 +259,10 @@ def place_rigs(f, t):
     so = (sa.get('opts') or {}) if sa else {}; do = (da.get('opts') or {}) if da else {}
     if sa and da and so.get('grip'):        # 096 holds the dog by both jaws: pose the dog, then put his hands on it
         D = _pose_dog(da, t, f); top = _w(D['toppt']); jaw = _w(D['jawpt'])
-        _pose_shy(sa, t, hands=(_to_local(top, sa), _to_local(jaw, sa)))
+        def _dir(p0, p1):
+            a_, b_ = _to_local(p0, sa), _to_local(p1, sa); return tuple(b_[i] - a_[i] for i in range(3))
+        axes = ((_dir(top, _w(D['topfd'])), _dir(top, _w(D['topn']))), (_dir(jaw, _w(D['jawfd'])), _dir(jaw, _w(D['jawn']))))
+        _pose_shy(sa, t, hands=(_to_local(top, sa), _to_local(jaw, sa)), hand_axes=axes)
         return
     if sa and da and do.get('held'):        # the dog dangles from 096's hand (slams): pose 096, then hang the dog's middle on his right hand
         S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f); _snap(D, D['mid'], _w(S_['hand']['R']))

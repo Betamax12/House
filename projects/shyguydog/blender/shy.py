@@ -52,7 +52,7 @@ def make_shy(name='shy'):
         t_.location = (-sx * 0.06, -0.08, 0.02); t_.rotation_euler = (0.3, 0, sx * 0.9)
     D['foot'] = {sd: _o(f'{name}_ft{sd}', _ell(1.0, (0.05, 0.03, 0.12)), M, parent=G, smooth=True, ink=0.004) for sd in ('L', 'R')}
     return D
-def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15):
+def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15, hand_axes=None):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     if not show: return
@@ -82,9 +82,17 @@ def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=
         tg = {'hang': (sx * 0.62, 0.34, 0.18 + sw), 'up': (sx * 0.45, 2.85, 0.15), 'reach': (sx * 0.2, 1.75, 1.05),
               'cover': (sx * 0.06, Hd.y + 0.02, Hd.z + 0.16), 'wide': (sx * 0.95, 1.5, 0.45)}.get(arms, (sx * 0.62, 0.34, 0.18))
         if arms == 'hands' and hands: tg = hands[i]
-        T = Vector(tg) + Vector((0, 0.03 * math.sin(t * 2 + i), 0))
+        ax = hand_axes[i] if hand_axes else None
+        if ax:   # palm centre sits ON the contact point (just outside the surface), fingers wrap along fd
+            fd = Vector(ax[0]).normalized(); nn = Vector(ax[1]).normalized()
+            T = Vector(tg) - fd * 0.091 + nn * 0.035
+        else: T = Vector(tg) + Vector((0, 0.03 * math.sin(t * 2 + i), 0))
         pole = (sx * 0.6, -0.3, -0.6) if arms in ('hang', 'wide') else (sx * 0.8, -0.6, -0.2)
         E, W_ = _ik2(S_, T, 0.8, 0.78, pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         h = D['hand'][sd]; h.location = W_; h.rotation_mode = 'QUATERNION'
         h.rotation_quaternion = Vector((0, -1, 0)).rotation_difference((W_ - E).normalized()); h.scale = (1.3, 1.3, 1.3)
+        if ax:
+            Y = -fd; Z = (nn - Y * nn.dot(Y)).normalized(); X = Y.cross(Z)
+            from mathutils import Matrix
+            h.rotation_quaternion = Matrix((X, Y, Z)).transposed().to_quaternion()

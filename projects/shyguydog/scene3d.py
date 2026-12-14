@@ -1696,7 +1696,10 @@ def make_dog(name='dog'):
         D['legs'].append(h)
     # tail: curled up husky tail
     D['muzzle'] = grp(name + '_muz', loc=(0, hy - 0.07, hz + 0.26), parent=U); D['mid'] = grp(name + '_mid', loc=(0, by, 0), parent=G)
-    D['jawpt'] = grp(name + '_jpt', loc=(0, hy - 0.16, hz + 0.18), parent=L); D['toppt'] = grp(name + '_tpt', loc=(0, hy + 0.2, hz), parent=U)
+    D['jawpt'] = grp(name + '_jpt', loc=(0, hy - 0.235, hz + 0.1), parent=L); D['toppt'] = grp(name + '_tpt', loc=(0, hy + 0.225, hz + 0.06), parent=U)
+    # grip axes (points next to the contacts): finger direction over the curve of the head, and the outward normal
+    D['jawfd'] = grp(name + '_jfd', loc=(0, hy - 0.235 + 0.12, hz + 0.1 + 0.3), parent=L); D['jawn'] = grp(name + '_jn', loc=(0, hy - 0.335, hz + 0.1), parent=L)
+    D['topfd'] = grp(name + '_tfd', loc=(0, hy + 0.225 - 0.14, hz + 0.06 + 0.3), parent=U); D['topn'] = grp(name + '_tn', loc=(0, hy + 0.325, hz + 0.06), parent=U)
     tg = grp(name + '_tailp', loc=(0, by + 0.1, -0.42), parent=U); D['tail'] = tg
     _o(name + '_tail', g_tube([(0, 0, 0), (0, 0.14, -0.1), (0, 0.26, -0.04), (0, 0.28, 0.06)], 0.05), FUR, parent=tg, smooth=True)
     return D
@@ -1780,7 +1783,7 @@ def make_shy(name='shy'):
         t_.location = (-sx * 0.06, -0.08, 0.02); t_.rotation_euler = (0.3, 0, sx * 0.9)
     D['foot'] = {sd: _o(f'{name}_ft{sd}', _ell(1.0, (0.05, 0.03, 0.12)), M, parent=G, smooth=True, ink=0.004) for sd in ('L', 'R')}
     return D
-def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15):
+def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15, hand_axes=None):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     if not show: return
@@ -1810,12 +1813,20 @@ def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=
         tg = {'hang': (sx * 0.62, 0.34, 0.18 + sw), 'up': (sx * 0.45, 2.85, 0.15), 'reach': (sx * 0.2, 1.75, 1.05),
               'cover': (sx * 0.06, Hd.y + 0.02, Hd.z + 0.16), 'wide': (sx * 0.95, 1.5, 0.45)}.get(arms, (sx * 0.62, 0.34, 0.18))
         if arms == 'hands' and hands: tg = hands[i]
-        T = Vector(tg) + Vector((0, 0.03 * math.sin(t * 2 + i), 0))
+        ax = hand_axes[i] if hand_axes else None
+        if ax:   # palm centre sits ON the contact point (just outside the surface), fingers wrap along fd
+            fd = Vector(ax[0]).normalized(); nn = Vector(ax[1]).normalized()
+            T = Vector(tg) - fd * 0.091 + nn * 0.035
+        else: T = Vector(tg) + Vector((0, 0.03 * math.sin(t * 2 + i), 0))
         pole = (sx * 0.6, -0.3, -0.6) if arms in ('hang', 'wide') else (sx * 0.8, -0.6, -0.2)
         E, W_ = _ik2(S_, T, 0.8, 0.78, pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         h = D['hand'][sd]; h.location = W_; h.rotation_mode = 'QUATERNION'
         h.rotation_quaternion = Vector((0, -1, 0)).rotation_difference((W_ - E).normalized()); h.scale = (1.3, 1.3, 1.3)
+        if ax:
+            Y = -fd; Z = (nn - Y * nn.dot(Y)).normalized(); X = Y.cross(Z)
+            from mathutils import Matrix
+            h.rotation_quaternion = Matrix((X, Y, Z)).transposed().to_quaternion()
 
 # Side Door (from the Ten Alarms template): story cards -> 3D Ricks-style characters (blender/char3d.py).
 # Each card's rick.js opts (pose, expr, arms, props, talk, blink, look, headTilt) map to a 3D pose; walking is read
@@ -2064,10 +2075,10 @@ def _pose_dog(a, t, f):
              sit=o.get('sit', 0), f=f, pitch=o.get('pitch', 0), roll=o.get('roll', 0), glow=o.get('glow', 0), flail=o.get('flail', 0))
     D['G'].scale = (o.get('sc', 1.0),) * 3
     return D
-def _pose_shy(a, t, hands=None):
+def _pose_shy(a, t, hands=None, hand_axes=None):
     o = a.get('opts') or {}; D = _rig('shy')
     pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
-             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands, head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15))
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands, head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=hand_axes)
     if o.get('handR'):   # one arm reaches to a ROOT-space point (slam / grab), the other follows the base arms pose
         pass
     return D
@@ -2078,7 +2089,10 @@ def place_rigs(f, t):
     so = (sa.get('opts') or {}) if sa else {}; do = (da.get('opts') or {}) if da else {}
     if sa and da and so.get('grip'):        # 096 holds the dog by both jaws: pose the dog, then put his hands on it
         D = _pose_dog(da, t, f); top = _w(D['toppt']); jaw = _w(D['jawpt'])
-        _pose_shy(sa, t, hands=(_to_local(top, sa), _to_local(jaw, sa)))
+        def _dir(p0, p1):
+            a_, b_ = _to_local(p0, sa), _to_local(p1, sa); return tuple(b_[i] - a_[i] for i in range(3))
+        axes = ((_dir(top, _w(D['topfd'])), _dir(top, _w(D['topn']))), (_dir(jaw, _w(D['jawfd'])), _dir(jaw, _w(D['jawn']))))
+        _pose_shy(sa, t, hands=(_to_local(top, sa), _to_local(jaw, sa)), hand_axes=axes)
         return
     if sa and da and do.get('held'):        # the dog dangles from 096's hand (slams): pose 096, then hang the dog's middle on his right hand
         S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f); _snap(D, D['mid'], _w(S_['hand']['R']))
