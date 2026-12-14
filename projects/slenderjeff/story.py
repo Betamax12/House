@@ -53,7 +53,7 @@ CAM = {
   's01': [K(0, WR, 18, 2, 4.2, 46, -2.5, 'easeout'), K(30, WR, 8, 0, 3.4, 44, 2.5), K(58, ['you', WR], -12, 6, 4.0, 46, -2)],
   's02': [K(59, WB, -16, 2, 3.6, 44, 2.5, 'easeout'), K(92, WB, -6, 0, 3.2, 44, -2.5), K(120, (0, 2.3, -3.6), 0, 4, 5.6, 46, 2, 'easeout')],
   's03': [K(121, (-1.75, 3.6, -3.25), 10, 4, 2.4, 40, -2.5, 'easeout'), K(158, (-1.75, 3.55, -3.25), -6, 2, 1.9, 38, 2)],
-  's04': [K(159, 'slender', 25, 4, 4.0, 44, 2.5, 'easeout'), K(186, ['slender', 'jeff'], 6, 8, 5.2, 46, -2.5), K(206, 'jeff', -20, 8, 2.6, 42, 2.5, 'easeout'),
+  's04': [K(159, 'slender', 25, 4, 4.0, 44, 2.5, 'easeout'), K(186, ['slender', (1.6, 1.2, -0.6)], 6, 8, 5.2, 46, -2.5), K(206, 'jeff', -20, 8, 2.6, 42, 2.5, 'easeout'),
           K(230, ['slender', 'jeff'], 0, 8, 5.4, 46, -2)],
   's05': [K(231, (-1.6, 0.6, -0.6), 30, -14, 3.0, 50, -2.5, 'easeout'), K(256, (-1.6, 1.4, -0.6), 22, -18, 3.2, 52, 2.5), K(282, (-1.6, 2.0, -0.6), 15, -10, 3.0, 48, -2)],
   's06': [K(283, 'slender', -10, 2, 2.6, 40, 2.5, 'easeout'), K(312, 'slender', 6, 0, 2.1, 38, -2.5)],
@@ -65,13 +65,13 @@ CAM = {
   's12': [K(605, (JD[0], 1.35, JD[1]), 30, 6, 2.4, 42, -2.5, 'easeout'), K(632, 'jeff', 15, 4, 2.0, 40, 2.5), K(658, 'jeff', 0, 2, 1.8, 38, -2)],
   's13': [K(659, 'slender', 40, 8, 2.8, 46, 2.5, 'easeout'), K(681, 'you', 20, 40, 1.8, 46, -3), K(703, 'jeff', -20, 6, 2.2, 44, 2.5)],
   's14': [K(704, 'jeff', 20, 4, 2.0, 42, -2.5, 'easeout'), K(737, 'jeff', 35, -6, 1.6, 42, 2.5)],
-  's15': [K(738, 'jeff', 45, 6, 3.4, 48, 2.5, 'easeout'), K(760, 'jeff', 20, 4, 3.6, 50, -3), K(782, ['jeff', 'slender'], 10, 8, 4.0, 48, 2)],
+  's15': [K(738, 'jeff', -30, 6, 3.2, 48, 2.5, 'easeout'), K(760, 'jeff', 10, 4, 3.6, 50, -3), K(782, ['jeff', 'slender'], 10, 8, 4.0, 48, 2)],
   's16': [K(783, 'slender', 20, 4, 2.6, 44, -2.5, 'easeout'), K(812, ['slender', 'jeff'], 35, 8, 3.6, 46, 2.5), K(838, 'jeff', 60, 6, 2.8, 44, -2)],
   's17': [K(839, 'jeff', 80, 4, 2.2, 42, 2.5, 'easeout'), K(860, 'jeff', 95, 2, 1.8, 40, -3), K(878, 'jeff', 85, 8, 1.9, 42, 2)],
   's18': [K(879, 'slender', 120, -14, 3.0, 50, -2.5, 'easeout'), K(915, 'slender', 145, -10, 3.4, 52, 2.5), K(956, ['slender', 'jeff'], 165, 6, 4.0, 50, -2)],
   's19': [K(957, ['slender', 'jeff'], 150, 10, 4.2, 50, 2.5, 'easeout'), K(990, 'jeff', 40, 10, 3.8, 50, -3), K(1012, (2.3, 1.1, -1.85), -70, 6, 3.0, 46, 3, 'easeout'), K(1034, (2.3, 1.1, -1.85), -82, 4, 2.6, 44, -2)],
   's20': [K(1035, (2.3, 1.1, -1.85), -78, 4, 2.8, 46, 2.5, 'easeout'), K(1066, 'jeff', -85, 2, 2.2, 42, -2.5), K(1096, 'jeff', -90, 0, 1.7, 38, 2.5, 'easeout'), K(1117, 'jeff', -92, 0, 1.45, 36, -2)],
-  's21': [K(1118, 'jeff', -60, 8, 3.2, 48, 2.5, 'easeout'), K(1145, 'jeff', 30, 6, 2.4, 46, -2.5), K(1183, ['jeff', 'slender'], 20, 8, 3.0, 48, 3)],
+  's21': [K(1118, (0.2, 1.0, -0.4), -150, 12, 2.4, 48, 2.5, 'easeout'), K(1145, 'jeff', -140, 8, 2.6, 46, -2.5), K(1183, ['jeff', 'slender'], -120, 8, 3.2, 48, 3)],
   's22': [K(1184, ['jeff', 'slender'], 30, 10, 3.4, 48, -2.5, 'easeout'), K(1210, ['jeff', 'slender'], 50, 8, 3.2, 48, 2.5), K(1235, ['jeff', 'slender'], 70, 6, 3.0, 46, -2)],
   's23': [K(1236, 'jeff', 70, 4, 1.9, 42, 3, 'easeout'), K(1266, 'jeff', 95, 2, 1.6, 40, -3)],
   's24': [K(1267, ['jeff', 'slender'], 120, 6, 3.0, 50, -4, 'easeout'), K(1289, ['jeff', 'slender'], 105, 12, 2.6, 48, 4)],
@@ -80,14 +80,14 @@ CAM = {
   's27': [K(1334, ['jeff', 'slender'], 20, -6, 2.8, 52, 4, 'easeout'), K(1357, ['jeff', 'slender'], 45, 4, 3.2, 50, -3)],
   's28': [K(1358, (-2.9, 1.75, 1.0), 75, 4, 2.4, 46, -2.5, 'easeout'), K(1370, (-1.0, 1.7, 0.5), 30, 8, 3.6, 48, 2.5), K(1385, (1.5, 1.9, -2.9), 15, 4, 2.6, 44, -2.5), K(1399, (0.0, 1.5, -1.0), 20, 12, 4.4, 50, 2)],
   's29': [K(1400, (-2.0, 1.0, -1.0), 30, 18, 3.8, 50, -3, 'easeout'), K(1420, (-2.0, 0.95, -1.0), 40, 14, 3.6, 48, 3), K(1445, (-2.1, 0.9, -1.1), 50, 10, 3.3, 46, -2)],
-  's30': [K(1446, DOORP, -100, 4, 5.0, 46, 2.5, 'easeout'), K(1480, DOORP, -95, 2, 4.2, 44, -2.5), K(1512, DOORP, -92, 0, 3.6, 42, 2)],
+  's30': [K(1446, DOORP, -60, 8, 4.0, 46, 2.5, 'easeout'), K(1480, DOORP, -70, 4, 3.6, 44, -2.5), K(1512, DOORP, -80, 2, 3.3, 42, 2)],
   's31': [K(1513, DOORP, -95, 2, 3.4, 44, -2.5, 'easeout'), K(1546, 'mom', -92, 0, 2.6, 42, 2)],
   's32': [K(1547, 'mom', -80, -4, 1.8, 40, 2.5, 'easeout'), K(1575, 'mom', -90, -6, 1.5, 38, -2)],
   's33': [K(1576, ['slender', 'jeff'], 60, 6, 3.6, 48, -2.5, 'easeout'), K(1600, ['slender', 'jeff'], 80, 10, 3.2, 46, 2.5), K(1622, ['slender', 'jeff'], 95, 8, 3.0, 46, -2)],
   's34': [K(1623, 'mom', -80, -6, 2.4, 42, 2.5, 'easeout'), K(1646, 'mom', -88, -8, 1.8, 40, -3), K(1663, 'mom', -92, -10, 1.25, 38, 4, 'easeout'), K(1689, 'mom', -95, -8, 1.4, 40, -2)],
   's35': [K(1690, 'slender', 30, 8, 4.0, 50, 2.5, 'easeout'), K(1715, (WIN[0], 1.6, WIN[1]), 25, 8, 3.4, 48, -2.5), K(1735, (WIN[0], 1.6, -2.9), 10, 2, 2.6, 44, 2)],
   's36': [K(1736, 'jeff', 60, 10, 2.8, 46, -2.5, 'easeout'), K(1766, (-2.0, 0.4, -1.2), 70, 14, 2.8, 46, 2.5), K(1784, (-2.1, 0.4, -1.3), 80, 14, 2.8, 44, -2)],
-  's37': [K(1785, 'you', 20, 50, 1.6, 42, 2.5, 'easeout'), K(1815, 'you', 35, 44, 1.5, 40, -2.5), K(1840, 'mom', -110, 4, 3.0, 44, 2)],
+  's37': [K(1785, 'you', 20, 50, 1.6, 42, 2.5, 'easeout'), K(1815, 'you', 35, 44, 1.5, 40, -2.5), K(1840, 'you', 45, 40, 1.7, 42, 2)],
   's38': [K(1841, 'mom', -80, 0, 2.2, 42, -2.5, 'easeout'), K(1862, 'mom', -90, 2, 1.8, 40, 2.5), K(1882, 'mom', -95, 4, 2.0, 42, -2)],
   's39': [K(1883, ['you', (0, 2.3, -3.6)], 8, 8, 4.2, 44, -2.5, 'easeout'), K(1900, (0, 2.0, -3.0), -4, 6, 5.4, 46, 2.5), K(1916, (0, 2.1, -3.2), 0, 8, 6.2, 48, -2)],
 }
@@ -166,7 +166,7 @@ def cam_at(f, sid):
     sk = shake(f)
     n = [0.010 * math.sin(f * 0.21 + i * 1.7) + 0.005 * math.sin(f * 0.53 + i * 2.9) + sk * math.sin(f * (2.1 + i * 0.7)) for i in range(3)]
     p = [p[0] + n[0], p[1] + n[1], p[2] + n[2]]; l = [l[0] + n[1] * 0.5, l[1] + n[2] * 0.5, l[2]]
-    return {'pos': p, 'look': l, 'fov': fov, 'roll': roll + 0.6 * math.sin(f * 0.07) + 40 * sk * math.sin(f * 1.3)}
+    return {'pos': p, 'look': l, 'fov': fov, 'roll': roll + 0.6 * math.sin(f * 0.07) + 12 * sk * math.sin(f * 1.3)}
 
 # ---------- actors ----------
 def A(who, opts, pos, s=ADULT, ox=0): return {'id': 0, 'who': who, 'opts': opts, 'flip': False, 'x': pos[0] + ox, 'y': pos[1], 'z': pos[2], 's': s}
@@ -184,8 +184,8 @@ def pick(f, keys):
 GLITCH = [330, 800, 1199, 1720]          # Slender teleports (glitch flash centred here)
 def glitch_mix(f, g, a, b):
     """Teleport from a to b around frame g: flickers between the two for a few frames."""
-    if f < g - 3: return a
-    if f > g + 3: return b
+    if f < g - 1: return a
+    if f > g + 1: return b
     return b if (f - g) % 2 == 0 else a
 def SL(f, pos, opts, ox):   # Slender Man: stretched tall, faceless, never blinks
     o = {'expr': 'neutral', 'L': 'hang', 'R': 'hang', 'blink': False, 'stretch': TALL}; o.update(opts)
@@ -202,7 +202,7 @@ def slender_xz(f):
 def jeff_state(f):
     """Jeff in the bedroom: (x, y, z, yaw, opts)."""
     if f < 712:  return JD[0], 0.74, JD[1], -125, {'pose': 'sit', 'L': 'lap', 'R': pick(f, [(0, 'lap'), (640, 'wave'), (660, 'lap')])}
-    if f < 742:  return JD[0], 1.0, JD[1] + 0.05, -120, {'L': 'up', 'R': 'up', 'expr': 'grin', 'lean': 0.4 * smooth(ramp(f, 720, 738))}     # crouch on top of the dresser
+    if f < 742:  return JD[0], lerp(0.74, 1.0, back(ramp(f, 712, 720))), JD[1] + 0.05 * ramp(f, 712, 720), -120, {'L': 'up', 'R': 'up', 'expr': 'grin', 'lean': 0.4 * smooth(ramp(f, 720, 738))}     # crouch on top of the dresser
     if f < 790:  # the leap: dresser -> foot of the bed
         u = ramp(f, 742, 790); x, z = lerp(JD[0], -1.6, u), lerp(JD[1] + 0.05, 0.45, u); y = 1.0 * (1 - u) + 1.4 * math.sin(math.pi * u) * 0.9
         return x, y, z, -110, {'L': 'up', 'R': 'point', 'lean': 0.5}
@@ -218,9 +218,9 @@ def jeff_state(f):
     if f < 1124: return JC[0], 0.0, JC[1], -90, {'L': 'hip', 'R': pick(f, [(1040, 'fist'), (1074, 'hip')]), 'expr': 'grin', 'lean': 0.25 if f >= 1088 else 0}
     if f < 1145:  # dash to the desk
         x, z = path(f, [(1124, JC), (1145, JL)]); return x, 0.0, z, -60, {'L': 'hang', 'R': 'point', 'walk': 1, 'lean': 0.4}
-    if f < 1243: return JL[0], 0.0, JL[1], 75, {'L': 'hip', 'R': 'holdUp', 'expr': 'grin'}      # lamp up, facing Slender (at S2)
+    if f < 1239: return JL[0], 0.0, JL[1], 75, {'L': 'hip', 'R': 'holdUp', 'expr': 'grin'}      # lamp up, facing Slender (at S2)
     if f < 1400:   # spun round to face Slender behind him: the exchange
-        yw = -115
+        yw = lerp(75, -115, smooth(ramp(f, 1239, 1247)))
         dodge = 0.25 * max(0, 1 - abs(f - 1272) / 8.0) + 0.25 * max(0, 1 - abs(f - 1316) / 8.0)
         return JL[0] - 0.05, -dodge * 0.4, JL[1], yw, {'L': 'hip', 'R': 'holdUp', 'expr': 'grin', 'lean': 0.4 if (1286 <= f < 1296 or 1330 <= f < 1340) else 0}
     if f < 1440:   # slammed onto the bed (it breaks), rolls off
@@ -239,7 +239,7 @@ def actors(f, sid):
                              'blink': blink(f, 1), 'yaw': pick(f, [(0, 200), (59, 160)]) if sid != 's39' else 10}, (0.0, 0, -1.3), KID, ox))
     elif st == 'stage':                       # the intro: both on their platforms
         sx, sz = (-1.6, -0.6)
-        if sid == 's07' and f >= 327: sx, sz = glitch_mix(f, 330, (-1.6, -0.6), (0.0, 0.6))
+        if sid == 's07' and f >= 329: sx, sz = glitch_mix(f, 330, (-1.6, -0.6), (0.0, 0.6))
         out.append(SL(f, (sx, 0.12 if sx < -1 else 0.0, sz), {'yaw': 25 if sx < -1 else 0, 'tilt': pick(f, [(159, 0), (186, 6), (230, -4), (290, 8)])}, ox))
         jy = 0.12 if f >= 192 else -3.0
         if 192 <= f < 206: jy = lerp(-0.6, 0.12, back(ramp(f, 192, 204)))
@@ -250,11 +250,11 @@ def actors(f, sid):
         if f < 690:
             out.append(A('you', {'pose': 'lie', 'expr': pick(f, [(487, 'sleepy'), (560, 'nervous'), (600, 'shock')]), 'L': 'hang', 'R': 'hang',
                                  'blink': f < 556, 'tremble': 1 if f >= 600 else 0, 'look': pick(f, [(487, 0), (600, 0.4), (640, -0.5)])}, BED_LIE, KID, ox))
-        elif f >= 1790:
+        elif f >= 1782:
             out.append(A('you', {'pose': 'lie', 'expr': pick(f, [(1790, 'nervous'), (1830, 'think'), (1862, 'smile')]), 'L': 'hang', 'R': 'hang', 'blink': blink(f, 2),
                                  'look': -0.5}, (BED_LIE[0] + 0.12, BED_LIE[1] - 0.2, BED_LIE[2] + 0.05), KID, ox))
         # Slender Man
-        if f < 1720 or (1720 <= f <= 1723 and f % 2 == 0):
+        if f < 1721:
             x, z = slender_xz(f)
             if 1690 <= f < 1720: x, z = path(f, [(1690, S3), (1712, WIN)])
             yaw = 180 if f < 800 else (-90 if f < 1199 else 90)
@@ -332,8 +332,8 @@ def fx(f, sid, Cm):
     if st == 'house':
         o['door'] = smooth(ramp(f, 1514, 1532))
         o['hall'] = 0.08 * smooth(ramp(f, 1450, 1500)) + 0.92 * smooth(ramp(f, 1514, 1530))
-        o['covers'] = 0.6 if f < 690 else (smooth(ramp(f, 690, 698)) if f < 1790 else 0.6)
-        o['lump'] = 1 if 690 <= f < 1790 else 0
+        o['covers'] = 0.6 if f < 690 else (smooth(ramp(f, 690, 698)) if f < 1782 else 0.6)
+        o['lump'] = 1 if 690 <= f < 1782 else 0
         o['closet'] = 1.0 if f < 990 else (1.0 - smooth(ramp(f, 1006, 1012)) if f < 1040 else back(ramp(f, 1040, 1046)))
         if f < 990: o['closet'] = 0.0
         if 990 <= f < 1006: o['closet'] = smooth(ramp(f, 990, 998))
@@ -355,7 +355,7 @@ def fx(f, sid, Cm):
             k = back(ramp(f, 1852, 1864))
             if k > 0.01: cards.append(hud('winner', Cm, 0, 0.3, 0.7 * k, 1.0, roll=-4 + 2 * math.sin(f * 0.15)))
     for g in GLITCH:   # teleport flash: full-frame glitch bars
-        if g - 3 <= f <= g + 3 and not (st == 'stage' and g != 330):
+        if g - 1 <= f <= g + 1 and not (st == 'stage' and g != 330):
             cards.append(hud('glitch%d' % (f % 3), Cm, 0.03 * ((f * 7) % 5 - 2), 0, 1.05, 0.5625, dist=0.2, roll=0))
     if cards: o['cards'] = cards
     return o
