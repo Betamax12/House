@@ -1,6 +1,6 @@
 import numpy as np, wave
-SR = 48000; DUR = 1965 / 30; N = int(DUR * SR)
-rng = np.random.default_rng(213)
+SR = 48000; DUR = 1917 / 30; N = int(DUR * SR)
+rng = np.random.default_rng(307)
 def T(fr): return fr / 30.0
 def env(n, a=0.005, r=0.2):
     t = np.arange(n) / SR; return np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / r)

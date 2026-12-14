@@ -9,3 +9,4 @@
 | BlinkMan (nightmare vs savior wheel) | Original synthesized score (projects/blinkman/audio/audio.py): F#-minor dark synthwave (124 bpm, square arps, four-on-the-floor), sub drone + saw cluster + heartbeat dread, sneaky Bb-minor bassoon staccato, kalimba plinks, speeding heartbeat/tremolo/riser tension, silence-then-crunch, tuba burp, glock dings, synthwave reprise | Original, no licence needed |
 
 Earlier videos were not logged here; check their projects/<name>/audio folders before reusing any style.
+| SlenderJeff (Slender Man vs Jeff the Killer fight) | Original synthesized score (projects/slenderjeff/audio/audio.py): B-minor horror trap (140 bpm half-time, 808 slides, hat rolls, bell lead), detuned music box over drone, C-minor taiko + distorted-bass fight ostinato (150 bpm) with brass stabs, record-scratch stop, sneaky tuba "uh-oh", G-major whistle tag, trap reprise | Original, no licence needed |
