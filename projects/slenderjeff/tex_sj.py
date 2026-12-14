@@ -187,3 +187,36 @@ burst('fx_splat', 'SPLAT!', '#c9f27a', '#3a7a1a', '#ffffff')
 im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)     # swing smear: a white crescent
 for k in range(14): d.arc((40 + k * 3, 40 + k * 3, 472 - k * 3, 472 - k * 3), 200, 340, fill=(255, 255, 255, 30 + k * 14), width=6)
 im.save(f'{D}/fx_smear.png')
+
+# ---------- game-show wheel faces: coloured wedges (centred on the cards), web/sparkle pattern, gold ring; light-burst rays ----------
+def wheel_face(name, cols, line, motif):
+    S = 1024; c = S / 2; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for i in range(6):
+        th = 90 + i * 60                                        # card i sits at angle th (counter-clockwise, y up)
+        d.pieslice((8, 8, S - 8, S - 8), -th - 30, -th + 30, fill=cols[i % 2])
+    for i in range(6):                                          # wedge borders
+        a = math.radians(90 + 30 + i * 60); d.line((c, c, c + 505 * math.cos(a), c - 505 * math.sin(a)), fill=line, width=10)
+    if motif == 'web':                                          # spider-web rings across the HUNT wheel
+        for r in (180, 300, 420):
+            pts = [(c + r * math.cos(math.radians(k * 60)), c - r * math.sin(math.radians(k * 60))) for k in range(7)]
+            for p, q in zip(pts, pts[1:]):
+                mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2; mx += (c - mx) * 0.12; my += (c - my) * 0.12
+                d.line((p, (mx, my), q), fill=(255, 200, 200, 90), width=4, joint='curve')
+    else:                                                       # sparkles across the SAVE wheel
+        rr = random.Random(16)
+        for _ in range(60):
+            r = rr.uniform(160, 480); a = rr.uniform(0, 2 * math.pi); x, y = c + r * math.cos(a), c - r * math.sin(a); s = rr.uniform(5, 12)
+            d.polygon([(x, y - s * 2), (x + s * 0.5, y), (x, y + s * 2), (x - s * 0.5, y)], fill=(255, 255, 255, 120)); d.polygon([(x - s * 2, y), (x, y + s * 0.5), (x + s * 2, y), (x, y - s * 0.5)], fill=(255, 255, 255, 120))
+    d.ellipse((8, 8, S - 8, S - 8), outline='#f2c14e', width=22); d.ellipse((34, 34, S - 34, S - 34), outline='#7a5a12', width=6)
+    d.ellipse((c - 150, c - 150, c + 150, c + 150), fill='#0d0d14', outline='#f2c14e', width=16)
+    im.save(f'{D}/{name}.png')
+wheel_face('wface_R', ['#c8142c', '#3a0610'], '#ffb3b3', 'web')
+wheel_face('wface_B', ['#1667d8', '#08204a'], '#bfe2ff', 'spark')
+def rays(name, col):
+    S = 1024; c = S / 2; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for k in range(18):
+        a = math.radians(k * 20); b = math.radians(k * 20 + 9)
+        d.polygon([(c, c), (c + 600 * math.cos(a), c + 600 * math.sin(a)), (c + 600 * math.cos(b), c + 600 * math.sin(b))], fill=col + (90,))
+    m = Image.new('L', (S, S), 0); ImageDraw.Draw(m).ellipse((40, 40, S - 40, S - 40), fill=255); m = m.filter(ImageFilter.GaussianBlur(80))
+    a_ = im.split()[3]; im.putalpha(Image.composite(a_, Image.new('L', (S, S), 0), m)); im.save(f'{D}/{name}.png')
+rays('wrays_R', (255, 60, 70)); rays('wrays_B', (70, 160, 255))

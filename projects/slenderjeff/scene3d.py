@@ -480,18 +480,32 @@ obj('gsplit', g_box(0.05, 7, 0.05), mat_emit('#ffffff', 2.0), (0, 3.5, -4.08), (
 WHEELS = {}
 def wheel(key, x, col, kinds):
     G = grp('gwheel' + key, (x, 2.35, -3.6), parent=SG)
-    obj('gwpost', g_box(0.16, 2.35, 0.16), mat_toon('#2a2a3a'), (0, -1.18, -0.2), parent=G, ink=0.004)
+    obj('gwpost', g_box(0.22, 2.35, 0.22), mat_toon('#2a2a3a'), (0, -1.18, -0.25), parent=G, ink=0.004)
+    RY = grp('gwrays' + key, (0, 0, -0.3), parent=G)                       # light burst behind the wheel (turns slowly)
+    obj('gwray', g_plane(5.2, 5.2), mat_tex('wrays_' + key, alpha=True, unlit=True), (0, 0, 0), parent=RY, ink=0, shadow=False)
+    obj('gwhalo', g_torus(1.62, 0.07, 64, 8), mat_emit(col, 3.0), (0, 0, -0.08), parent=G, ink=0)
     D_ = grp('gwdisc' + key, (0, 0, 0), parent=G)
-    obj('gwd', g_cyl(1.45, 1.45, 0.1, 48), mat_toon('#16162a', 0.3, 0.5), (0, 0, 0), (P2, 0, 0), D_, ink=0.006)
-    obj('gwrim', g_torus(1.45, 0.05, 48, 8), mat_emit(col, 2.2), (0, 0, 0.04), parent=D_, ink=0)
+    obj('gwd', g_cyl(1.5, 1.5, 0.12, 64), mat_toon('#2a1e0a', 0.3, 0.6), (0, 0, 0), (P2, 0, 0), D_, ink=0.006)
+    obj('gwface', g_plane(3.0, 3.0), mat_tex('wface_' + key, alpha=True, unlit=True), (0, 0, 0.065), parent=D_, ink=0, shadow=False)
     cards = []
     for i, k in enumerate(kinds):
         a = P2 + i * 2 * math.pi / len(kinds)
-        c = grp('gwc' + key, (1.0 * math.cos(a), 1.0 * math.sin(a), 0.07), (0, 0, a - P2), D_)
-        obj('gwcp', g_plane(0.5, 0.7), mat_tex('card_' + k, unlit=True), (0, 0, 0), parent=c, ink=0.003, shadow=False); cards.append(c)
-    obj('gwhub', g_cyl(0.18, 0.18, 0.14, 24), mat_toon(col, 0.3, 0.4), (0, 0, 0.08), (P2, 0, 0), D_, ink=0.004)
-    obj('gwptr', g_cone(0.13, 0.3, 3), mat_emit('#ffffff', 2.5), (0, 1.62, 0.12), (math.pi, 0, 0), G, ink=0.004)
-    WHEELS[key] = {'g': G, 'd': D_, 'cards': cards}
+        c = grp('gwc' + key, (0.92 * math.cos(a), 0.92 * math.sin(a), 0.08), (0, 0, a - P2), D_)
+        obj('gwcp', g_plane(0.6, 0.84), mat_tex('card_' + k, unlit=True), (0, 0, 0), parent=c, ink=0.004, shadow=False); cards.append(c)
+    for i in range(len(kinds)):                                             # gold pegs on the wedge borders
+        a = i * 2 * math.pi / len(kinds)
+        obj('gwpeg', g_cyl(0.035, 0.035, 0.12, 10), mat_toon('#f2c14e', 0.2, 0.7), (1.4 * math.cos(a), 1.4 * math.sin(a), 0.11), (P2, 0, 0), D_, ink=0.003, share='gwpeg')
+    obj('gwhub', g_cyl(0.3, 0.3, 0.16, 32), mat_toon('#f2c14e', 0.25, 0.7), (0, 0, 0.09), (P2, 0, 0), D_, ink=0.004)
+    obj('gwhub2', g_cyl(0.2, 0.2, 0.2, 32), mat_emit(col, 2.4), (0, 0, 0.1), (P2, 0, 0), D_, ink=0.004)
+    bulbs = []
+    for k in range(28):                                                     # marquee bulbs round the rim (chase)
+        a = k * 2 * math.pi / 28; p = (1.72 * math.cos(a), 1.72 * math.sin(a), 0.0)
+        obj('gwbd', g_sphere(0.045, 10, 6), mat_toon('#4a3a1a', 0.3, 0.5), p, parent=G, ink=0, share='gwbd')
+        bulbs.append(obj('gwbl', g_sphere(0.06, 10, 6), mat_emit('#fff3c0', 6.0), p, parent=G, ink=0, share='gwbl', shadow=False))
+    PT = grp('gwptr' + key, (0, 1.6, 0.16), parent=G)                       # pointer flapper (ticks on every peg)
+    obj('gwptr', g_cone(0.16, 0.38, 3), mat_toon('#f2c14e', 0.2, 0.7), (0, -0.05, 0), (math.pi, 0, 0), PT, ink=0.004)
+    obj('gwptrg', g_sphere(0.09, 12, 8), mat_emit(col, 3.0), (0, 0.12, 0.02), parent=PT, ink=0)
+    WHEELS[key] = {'g': G, 'd': D_, 'cards': cards, 'bulbs': bulbs, 'ptr': PT, 'rays': RY}
 wheel('R', -1.75, '#ff3b3b', ['slender', 'rake', 'smiledog', 'siren', 'momo', 'hatman'])
 wheel('B', 1.75, '#3fa8ff', ['jeff', 'eyeless', 'ljack', 'toby', 'masky', 'mary'])
 obj('glblR', g_plane(1.7, 0.5), mat_tex('lbl_hunt', alpha=True, unlit=True), (-1.75, 4.35, -3.55), parent=SG, ink=0, shadow=False)
@@ -505,7 +519,11 @@ for x_, col in ((-1.6, '#ff3b3b'), (1.6, '#3fa8ff')):
 STAGEL = [lamp(SG, -2.2, 2.6, 0.8, 260, (1.0, 0.25, 0.25), 0.6), lamp(SG, 2.2, 2.6, 0.8, 260, (0.25, 0.55, 1.0), 0.6), lamp(SG, 0, 4.5, 2.5, 60, (0.8, 0.8, 1.0), 2.0)]
 def anim_stage(f):
     for k, W_ in WHEELS.items():
-        W_['d'].rotation_euler = (0, 0, math.radians(FXS.get('wheel' + k, 0.0)))
+        ang = FXS.get('wheel' + k, 0.0); W_['d'].rotation_euler = (0, 0, math.radians(ang))
+        ph = (ang % 60.0) / 60.0; W_['ptr'].rotation_euler = (0, 0, math.radians((1 if k == 'R' else -1) * 28 * max(0.0, 1 - ph * 5)))
+        W_['rays'].rotation_euler = (0, 0, f * 0.012 * (1 if k == 'R' else -1))
+        step = f // 3
+        for i, b in enumerate(W_['bulbs']): b.hide_render = ((i + step) % 3) != 0
         win = FXS.get('win' + k, 0.0)
         for i, c in enumerate(W_['cards']):
             s_ = 1.0 + (0.55 * win if i == 0 else 0.0); c.scale = (s_, s_, s_); c.location.z = 0.07 + (0.25 * win if i == 0 else 0)
