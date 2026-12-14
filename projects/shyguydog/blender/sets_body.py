@@ -1,0 +1,206 @@
+# ================================================================== THE WHEEL STAGE ('stage': two card wheels + the VS split) ==================================================================
+SET_X['stage'] = 0; SG = grp('set_stage', (0, 0, 0)); SETS['stage'] = SG
+SET_LOOK['stage'] = ('#0a0a18', 0.35, 0.25, (0.7, 0.7, 1.0))
+obj('gfloor', g_plane(14, 10), mat_toon('#14142a', 0.35, 0.5), (0, 0.001, 0), (-P2, 0, 0), SG, ink=0)
+obj('gfloorR', g_plane(7, 10), mat_toon('#3a0d18', 0.35, 0.5), (-3.5, 0.003, 0), (-P2, 0, 0), SG, ink=0)
+obj('gfloorB', g_plane(7, 10), mat_toon('#0d1f3e', 0.35, 0.5), (3.5, 0.003, 0), (-P2, 0, 0), SG, ink=0)
+obj('gwall', g_box(14, 7, 0.2), mat_toon('#0c0c1c', 0.6, 0.1), (0, 3.5, -4.2), parent=SG, ink=0)
+obj('gsplit', g_box(0.05, 7, 0.05), mat_emit('#ffffff', 2.0), (0, 3.5, -4.08), (0, 0, -0.18), SG, ink=0)
+WHEELS = {}
+def wheel(key, x, col, kinds):
+    G = grp('gwheel' + key, (x, 2.35, -3.6), parent=SG)
+    obj('gwpost', g_box(0.22, 2.35, 0.22), mat_toon('#2a2a3a'), (0, -1.18, -0.25), parent=G, ink=0.004)
+    RY = grp('gwrays' + key, (0, 0, -0.3), parent=G)                       # light burst behind the wheel (turns slowly)
+    obj('gwray', g_plane(5.2, 5.2), mat_tex('wrays_' + key, alpha=True, unlit=True), (0, 0, 0), parent=RY, ink=0, shadow=False)
+    obj('gwhalo', g_torus(1.62, 0.07, 64, 8), mat_emit(col, 3.0), (0, 0, -0.08), parent=G, ink=0)
+    D_ = grp('gwdisc' + key, (0, 0, 0), parent=G)
+    obj('gwd', g_cyl(1.5, 1.5, 0.12, 64), mat_toon('#2a1e0a', 0.3, 0.6), (0, 0, 0), (P2, 0, 0), D_, ink=0.006)
+    obj('gwface', g_plane(3.0, 3.0), mat_tex('wface_' + key, alpha=True, unlit=True), (0, 0, 0.065), parent=D_, ink=0, shadow=False)
+    cards = []
+    for i, k in enumerate(kinds):
+        a = P2 + i * 2 * math.pi / len(kinds)
+        c = grp('gwc' + key, (0.92 * math.cos(a), 0.92 * math.sin(a), 0.08), (0, 0, a - P2), D_)
+        obj('gwcp', g_plane(0.6, 0.84), mat_tex('card_' + k, unlit=True), (0, 0, 0), parent=c, ink=0.004, shadow=False); cards.append(c)
+    for i in range(len(kinds)):                                             # gold pegs on the wedge borders
+        a = i * 2 * math.pi / len(kinds)
+        obj('gwpeg', g_cyl(0.035, 0.035, 0.12, 10), mat_toon('#f2c14e', 0.2, 0.7), (1.4 * math.cos(a), 1.4 * math.sin(a), 0.11), (P2, 0, 0), D_, ink=0.003, share='gwpeg')
+    obj('gwhub', g_cyl(0.3, 0.3, 0.16, 32), mat_toon('#f2c14e', 0.25, 0.7), (0, 0, 0.09), (P2, 0, 0), D_, ink=0.004)
+    obj('gwhub2', g_cyl(0.2, 0.2, 0.2, 32), mat_emit(col, 2.4), (0, 0, 0.1), (P2, 0, 0), D_, ink=0.004)
+    bulbs = []
+    for k in range(28):                                                     # marquee bulbs round the rim (chase)
+        a = k * 2 * math.pi / 28; p = (1.72 * math.cos(a), 1.72 * math.sin(a), 0.0)
+        obj('gwbd', g_sphere(0.045, 10, 6), mat_toon('#4a3a1a', 0.3, 0.5), p, parent=G, ink=0, share='gwbd')
+        bulbs.append(obj('gwbl', g_sphere(0.06, 10, 6), mat_emit('#fff3c0', 6.0), p, parent=G, ink=0, share='gwbl', shadow=False))
+    PT = grp('gwptr' + key, (0, 1.6, 0.16), parent=G)                       # pointer flapper (ticks on every peg)
+    obj('gwptr', g_cone(0.16, 0.38, 3), mat_toon('#f2c14e', 0.2, 0.7), (0, -0.05, 0), (math.pi, 0, 0), PT, ink=0.004)
+    obj('gwptrg', g_sphere(0.09, 12, 8), mat_emit(col, 3.0), (0, 0.12, 0.02), parent=PT, ink=0)
+    WHEELS[key] = {'g': G, 'd': D_, 'cards': cards, 'bulbs': bulbs, 'ptr': PT, 'rays': RY}
+wheel('R', -1.75, '#ff3b3b', ['slender', 'rake', 'smiledog', 'siren', 'momo', 'hatman'])
+wheel('B', 1.75, '#3fa8ff', ['jeff', 'eyeless', 'ljack', 'toby', 'masky', 'mary'])
+obj('glblR', g_plane(1.7, 0.5), mat_tex('lbl_hunt', alpha=True, unlit=True), (-1.75, 4.35, -3.55), parent=SG, ink=0, shadow=False)
+obj('glblB', g_plane(1.7, 0.5), mat_tex('lbl_save', alpha=True, unlit=True), (1.75, 4.35, -3.55), parent=SG, ink=0, shadow=False)
+VSB = grp('gvs', (0, 1.25, 0.2), parent=SG)
+obj('gvsp', g_plane(0.9, 0.9), mat_tex('vs', alpha=True, unlit=True), (0, 0, 0), parent=VSB, ink=0, shadow=False)
+PLATF = []
+for x_, col in ((-1.6, '#ff3b3b'), (1.6, '#3fa8ff')):
+    obj('gplat', g_cyl(0.85, 0.9, 0.12, 40), mat_toon('#1a1a26', 0.3, 0.5), (x_, 0.06, -0.6), parent=SG, ink=0.006)
+    PLATF.append(obj('gplring', g_torus(0.87, 0.03, 48, 6), mat_emit(col, 2.5), (x_, 0.12, -0.6), (P2, 0, 0), SG, ink=0))
+STAGEL = [lamp(SG, -2.2, 2.6, 0.8, 260, (1.0, 0.25, 0.25), 0.6), lamp(SG, 2.2, 2.6, 0.8, 260, (0.25, 0.55, 1.0), 0.6), lamp(SG, 0, 4.5, 2.5, 60, (0.8, 0.8, 1.0), 2.0)]
+def anim_stage(f):
+    for k, W_ in WHEELS.items():
+        ang = FXS.get('wheel' + k, 0.0); W_['d'].rotation_euler = (0, 0, math.radians(ang))
+        ph = (ang % 60.0) / 60.0; W_['ptr'].rotation_euler = (0, 0, math.radians((1 if k == 'R' else -1) * 28 * max(0.0, 1 - ph * 5)))
+        W_['rays'].rotation_euler = (0, 0, f * 0.012 * (1 if k == 'R' else -1))
+        step = f // 3
+        for i, b in enumerate(W_['bulbs']): b.hide_render = ((i + step) % 3) != 0
+        win = FXS.get('win' + k, 0.0)
+        for i, c in enumerate(W_['cards']):
+            s_ = 1.0 + (0.55 * win if i == 0 else 0.0); c.scale = (s_, s_, s_); c.location.z = 0.07 + (0.25 * win if i == 0 else 0)
+    v = FXS.get('vs', 0.0); show(VSB, v > 0.01); VSB.scale = (max(0.001, v),) * 3; VSB.rotation_euler = (0, 0, math.radians(8 * math.sin(f * 0.2)))
+ANIM['stage'] = anim_stage
+
+# ================================================================== THE HOUSE ('house': bedroom x -3..3, z -3..3; door in the right wall; hallway x 3..12) ==================================================================
+SET_X['house'] = 120; HS = grp('set_house', (120, 0, 0)); SETS['house'] = HS
+SET_LOOK['house'] = ('#0e1630', 0.4, 0.3, (0.6, 0.7, 1.0))
+BOARDS = mat_tex('boards', rep=(4, 4))
+obj('hfloor', g_plane(6.2, 7), BOARDS, (0, 0.001, 0.5), (-P2, 0, 0), HS, ink=0)
+SW = mat_tex('starwall', rep=(3, 1.5))
+# back wall z=-3 with a window x -1.0..0.4, y 1.0..2.2
+for (x0, x1, y0, y1) in ((-3.1, -1.0, 0, 3.0), (0.4, 3.1, 0, 3.0), (-1.0, 0.4, 0, 1.0), (-1.0, 0.4, 2.2, 3.0)):
+    obj('hwB', g_box(x1 - x0, y1 - y0, 0.2), SW, ((x0 + x1) / 2, (y0 + y1) / 2, -3.1), parent=HS, ink=0.004)
+obj('hwL', g_box(0.2, 3.0, 7), SW, (-3.1, 1.5, 0.5), parent=HS, ink=0.004)
+# right wall x=3 with the bedroom door gap z -0.5..0.5, y 0..2.2
+for (z0, z1, y0, y1) in ((-3.1, -0.5, 0, 3.0), (0.5, 4.0, 0, 3.0), (-0.5, 0.5, 2.2, 3.0)):
+    obj('hwR', g_box(0.2, y1 - y0, z1 - z0), SW, (3.1, (y0 + y1) / 2, (z0 + z1) / 2), parent=HS, ink=0.004)
+obj('NOCEILh', g_plane(6.4, 7.2), mat_toon('#1a2244'), (0, 3.0, 0.5), (P2, 0, 0), HS, ink=0)
+WF = mat_toon('#e8e0d0', 0.5, 0.2)
+obj('hdframe', beams([((3.0, 0, -0.52), (3.0, 2.22, -0.52)), ((3.0, 0, 0.52), (3.0, 2.22, 0.52)), ((3.0, 2.22, -0.52), (3.0, 2.22, 0.52))], 0.05), WF, parent=HS, ink=0.004)
+DOOR = grp('hdoor', (2.98, 0, -0.5), parent=HS)     # hinged at z=-0.5, swings into the bedroom
+obj('hdoorp', g_rbox(0.06, 2.15, 0.98, 0.02, 2), mat_toon('#d8cbb4', 0.6, 0.1), (0, 1.08, 0.49), parent=DOOR, ink=0.005)
+obj('hknob', g_sphere(0.04, 10, 8), mat_toon('#d8b04a', 0.3, 0.6), (-0.06, 1.0, 0.85), parent=DOOR, ink=0.002, smooth=True)
+obj('hwinframe', beams([((-1.0, 1.0, -2.98), (0.4, 1.0, -2.98)), ((-1.0, 2.2, -2.98), (0.4, 2.2, -2.98)), ((-1.0, 1.0, -2.98), (-1.0, 2.2, -2.98)), ((0.4, 1.0, -2.98), (0.4, 2.2, -2.98)), ((-0.3, 1.0, -2.98), (-0.3, 2.2, -2.98))], 0.04), WF, parent=HS, ink=0.004)
+obj('hsky', g_plane(6, 3), mat_tex('nightsky', unlit=True), (-0.3, 1.6, -5.0), parent=HS, ink=0)
+# trees at the edge of the yard, seen through the window
+obj('hsky2', g_plane(7, 3.4), mat_tex('trees', alpha=True, unlit=True), (-0.3, 1.45, -4.3), parent=HS, ink=0, shadow=False)
+CURT = []
+for s_, x_ in ((-1, -1.15), (1, 0.55)): CURT.append(obj('hcurt', g_rbox(0.34, 1.5, 0.06, 0.02, 1), mat_toon('#a84a3a', 0.7, 0.1), (x_, 1.75, -2.9), parent=HS, ink=0.004))
+# the bed: along the left wall, head at the back
+BED = grp('hbed', (-2.3, 0, -1.4), parent=HS)
+BW = mat_toon('#3f6a8a', 0.5, 0.2)
+BLEGS = []
+for sx in (-0.52, 0.52):
+    for sz in (-0.98, 0.98): BLEGS.append(obj('hbleg', g_box(0.09, 0.5, 0.09), BW, (sx, 0.25, sz), parent=BED, ink=0.003, share='hbleg'))
+BFR = obj('hbframe', g_rbox(1.16, 0.14, 2.06, 0.03, 2), BW, (0, 0.55, 0), parent=BED, ink=0.006)
+BMAT = grp('hbmatg', (0, 0, 0), parent=BED)
+obj('hbmat', g_rbox(1.08, 0.18, 1.98, 0.06, 2), mat_toon('#f4efe6'), (0, 0.71, 0), parent=BMAT, ink=0.005)
+obj('hbpil', g_rbox(0.7, 0.16, 0.36, 0.07, 2), mat_toon('#ffffff'), (0, 0.86, -0.76), parent=BMAT, ink=0.004)
+QUILT = grp('hquilt', (0, 0, 0), parent=BMAT)
+obj('hbq', g_rbox(1.18, 0.1, 1.45, 0.04, 2), mat_toon('#5cb87a', 0.7, 0.1), (0, 0.84, 0.27), parent=QUILT, ink=0.005)
+for k in range(4): obj('hbqs', g_box(1.2, 0.102, 0.08), mat_toon('#f2c94c', 0.7, 0.1), (0, 0.84, -0.3 + k * 0.38), parent=QUILT, ink=0, share='hbqs')
+LUMP = obj('hlump', g_sphere(0.3, 20, 12), mat_toon('#5cb87a', 0.7, 0.1), (0, 0.86, -0.15), parent=BMAT, ink=0.005, smooth=True); LUMP.scale = (1.3, 0.55, 2.2)
+BHEAD = grp('hbheadg', (0, 0.0, -1.06), parent=BED); obj('hbhead', g_rbox(1.16, 1.25, 0.1, 0.05, 2), BW, (0, 0.62, 0), parent=BHEAD, ink=0.006)
+BFOOT = grp('hbfootg', (0, 0.0, 1.06), parent=BED); obj('hbfoot', g_rbox(1.16, 0.85, 0.1, 0.05, 2), BW, (0, 0.42, 0), parent=BFOOT, ink=0.006)
+obj('hunder', g_plane(1.0, 1.9), mat_toon('#05050a', 0.9, 0.0), (0, 0.004, 0), (-P2, 0, 0), BED, ink=0, shadow=False)
+NS = grp('hstand', (-1.35, 0, -2.7), parent=HS)
+obj('hnst', g_rbox(0.5, 0.6, 0.42, 0.03, 2), mat_toon('#8a6a5a'), (0, 0.3, 0), parent=NS, ink=0.005)
+CLOCK = grp('hclock', (0.0, 0.68, 0.05), (-0.15, 0.25, 0), NS)
+obj('hclkb', g_rbox(0.3, 0.16, 0.12, 0.03, 2), mat_toon('#222230'), (0, 0, 0), parent=CLOCK, ink=0.004)
+obj('hclkf', g_plane(0.26, 0.13), mat_tex('clock307', unlit=True), (0, 0, 0.062), parent=CLOCK, ink=0, shadow=False)
+CLKL = bpy.data.lights.new('clkl', 'POINT'); CLKL.energy = 1.5; CLKL.color = (1.0, 0.15, 0.1); CLKL.shadow_soft_size = 0.05
+_cl = bpy.data.objects.new('clkl', CLKL); S.collection.objects.link(_cl); _cl.parent = CLOCK; _cl.location = (0, 0.05, 0.25)
+obj('hrug', g_cyl(1.0, 1.0, 0.012, 40), mat_tex('rug'), (0.2, 0.006, -0.2), parent=HS, ink=0)
+# the dresser (back wall, right) - Jeff sits on it
+DR = grp('hdresser', (1.5, 0, -2.7), parent=HS)
+obj('hdr', g_rbox(1.1, 1.0, 0.5, 0.03, 2), mat_toon('#b07a4a'), (0, 0.5, 0), parent=DR, ink=0.006)
+for k in range(3):
+    obj('hdrw', g_rbox(0.98, 0.26, 0.03, 0.02, 1), mat_toon('#c48a56'), (0, 0.2 + k * 0.3, 0.26), parent=DR, ink=0.004, share='hdrw')
+    obj('hdrk', g_sphere(0.03, 8, 6), mat_toon('#d8b04a', 0.3, 0.6), (0, 0.2 + k * 0.3, 0.29), parent=DR, ink=0.002, share='hdrk')
+# the wardrobe / closet (right wall, behind the door) - doors face the room (-x)
+CL = grp('hcloset', (2.72, 0, -1.85), parent=HS)
+obj('hclbox', g_rbox(0.6, 2.2, 1.2, 0.03, 2), mat_toon('#8a5a3a'), (0.05, 1.1, 0), parent=CL, ink=0.006)
+obj('hclin', g_box(0.02, 2.0, 1.1), mat_toon('#1a120c'), (-0.24, 1.08, 0), parent=CL, ink=0)
+CLD = []
+for s_ in (-1, 1):   # two doors hinged at the outer edges (z = -/+0.58)
+    G = grp('hcldg', (-0.27, 0, s_ * 0.58), parent=CL)
+    obj('hcld', g_rbox(0.04, 2.0, 0.57, 0.02, 1), mat_toon('#a86e44'), (0, 1.08, -s_ * 0.29), parent=G, ink=0.005)
+    obj('hcldk', g_sphere(0.03, 8, 6), mat_toon('#d8b04a', 0.3, 0.6), (-0.04, 1.1, -s_ * 0.5), parent=G, ink=0.002)
+    CLD.append((G, s_))
+# the desk + chair (left wall, front)
+DK = grp('hdesk', (-2.6, 0, 1.6), parent=HS)
+obj('hdkt', g_rbox(0.65, 0.06, 1.1, 0.02, 1), mat_toon('#d8c4a0'), (0, 0.76, 0), parent=DK, ink=0.005)
+for sx in (-0.27, 0.27):
+    for sz in (-0.5, 0.5): obj('hdkl', g_box(0.05, 0.74, 0.05), mat_toon('#8a7a60'), (sx, 0.37, sz), parent=DK, ink=0.003, share='hdkl')
+obj('hdkb', g_rbox(0.3, 0.04, 0.24, 0.01, 1), mat_toon('#e8443c'), (0.05, 0.81, -0.25), parent=DK, ink=0.003)
+# posters (clean + shredded copies in the same spots)
+POST = {}
+for nm, pos, rot in (('pdino', (-2.99, 1.75, 1.0), (0, P2, 0)), ('pband', (1.5, 1.95, -2.99), (0, 0, 0)), ('pspace', (2.99, 1.75, 1.6), (0, -P2, 0))):
+    a_ = obj('hposter', g_plane(0.6, 0.9), mat_tex(nm, unlit=True), pos, rot, HS, ink=0.003)
+    b_ = obj('hposter', g_plane(0.6, 0.9), mat_tex(nm + '_torn', alpha=True, unlit=True), pos, rot, HS, ink=0); b_.hide_render = True
+    POST[nm] = (a_, b_)
+# ---------- hallway x 3..12, z -0.85..0.85 ----------
+HW = mat_tex('hallwall', rep=(5, 1))
+obj('hhfloor', g_plane(9.4, 1.8), BOARDS, (7.6, 0.001, 0), (-P2, 0, 0), HS, ink=0)
+obj('hhrun', g_plane(8.6, 0.7), mat_tex('runner', rep=(1, 1)), (7.6, 0.004, 0), (-P2, 0, P2), HS, ink=0)
+obj('hhwN', g_box(9.4, 2.8, 0.15), HW, (7.6, 1.4, -0.95), parent=HS, ink=0.004)
+obj('hhwS', g_box(9.4, 2.8, 0.15), HW, (7.6, 1.4, 0.95), parent=HS, ink=0.004)
+obj('hhend', g_box(0.15, 2.8, 2.0), HW, (12.3, 1.4, 0), parent=HS, ink=0.004)
+obj('NOCEILhh', g_box(9.4, 0.1, 2.0), mat_toon('#241c30'), (7.6, 2.8, 0), parent=HS, ink=0)
+for k, x_ in enumerate((5.2, 8.4)):
+    for zs in (-0.87, 0.87):
+        obj('hhdoor', g_rbox(0.95, 2.05, 0.05, 0.02, 2), mat_toon('#5a3a2a'), (x_ + 0.7 * k * (zs > 0), 1.03, zs), parent=HS, ink=0.004)
+for x_ in (4.5, 7.0, 9.6):
+    obj('hhframe', g_box(0.5, 0.6, 0.03), mat_toon('#d8b04a'), (x_, 1.65, -0.86), parent=HS, ink=0.003)
+    obj('hhpic', g_plane(0.4, 0.5), mat_toon('#3a4a6a'), (x_, 1.65, -0.84), parent=HS, ink=0)
+obj('hhwin', g_plane(0.7, 0.9), mat_tex('nightsky', unlit=True), (12.21, 1.6, 0), (0, -P2, 0), HS, ink=0.004)
+obj('hhnl', g_sphere(0.06, 10, 8), mat_emit('#ffd27a', 4), (12.18, 0.35, 0.6), parent=HS, ink=0)
+HOUSEL = [lamp(HS, -0.3, 1.8, -2.4, 90, (0.55, 0.65, 1.0), 1.0), lamp(HS, 0.5, 2.7, 1.5, 35, (0.6, 0.7, 1.0), 1.5),
+          lamp(HS, 7.5, 2.6, 0.0, 30, (0.55, 0.6, 0.95), 1.0)]
+HALLD = bpy.data.lights.new('halll', 'POINT'); HALLD.color = (1.0, 0.82, 0.55); HALLD.shadow_soft_size = 0.4; HALLD.energy = 0
+_hl = bpy.data.objects.new('halll', HALLD); S.collection.objects.link(_hl); _hl.parent = HS; _hl.location = (4.2, 1.9, 0.0)
+def anim_house(f):
+    DOOR.rotation_euler = (0, math.radians(-100 * FXS.get('door', 0.0)), 0)
+    q = FXS.get('covers', 0.0); QUILT.location = (0, 0.2 * q, -0.06 * q)
+    show(LUMP, FXS.get('lump', 0) > 0.5)
+    c = FXS.get('closet', 0.0); w = FXS.get('closetw', 0.0)
+    for G, s_ in CLD: G.rotation_euler = (0, math.radians(s_ * (105 * c + 4 * w * math.sin(f * 1.7))), 0)
+    u = FXS.get('bedbreak', 0.0); sh = FXS.get('bedshake', 0.0)
+    BED.location = (-2.3 + 0.02 * sh * math.sin(f * 2.1), 0.03 * sh * abs(math.sin(f * 1.7)) - 0.12 * u, -1.4)
+    BED.rotation_euler = (math.radians(-6 * u), math.radians(5 * u), 0)
+    for i, L_ in enumerate(BLEGS): L_.hide_render = u > 0.5 and i in (1, 3)
+    BHEAD.rotation_euler = (math.radians(-22 * u), 0, math.radians(8 * u)); BFOOT.rotation_euler = (math.radians(80 * u), 0, math.radians(-10 * u))
+    BFOOT.location = (0.1 * u, 0, 1.06 + 0.15 * u); BMAT.rotation_euler = (math.radians(3 * u), math.radians(-9 * u), math.radians(4 * u)); BMAT.location = (0.12 * u, -0.08 * u, 0.1 * u)
+    sd = FXS.get('shred', {})
+    for nm, (a_, b_) in POST.items(): t_ = sd.get(nm, 0) > 0.5; a_.hide_render = t_; b_.hide_render = not t_
+    cu = FXS.get('curtain', 0.0)
+    for k, o_ in enumerate(CURT): o_.rotation_euler = (math.radians(-35 * cu * (0.7 + 0.3 * math.sin(f * 0.9 + k))), 0, 0); o_.location.z = -2.9 + 0.35 * cu
+    HALLD.energy = 260 * FXS.get('hall', 0.0)
+ANIM['house'] = anim_house
+
+# ================================================================== TENTACLES, THE DESK LAMP, FLOATING CARDS (world space) ==================================================================
+TENTS = make_tents('tent', 4)
+WLAMP = grp('wlamp', (0, 0, 0))
+obj('wlb', g_cyl(0.09, 0.1, 0.03, 16), mat_toon('#2a2a30'), (0, 0.015, 0), parent=WLAMP, ink=0.003)
+obj('wls', g_cyl(0.012, 0.012, 0.38, 8), mat_toon('#2a2a30'), (0, 0.2, 0), parent=WLAMP, ink=0.003)
+obj('wlh', g_cone(0.11, 0.14, 16, True), mat_toon('#e8443c', 0.5, 0.2), (0, 0.4, 0.04), (0.5, 0, 0), WLAMP, ink=0.004)
+obj('wlbulb', g_sphere(0.035, 10, 8), mat_emit('#fff2c0', 5), (0, 0.37, 0.07), parent=WLAMP, ink=0)
+LMPD = bpy.data.lights.new('lmpl', 'POINT'); LMPD.energy = 25; LMPD.color = (1.0, 0.85, 0.55); LMPD.shadow_soft_size = 0.08
+_ll = bpy.data.objects.new('lmpl', LMPD); S.collection.objects.link(_ll); _ll.parent = WLAMP; _ll.location = (0, 0.33, 0.12)
+HCARDS = {}
+for tx, w, h in (('fx_burst', 1.0, 1.0), ('fx_bonk', 1.0, 1.0), ('fx_pow', 1.0, 1.0), ('fx_smash', 1.0, 1.0), ('fx_crash', 1.0, 1.0), ('fx_splat', 1.0, 1.0), ('fx_smear', 1.0, 1.0), ('name_slender', 1.6, 0.4), ('name_jeff', 1.6, 0.4), ('name_mom', 1.6, 0.4), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5),
+                 ('glitch0', 0.5625, 1.0), ('glitch1', 0.5625, 1.0), ('glitch2', 0.5625, 1.0), ('black', 1.0, 1.0), ('black2', 1.0, 1.0)):
+    G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=tx not in ('black', 'black2', 'clock307'), unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
+DUST = puff_pool(None, 10, '#cdbfa8')
+def anim_world(f):
+    t = f / 30.0; tn = FXS.get('tent')
+    du = FXS.get('dust'); run_steam(DUST, du['pos'] if du else (0, -9, 0), f, du is not None, (0.0, 0.0), du.get('s', 0.16) if du else 0.16, 0.45, 0.6, 0.08)
+    if tn: pose_tents(TENTS, tn['base'], tn.get('yaw', 0), tn.get('spread', 1), t, tn.get('reach'), tn.get('rw', 0))
+    else: pose_tents(TENTS, (0, -9, 0), 0, 0, t)
+    lp = FXS.get('lamp')
+    if lp: WLAMP.location = tuple(lp['pos']); WLAMP.rotation_mode = 'ZXY'; WLAMP.rotation_euler = tuple(math.radians(v) for v in lp.get('rot', (0, 0, 0)))
+    show(WLAMP, lp is not None); LMPD.energy = 25 if lp else 0
+    on = {c['tex']: c for c in FXS.get('cards', [])}
+    for tx, G in HCARDS.items():
+        c = on.get(tx); show(G, c is not None)
+        if c is None: continue
+        G.location = tuple(c['pos']); s_ = max(0.001, c.get('s', 1.0)); G.scale = (s_, s_, s_)
+        G.rotation_mode = 'ZXY'; G.rotation_euler = (math.radians(c.get('pitch', 0)), math.radians(c.get('yaw', 0)), math.radians(c.get('roll', 0)))

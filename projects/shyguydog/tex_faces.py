@@ -1,0 +1,53 @@
+"""Custom faces. SCP-096 = tiny black dot eyes far apart + small slit mouth; scream exprs = huge black jaw-drop oval.
+Smile Dog decals (dog_grin.png, dog_grin_open.png) for the dog's head plane. Run after tools/faces3d.cjs."""
+import glob, math, os
+from PIL import Image, ImageDraw, ImageFilter
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data3d', 'chars'); SS = 4
+INK = (18, 14, 20, 255)
+SCREAM = ('shock', 'angry', 'fume', 'laugh')
+def shy(scream, talk):
+    W = 600 * SS; im = Image.new('RGBA', (W, W), (0, 0, 0, 0)); g = ImageDraw.Draw(im); s = lambda v: int(v * SS)
+    ey = 222 if scream else 238
+    for cx in (205, 395):   # tiny far-apart dot eyes
+        r = 9 if scream else 12
+        g.ellipse([s(cx - r), s(ey - r), s(cx + r), s(ey + r)], fill=INK)
+    if scream:   # jaw drops way down: tall dark oval with a ragged ink rim
+        h = 250 + 40 * talk
+        g.ellipse([s(222), s(268), s(378), s(268 + h)], fill=(20, 10, 14, 255), outline=INK, width=s(8))
+        g.ellipse([s(250), s(300), s(350), s(268 + h - 40)], fill=(60, 14, 22, 255))
+    else:
+        w = 34 + 30 * talk
+        g.line([(s(300 - w), s(318)), (s(300 + w), s(320))], fill=INK, width=s(7))
+    return im.resize((600, 600), Image.LANCZOS)
+def dog(open_):
+    W = 600 * SS; im = Image.new('RGBA', (W, W), (0, 0, 0, 0)); g = ImageDraw.Draw(im); s = lambda v: int(v * SS)
+    # glowing eyes (soft red glow + white rim + pin pupil)
+    glow = Image.new('RGBA', (W, W), (0, 0, 0, 0)); gg = ImageDraw.Draw(glow)
+    for cx in (205, 395): gg.ellipse([s(cx - 70), s(120), s(cx + 70), s(260)], fill=(255, 40, 40, 150))
+    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(s(18))))
+    for cx in (205, 395):
+        g.ellipse([s(cx - 40), s(150), s(cx + 40), s(230)], fill=(255, 250, 240, 255), outline=INK, width=s(8))
+        g.ellipse([s(cx - 8), s(182), s(cx + 8), s(198)], fill=(200, 0, 20, 255))
+    # HUGE human grin, corner to corner
+    L, R = (40, 330), (560, 330); dy = 60 + 120 * open_
+    def arc(p0, p1, sag, n=60):
+        return [(s(p0[0] + (p1[0] - p0[0]) * t), s(p0[1] + (p1[1] - p0[1]) * t + sag * math.sin(math.pi * t))) for t in (i / n for i in range(n + 1))]
+    up = arc(L, R, 70); lo = arc(R, L, 70 + dy)
+    mouth = Image.new('L', (W, W), 0); ImageDraw.Draw(mouth).polygon(up + lo, fill=255)
+    T = Image.new('RGBA', (W, W), (70, 12, 24, 255)); tg = ImageDraw.Draw(T)
+    n = 26; th = 46 + 10 * open_   # 52 teeth: 26 top, 26 bottom, square human teeth
+    for i in range(n):
+        x0 = s(L[0] + (R[0] - L[0]) * i / n); x1 = s(L[0] + (R[0] - L[0]) * (i + 1) / n)
+        yt = up[int((i + 0.5) * 60 / n)][1]; yb = lo[60 - int((i + 0.5) * 60 / n)][1]
+        tg.rounded_rectangle([x0, yt - s(30), x1, yt + s(th)], radius=s(5), fill=(252, 250, 238, 255), outline=INK, width=s(3))
+        tg.rounded_rectangle([x0, yb - s(th), x1, yb + s(30)], radius=s(5), fill=(246, 242, 226, 255), outline=INK, width=s(3))
+    im.paste(T, (0, 0), mouth)
+    g.line(up, fill=INK, width=s(9), joint='curve'); g.line(lo, fill=INK, width=s(9), joint='curve')
+    return im.resize((600, 600), Image.LANCZOS)
+n = 0
+for p in glob.glob(os.path.join(D, 'face_shy_*.png')):
+    b = os.path.basename(p)[:-4]; parts = b.split('_'); ex = parts[2]
+    talk = {'m1': 0.3, 'm2': 0.6, 'm3': 1.0, 'mo': 0.8}.get(parts[-1], 0.0)
+    shy(ex in SCREAM, talk).save(p); n += 1
+dog(0).save(os.path.join(D, 'dog_grin.png')); dog(1).save(os.path.join(D, 'dog_grin_open.png')); n += 2
+print('faces', n)
