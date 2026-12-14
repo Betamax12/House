@@ -34,7 +34,7 @@ def _o(*a, **k):
 def make_dog(name='dog'):
     D = {}; G = grp(name); D['G'] = G
     U = grp(name + '_U', parent=G); L = grp(name + '_L', parent=G); D['U'] = U; D['L'] = L
-    FUR = mat_toon('#8f96a1', 0.85, 0.05); BEL = mat_toon('#ecebe6', 0.85, 0.05); HEAD = mat_toon('#f2f1ed', 0.9, 0.04)
+    FUR = mat_toon('#33221b', 0.9, 0.03); BEL = mat_toon('#f3ebe0', 0.9, 0.03, emit='#f3ebe0', emit_s=0.25); HEAD = mat_toon('#f4ede4', 0.9, 0.03, emit='#f4ede4', emit_s=0.35)
     DARK = mat_toon('#5c6370', 0.85, 0.05); ST = _static_mat(); D['static'] = ST
     by, hy, hz, hr = 0.48, 0.74, 0.32, 0.22; CY = -0.07; cut_h = hy + CY; D['cut'] = (by, cut_h)
     # body: grey back on top, white belly below
@@ -43,15 +43,19 @@ def make_dog(name='dog'):
     # head (white face, flat-white style) split at the mouth line
     _o(name + '_skull', _ell(hr, (1, 0.95, 0.92), CY, True), HEAD, loc=(0, hy, hz), parent=U, smooth=True)
     _o(name + '_jaw', _ell(hr, (1, 0.95, 0.92), CY, False), HEAD, loc=(0, hy, hz), parent=L, smooth=True)
-    _o(name + '_cap', _ell(hr * 1.01, (1, 0.6, 0.94), 0.25 * hr, True), FUR, loc=(0, hy + 0.05, hz - 0.02), parent=U, smooth=True)
+    _o(name + '_cap', _ell(hr * 1.015, (1.02, 0.8, 0.95), 0.12 * hr, True), FUR, loc=(0, hy + 0.035, hz - 0.035), parent=U, smooth=True)
     MZ = (0, -0.075, 0.13); MS = (0.125, 0.085, 0.13)
     _o(name + '_mzu', _ell(1.0, MS, CY - MZ[1], True), HEAD, loc=(0, hy + MZ[1], hz + MZ[2]), parent=U, smooth=True, ink=0.005)
     _o(name + '_mzl', _ell(1.0, MS, CY - MZ[1], False), HEAD, loc=(0, hy + MZ[1], hz + MZ[2]), parent=L, smooth=True, ink=0.005)
-    _o(name + '_nose', _ell(1.0, (0.045, 0.032, 0.035)), mat_toon('#151318', 0.4, 0.5), loc=(0, hy + MZ[1] + 0.06, hz + MZ[2] + 0.115), parent=U, smooth=True, ink=0)
+    _o(name + '_nose', _ell(1.0, (0.038, 0.028, 0.03)), mat_toon('#a8675a', 0.6, 0.2), loc=(0, hy + MZ[1] + 0.06, hz + MZ[2] + 0.115), parent=U, smooth=True, ink=0)
     D['mz'] = (MZ, MS)
+    for sx in (-1, 1):   # long dark fur hanging at the sides of the head + white fluffy chest
+        _o(name + '_side', _ell(1.0, (0.07, 0.2, 0.13)), FUR, loc=(sx * 0.2, hy - 0.06, hz - 0.06), rot=(0.2, 0, sx * 0.18), parent=U, smooth=True)
+    _o(name + '_chest', _ell(1.0, (0.17, 0.2, 0.12), 0.0, False), BEL, loc=(0, by + 0.12, 0.18), parent=L, smooth=True)
+    _o(name + '_chestu', _ell(1.0, (0.17, 0.2, 0.12), 0.0, True), BEL, loc=(0, by + 0.12, 0.18), parent=U, smooth=True)
     for sx in (-1, 1):   # pointed husky ears
-        _o(name + '_ear', g_cone(0.095, 0.22, 4), FUR, loc=(sx * 0.14, hy + 0.25, hz - 0.03), rot=(0, 0.6, -sx * 0.35), parent=U)
-        _o(name + '_eari', g_cone(0.05, 0.14, 4), mat_toon('#e8a0a8', 0.9, 0.04), loc=(sx * 0.14, hy + 0.23, hz + 0.01), rot=(0.25, 0.6, -sx * 0.35), parent=U, ink=0)
+        _o(name + '_ear', g_cone(0.09, 0.19, 4), FUR, loc=(sx * 0.15, hy + 0.2, hz - 0.08), rot=(-0.5, 0.6, -sx * 0.55), parent=U)
+        _o(name + '_eari', g_cone(0.045, 0.12, 4), mat_toon('#c98a80', 0.9, 0.04), loc=(sx * 0.15, hy + 0.19, hz - 0.05), rot=(-0.3, 0.6, -sx * 0.55), parent=U, ink=0)
     # grin decal shells (closed / open), split the same way
     D['face'] = {}
     for k, fn in (('c', 'dog_grin.png'), ('o', 'dog_grin_open.png')):

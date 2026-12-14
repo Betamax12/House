@@ -20,29 +20,48 @@ def shy(scream, talk):
         g.line([(s(300 - w), s(318)), (s(300 + w), s(320))], fill=INK, width=s(7))
     return im.resize((600, 600), Image.LANCZOS)
 def dog(open_):
+    import random as _r
+    rnd = _r.Random(7)
     W = 600 * SS; im = Image.new('RGBA', (W, W), (0, 0, 0, 0)); g = ImageDraw.Draw(im); s = lambda v: int(v * SS)
-    # glowing eyes (soft red glow + white rim + pin pupil)
-    glow = Image.new('RGBA', (W, W), (0, 0, 0, 0)); gg = ImageDraw.Draw(glow)
-    for cx in (205, 395): gg.ellipse([s(cx - 70), s(120), s(cx + 70), s(260)], fill=(255, 40, 40, 150))
-    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(s(18))))
+    # dark forehead stripe + dark brows (husky mask)
+    st = Image.new('RGBA', (W, W), (0, 0, 0, 0)); sg = ImageDraw.Draw(st)
+    sg.polygon([(s(250), s(0)), (s(350), s(0)), (s(314), s(220)), (s(300), s(262)), (s(286), s(220))], fill=(48, 28, 22, 255))
+    im.alpha_composite(st.filter(ImageFilter.GaussianBlur(s(6))))
+    # reddish skin around the eyes and lips
+    rs = Image.new('RGBA', (W, W), (0, 0, 0, 0)); rg = ImageDraw.Draw(rs)
+    for cx in (205, 395): rg.ellipse([s(cx - 62), s(150), s(cx + 62), s(250)], fill=(205, 70, 60, 150))
+    rg.ellipse([s(20), s(290), s(580), s(600)], fill=(200, 60, 55, 110))
+    im.alpha_composite(rs.filter(ImageFilter.GaussianBlur(s(16))))
+    # pale ringed eyes, tiny pupils, faint glow
+    gl = Image.new('RGBA', (W, W), (0, 0, 0, 0)); gg = ImageDraw.Draw(gl)
+    for cx in (205, 395): gg.ellipse([s(cx - 52), s(160), s(cx + 52), s(245)], fill=(255, 240, 210, 170))
+    im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(s(12))))
     for cx in (205, 395):
-        g.ellipse([s(cx - 40), s(150), s(cx + 40), s(230)], fill=(255, 250, 240, 255), outline=INK, width=s(8))
-        g.ellipse([s(cx - 8), s(182), s(cx + 8), s(198)], fill=(200, 0, 20, 255))
-    # HUGE human grin, corner to corner
-    L, R = (40, 330), (560, 330); dy = 60 + 120 * open_
+        g.ellipse([s(cx - 38), s(168), s(cx + 38), s(236)], fill=(250, 238, 215, 255), outline=INK, width=s(8))
+        g.ellipse([s(cx - 22), s(182), s(cx + 22), s(222)], outline=(120, 70, 50, 255), width=s(5))
+        g.ellipse([s(cx - 6), s(196), s(cx + 6), s(208)], fill=INK)
+    # HUGE human grin: thick red lips/gums, big uneven yellowed teeth, lower lip sags low
+    L, R = (30, 335), (570, 335); dy = 105 + 85 * open_
     def arc(p0, p1, sag, n=60):
         return [(s(p0[0] + (p1[0] - p0[0]) * t), s(p0[1] + (p1[1] - p0[1]) * t + sag * math.sin(math.pi * t))) for t in (i / n for i in range(n + 1))]
-    up = arc(L, R, 70); lo = arc(R, L, 70 + dy)
+    up = arc(L, R, 60); lo = arc(R, L, 60 + dy)
+    lip_up = arc((L[0] - 10, L[1] - 18), (R[0] + 10, R[1] - 18), 40); lip_lo = arc((R[0] + 10, R[1] + 10), (L[0] - 10, L[1] + 10), 60 + dy + 55)
+    g.polygon(lip_up + lip_lo, fill=(196, 30, 30, 255), outline=INK)
     mouth = Image.new('L', (W, W), 0); ImageDraw.Draw(mouth).polygon(up + lo, fill=255)
-    T = Image.new('RGBA', (W, W), (70, 12, 24, 255)); tg = ImageDraw.Draw(T)
-    n = 26; th = 46 + 10 * open_   # 52 teeth: 26 top, 26 bottom, square human teeth
-    for i in range(n):
-        x0 = s(L[0] + (R[0] - L[0]) * i / n); x1 = s(L[0] + (R[0] - L[0]) * (i + 1) / n)
-        yt = up[int((i + 0.5) * 60 / n)][1]; yb = lo[60 - int((i + 0.5) * 60 / n)][1]
-        tg.rounded_rectangle([x0, yt - s(30), x1, yt + s(th)], radius=s(5), fill=(252, 250, 238, 255), outline=INK, width=s(3))
-        tg.rounded_rectangle([x0, yb - s(th), x1, yb + s(30)], radius=s(5), fill=(246, 242, 226, 255), outline=INK, width=s(3))
+    T = Image.new('RGBA', (W, W), (60, 8, 14, 255)); tg = ImageDraw.Draw(T)
+    for row, n, pts, sign in (('u', 15, up, 1), ('l', 13, lo[::-1], -1)):
+        xs = [L[0] + (R[0] - L[0]) * i / n for i in range(n + 1)]
+        for i in range(n):
+            x0, x1 = s(xs[i] + 2), s(xs[i + 1] - 2); mid = pts[int((i + 0.5) * 60 / n)][1]
+            ctr = 1 - abs((i + 0.5) / n - 0.5) * 2; th = s((52 + 40 * ctr) * (0.85 + 0.3 * rnd.random()))
+            v_ = rnd.random(); col = (int(252 - 14 * v_), int(244 - 22 * v_), int(222 - 50 * v_), 255)
+            if sign > 0: tg.rounded_rectangle([x0, mid - s(20), x1, mid + th], radius=s(8), fill=col, outline=INK, width=s(3))
+            else: tg.rounded_rectangle([x0, mid - th, x1, mid + s(20)], radius=s(8), fill=col, outline=INK, width=s(3))
+    # red gums above the top teeth / below the bottom teeth
+    tg.line(up, fill=(170, 25, 30, 255), width=s(22)); tg.line(lo, fill=(170, 25, 30, 255), width=s(22))
     im.paste(T, (0, 0), mouth)
-    g.line(up, fill=INK, width=s(9), joint='curve'); g.line(lo, fill=INK, width=s(9), joint='curve')
+    g.line(up, fill=INK, width=s(7), joint='curve'); g.line(lo, fill=INK, width=s(7), joint='curve')
+    g.line(lip_up, fill=INK, width=s(6), joint='curve'); g.line(lip_lo, fill=INK, width=s(6), joint='curve')
     return im.resize((600, 600), Image.LANCZOS)
 n = 0
 for p in glob.glob(os.path.join(D, 'face_shy_*.png')):
