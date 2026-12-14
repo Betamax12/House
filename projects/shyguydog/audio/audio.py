@@ -1,9 +1,11 @@
-"""Slender Man vs Jeff the Killer: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
-Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 63.9 s).
-Score (new for this video): B-minor horror trap for the wheels + intros (140 bpm half-time: 808 slides, hat rolls, bell lead) ->
-detuned music box at 3:07 over a low drone -> C-minor fight: taiko + distorted bass ostinato (150 bpm) with brass stabs on every hit ->
-dead stop + slow footsteps -> record scratch on "freeze" -> sneaky tuba "uh-oh" for Mom -> G-major whistle tag -> trap reprise."""
+"""SCP-096 vs Smile Dog: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
+Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 84.8 s).
+Score (new for this video): D-minor phonk for the wheels (cowbell lead, 808, 150 bpm) -> E-minor warped music box for Smile Dog ->
+3:33 bedroom: clock ticks, low drone, heartbeat -> F#-minor industrial fight (160 bpm: distorted kick, metal clank, string ostinato)
+-> dead blackout (hum only) + high glass tone for the glowing grin -> choir stab for the winner -> slow music-box reprise that never resolves."""
 import numpy as np, wave
+exec(open(__file__.replace('audio.py', '_base.py')).read())
+mus = np.zeros(N, np.float32); sfx = np.zeros(N, np.float32)
 exec(open(__file__.replace('audio.py', '_base.py')).read())
 mus = np.zeros(N, np.float32); sfx = np.zeros(N, np.float32)
 # ---------------- instruments ----------------
@@ -74,105 +76,142 @@ def whistle(m, d):
     n = int(d * SR); t = np.arange(n) / SR; f = midi(m) * (1 + 0.01 * np.sin(2 * np.pi * 5.5 * t))
     return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, t / 0.04) * np.minimum(1, (d - t).clip(0) / 0.05) + filt(noise(d), 2000, 6000) * 0.04).astype(np.float32) * 0.35
 
+def cowbell(m, d=0.22):
+    n = int(d * SR); t = np.arange(n) / SR; f = midi(m)
+    s = np.sign(np.sin(2 * np.pi * f * t)) + np.sign(np.sin(2 * np.pi * f * 1.48 * t))
+    return filt((s * np.exp(-t * 14) * np.minimum(1, t / 0.001)).astype(np.float32), 400, 5000) * 0.3
+def choir(ms, d, cut=2200):
+    n = int(d * SR); t = np.arange(n) / SR; out = np.zeros(n, np.float32)
+    for m in ms:
+        for dt in (-0.12, 0, 0.12):
+            f = midi(m + dt) * (1 + 0.004 * np.sin(2 * np.pi * 5 * t)); ph = np.cumsum(f) / SR
+            out += (np.sin(2 * np.pi * ph) + 0.5 * np.sin(4 * np.pi * ph) + 0.3 * np.sin(6 * np.pi * ph)).astype(np.float32)
+    return filt(out / (3 * len(ms)) * env(n, 0.08, d * 0.5).astype(np.float32), 150, cut)
+def dkick():
+    n = int(0.35 * SR); t = np.arange(n) / SR; f = 45 + 160 * np.exp(-t * 35)
+    return np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9)).astype(np.float32) * 0.8
+def metal(d=0.18):
+    n = int(d * SR); t = np.arange(n) / SR
+    s = sum(np.sin(2 * np.pi * f * t) for f in (523, 1307, 2201, 3517))
+    return (s / 4 * np.exp(-t * 22) + filt(noise(d), 3000, 9000) * np.exp(-t * 40) * 0.5).astype(np.float32)
+def glasstone(m, d):
+    n = int(d * SR); t = np.arange(n) / SR; f = midi(m) * (1 + 0.003 * np.sin(2 * np.pi * 0.7 * t))
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t)) * np.minimum(1, t / 0.6) * np.minimum(1, (d - t).clip(0) / 0.4)).astype(np.float32) * 0.3
+
 # ---------------- score ----------------
-def trap(t0, t1, gain=1.0, bpm=140):
-    b = 60 / bpm; bass = [47, 47, 43, 45]; lead = [71, 74, 73, 71, None, 66, 69, 67]
-    k = 0; t = t0
-    while t < t1 - 0.05:
+def phonk(t0, t1, gain=1.0, bpm=150):
+    b = 60 / bpm; bass = [38, 38, 41, 36]; lead = [74, 77, 74, 72, 74, 69, 72, 70]
+    for k, t in beatgrid(t0, t1, bpm * 2):
         bar = (k // 8) % 4
-        if k % 8 in (0, 3): place(mus, b808(bass[bar] - 12, 0.7, 0.4 if k % 8 == 3 else 0), t, 0.9 * gain)
+        if k % 8 in (0, 3, 6): place(mus, b808(bass[bar] - 12, 0.6, 0.3 if k % 8 == 6 else 0), t, 0.85 * gain)
         if k % 8 in (0, 5): place(mus, kick(), t, 0.6 * gain)
         if k % 8 == 4: place(mus, snare(), t, 0.4 * gain)
-        rolls = 3 if k % 8 == 7 else 1
-        for r in range(rolls * 2): place(mus, hat(), t + r * b / (2 * rolls), 0.18 * gain)
-        m = lead[k % 8]
-        if m and k % 2 == 0: place(mus, bell(m, 0.5), t, 0.35 * gain)
-        t += b / 2 * 2 / 2 * 2 / 2 * 1; t += 0; k += 1
-        t = t0 + k * b / 2
-trap(T(0), T(487), 1.0)
-place(mus, sub(35, T(700) - T(480)), T(480), 0.7)                                          # 3:07: drone + music box
-for k, m in enumerate([71, 74, 78, 77, 74, 71, 70, 71, 74, 78, 79, 78, 74]): place(mus, mbox(m, 1.0), T(492) + k * 0.42, 0.5)
-place(mus, tremolo([47, 48, 53], T(704) - T(600), 1200), T(600), 0.4)
-place(mus, riser(T(704) - T(640), 150, 2600), T(640), 0.45)
-def fight(t0, t1, gain=1.0, bpm=150):
-    b = 60 / bpm; rif = [36, 36, 39, 36, 41, 36, 39, 38]
+        place(mus, hat(), t, 0.14 * gain)
+        if k % 8 == 7: place(mus, hat(), t + b / 4, 0.12 * gain)
+        place(mus, cowbell(lead[k % 8], 0.2), t, 0.33 * gain)
+phonk(T(0), T(484), 1.0)
+place(mus, hit(32), T(484), 0.9)
+phonk(T(511), T(538), 0.8)
+place(mus, sub(28, T(700) - T(538)), T(538), 0.6)                                           # Smile Dog: warped music box in E minor
+for k, m in enumerate([76, 79, 83, 82, 79, 76, 75, 76, 79, 83, 84, 83, 79, 76]): place(mus, mbox(m, 1.1), T(540) + k * 0.38, 0.5)
+place(mus, riser(T(752) - T(677), 120, 2400), T(677), 0.45)
+place(mus, hit(30), T(752), 0.9); phonk(T(756), T(796), 0.7)
+place(mus, sub(26, T(1240) - T(796)), T(796), 0.55)                                         # 3:33: drone + sparse box notes
+place(mus, pad([40, 43, 47], T(1236) - T(856), 700), T(856), 0.3)
+for k, m in enumerate([64, None, 67, 71, None, 70, None, 64, 63, None, 64]):
+    if m: place(mus, mbox(m + 12, 1.4), T(900) + k * 0.9, 0.3)
+place(mus, tremolo([42, 43, 49], T(1236) - T(1110), 1400), T(1110), 0.4)
+place(mus, riser(T(1240) - T(1174), 100, 3000), T(1174), 0.5)
+def fight(t0, t1, gain=1.0, bpm=160):
+    b = 60 / bpm; rif = [42, 42, 45, 42, 47, 42, 45, 44]
     for k, t in beatgrid(t0, t1, bpm * 2):
-        place(mus, dbass(rif[k % 8], b / 2 * 0.9), t, 0.75 * gain)
-        if k % 4 == 0: place(mus, taiko(52), t, 0.8 * gain)
-        if k % 4 == 2: place(mus, taiko(70), t, 0.45 * gain)
-        if k % 2 == 1: place(mus, hat(), t, 0.15 * gain)
-        if k % 16 == 0: place(mus, saw(48, 8 * b, 1300, 0.05, 0.4) + saw(51, 8 * b, 1300, 0.05, 0.4) + saw(55, 8 * b, 1300, 0.05, 0.4), t, 0.12 * gain)
-fight(T(704), T(1446), 1.0)
-for c in (742, 800, 849, 903, 960, 1005, 1040, 1160, 1199, 1243, 1268, 1290, 1312, 1334, 1364, 1404):   # brass stab on every hit
-    place(mus, brass([60, 63, 67] if c % 2 else [58, 62, 65], 0.35), T(c), 0.55)
-place(mus, sub(31, T(1576) - T(1446)), T(1446), 0.6)                                       # footsteps: almost nothing
-for k in range(3): place(mus, heart(), T(1450) + k * 0.9, 0.35)
-place(mus, sub(36, T(1690) - T(1600)), T(1600), 0.5)
-b = 60 / 96                                                                                # Mom: sneaky tuba "uh-oh"
-for k, m in enumerate([36, None, 39, 38, None, 35, 34, None, 36, 39, 41, 39, 38, None, 36, None, 34, None, 31, None]):
-    if m: place(mus, tuba(m, 0.28), T(1600) + k * b / 2, 0.7)
-    if k % 4 == 0: place(mus, pizz(48, 0.3), T(1600) + k * b / 2, 0.3)
-for k, m in enumerate([79, 83, 86, None, 84, 83, 79, None, 81, 79, 76, 79]):              # whistle tag
-    if m: place(mus, whistle(m, 0.34), T(1785) + k * 0.3, 0.6)
-place(mus, pad([43, 47, 50], T(1883) - T(1785), 1400), T(1785), 0.35)
-trap(T(1880), T(1917), 1.0)
+        if k % 2 == 0: place(mus, dkick(), t, 0.7 * gain)
+        place(mus, saw(rif[k % 8] + 12, b / 2 * 0.7, 2200, 0.004, 0.05), t, 0.28 * gain)
+        place(mus, dbass(rif[k % 8] - 12, b / 2 * 0.9), t, 0.5 * gain)
+        if k % 8 == 4: place(mus, metal(), t, 0.4 * gain); place(mus, snare(), t, 0.3 * gain)
+        if k % 2 == 1: place(mus, hat(), t, 0.12 * gain)
+fight(T(1250), T(1694), 1.0)
+for c in (1298, 1440, 1558, 1582, 1611, 1674): place(mus, brass([54, 57, 61], 0.4), T(c), 0.5)
+place(mus, sub(30, T(1916) - T(1700)), T(1700), 0.4)                                        # blackout: only a hum + a high glass tone for the grin
+place(mus, glasstone(88, T(1916) - T(1790)), T(1790), 0.6)
+for k in range(8): place(mus, heart(), T(1730) + k * 0.8, 0.35)
+place(mus, riser(T(2003) - T(1916), 80, 2600), T(1916), 0.5)
+place(mus, hit(28), T(2003), 1.0)
+fight(T(2036), T(2245), 0.75, 168)
+place(mus, choir([50, 53, 57, 62], 2.6), T(2258), 0.7); place(mus, glock(86, 1.2), T(2262), 0.5); place(mus, glock(93, 1.4), T(2268), 0.5)
+place(mus, sub(26, T(2543) - T(2331)), T(2331), 0.5)                                        # outro: slow box reprise, unresolved
+for k, m in enumerate([76, 79, 83, 82, 79, 76, 75]): place(mus, mbox(m, 1.6), T(2340) + k * 0.95, 0.4)
+place(mus, pad([38, 41, 44], T(2543) - T(2383), 600), T(2383), 0.3)
 
 # ---------------- SFX ----------------
 def wheel_ticks(t0, t1, n0=26, n1=3):
     t = t0
     while t < t1:
         place(sfx, tick(), t, 0.55); u = (t - t0) / (t1 - t0); t += 1 / (n0 * (1 - u) + n1 * u)
-wheel_ticks(T(0), T(118)); wheel_ticks(T(30), T(188), 22, 3)
-place(sfx, glock(85, 1.0), T(123), 0.7); place(sfx, whoosh(0.4, 800, 8000), T(121), 0.5)
-place(sfx, hit(38), T(160), 0.8); place(sfx, whoosh(0.5), T(157), 0.6)
-place(sfx, glock(90, 1.0), T(191), 0.6); place(sfx, whoosh(0.3, 300, 3000), T(192), 0.6)
-def zap(d=0.25):   # digital glitch: bit-crushed noise + stepped tone
-    n = int(d * SR); t = np.arange(n) / SR; f = 300 + 2600 * ((np.floor(t * 60) * 7919) % 13) / 13
-    s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4 + np.round(noise(d) * 3) / 3 * 0.5
-    return (s * (np.floor(t * 40) % 2 * 0.6 + 0.4)).astype(np.float32) * env(n, 0.001, d * 0.6).astype(np.float32)
-for g in (330, 800, 1199, 1720): place(sfx, zap(0.28), T(g - 3), 0.7)
-place(sfx, hit(34), T(260), 0.35)                                                    # "eight feet tall"
-place(sfx, whoosh(0.4, 200, 2000), T(410), 0.4); place(sfx, step(1.2), T(467), 0.6)
-for k in range(3): place(sfx, glock(96, 0.25), T(494) + k * 0.25, 0.35)              # alarm clock beeps
-place(sfx, creak(1.2, 150), T(556), 0.4); place(sfx, sting(), T(538), 0.5)
-place(sfx, step(0.8), T(712), 0.6); place(sfx, creak(0.4, 300), T(720), 0.5)         # Jeff stands up on the dresser
-place(sfx, whoosh(0.7, 200, 3000), T(742), 0.8)
-place(sfx, hit(40), T(849), 0.9); place(sfx, knock(), T(849), 0.9); place(sfx, step(1.2), T(878), 0.5)   # splat
-def slurp(d=0.6):   # wet tentacle burst
-    n = int(d * SR); t = np.arange(n) / SR; f = 90 + 160 * np.abs(np.sin(t * 13))
-    return (filt(noise(d), 300, 3500) * 0.5 * np.abs(np.sin(t * 22)) + np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.5).astype(np.float32) * env(n, 0.01, d * 0.5).astype(np.float32)
-place(sfx, slurp(0.7), T(902), 0.9); place(sfx, whoosh(0.5, 150, 1500), T(905), 0.6)
-place(sfx, slurp(0.4), T(960), 0.7); place(sfx, whoosh(0.8, 200, 2500), T(970), 0.6)
-place(sfx, hit(36), T(1006), 0.9); place(sfx, clang(), T(1008), 0.5); place(sfx, creak(0.3, 400), T(990), 0.4)   # slammed into the wardrobe
-for k in range(4): place(sfx, knock(), T(1016) + k * 0.18, 0.4)
-place(sfx, hit(42), T(1040), 0.9); place(sfx, creak(0.25, 500), T(1041), 0.5)          # kicks the door open
-for k, t in beatgrid(T(1124), T(1145), 220): place(sfx, step(0.8), t, 0.45)
-place(sfx, click(), T(1145), 0.6)
-for c in (1160, 1196, 1290, 1334): place(sfx, whoosh(0.22, 400, 5000), T(c - 3), 0.85)                                    # lamp swings
-for c in (1290, 1334): place(sfx, clang(), T(c), 0.6); place(sfx, hit(46), T(c), 0.7)                                       # BONK
-for c in (1268, 1312): place(sfx, hit(52), T(c), 0.7)                                                                        # WHAM on Jeff
-place(sfx, hit(36), T(1005), 0.8)                                                                                            # wardrobe smash
-for c in (1268, 1312): place(sfx, slurp(0.3), T(c - 4), 0.8); place(sfx, whoosh(0.25, 150, 1800), T(c - 3), 0.7)       # tentacle whips
-place(sfx, whoosh(0.2, 600, 6000), T(1243), 0.6)                                        # Jeff spins
-for c in (1364, 1374, 1386): place(sfx, rip(0.35), T(c), 0.8)                          # posters
-def crash():
+wheel_ticks(T(0), T(195)); wheel_ticks(T(58), T(212), 22, 3)
+place(sfx, glock(85, 1.0), T(196), 0.7); place(sfx, glock(90, 1.0), T(212), 0.7)
+for c in (62, 123, 269, 336, 511): place(sfx, whoosh(0.35, 300, 5000), T(c - 3), 0.5)
+place(sfx, whoosh(0.6, 150, 2500), T(218), 0.7); place(sfx, hit(36), T(236), 0.6)     # 096 rises
+place(sfx, whoosh(0.5, 150, 2500), T(296), 0.6); place(sfx, hit(40), T(310), 0.5)     # dog rises
+def scream(d=1.2, f0=620):   # 096's scream: buzzing formant howl with a cracked edge
+    n = int(d * SR); t = np.arange(n) / SR; f = f0 * (1 + 0.25 * np.minimum(1, t / 0.15)) * (1 + 0.03 * np.sin(2 * np.pi * 7 * t))
+    s = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    s = filt(s.astype(np.float32), 600, 3200) * 0.8 + filt(noise(d), 1500, 7000) * 0.4
+    return np.tanh(2.5 * s * env(n, 0.03, d * 0.35).astype(np.float32)).astype(np.float32)
+place(sfx, scream(0.9), T(484), 0.9); place(sfx, whoosh(0.4, 200, 4000), T(511), 0.8)
+for k in range(4): place(sfx, step(1.0), T(512) + k * 0.13, 0.5)
+place(sfx, sting(), T(622), 0.6)
+place(sfx, scream(0.8, 700), T(752), 0.85); place(sfx, whoosh(0.5, 200, 3000), T(752), 0.6)
+for k in range(15): place(sfx, tick(), T(800) + k * 1.0, 0.35)                        # 3:33 clock
+def lick(d=0.22):
+    n = int(d * SR); t = np.arange(n) / SR
+    return (filt(noise(d), 400, 3000) * np.abs(np.sin(np.pi * t / d)) ** 2 * (0.5 + 0.5 * np.sin(2 * np.pi * 30 * t))).astype(np.float32) * 0.7
+for k in range(9): place(sfx, lick(), T(898 + 14 * k), 0.6)
+place(sfx, creak(0.5, 260), T(983), 0.45); place(sfx, lick(0.4), T(1005), 0.5)
+place(sfx, sting(), T(1030), 0.55)
+place(sfx, glock(96, 1.5), T(1112), 0.35); place(sfx, glock(91, 1.5), T(1138), 0.35)
+for k in range(3): place(sfx, heart(), T(1150) + k * 0.7, 0.45)
+place(sfx, scream(1.8, 560), T(1242), 1.0)
+def shatter():
     s = np.zeros(int(1.4 * SR), np.float32)
-    for k in range(14): place(s, filt(noise(0.06), 300, 5000) * np.hanning(int(0.06 * SR)).astype(np.float32) * (1 - k / 16), k * 0.05 + rng.uniform(0, 0.03), 1.0)
-    return s + hit(30)[: len(s)]
-place(sfx, crash(), T(1404), 1.0); place(sfx, step(1.4), T(1428), 0.6)
-for k in range(6): place(sfx, step(0.7), T(1468) + k * 0.36, 0.5 + 0.05 * k)            # slippers in the hallway
-place(sfx, creak(1.0, 240), T(1514), 0.7)
-n = int(0.5 * SR); tt = np.arange(n) / SR                                              # record scratch on "freeze"
-scr = np.sin(2 * np.pi * np.cumsum(900 - 1600 * tt + 400 * np.sin(tt * 50)) / SR) * 0.4 + filt(noise(0.5), 1000, 6000) * 0.5
-place(sfx, (scr * np.exp(-tt * 4)).astype(np.float32), T(1576), 0.7)
-mus[int(T(1576) * SR): int(T(1600) * SR)] *= 0.0
-for c in (1624, 1646): place(sfx, step(1.0), T(c), 0.5)
-place(sfx, hit(38), T(1663), 0.9); place(sfx, step(1.6), T(1663), 0.8)                 # NOW. (stomp)
-place(sfx, whoosh(0.6, 200, 4000), T(1716), 0.7); place(sfx, rustle(0.8), T(1718), 0.6)   # out the window, curtains
-place(sfx, whoosh(0.4, 300, 3000), T(1745), 0.7); place(sfx, step(1.3), T(1766), 0.7); place(sfx, clang(), T(1770), 0.3)
-place(sfx, rustle(0.6), T(1790), 0.5)
-place(sfx, glock(84, 1.2), T(1852), 0.6); place(sfx, glock(91, 1.4), T(1858), 0.6)      # winner card
-place(sfx, whoosh(0.6, 300, 6000), T(1880), 0.6); wheel_ticks(T(1883), T(1917), 22, 18)
+    for k in range(18): place(s, filt(noise(0.05), 2500, 9000) * np.hanning(int(0.05 * SR)).astype(np.float32) * (1 - k / 20), k * 0.045 + rng.uniform(0, 0.03), 1.0)
+    for k in range(6): place(s, glock(98 + k, 0.3), k * 0.07, 0.3)
+    return s + hit(40)[: len(s)] * 0.6
+place(sfx, shatter(), T(1298), 1.0)
+place(sfx, whoosh(0.5, 150, 3000), T(1342), 0.9)
+for k in range(6): place(sfx, step(1.4), T(1344) + k * 0.09, 0.6)
+place(sfx, whoosh(0.4, 300, 4000), T(1404), 0.7)
+def chomp():
+    n = int(0.35 * SR); t = np.arange(n) / SR
+    return (filt(noise(0.35), 200, 3000) * np.exp(-t * 18) + np.sin(2 * np.pi * (90 + 200 * np.exp(-t * 30)) * t) * np.exp(-t * 14)).astype(np.float32)
+place(sfx, chomp(), T(1435), 0.9)
+for k in range(5): place(sfx, lick(0.15), T(1450) + k * 0.25, 0.3)                       # growl/gnaw
+for c in (1558, 1582, 1611): place(sfx, whoosh(0.3, 200, 3000), T(c - 8), 0.8); place(sfx, hit(34), T(c), 1.0); place(sfx, knock(), T(c), 0.8); place(sfx, creak(0.3, 500), T(c + 2), 0.4)
+place(sfx, clang(), T(1582), 0.4)
+for k in range(8): place(sfx, paw(), T(1636) + k * 0.1, 0.5)
+place(sfx, chomp(), T(1662), 0.6)
+def buzz(d):
+    n = int(d * SR); t = np.arange(n) / SR
+    s = np.sign(np.sin(2 * np.pi * 120 * t)) * 0.4 + filt(noise(d), 2000, 9000) * (np.floor(t * 50 * 7919) % 3 == 0) * 0.8
+    return (s * np.minimum(1, t / 0.01)).astype(np.float32)
+place(sfx, buzz(T(1700) - T(1666)), T(1666), 0.6)
+n = int(0.8 * SR); tt = np.arange(n) / SR                                                  # power-down sweep on "Blackout"
+place(sfx, (np.sin(2 * np.pi * np.cumsum(300 * np.exp(-tt * 4) + 30) / SR) * np.exp(-tt * 3)).astype(np.float32), T(1694), 0.8)
+for k in range(10): place(sfx, step(0.6), T(1866) + k * 0.4, 0.35)
+place(sfx, lick(0.4), T(1919), 0.6); place(sfx, lick(0.4), T(1981), 0.6)
+def tear(d=1.1):
+    n = int(d * SR); t = np.arange(n) / SR
+    return (filt(noise(d), 150, 4000) * (0.4 + 0.6 * np.abs(np.sin(t * 90))) * env(n, 0.02, d * 0.3)).astype(np.float32)
+place(sfx, tear(1.1), T(2003), 1.0); place(sfx, hit(30), T(2034), 0.8)
+def tvsnow(d):
+    n = int(d * SR); t = np.arange(n) / SR
+    return (filt(noise(d), 800, 12000) * (0.8 + 0.2 * np.sin(2 * np.pi * 60 * t)) * np.minimum(1, t / 0.2) * np.minimum(1, (d - t).clip(0) / 0.3)).astype(np.float32) * 0.35
+place(sfx, tvsnow(T(2245) - T(2004)), T(2004), 0.7)
+place(sfx, whoosh(0.6, 150, 3000), T(2205), 0.9); place(sfx, shatter(), T(2228), 0.9)
+place(sfx, scream(1.0, 520), T(2258), 0.6)
+for k in range(9): place(sfx, step(0.9), T(2342) + k * 0.31, 0.45)
+place(sfx, creak(0.9, 220), T(2440), 0.5)
+place(sfx, sting(), T(2527), 0.5)
 def save(p, x):
     x = np.clip(x / max(1e-6, np.abs(x).max()) * 0.9, -1, 1)
     with wave.open(p, 'wb') as w:
