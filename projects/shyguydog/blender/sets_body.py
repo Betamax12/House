@@ -179,6 +179,7 @@ for k in range(42):
 STL = bpy.data.lights.new('stl', 'POINT'); STL.color = (0.85, 0.9, 1.0); STL.shadow_soft_size = 0.3; STL.energy = 0
 STLO = bpy.data.objects.new('stl', STL); S.collection.objects.link(STLO); STLO.parent = ROOT
 SPK = spark_pool(None, 12, '#fff3a0', 5)
+for _o in SPK: _o.hide_render = True
 def _flyers(pool, c, t, seed, spd=2.2, g=4.5, out=(0, 0, 1)):
     for k, o_ in enumerate(pool):
         if t < 0 or t > 1.6: o_.hide_render = True; continue
