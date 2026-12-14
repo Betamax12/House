@@ -168,3 +168,22 @@ im.save(f'{D}/trees.png')
 im = Image.new('RGB', (64, 64), '#000000'); im.save(f'{D}/black.png')
 import shutil; shutil.copy(f'{D}/black.png', f'{D}/black2.png')
 print('tex ok', len(os.listdir(D)))
+# ---------- comic impact cards (alpha) ----------
+def burst(name, txt, fill, edge, tcol):
+    S_ = 512; im = Image.new('RGBA', (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RR = random.Random(len(name) * 13)
+    pts = []
+    for i in range(28):
+        a = i / 28 * 2 * math.pi; r = (245 if i % 2 == 0 else 150) + RR.randint(-18, 10)
+        pts.append((256 + r * math.cos(a), 256 + r * math.sin(a) * 0.86))
+    d.polygon(pts, fill=edge); pts2 = [(256 + (x - 256) * 0.84, 256 + (y - 256) * 0.84) for x, y in pts]; d.polygon(pts2, fill=fill)
+    if txt: ctext(d, (20, 150, 492, 360), txt, font(118 if len(txt) <= 5 else 96), tcol, 8, INK)
+    im.save(f'{D}/{name}.png')
+burst('fx_burst', '', '#fff6c8', '#ffb21f', INK)
+burst('fx_bonk', 'BONK!', '#ffe14d', '#ff6a1f', '#ffffff')
+burst('fx_pow', 'WHAM!', '#ff5a5a', '#7a0d1c', '#ffffff')
+burst('fx_smash', 'SMASH!', '#7fd0ff', '#1d4f9a', '#ffffff')
+burst('fx_crash', 'CRASH!', '#ffd34d', '#b0401a', '#ffffff')
+burst('fx_splat', 'SPLAT!', '#c9f27a', '#3a7a1a', '#ffffff')
+im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)     # swing smear: a white crescent
+for k in range(14): d.arc((40 + k * 3, 40 + k * 3, 472 - k * 3, 472 - k * 3), 200, 340, fill=(255, 255, 255, 30 + k * 14), width=6)
+im.save(f'{D}/fx_smear.png')

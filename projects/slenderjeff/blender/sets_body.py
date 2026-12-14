@@ -168,11 +168,13 @@ obj('wlbulb', g_sphere(0.035, 10, 8), mat_emit('#fff2c0', 5), (0, 0.37, 0.07), p
 LMPD = bpy.data.lights.new('lmpl', 'POINT'); LMPD.energy = 25; LMPD.color = (1.0, 0.85, 0.55); LMPD.shadow_soft_size = 0.08
 _ll = bpy.data.objects.new('lmpl', LMPD); S.collection.objects.link(_ll); _ll.parent = WLAMP; _ll.location = (0, 0.33, 0.12)
 HCARDS = {}
-for tx, w, h in (('name_slender', 1.6, 0.4), ('name_jeff', 1.6, 0.4), ('name_mom', 1.6, 0.4), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5),
+for tx, w, h in (('fx_burst', 1.0, 1.0), ('fx_bonk', 1.0, 1.0), ('fx_pow', 1.0, 1.0), ('fx_smash', 1.0, 1.0), ('fx_crash', 1.0, 1.0), ('fx_splat', 1.0, 1.0), ('fx_smear', 1.0, 1.0), ('name_slender', 1.6, 0.4), ('name_jeff', 1.6, 0.4), ('name_mom', 1.6, 0.4), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5),
                  ('glitch0', 0.5625, 1.0), ('glitch1', 0.5625, 1.0), ('glitch2', 0.5625, 1.0), ('black', 1.0, 1.0), ('black2', 1.0, 1.0)):
     G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=tx not in ('black', 'black2', 'clock307'), unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
+DUST = puff_pool(None, 10, '#cdbfa8')
 def anim_world(f):
     t = f / 30.0; tn = FXS.get('tent')
+    du = FXS.get('dust'); run_steam(DUST, du['pos'] if du else (0, -9, 0), f, du is not None, (0.0, 0.0), du.get('s', 0.16) if du else 0.16, 0.45, 0.6, 0.08)
     if tn: pose_tents(TENTS, tn['base'], tn.get('yaw', 0), tn.get('spread', 1), t, tn.get('reach'), tn.get('rw', 0))
     else: pose_tents(TENTS, (0, -9, 0), 0, 0, t)
     lp = FXS.get('lamp')

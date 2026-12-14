@@ -103,7 +103,7 @@ def fight(t0, t1, gain=1.0, bpm=150):
         if k % 2 == 1: place(mus, hat(), t, 0.15 * gain)
         if k % 16 == 0: place(mus, saw(48, 8 * b, 1300, 0.05, 0.4) + saw(51, 8 * b, 1300, 0.05, 0.4) + saw(55, 8 * b, 1300, 0.05, 0.4), t, 0.12 * gain)
 fight(T(704), T(1446), 1.0)
-for c in (742, 800, 849, 903, 960, 1005, 1040, 1170, 1199, 1243, 1268, 1290, 1312, 1334, 1364, 1404):   # brass stab on every hit
+for c in (742, 800, 849, 903, 960, 1005, 1040, 1160, 1199, 1243, 1268, 1290, 1312, 1334, 1364, 1404):   # brass stab on every hit
     place(mus, brass([60, 63, 67] if c % 2 else [58, 62, 65], 0.35), T(c), 0.55)
 place(mus, sub(31, T(1576) - T(1446)), T(1446), 0.6)                                       # footsteps: almost nothing
 for k in range(3): place(mus, heart(), T(1450) + k * 0.9, 0.35)
@@ -148,7 +148,10 @@ for k in range(4): place(sfx, knock(), T(1016) + k * 0.18, 0.4)
 place(sfx, hit(42), T(1040), 0.9); place(sfx, creak(0.25, 500), T(1041), 0.5)          # kicks the door open
 for k, t in beatgrid(T(1124), T(1145), 220): place(sfx, step(0.8), t, 0.45)
 place(sfx, click(), T(1145), 0.6)
-for c in (1170, 1290, 1334): place(sfx, whoosh(0.3, 400, 5000), T(c - 6), 0.8); place(sfx, clang(), T(c + 1), 0.5)   # lamp swings
+for c in (1160, 1196, 1290, 1334): place(sfx, whoosh(0.22, 400, 5000), T(c - 3), 0.85)                                    # lamp swings
+for c in (1290, 1334): place(sfx, clang(), T(c), 0.6); place(sfx, hit(46), T(c), 0.7)                                       # BONK
+for c in (1268, 1312): place(sfx, hit(52), T(c), 0.7)                                                                        # WHAM on Jeff
+place(sfx, hit(36), T(1005), 0.8)                                                                                            # wardrobe smash
 for c in (1268, 1312): place(sfx, slurp(0.3), T(c - 4), 0.8); place(sfx, whoosh(0.25, 150, 1800), T(c - 3), 0.7)       # tentacle whips
 place(sfx, whoosh(0.2, 600, 6000), T(1243), 0.6)                                        # Jeff spins
 for c in (1364, 1374, 1386): place(sfx, rip(0.35), T(c), 0.8)                          # posters

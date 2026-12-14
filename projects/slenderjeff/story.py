@@ -72,12 +72,12 @@ CAM = {
   's19': [K(957, ['slender', 'jeff'], 150, 10, 4.2, 50, 2.5, 'easeout'), K(990, 'jeff', 40, 10, 3.8, 50, -3), K(1012, (2.3, 1.1, -1.85), -70, 6, 3.0, 46, 3, 'easeout'), K(1034, (2.3, 1.1, -1.85), -82, 4, 2.6, 44, -2)],
   's20': [K(1035, (2.3, 1.1, -1.85), -78, 4, 2.8, 46, 2.5, 'easeout'), K(1066, 'jeff', -85, 2, 2.2, 42, -2.5), K(1096, 'jeff', -90, 0, 1.7, 38, 2.5, 'easeout'), K(1117, 'jeff', -92, 0, 1.45, 36, -2)],
   's21': [K(1118, (0.2, 1.0, -0.4), -150, 12, 2.4, 48, 2.5, 'easeout'), K(1145, 'jeff', -140, 8, 2.6, 46, -2.5), K(1183, ['jeff', 'slender'], -120, 8, 3.2, 48, 3)],
-  's22': [K(1184, ['jeff', 'slender'], 30, 10, 3.4, 48, -2.5, 'easeout'), K(1210, ['jeff', 'slender'], 50, 8, 3.2, 48, 2.5), K(1235, ['jeff', 'slender'], 70, 6, 3.0, 46, -2)],
+  's22': [K(1184, ['jeff', 'slender'], -15, 10, 3.4, 48, -2.5, 'easeout'), K(1210, ['jeff', 'slender'], 15, 8, 3.2, 48, 2.5), K(1235, ['jeff', 'slender'], 55, 6, 3.0, 46, -2)],
   's23': [K(1236, 'jeff', 70, 4, 1.9, 42, 3, 'easeout'), K(1266, 'jeff', 95, 2, 1.6, 40, -3)],
   's24': [K(1267, ['jeff', 'slender'], 120, 6, 3.0, 50, -4, 'easeout'), K(1289, ['jeff', 'slender'], 105, 12, 2.6, 48, 4)],
-  's25': [K(1290, ['jeff', 'slender'], 40, 4, 2.8, 50, 4, 'easeout'), K(1311, ['jeff', 'slender'], 60, 10, 2.5, 48, -4)],
+  's25': [K(1290, ['jeff', 'slender'], 95, 22, 2.4, 46, 4, 'easeout'), K(1311, ['jeff', 'slender'], 78, 8, 2.7, 50, -4)],
   's26': [K(1312, ['jeff', 'slender'], 140, 14, 3.0, 50, -4, 'easeout'), K(1333, ['jeff', 'slender'], 120, 6, 2.6, 48, 4)],
-  's27': [K(1334, ['jeff', 'slender'], 20, -6, 2.8, 52, 4, 'easeout'), K(1357, ['jeff', 'slender'], 45, 4, 3.2, 50, -3)],
+  's27': [K(1334, ['jeff', 'slender'], 150, 16, 2.8, 52, 4, 'easeout'), K(1357, ['jeff', 'slender'], 105, 4, 3.2, 50, -3)],
   's28': [K(1358, (-2.9, 1.75, 1.0), 75, 4, 2.4, 46, -2.5, 'easeout'), K(1370, (-1.0, 1.7, 0.5), 30, 8, 3.6, 48, 2.5), K(1385, (1.5, 1.9, -2.9), 15, 4, 2.6, 44, -2.5), K(1399, (0.0, 1.5, -1.0), 20, 12, 4.4, 50, 2)],
   's29': [K(1400, (-2.0, 1.0, -1.0), 30, 18, 3.8, 50, -3, 'easeout'), K(1420, (-2.0, 0.95, -1.0), 40, 14, 3.6, 48, 3), K(1445, (-2.1, 0.9, -1.1), 50, 10, 3.3, 46, -2)],
   's30': [K(1446, DOORP, -60, 8, 4.0, 46, 2.5, 'easeout'), K(1480, DOORP, -70, 4, 3.6, 44, -2.5), K(1512, DOORP, -80, 2, 3.3, 42, 2)],
@@ -117,7 +117,7 @@ def target(t, acts, ox, want_pts=None):
 def campos(k, T):
     az, el = math.radians(k[2]), math.radians(k[3])
     return [T[0] + k[4] * math.sin(az) * math.cos(el), T[1] + k[4] * math.sin(el), T[2] + k[4] * math.cos(az) * math.cos(el)]
-HITS = [(849, 0.06, 16), (1005, 0.08, 20), (1040, 0.05, 14), (1170, 0.05, 12), (1268, 0.05, 12), (1290, 0.06, 12), (1312, 0.05, 12), (1334, 0.06, 12),
+HITS = [(849, 0.06, 16), (1005, 0.08, 20), (1040, 0.05, 14), (1160, 0.03, 8), (1196, 0.03, 8), (1268, 0.05, 12), (1290, 0.06, 12), (1312, 0.05, 12), (1334, 0.06, 12),
         (1405, 0.08, 22), (1663, 0.05, 16)]
 def shake(f):
     a = 0.0
@@ -199,10 +199,33 @@ def slender_xz(f):
     if f < 1199: return glitch_mix(f, 800, S1, S2)
     if f < 1690: return glitch_mix(f, 1199, S2, S3)
     return S3
+SWINGS = [1160, 1196, 1290, 1334]     # lamp contact frames ("swings", Slender teleports at 1199, "Lamp." x2)
+KB = (0.74, 0.67)                       # knock-back direction for Jeff (away from Slender at S3)
+def swing(f):
+    """Jeff's lamp swing: (R arm, lamp pitch, lunge m, lean, yaw twist)."""
+    for c in SWINGS:
+        if c - 9 <= f < c - 3: u = smooth(ramp(f, c - 9, c - 5)); return 'up', lerp(-15, -75, u), -0.08 * u, 0.0, 25 * u       # wind-up over the head
+        if c - 3 <= f < c + 10: u = easeout(ramp(f, c - 3, c)); return 'point', lerp(-75, 85, u), 0.3 * u, 0.5 * u, lerp(25, -15, u)  # strike + follow-through
+        if c + 10 <= f < c + 16: u = smooth(ramp(f, c + 10, c + 16)); return 'holdUp', lerp(85, -15, u), 0.3 * (1 - u), 0.5 * (1 - u), -15 * (1 - u)
+    return 'holdUp', -15, 0.0, 0.0, 0.0
+def knock(f):
+    """Tentacle hits on Jeff: (knock-back m, hop y, hit flag)."""
+    for c in (1268, 1312):
+        if c <= f < c + 16:
+            return 0.5 * easeout(ramp(f, c, c + 6)) * (1 - smooth(ramp(f, c + 8, c + 15))), 0.3 * math.sin(math.pi * ramp(f, c, c + 8)), f < c + 9
+    return 0.0, 0.0, False
+def stagger(f):
+    """Slender reels back from a lamp hit: 0..1."""
+    for c in (1290, 1334):
+        if c <= f < c + 20: return back(ramp(f, c, c + 4)) * (1 - smooth(ramp(f, c + 9, c + 19)))
+    return 0.0
+def dodge(f):
+    """Slender sways away from the first swing (miss)."""
+    return max(0.0, 1 - abs(f - 1160) / 7.0)
 def jeff_state(f):
     """Jeff in the bedroom: (x, y, z, yaw, opts)."""
-    if f < 712:  return JD[0], 0.74, JD[1], -125, {'pose': 'sit', 'L': 'lap', 'R': pick(f, [(0, 'lap'), (640, 'wave'), (660, 'lap')])}
-    if f < 742:  return JD[0], lerp(0.74, 1.0, back(ramp(f, 712, 720))), JD[1] + 0.05 * ramp(f, 712, 720), -120, {'L': 'up', 'R': 'up', 'expr': 'grin', 'lean': 0.4 * smooth(ramp(f, 720, 738))}     # crouch on top of the dresser
+    if f < 712:  return JD[0], 0.74, JD[1] + 0.16, 15, {'pose': 'sit', 'L': 'lap', 'R': pick(f, [(0, 'lap'), (640, 'wave'), (660, 'lap')])}
+    if f < 742:  return JD[0], lerp(0.74, 1.0, back(ramp(f, 712, 720))), JD[1] + 0.16 - 0.11 * smooth(ramp(f, 712, 720)), lerp(15, -110, smooth(ramp(f, 712, 722))), {'L': 'up', 'R': 'up', 'expr': 'grin', 'lean': 0.4 * smooth(ramp(f, 720, 738))}     # crouch on top of the dresser
     if f < 790:  # the leap: dresser -> foot of the bed
         u = ramp(f, 742, 790); x, z = lerp(JD[0], -1.6, u), lerp(JD[1] + 0.05, 0.45, u); y = 1.0 * (1 - u) + 1.4 * math.sin(math.pi * u) * 0.9
         return x, y, z, -110, {'L': 'up', 'R': 'point', 'lean': 0.5}
@@ -218,11 +241,14 @@ def jeff_state(f):
     if f < 1124: return JC[0], 0.0, JC[1], -90, {'L': 'hip', 'R': pick(f, [(1040, 'fist'), (1074, 'hip')]), 'expr': 'grin', 'lean': 0.25 if f >= 1088 else 0}
     if f < 1145:  # dash to the desk
         x, z = path(f, [(1124, JC), (1145, JL)]); return x, 0.0, z, -60, {'L': 'hang', 'R': 'point', 'walk': 1, 'lean': 0.4}
-    if f < 1239: return JL[0], 0.0, JL[1], 75, {'L': 'hip', 'R': 'point' if 1162 <= f < 1178 else 'holdUp', 'expr': 'grin'}      # lamp up, facing Slender (at S2)
-    if f < 1400:   # spun round to face Slender behind him: the exchange
-        yw = lerp(75, -115, smooth(ramp(f, 1239, 1247)))
-        dodge = 0.25 * max(0, 1 - abs(f - 1272) / 8.0) + 0.25 * max(0, 1 - abs(f - 1316) / 8.0)
-        return JL[0] - 0.05, -dodge * 0.4, JL[1], yw, {'L': 'hip', 'R': 'point' if (1284 <= f < 1298 or 1328 <= f < 1342) else 'holdUp', 'expr': 'grin', 'lean': 0.4 if (1286 <= f < 1296 or 1330 <= f < 1340) else 0}
+    if f < 1400:   # lamp fight: wind-up / strike swings; knocked back by the tentacles
+        yw = 75 if f < 1239 else lerp(75, -132, smooth(ramp(f, 1239, 1247)))
+        R, pit, lun, lean, tw = swing(f)
+        kb, hop, hit = knock(f)
+        fx_, fz_ = math.sin(math.radians(yw)), math.cos(math.radians(yw))
+        x = JL[0] + fx_ * lun + KB[0] * kb; z = JL[1] + fz_ * lun + KB[1] * kb
+        o = {'L': 'up' if hit else ('hip' if R != 'point' else 'up'), 'R': R, 'expr': 'shock' if hit else 'grin', 'lean': lean}
+        return x, hop, z, yw + tw, o
     if f < 1440:   # slammed onto the bed (it breaks), rolls off
         u = smooth(ramp(f, 1400, 1406)); x, z = lerp(JL[0], -1.6, u), lerp(JL[1], -0.9, u); y = lerp(0.0, 0.7, u) - 0.5 * smooth(ramp(f, 1416, 1430))
         return x, max(0.0, y), z, 60, {'L': 'up', 'R': 'up', 'expr': 'shock'}
@@ -262,6 +288,9 @@ def actors(f, sid):
             o = {'yaw': yaw, 'tilt': pick(f, [(0, 0), (560, 10), (620, -8), (690, 12), (1556, 0)]), 'L': 'hang', 'R': 'hang', 'tremble': 1 if 1576 <= f < 1690 else 0,
                  'lean': 0.35 if (1262 <= f < 1274 or 1306 <= f < 1318) else (0.2 if 900 <= f < 915 else 0), 'walk': 1 if 1690 <= f < 1712 else 0}
             if 1556 <= f < 1690: o['tilt'] = 18 * smooth(ramp(f, 1556, 1566))    # turns his blank head towards Mom
+            sg = stagger(f); dg = dodge(f)
+            if sg > 0: x -= 0.74 * 0.3 * sg; z -= 0.67 * 0.3 * sg; o['tilt'] = o['tilt'] - 28 * sg
+            if dg > 0: x += 0.4 * 0.25 * dg; z += 0.92 * 0.25 * dg; o['tilt'] = o['tilt'] + 22 * dg
             out.append(SL(f, (x, 0, z), o, ox))
         js = jeff_state(f)
         if js:
@@ -306,12 +335,41 @@ def lamp_fx(f, ox, acts):
     if f < 1145 or jf is None: return desk if f < 1145 else ({'pos': [ox - 1.1, 0.02, -0.4], 'rot': [80, 20, 0]} if f >= 1745 else None)
     ya = math.radians(jf['opts'].get('yaw', 0)); fx_, fz_ = math.sin(ya), math.cos(ya); rx_, rz_ = math.cos(ya), -math.sin(ya)
     k = jf['s'] / 0.65; y = jf['y'] + 1.2 * k
-    swing = 0.0
-    for c in (1170, 1290, 1334):     # "swings" / "Lamp." beats
-        swing = max(swing, back(ramp(f, c - 6, c + 2)) * (1 - smooth(ramp(f, c + 6, c + 16))))
-    pos = [jf['x'] - rx_ * 0.22 + fx_ * (0.1 + 0.45 * swing), y - 0.45 * swing, jf['z'] - rz_ * 0.22 + fz_ * (0.1 + 0.45 * swing)]
+    pit = swing(f)[1] if f < 1400 else -15
+    pos = [jf['x'] - rx_ * 0.22 + fx_ * 0.1, y, jf['z'] - rz_ * 0.22 + fz_ * 0.1]
     if f >= 1605: pos = [jf['x'] - rx_ * 0.25, jf['y'] + 0.55 * k, jf['z'] - rz_ * 0.25]     # lowered, sheepish
-    return {'pos': pos, 'rot': [-20 - 100 * swing, jf['opts'].get('yaw', 0), 15], 'hold': 1}
+    return {'pos': pos, 'rot': [pit, jf['opts'].get('yaw', 0), 15], 'hold': 1}
+def bill(tex, pos, Cm, size, roll=0.0, toward=0.0):
+    P, Lk = Cm['pos'], Cm['look']; fw = [Lk[i] - P[i] for i in range(3)]; n = math.sqrt(sum(c * c for c in fw)); fw = [c / n for c in fw]
+    p = [pos[i] - fw[i] * toward for i in range(3)]
+    return {'tex': tex, 'pos': p, 'yaw': math.degrees(math.atan2(-fw[0], -fw[2])), 'pitch': math.degrees(math.asin(fw[1])), 'roll': roll, 's': max(0.001, size)}
+def pop(f, c, ln=9): return back(ramp(f, c, c + 3)) * (1 - smooth(ramp(f, c + ln - 3, c + ln))) if c <= f < c + ln else 0.0
+def impacts(f, ox, acts, Cm, o, cards):
+    jf = next((a for a in acts if a['who'] == 'jeff'), None); sl = next((a for a in acts if a['who'] == 'slender'), None)
+    def at(a, h): return [a['x'], a['y'] + h, a['z']]
+    ev = [(849, 'fx_splat', lambda: [ox - 2.8, 1.55, 0.75], 0.95, (ox - 2.75, 1.2, 0.75)),
+          (1005, 'fx_smash', lambda: [ox + 2.3, 1.45, -1.85], 0.95, (ox + 2.4, 0.9, -1.85)),
+          (1040, 'fx_pow', lambda: [ox + 2.3, 1.35, -1.85], 0.85, (ox + 2.3, 0.6, -1.85)),
+          (1268, 'fx_pow', lambda: at(jf, 0.95) if jf else None, 0.7, 0.4),
+          (1290, 'fx_bonk', lambda: at(sl, 1.35) if sl else None, 0.75, 0.6),
+          (1312, 'fx_pow', lambda: at(jf, 0.95) if jf else None, 0.7, 0.4),
+          (1334, 'fx_bonk', lambda: at(sl, 1.35) if sl else None, 0.75, 0.6),
+          (1404, 'fx_crash', lambda: [ox - 2.1, 1.35, -1.0], 1.0, (ox - 2.2, 0.55, -1.2))]
+    for c, tx, pf, sz, dust in ev:
+        k = pop(f, c, 10); tw = dust if isinstance(dust, float) else 0.0
+        if isinstance(dust, float): dust = None
+        if k > 0.01:
+            p = pf()
+            if p:
+                cards.append(bill('fx_burst', p, Cm, sz * 1.35 * k, roll=(c * 37) % 40 - 20, toward=tw + 0.02))
+                cards.append(bill(tx, p, Cm, sz * k, roll=(c * 13) % 24 - 12, toward=tw + 0.08))
+        if dust and c <= f < c + 16: o['dust'] = {'pos': list(dust), 's': 0.2}
+    for c in SWINGS:    # smear arc on every swing
+        k = pop(f, c - 3, 6)
+        if k > 0.01 and jf:
+            ya = math.radians(jf['opts'].get('yaw', 0))
+            p = [jf['x'] + math.sin(ya) * 0.4, jf['y'] + 1.05 * jf['s'] / 0.65, jf['z'] + math.cos(ya) * 0.4]
+            cards.append(bill('fx_smear', p, Cm, 0.9 * k, roll=-35, toward=0.0))
 def lids(f, Cm, cards):
     pass
 def fx(f, sid, Cm):
@@ -346,6 +404,7 @@ def fx(f, sid, Cm):
         if t: o['tent'] = t
         lp = lamp_fx(f, ox, acts)
         if lp: o['lamp'] = lp
+        impacts(f, ox, acts, Cm, o, cards)
         if sid == 's10':
             k = back(ramp(f, 494, 504)) * (1 - smooth(ramp(f, 528, 536)))
         if sid == 's32':
