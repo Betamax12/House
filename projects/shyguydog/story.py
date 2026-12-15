@@ -42,9 +42,9 @@ MIRROR = (1.5, 1.78, -2.97)
 WIN = (-0.3, 1.6, -2.97)
 CORNER = (2.45, 2.55)      # 096 facing into the front-right corner
 BEDSIDE = (-1.25, -0.55)   # where 096 lands after crossing the room
-DOGBED = (-2.15, 0.8, -1.3)
+DOGBED = (-2.15, 1.06, -1.3)   # standing ON the quilt (quilt top 1.05)
 KIDHEAD = (-2.3, 1.0, -1.95)
-BED_LIE = (-2.3, 0.93, -1.0)
+BED_LIE = (-2.3, 0.88, -1.0)
 CORD = (-1.12, 0.06, -2.9)
 SLAMP = (-1.3, 0.0, -0.4)  # 096's spot for the slams (facing the left wall)
 RIPP = (-0.3, 0.0, -0.9)
@@ -242,7 +242,9 @@ def shy_house(f):
         x, z = path(f, [(1344, CORNER), (1360, BEDSIDE)], easeout); o.update(yaw=yaw_to(CORNER, BEDSIDE) if f < 1360 else yaw_to(BEDSIDE, KIDHEAD[::2]), run=1 if f < 1362 else 0, scream=1.0, arms='reach', hunch=0.55)
         return x, z, o
     if f < 1433:
-        x, z = BEDSIDE; o.update(yaw=yaw_to(BEDSIDE, KIDHEAD[::2]), scream=1.0, arms='reach', hunch=0.55); return x, z, o
+        x, z = BEDSIDE; o.update(yaw=yaw_to(BEDSIDE, KIDHEAD[::2]), scream=1.0, arms='reach', hunch=0.55)
+        if f >= 1406: o.update(hands=((-0.6, 0.4, 0.2), (0.45, 1.35, 0.6)), hunch=0.35)
+        return x, z, o
     if f < 1521:   # the dog hangs off his arm; he doesn't even flinch
         x, z = BEDSIDE; o.update(yaw=ylerp(yaw_to(BEDSIDE, KIDHEAD[::2]), -60, smooth(ramp(f, 1433, 1450))), scream=1.0 - smooth(ramp(f, 1462, 1478)), hunch=0.35,
                                hands=((-0.6, 0.4, 0.2), (0.45, 1.35, 0.6)), head_turn=-18 * smooth(ramp(f, 1462, 1480)))
@@ -273,6 +275,21 @@ def shy_house(f):
                                                                                 walk=1 if 2340 <= f < 2425 else 0, hunch=0.4)
         return x, z, o
     x, z = FOOT; o.update(yaw=180, crouch=lerp(0.15, 3.2, smooth(ramp(f, 2440, 2458))), hunch=lerp(0.4, 0.7, smooth(ramp(f, 2440, 2458))), head_turn=4 * math.sin(f * 0.04)); return x, z, o
+HANG = (RIPP[0], 0.92, 1.35)   # dog origin while held by the jaws (x, y, forward offset from 096): head ~0.75 in front of him at chest height
+def hang_pitch(f):
+    """Nose-up hang + damped pendulum swing: kicks when grabbed, when ripped, and when he turns."""
+    p = -75.0
+    for c, a, k in ((1932, 16, 1.2), (2003, 22, 1.5), (2034, 12, 1.4), (2191, 14, 1.0)):
+        if f >= c: t_ = (f - c) / 30.0; p += a * math.exp(-t_ * k) * math.sin(t_ * 6.5)
+    return p
+def throw_v():
+    """Release at 2210 from the hold point; solve the launch velocity that hits the window centre at 2226 (16 frames) under gravity."""
+    p0 = (RIPP[0], HANG[1], RIPP[2] - HANG[2]); T_ = 16 / 30.0; tgt = (WIN[0], WIN[1] + 0.02, -2.98)
+    return p0, ((tgt[0] - p0[0]) / T_, (tgt[1] - p0[1] + 4.9 * T_ * T_) / T_, (tgt[2] - p0[2]) / T_)
+def shy_hand(f):
+    """096's right hand in world (house-local) coords from his pose options."""
+    x, z, o = shy_house(f); h = o.get('hands', ((0, 0, 0), (0.45, 1.35, 0.6)))[1]; ya = math.radians(o['yaw'])
+    return (x + h[0] * math.cos(ya) + h[2] * math.sin(ya), h[1], z - h[0] * math.sin(ya) + h[2] * math.cos(ya))
 def dog_house(f):
     """Smile Dog in the bedroom: (x, y, z, opts) or None."""
     o = {'yaw': 180, 'mouth': 0.0}
@@ -283,11 +300,15 @@ def dog_house(f):
         if 1030 <= f < 1236: o['mouth'] = 1.0 if f < 1080 else 0.0; o['tilt'] = 0.1
         if f >= 1236: o['yaw'] = ylerp(180, yaw_to((x, z), BEDSIDE), smooth(ramp(f, 1300, 1312))); o['tilt'] = -0.1
         return x, y, z, o
-    if f < 1433:   # leaps into the way
-        u = ramp(f, 1404, 1430); x = lerp(DOGBED[0], -1.25, u); z = lerp(DOGBED[2], -0.2, u); y = lerp(DOGBED[1], 1.0, u) + 0.5 * math.sin(math.pi * u)
-        o.update(yaw=yaw_to((DOGBED[0], DOGBED[2]), BEDSIDE) + 30, run=1 if f >= 1400 else 0, mouth=1.0, pitch=-20 * math.sin(math.pi * u)); return x, y, z, o
-    if f < 1521:
-        o.update(bite=1, mouth=1.0, yaw=60, pitch=25, flail=0.6 if f < 1470 else 0.2); return BEDSIDE[0], 1.0, BEDSIDE[1], o
+    if f < 1424:   # leaps off the bed onto 096's raised arm (ballistic arc, never through his body)
+        hx, hy, hz = shy_hand(1424); yw = yaw_to((DOGBED[0], DOGBED[2]), (hx, hz)); fx_, fz_ = math.sin(math.radians(yw)), math.cos(math.radians(yw))
+        end = (hx - 0.55 * fx_, hy - 0.72, hz - 0.55 * fz_)
+        u = ramp(f, 1404, 1424); x = lerp(DOGBED[0], end[0], u); z = lerp(DOGBED[2], end[2], u); y = lerp(DOGBED[1], end[1], u) + 0.45 * 4 * u * (1 - u)
+        o.update(yaw=yw, run=1 if f >= 1400 else 0, mouth=1.0, pitch=-25 * math.sin(math.pi * u)); return x, y, z, o
+    if f < 1521:   # clamped on the forearm, body hanging AWAY from him and swinging (damped pendulum)
+        sy = shy_house(f)[2]['yaw']; t_ = (f - 1424) / 30.0
+        sw = 22 * math.exp(-t_ * 1.6) * math.sin(t_ * 7.5) + (10 * math.exp(-(f - 1450) / 25.0) * math.sin((f - 1450) * 0.3) if f >= 1450 else 0)
+        o.update(bite=1, mouth=1.0, yaw=sy + 180, pitch=30 + sw, flail=0.6 if f < 1470 else 0.2); return BEDSIDE[0], 1.0, BEDSIDE[1], o
     if f < 1634:
         o.update(held=1, mouth=1.0, yaw=-90, pitch=slam_pitch(f), roll=0.0, flail=0.3); return SLAMP[0], 1.0, SLAMP[2], o
     if f < 1694:   # scrambles to the lamp cord and bites it
@@ -298,18 +319,18 @@ def dog_house(f):
         x, z = path(f, [(1720, DOGCORD), (1880, (RIPP[0], RIPP[2] + 0.9))])
         o.update(yaw=ylerp(180, 20, smooth(ramp(f, 1720, 1760))) if f < 1880 else ylerp(20, 0, smooth(ramp(f, 1880, 1900))), glow=smooth(ramp(f, 1700, 1790)), mouth=1.0 if f >= 1800 else 0.0, walk=1, tilt=0.1 * math.sin(f * 0.1))
         return x, 0.0, z, o
-    hold = (RIPP[0], 0.72, RIPP[2] + 0.55)
-    if f < 2191:   # gripped by both jaws, then ripped
-        u = smooth(ramp(f, 1916, 1932)); x, y, z = lerp(RIPP[0], hold[0], u), lerp(0.0, hold[1], u), lerp(RIPP[2] + 0.9, hold[2], u)
+    if f < 2191:   # lifted by both jaws: gravity hangs the body straight down in front of him (nose up), swinging, then ripped
+        u = smooth(ramp(f, 1916, 1932)); x, y, z = lerp(RIPP[0], HANG[0], u), lerp(0.0, HANG[1], u), lerp(RIPP[2] + 0.9, RIPP[2] + HANG[2], u)
         rp = back(ramp(f, 2003, 2034)) if f >= 2003 else 0.0
-        o.update(yaw=0, glow=1.0 - 0.6 * smooth(ramp(f, 2005, 2030)), mouth=1.0, rip=rp, flail=0.8 if f < 2040 else 0.15); return x, y, z, o
-    if f < 2252:   # swung round to the window and thrown out
-        yw = math.radians(ylerp(0, 180, smooth(ramp(f, 2191, 2203)))); px, pz = RIPP[0] + math.sin(yw) * 0.55, RIPP[2] + math.cos(yw) * 0.55
-        o.update(yaw=math.degrees(yw), rip=1.0, mouth=1.0, glow=0.4)
-        if f < 2210: return px, 0.72, pz, o
-        u = ramp(f, 2210, 2240); x = lerp(px, WIN[0], u); z = lerp(pz, -3.6, u); y = lerp(0.72, 1.2, u) + 0.5 * math.sin(math.pi * u)
-        o.update(roll=400 * u, pitch=200 * u)
-        if f >= 2240: return None
+        o.update(yaw=0, pitch=lerp(0, hang_pitch(f), u), glow=1.0 - 0.6 * smooth(ramp(f, 2005, 2030)), mouth=1.0, rip=rp, flail=0.8 if f < 2040 else 0.15); return x, y, z, o
+    if f < 2262:   # swung round to the window, released, flies on a real gravity arc through the glass, falls outside
+        if f < 2210:
+            yw = math.radians(shy_house(f)[2]['yaw']); px, pz = RIPP[0] + math.sin(yw) * HANG[2], RIPP[2] + math.cos(yw) * HANG[2]
+            o.update(yaw=math.degrees(yw), pitch=hang_pitch(f), rip=1.0, mouth=1.0, glow=0.4, flail=0.6); return px, HANG[1], pz, o
+        p0, v0 = throw_v(); t_ = (f - 2210) / 30.0
+        x, y, z = p0[0] + v0[0] * t_, p0[1] + v0[1] * t_ - 4.9 * t_ * t_, p0[2] + v0[2] * t_
+        o.update(yaw=180, rip=1.0 + 0.3 * min(1, t_ * 3), mouth=1.0, glow=0.4, flail=1.0, pitch=-75 + 420 * t_, roll=90 * t_)
+        if y < -1.0: return None
         return x, y, z, o
     return None
 def actors(f, sid):
@@ -384,7 +405,7 @@ def fx(f, sid, Cm):
             k = pop(f, c, 14)
             if k > 0.01: cards.append(hud('fx_scream', Cm, 0.1, 0.3, 0.6 * k, 1.0, roll=-8))
     if st == 'house':
-        o['covers'] = 0.6; o['lump'] = 0; o['lamp'] = {'pos': [ox - 1.55, 0.6, -2.8], 'rot': [0, 30, 0]}
+        o['covers'] = 0.8; o['lump'] = 0; o['lamp'] = {'pos': [ox - 1.55, 0.6, -2.8], 'rot': [0, 30, 0]}
         o['lampon'] = 0 if f >= 1700 or (1694 <= f < 1700 and f % 2 == 0) else 1
         dk = 0.0
         if f >= 1694: dk = 1.0 if f >= 1702 else (1.0 if f % 3 else 0.3)
@@ -392,7 +413,7 @@ def fx(f, sid, Cm):
         o['dark'] = dk
         if 1666 <= f < 1700: o['zap'] = 1
         o['mface'] = 0.9 * smooth(ramp(f, 1140, 1158)); o['mbreak'] = (f - 1298) / 30.0 if f >= 1298 else -1.0
-        o['wbreak'] = (f - 2226) / 30.0 if f >= 2226 else -1.0
+        o['wbreak'] = (f - 2226) / 30.0 if f >= 2226 else -1.0   # = the frame the thrown dog reaches the glass (throw_v)
         o['ceil'] = 1 if 1573 <= f < 1602 else 0
         dg = next((a for a in acts if a['who'] == 'dog'), None)
         if dg and 2004 <= f < 2245:

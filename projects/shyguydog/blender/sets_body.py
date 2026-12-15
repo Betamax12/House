@@ -99,7 +99,7 @@ obj('hdframe', beams([((3.0, 0, -0.52), (3.0, 2.22, -0.52)), ((3.0, 0, 0.52), (3
 DOOR = grp('hdoor', (2.98, 0, -0.5), parent=HS)     # hinged at z=-0.5, swings into the bedroom
 obj('hdoorp', g_rbox(0.06, 2.15, 0.98, 0.02, 2), mat_toon('#d8cbb4', 0.6, 0.1), (0, 1.08, 0.49), parent=DOOR, ink=0.005)
 obj('hknob', g_sphere(0.04, 10, 8), mat_toon('#d8b04a', 0.3, 0.6), (-0.06, 1.0, 0.85), parent=DOOR, ink=0.002, smooth=True)
-obj('hwinframe', beams([((-1.0, 1.0, -2.98), (0.4, 1.0, -2.98)), ((-1.0, 2.2, -2.98), (0.4, 2.2, -2.98)), ((-1.0, 1.0, -2.98), (-1.0, 2.2, -2.98)), ((0.4, 1.0, -2.98), (0.4, 2.2, -2.98)), ((-0.3, 1.0, -2.98), (-0.3, 2.2, -2.98))], 0.04), WF, parent=HS, ink=0.004)
+obj('hwinframe', beams([((-1.0, 1.0, -2.98), (0.4, 1.0, -2.98)), ((-1.0, 2.2, -2.98), (0.4, 2.2, -2.98)), ((-1.0, 1.0, -2.98), (-1.0, 2.2, -2.98)), ((0.4, 1.0, -2.98), (0.4, 2.2, -2.98))], 0.04), WF, parent=HS, ink=0.004)
 obj('hsky', g_plane(6, 3), mat_tex('nightsky', unlit=True), (-0.3, 1.6, -5.0), parent=HS, ink=0)
 # trees at the edge of the yard, seen through the window
 obj('hsky2', g_plane(7, 3.4), mat_tex('trees', alpha=True, unlit=True), (-0.3, 1.45, -4.3), parent=HS, ink=0, shadow=False)
@@ -118,6 +118,8 @@ obj('hbpil', g_rbox(0.7, 0.16, 0.36, 0.07, 2), mat_toon('#ffffff'), (0, 0.86, -0
 QUILT = grp('hquilt', (0, 0, 0), parent=BMAT)
 obj('hbq', g_rbox(1.18, 0.1, 1.45, 0.04, 2), mat_toon('#3a5446', 0.7, 0.1), (0, 0.84, 0.27), parent=QUILT, ink=0.005)
 for k in range(4): obj('hbqs', g_box(1.2, 0.102, 0.08), mat_toon('#7a6a3e', 0.7, 0.1), (0, 0.84, -0.3 + k * 0.38), parent=QUILT, ink=0, share='hbqs')
+for x_ in (-0.6, 0.6): obj('hbqside', g_box(0.03, 0.3, 1.45), mat_toon('#3a5446', 0.7, 0.1), (x_, 0.71, 0.27), parent=QUILT, ink=0.003, share='hbqside')   # the quilt drapes over the sides
+obj('hbqfoot', g_box(1.23, 0.3, 0.03), mat_toon('#3a5446', 0.7, 0.1), (0, 0.71, 1.0), parent=QUILT, ink=0.003)
 LUMP = obj('hlump', g_sphere(0.3, 20, 12), mat_toon('#5cb87a', 0.7, 0.1), (0, 0.86, -0.15), parent=BMAT, ink=0.005, smooth=True); LUMP.scale = (1.3, 0.55, 2.2)
 BHEAD = grp('hbheadg', (0, 0.0, -1.06), parent=BED); obj('hbhead', g_rbox(1.16, 1.25, 0.1, 0.05, 2), BW, (0, 0.62, 0), parent=BHEAD, ink=0.006)
 BFOOT = grp('hbfootg', (0, 0.0, 1.06), parent=BED); obj('hbfoot', g_rbox(1.16, 0.85, 0.1, 0.05, 2), BW, (0, 0.42, 0), parent=BFOOT, ink=0.006)
@@ -215,9 +217,15 @@ def _fader(m):
     nt_.links.new(mm.outputs[0], b_.inputs['Alpha']); return mm
 MFADE = _fader(MFACE.data.materials[0])
 MBACK = obj('hmirback', g_plane(0.74, 0.94), mat_toon('#0b0b10', 0.9, 0.0), (0, 0, 0.026), parent=MIR, ink=0, shadow=False)
-WGLASS = obj('hwglass', g_plane(1.4, 1.2), mat_fade('#9fc4e8'), (-0.3, 1.6, -2.99), parent=HS, ink=0, shadow=False)
-try: set_alpha(WGLASS.data.materials[0], 0.18)
+SASH = []; SGL = []
+_gm = mat_fade('#9fc4e8')
+try: set_alpha(_gm, 0.18)
 except Exception: pass
+for hx, sg_ in ((-1.0, 1), (0.4, -1)):   # sash hinged at its outer edge; its pane spans 0.7 m toward the middle mullion
+    G = grp('hsash', (hx, 1.6, -2.99), parent=HS)
+    obj('hsashf', beams([((0, -0.58, 0), (sg_ * 0.68, -0.58, 0)), ((0, 0.58, 0), (sg_ * 0.68, 0.58, 0)), ((sg_ * 0.68, -0.58, 0), (sg_ * 0.68, 0.58, 0)), ((sg_ * 0.34, -0.58, 0), (sg_ * 0.34, 0.58, 0))], 0.025), WF, parent=G, ink=0.003)
+    SGL.append(obj('hsashg', g_plane(0.68, 1.16), _gm, (sg_ * 0.34, 0, 0), parent=G, ink=0, shadow=False)); SASH.append((G, sg_))
+WGLASS = SGL[0]
 SOCK = obj('hsocket', g_rbox(0.08, 0.12, 0.02, 0.01, 1), mat_toon('#f2efe6'), (-0.6, 0.56, -2.99), parent=HS, ink=0.003)
 CORD = obj('hcord', g_tube([(-1.42, 0.62, -2.84), (-1.32, 0.5, -2.95), (-1.0, 0.55, -2.96), (-0.6, 0.56, -2.975)], 0.012), mat_toon('#1c1c22'), parent=HS, ink=0, smooth=True)
 SHARDS = []
@@ -269,7 +277,14 @@ def anim_house(f):
     MFACE.hide_render = mf < 0.02 or mb >= 0; MFACE.scale = (1, 1, 1)
     MFADE.inputs[1].default_value = max(0.0, min(1.0, mf))
     MGLASS.hide_render = mb >= 0
-    wb = FXS.get('wbreak', -1.0); WGLASS.hide_render = wb >= 0
+    wb = FXS.get('wbreak', -1.0)
+    for g_ in SGL: g_.hide_render = wb >= 0
+    for k_, (G, sg_) in enumerate(SASH):   # blown open: fast swing out, overshoot, damped bounce (spring physics)
+        th = 0.0
+        if wb >= 0: th = math.radians(78) * (1 - math.exp(-wb * 5.5) * math.cos(wb * (11 + 2 * k_)))
+        G.rotation_euler = (0, sg_ * th, 0)
+    for k_, c_ in enumerate(CURT):        # curtains flap in the draught
+        c_.rotation_euler = (math.radians(-25 * math.exp(-wb * 1.5) * abs(math.sin(wb * 6 + k_)) if wb >= 0 else 0), 0, 0)
     if mb >= 0: _flyers(SHARDS, (1.5, 1.78, -2.9), mb, 11, 2.6, 5.0, (0, 0, 0.9))
     elif wb >= 0: _flyers(SHARDS, (-0.3, 1.6, -2.95), wb, 29, 1.8, 5.0, (0, 0, -0.6))
     else:
