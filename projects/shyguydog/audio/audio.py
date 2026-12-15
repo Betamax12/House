@@ -1,8 +1,8 @@
 """SCP-096 vs Smile Dog: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
 Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 84.8 s).
-Score (new for this video): D-minor phonk for the wheels (cowbell lead, 808, 150 bpm) -> E-minor warped music box for Smile Dog ->
-3:33 bedroom: clock ticks, low drone, heartbeat -> F#-minor industrial fight (160 bpm: distorted kick, metal clank, string ostinato)
--> dead blackout (hum only) + high glass tone for the glowing grin -> choir stab for the winner -> slow music-box reprise that never resolves."""
+Score (new for this video, horror): detuned D drones + a crooked music-box lullaby (tritone, flat 2nd) under the reels, braams + reversed swells on the reveals ->
+whispers, heartbeat and trembling string clusters for the rules -> near-silent 3:33 -> irregular 7/8 toms + spiccato tritone ostinato for the fight ->
+blackout hum + glass tones -> dark flat-2nd choir for the 'winner' -> the lullaby slowing and detuning to the end."""
 import numpy as np, wave
 exec(open(__file__.replace('audio.py', '_base.py')).read())
 mus = np.zeros(N, np.float32); sfx = np.zeros(N, np.float32)
@@ -98,58 +98,122 @@ def glasstone(m, d):
     n = int(d * SR); t = np.arange(n) / SR; f = midi(m) * (1 + 0.003 * np.sin(2 * np.pi * 0.7 * t))
     return (np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t)) * np.minimum(1, t / 0.6) * np.minimum(1, (d - t).clip(0) / 0.4)).astype(np.float32) * 0.3
 
-# ---------------- score ----------------
-def phonk(t0, t1, gain=1.0, bpm=150):
-    b = 60 / bpm; bass = [38, 38, 41, 36]; lead = [74, 77, 74, 72, 74, 69, 72, 70]
-    for k, t in beatgrid(t0, t1, bpm * 2):
-        bar = (k // 8) % 4
-        if k % 8 in (0, 3, 6): place(mus, b808(bass[bar] - 12, 0.6, 0.3 if k % 8 == 6 else 0), t, 0.85 * gain)
-        if k % 8 in (0, 5): place(mus, kick(), t, 0.6 * gain)
-        if k % 8 == 4: place(mus, snare(), t, 0.4 * gain)
-        place(mus, hat(), t, 0.14 * gain)
-        if k % 8 == 7: place(mus, hat(), t + b / 4, 0.12 * gain)
-        place(mus, cowbell(lead[k % 8], 0.2), t, 0.33 * gain)
-phonk(T(0), T(484), 1.0)
-place(mus, hit(32), T(484), 0.9)
-phonk(T(511), T(538), 0.8)
-place(mus, sub(28, T(700) - T(538)), T(538), 0.6)                                           # Smile Dog: warped music box in E minor
-for k, m in enumerate([76, 79, 83, 82, 79, 76, 75, 76, 79, 83, 84, 83, 79, 76]): place(mus, mbox(m, 1.1), T(540) + k * 0.38, 0.5)
-place(mus, riser(T(752) - T(677), 120, 2400), T(677), 0.45)
-place(mus, hit(30), T(752), 0.9); phonk(T(756), T(796), 0.7)
-place(mus, sub(26, T(1240) - T(796)), T(796), 0.55)                                         # 3:33: drone + sparse box notes
-place(mus, pad([40, 43, 47], T(1236) - T(856), 700), T(856), 0.3)
-for k, m in enumerate([64, None, 67, 71, None, 70, None, 64, 63, None, 64]):
-    if m: place(mus, mbox(m + 12, 1.4), T(900) + k * 0.9, 0.3)
-place(mus, tremolo([42, 43, 49], T(1236) - T(1110), 1400), T(1110), 0.4)
-place(mus, riser(T(1240) - T(1174), 100, 3000), T(1174), 0.5)
-def fight(t0, t1, gain=1.0, bpm=160):
-    b = 60 / bpm; rif = [42, 42, 45, 42, 47, 42, 45, 44]
-    for k, t in beatgrid(t0, t1, bpm * 2):
-        if k % 2 == 0: place(mus, dkick(), t, 0.7 * gain)
-        place(mus, saw(rif[k % 8] + 12, b / 2 * 0.7, 2200, 0.004, 0.05), t, 0.28 * gain)
-        place(mus, dbass(rif[k % 8] - 12, b / 2 * 0.9), t, 0.5 * gain)
-        if k % 8 == 4: place(mus, metal(), t, 0.4 * gain); place(mus, snare(), t, 0.3 * gain)
-        if k % 2 == 1: place(mus, hat(), t, 0.12 * gain)
-fight(T(1250), T(1694), 1.0)
-for c in (1298, 1440, 1558, 1582, 1611, 1674): place(mus, brass([54, 57, 61], 0.4), T(c), 0.5)
-place(mus, sub(30, T(1916) - T(1700)), T(1700), 0.4)                                        # blackout: only a hum + a high glass tone for the grin
-place(mus, glasstone(88, T(1916) - T(1790)), T(1790), 0.6)
-for k in range(8): place(mus, heart(), T(1730) + k * 0.8, 0.35)
-place(mus, riser(T(2003) - T(1916), 80, 2600), T(1916), 0.5)
-place(mus, hit(28), T(2003), 1.0)
-fight(T(2036), T(2245), 0.75, 168)
-place(mus, choir([50, 53, 57, 62], 2.6), T(2258), 0.7); place(mus, glock(86, 1.2), T(2262), 0.5); place(mus, glock(93, 1.4), T(2268), 0.5)
-place(mus, sub(26, T(2543) - T(2331)), T(2331), 0.5)                                        # outro: slow box reprise, unresolved
-for k, m in enumerate([76, 79, 83, 82, 79, 76, 75]): place(mus, mbox(m, 1.6), T(2340) + k * 0.95, 0.4)
-place(mus, pad([38, 41, 44], T(2543) - T(2383), 600), T(2383), 0.3)
+# ---------------- score: horror (drones, clusters, detuned lullaby, braams, irregular toms) ----------------
+def drone(ms, d, cut=500, wob=0.08):
+    """Detuned saw cluster through a slowly breathing low-pass, plus a sine sub."""
+    n = int(d * SR); t = np.arange(n) / SR; out = np.zeros(n, np.float32)
+    for m in ms:
+        for dt in (-0.18, 0.0, 0.21):
+            f = midi(m + dt) * (1 + 0.002 * np.sin(2 * np.pi * (0.13 + 0.05 * dt) * t)); out += (2 * ((np.cumsum(f) / SR) % 1) - 1).astype(np.float32)
+    out = filt(out / (3 * len(ms)), 30, cut) * (1 - wob + wob * np.sin(2 * np.pi * 0.17 * t)).astype(np.float32)
+    out += (np.sin(2 * np.pi * midi(ms[0] - 12) * t) * 0.5).astype(np.float32)
+    return fade(out, min(2.0, d / 3), min(1.5, d / 3))
+def ghostbox(m, d=1.6, warp=0.02):   # music box that drifts flat as it rings
+    n = int(d * SR); t = np.arange(n) / SR; f = midi(m) * (1 - warp * t / d + 0.008 * np.sin(2 * np.pi * 4.5 * t))
+    ph = np.cumsum(f) / SR
+    s = np.sin(2 * np.pi * ph) + 0.35 * np.sin(2 * np.pi * ph * 4.07) * np.exp(-t * 9) + 0.2 * np.sin(2 * np.pi * ph * 2.01) * np.exp(-t * 4)
+    return (s * np.exp(-t * 2.2) * np.minimum(1, t / 0.001)).astype(np.float32) * 0.5
+def braam(ms=(26, 33, 38), d=2.6):
+    n = int(d * SR); t = np.arange(n) / SR; out = np.zeros(n, np.float32)
+    for m in ms:
+        for dt in (-0.1, 0.1):
+            f = midi(m + dt); out += np.tanh(3 * (2 * ((f * t) % 1) - 1)).astype(np.float32)
+    out = filt(out / (2 * len(ms)), 25, 1100) * (np.minimum(1, t / 0.05) * np.exp(-t * 1.1)).astype(np.float32)
+    h = hit(30); k = min(n, len(h)); out[:k] += h[:k] * 0.7
+    return out
+def rswell(d=1.5):   # reversed cymbal/noise swell into a hit
+    n = int(d * SR); t = np.arange(n) / SR
+    s = filt(noise(d), 2500, 11000) * np.exp(-t * 3.0) + filt(noise(d), 300, 2000) * np.exp(-t * 5.0) * 0.5
+    return s[::-1].copy().astype(np.float32) * 0.8
+def cluster(ms, d, cut=2600):   # trembling string cluster, swelling
+    n = int(d * SR); t = np.arange(n) / SR; out = np.zeros(n, np.float32)
+    for m in ms: out += saw(m, d, cut, d * 0.6, 0.3)
+    return (out / len(ms) * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * t))).astype(np.float32)
+def stab(m, d=0.11):   # staccato string stab (spiccato)
+    n = int(d * SR); t = np.arange(n) / SR
+    s = sum(2 * ((midi(m + dt) * t) % 1) - 1 for dt in (-0.1, 0.1)) / 2
+    return filt((s * env(n, 0.004, d * 0.4)).astype(np.float32), 150, 3200) * 0.6
+def whisper(d):
+    n = int(d * SR); t = np.arange(n) / SR
+    s = filt(noise(d), 1800, 5200) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.9 * t) * np.sin(2 * np.pi * 2.3 * t))
+    return fade(s.astype(np.float32), 0.5, 0.6) * 0.25
+def scrape(d=1.2, f0=1900):   # bowed-metal screech
+    n = int(d * SR); t = np.arange(n) / SR; f = f0 * (1 + 0.15 * np.sin(2 * np.pi * 0.6 * t)) * (1 + 0.01 * np.sin(2 * np.pi * 37 * t))
+    s = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.6 * np.sin(2 * np.pi * np.cumsum(f * 1.414) / SR)
+    return fade((s * 0.3).astype(np.float32) + filt(noise(d), 3000, 8000) * 0.08, 0.3, 0.4)
+def lullaby(t0, notes, step, gain, oct_=0, warp=0.03):
+    for k, m in enumerate(notes):
+        if m: place(mus, ghostbox(m + oct_, step * 3, warp), t0 + k * step, gain)
+LUL = [74, 77, 76, 70, None, 74, 77, 80, 79, None, 74, 73, 74, None]   # D minor with the tritone (G#) and a flat 2nd
+def horror_perc(t0, t1, gain=1.0, bpm=138):
+    """Irregular toms in 7/8 + spiccato tritone ostinato + metal scrapes."""
+    b = 60 / bpm / 2; pat = [1, 0, 0, 1, 0, 1, 0]; acc = [1.0, 0, 0, 0.7, 0, 0.85, 0]; rif = [38, 38, 44, 38, 39, 38, 44, 43]
+    k = 0; t = t0
+    while t < t1:
+        st = k % 7
+        if pat[st]: place(mus, taiko(48 if st == 0 else 62), t, 0.75 * acc[st] * gain)
+        place(mus, stab(rif[k % 8] + 12), t, 0.32 * gain)
+        if k % 14 == 13: place(mus, taiko(80), t, 0.35 * gain); place(mus, taiko(90), t + b / 2, 0.3 * gain)
+        if k % 28 == 0: place(mus, scrape(1.6, 1700 + 200 * ((k // 28) % 3)), t, 0.18 * gain)
+        t += b; k += 1
+# reels: dark D drone, crooked lullaby, swells into each landing, braams on "monsters" and the reveal
+place(mus, drone([38, 39, 45], T(218) + 1.0, 420), 0, 0.75)
+lullaby(T(4), LUL, 0.55, 0.42)
+for k in range(9): place(mus, taiko(44), T(10) + k * 1.9 + (0.25 if k % 3 == 2 else 0), 0.35)
+place(mus, rswell(1.4), T(182) - 1.4, 0.6); place(mus, rswell(1.2), T(198) - 1.2, 0.5)
+place(mus, braam((26, 33, 38), 2.8), T(186), 0.9); place(mus, braam((26, 32, 38), 2.4), T(218), 0.8)
+place(mus, rswell(1.0), T(271) - 1.0, 0.5); place(mus, braam((25, 32, 37), 2.4), T(271), 0.85)
+place(mus, braam((28, 35, 40), 2.4), T(296), 0.75)
+# the two rules: cluster pad + heartbeat + whispers
+place(mus, drone([37, 38, 44], T(484) - T(218), 380), T(218), 0.6)
+place(mus, choir([50, 51, 56], T(484) - T(336), 1400), T(336), 0.35)
+for k in range(10): place(mus, heart(), T(340) + k * 0.95, 0.4)
+place(mus, whisper(T(484) - T(400)), T(400), 0.5)
+place(mus, cluster([62, 63, 68, 69], T(484) - T(432), 2400), T(432), 0.35)
+place(mus, rswell(1.2), T(484) - 1.2, 0.6); place(mus, braam((24, 31, 36), 2.6), T(484), 1.0)
+horror_perc(T(511), T(538), 0.8)
+# Smile Dog: the lullaby again, warped, an octave up, with a cold glass tone
+place(mus, drone([40, 41, 47], T(677) - T(538), 520), T(538), 0.55)
+lullaby(T(542), [76, 79, 78, 72, None, 76, 79, 82, 81, None, 76, 75], 0.42, 0.4, 0, 0.06)
+place(mus, glasstone(91, T(677) - T(600)), T(600), 0.35)
+place(mus, cluster([64, 65, 70, 71], T(752) - T(677), 3000), T(677), 0.4); place(mus, riser(T(752) - T(677), 90, 2000), T(677), 0.3)
+place(mus, braam((26, 33, 38), 2.6), T(752), 0.95); horror_perc(T(756), T(796), 0.6)
+# 3:33: near-silence, clock, a far-off lullaby, heartbeat, then the strings climb
+place(mus, drone([33, 34, 40], T(1240) - T(796), 300, 0.15), T(796), 0.6)
+lullaby(T(860), [74, None, 77, None, 80, None, 79, None, None, 74, 73], 0.9, 0.22, 12, 0.05)
+place(mus, whisper(T(1110) - T(960)), T(960), 0.45)
+place(mus, choir([45, 46, 51], T(1236) - T(1030), 900), T(1030), 0.35)
+place(mus, cluster([57, 58, 63, 64, 69], T(1240) - T(1110), 2800), T(1110), 0.5)
+place(mus, rswell(2.0), T(1242) - 2.0, 0.8)
+# the fight: irregular horror percussion, braams on every impact
+place(mus, braam((24, 31, 36), 3.0), T(1242), 1.0)
+horror_perc(T(1250), T(1694), 1.0)
+place(mus, drone([38, 44], T(1694) - T(1250), 600, 0.2), T(1250), 0.45)
+for c in (1298, 1440, 1558, 1582, 1611, 1674): place(mus, braam((26, 32, 38), 1.8), T(c), 0.65)
+# blackout: hum, glass tone for the grin, heartbeat, a whisper
+place(mus, drone([30, 31], T(1916) - T(1700), 250, 0.05), T(1700), 0.5)
+place(mus, glasstone(88, T(1916) - T(1790)), T(1790), 0.55); place(mus, glasstone(89, T(1916) - T(1830)), T(1830), 0.3)
+for k in range(9): place(mus, heart(), T(1720) + k * 0.75, 0.45)
+place(mus, whisper(T(1916) - T(1760)), T(1760), 0.5)
+place(mus, cluster([50, 51, 56, 57, 62, 63], T(2003) - T(1916), 3200), T(1916), 0.5); place(mus, rswell(1.6), T(2003) - 1.6, 0.8)
+place(mus, braam((22, 29, 34), 3.4), T(2003), 1.0)
+horror_perc(T(2036), T(2245), 0.8, 150)
+place(mus, scrape(2.0, 2100), T(2100), 0.25)
+# "winner": a dark choir chord with a flat 2nd, not a victory
+place(mus, choir([38, 45, 50, 51, 57], 3.0, 1800), T(2258), 0.65); place(mus, braam((26, 33, 38), 2.6), T(2258), 0.7)
+# outro: lullaby slows and detunes, drone, last swell cut short
+place(mus, drone([38, 39, 44], T(2543) - T(2331), 360, 0.15), T(2331), 0.6)
+lullaby(T(2336), LUL[:11], 0.75, 0.38, 0, 0.09)
+place(mus, whisper(T(2527) - T(2440)), T(2440), 0.4)
+place(mus, rswell(1.4), T(2527) - 1.4, 0.7); place(mus, braam((24, 31, 36), 2.0), T(2527), 0.8)
 
 # ---------------- SFX ----------------
 def wheel_ticks(t0, t1, n0=26, n1=3):
     t = t0
     while t < t1:
         place(sfx, tick(), t, 0.55); u = (t - t0) / (t1 - t0); t += 1 / (n0 * (1 - u) + n1 * u)
-wheel_ticks(T(0), T(195)); wheel_ticks(T(58), T(212), 22, 3)
-place(sfx, glock(85, 1.0), T(196), 0.7); place(sfx, glock(90, 1.0), T(212), 0.7)
+wheel_ticks(T(0), T(182)); wheel_ticks(T(62), T(198), 22, 3)
+place(sfx, glock(85, 1.0), T(182), 0.5); place(sfx, glock(84, 1.0), T(198), 0.5)
 for c in (62, 123, 269, 336, 511): place(sfx, whoosh(0.35, 300, 5000), T(c - 3), 0.5)
 place(sfx, whoosh(0.6, 150, 2500), T(218), 0.7); place(sfx, hit(36), T(236), 0.6)     # 096 rises
 place(sfx, whoosh(0.5, 150, 2500), T(296), 0.6); place(sfx, hit(40), T(310), 0.5)     # dog rises

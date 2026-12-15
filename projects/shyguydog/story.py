@@ -15,12 +15,12 @@ def easeout(t): t = clamp(t); return 1 - (1 - t) ** 3
 def back(t, s=1.7): t = clamp(t) - 1; return t * t * ((s + 1) * t + s) + 1
 def lerp(a, b, t): return a + (b - a) * t
 def L3(a, b, t): return [lerp(x, y, t) for x, y in zip(a, b)]
-SX = {'stage': 0, 'house': 120}
+SX = {'stage': 0, 'house': 120, 'reel': -120}
 KID, ADULT, JEFF, TALL = 0.49, 0.65, 0.58, 1.5
 
 KID = 0.49
 SHOTS = [  # id, first, last, set, dissolve frames into the next shot
-    ('s01', 0, 61, 'stage', 6), ('s02', 62, 122, 'stage', 6), ('s03', 123, 217, 'stage', 3), ('s04', 218, 268, 'stage', 3), ('s05', 269, 295, 'stage', 3),
+    ('s01', 0, 61, 'reel', 4), ('s02', 62, 122, 'reel', 4), ('s03', 123, 180, 'reel', 3), ('s03b', 181, 217, 'reel', 3), ('s04', 218, 268, 'stage', 3), ('s05', 269, 295, 'stage', 3),
     ('s06', 296, 335, 'stage', 4), ('s07', 336, 395, 'stage', 4), ('s08', 396, 431, 'stage', 3), ('s09', 432, 510, 'stage', 3), ('s10', 511, 537, 'stage', 4),
     ('s11', 538, 617, 'stage', 4), ('s12', 618, 676, 'stage', 4), ('s13', 677, 737, 'stage', 3), ('s14', 738, 795, 'stage', 6),
     ('s15', 796, 855, 'house', 4), ('s16', 856, 896, 'house', 4), ('s17', 897, 961, 'house', 4), ('s18', 962, 1029, 'house', 3), ('s19', 1030, 1076, 'house', 4),
@@ -35,7 +35,8 @@ def shot_at(f):
     for s in SHOTS:
         if s[1] <= f <= s[2]: return s
     return SHOTS[-1]
-WR, WB = (-1.75, 2.35, -3.6), (1.75, 2.35, -3.6)
+WR, WB = (-1.05, 3.0, -3.85), (1.05, 3.0, -3.85)
+RC = (0, 3.2, 0)
 CLK = (-1.35, 0.68, -2.65)
 MIRROR = (1.5, 1.78, -2.97)
 WIN = (-0.3, 1.6, -2.97)
@@ -50,12 +51,13 @@ RIPP = (-0.3, 0.0, -0.9)
 DOGCORD = (-0.62, -2.38)    # dog sits sideways at the wall, biting the cord by the lamp   # where he rips the dog (near the window)
 def K(f, t, az, el, d, fov=44, roll=0.0, ease='smooth', dy=-0.08): return (f, t, az, el, d, fov, roll, ease, dy)
 CAM = {
-  's01': [K(0, WR, 22, 2, 4.0, 46, -2.5, 'easeout'), K(30, WR, 8, 0, 3.3, 44, 2.5), K(61, WR, -10, 4, 3.0, 44, -2)],
-  's02': [K(62, WB, -20, 2, 3.8, 46, 2.5, 'easeout'), K(95, WB, -6, 0, 3.2, 44, -2.5), K(122, WB, 8, 4, 3.0, 44, 2)],
-  's03': [K(123, (0, 2.3, -3.6), 0, 4, 6.0, 46, 2, 'easeout'), K(160, (0, 2.3, -3.6), -8, 6, 5.4, 46, -2.5), K(190, (-1.75, 3.5, -3.3), 8, 4, 2.6, 40, 2.5, 'easeout'), K(217, (1.75, 3.5, -3.3), -8, 4, 2.6, 40, -2.5)],
-  's04': [K(218, (-1.75, 3.55, -3.25), 0, 2, 1.7, 36, 2.5, 'easeout'), K(236, ['shy', (-1.6, 1.2, -0.6)], 20, 6, 4.4, 46, -2.5), K(268, 'shy', 30, 0, 2.8, 42, 2)],
-  's05': [K(269, [(-1.6, 1.2, -0.6), (1.6, 1.0, -0.6)], -8, 8, 5.6, 46, 2.5, 'easeout'), K(295, (0, 1.2, -0.2), 6, 6, 4.4, 44, -2.5)],
-  's06': [K(296, (1.75, 3.55, -3.25), 0, 2, 1.7, 36, -2.5, 'easeout'), K(312, 'dog', -25, 6, 2.6, 44, 2.5), K(335, 'dog', -10, 2, 1.8, 40, -2)],
+  's01': [K(0, (0, 3.45, 0), 0, 0, 7.9, 44, 0, 'linear', 0), K(61, (0, 3.5, 0), 1.5, 0, 7.2, 44, 0, 'smooth', 0)],
+  's02': [K(62, (0, 2.85, 0), -2, 0, 6.6, 44, 0, 'linear', 0), K(122, (0, 2.9, 0), 0, 0, 7.3, 44, 0, 'smooth', 0)],
+  's03': [K(123, RC, 0, 0, 7.8, 44, 0, 'linear', 0), K(180, RC, -1.5, 0, 6.9, 44, 0, 'smooth', 0)],
+  's03b': [K(181, (0, 4.4, 0), 0, 0, 4.6, 42, 0, 'easeout', 0), K(197, (0, 4.4, 0), 0, 0, 4.2, 42, 0, 'smooth', 0), K(205, (0, 2.0, 0), 0, 0, 4.4, 42, 0, 'easeout', 0), K(217, (0, 2.0, 0), 0, 0, 3.8, 42, 0, 'smooth', 0)],
+  's04': [K(218, WR, 0, 0, 2.7, 40, 0, 'easeout'), K(234, WR, 0, 0, 2.4, 40, 0), K(250, ['shy', (-1.6, 1.2, -0.6)], 6, 4, 3.8, 44, 0, 'easeout'), K(268, 'shy', 8, 2, 3.0, 42, 0)],
+  's05': [K(269, [(-1.6, 1.6, -0.6), (1.6, 1.6, -0.6)], 0, 4, 5.6, 46, 0, 'easeout'), K(287, [(-1.6, 1.6, -0.6), (1.6, 1.6, -0.6)], 0, 4, 5.3, 46, 0, 'linear'), K(295, (0, 1.9, -1.2), 0, 3, 2.6, 42, 0, 'easeout')],
+  's06': [K(296, WB, 0, 0, 2.4, 40, 0, 'easeout'), K(312, 'dog', -25, 6, 2.6, 44, 2.5), K(335, 'dog', -10, 2, 1.8, 40, -2)],
   's07': [K(336, 'shy', 35, 4, 3.2, 44, 2.5, 'easeout'), K(370, 'shy', 20, 2, 2.6, 42, -2.5), K(395, 'shy', 10, 0, 2.2, 40, 2)],
   's08': [K(396, 'shy', -20, 8, 1.6, 38, -2.5, 'easeout'), K(431, 'shy', -8, 4, 1.3, 36, 2.5)],
   's09': [K(432, 'shy', 0, 2, 2.4, 42, 2.5, 'easeout'), K(470, 'shy', 0, 0, 1.4, 38, -2.5), K(486, 'shy', 4, -2, 1.05, 40, 3, 'easeout'), K(510, 'shy', 0, -4, 1.2, 44, -2)],
@@ -64,7 +66,7 @@ CAM = {
   's12': [K(618, 'dog', -10, 2, 1.5, 40, 2.5, 'easeout'), K(650, 'dog', -22, 0, 1.25, 38, -2.5), K(676, 'dog', -30, 0, 1.15, 38, 2)],
   's13': [K(677, 'you', 0, 6, 1.7, 42, -2.5, 'easeout'), K(705, ['you', 'dog'], -15, 8, 3.2, 46, 2.5), K(737, ['you', 'dog'], -25, 6, 3.0, 46, -2)],
   's14': [K(738, ['you', 'shy'], 20, 8, 3.6, 46, 2.5, 'easeout'), K(760, ['you', 'shy'], 28, 6, 3.4, 46, -2.5), K(776, 'shy', 15, 0, 1.4, 40, 3, 'easeout'), K(795, 'shy', 5, -2, 1.1, 42, -2)],
-  's15': [K(796, CLK, 25, 6, 0.95, 38, -2.5, 'easeout'), K(825, CLK, 5, 4, 0.8, 36, 2.5), K(855, ['you', CLK], 40, 26, 1.9, 42, -2)],
+  's15': [K(796, CLK, 30, 6, 0.75, 36, 0, 'linear'), K(855, ['you', CLK], 40, 26, 2.4, 44, 0, 'smooth')],
   's16': [K(856, KIDHEAD, 150, 55, 0.95, 40, 2.5, 'easeout'), K(896, KIDHEAD, 165, 62, 0.8, 38, -2.5)],
   's17': [K(897, [KIDHEAD, DOGBED], 70, 18, 2.0, 44, -2.5, 'easeout'), K(930, [KIDHEAD, DOGBED], 85, 14, 1.8, 44, 2.5), K(961, (-2.2, 1.05, -1.75), 100, 12, 1.3, 40, -2)],
   's18': [K(962, (-2.2, 1.05, -1.8), 120, 10, 1.1, 40, 2.5, 'easeout'), K(1000, (-2.25, 1.0, -1.85), 135, 20, 0.95, 38, -2.5), K(1029, KIDHEAD, 150, 40, 0.8, 38, 2)],
@@ -98,10 +100,21 @@ CAM = {
   's46': [K(2433, ['shy', KIDHEAD], 40, 14, 3.0, 46, -2.5, 'easeout'), K(2460, ['shy', KIDHEAD], 25, 10, 2.8, 46, 2.5), K(2488, 'shy', 15, 4, 2.0, 42, -2)],
   's47': [K(2489, [KIDHEAD, 'shy'], 150, 30, 2.4, 44, 2.5, 'easeout'), K(2520, [KIDHEAD, 'shy'], 140, 22, 2.2, 42, -2.5), K(2542, 'shy', 160, 6, 1.4, 38, 2)],
 }
+def _grammar():
+    """Reference camera grammar: each shot stays near one frontal angle (az swing <= +-8 deg), roll ~0,
+    and gentle 2-key shots alternate push-in / pull-out."""
+    for n, (sid, ks) in enumerate(CAM.items()):
+        m = sum(k[2] for k in ks) / len(ks); out = []
+        for k in ks:
+            k = list(k); k[2] = m + max(-8.0, min(8.0, (k[2] - m) * 0.35)); k[6] = 0.3 * k[6]; out.append(tuple(k))
+        if len(out) == 2 and n % 2 == 1 and SID[sid][3] == 'house' and out[1][4] < out[0][4] and (out[0][4] - out[1][4]) / out[0][4] < 0.35:
+            a_, b_ = list(out[0]), list(out[1]); a_[4], b_[4] = b_[4], a_[4]; out = [tuple(a_), tuple(b_)]
+        CAM[sid] = out
+_grammar()
 EASE = {'smooth': smooth, 'easeout': easeout, 'linear': lambda t: t}
-BOUND = {'stage': (-6.5, 6.5, -3.0, 6.0, 5.5), 'house': (-2.85, 12.0, -2.8, 3.6, 2.85)}
+BOUND = {'reel': (-6.5, 6.5, -3.0, 12.0, 12.0), 'stage': (-6.5, 6.5, -3.0, 6.0, 5.5), 'house': (-2.85, 12.0, -2.8, 3.6, 2.85)}
 def BX(x, z, w, d, h, m=0.25): return (x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m, h)
-OBST = {'stage': [BX(-1.6, -0.6, 1.8, 1.8, 0.3), BX(1.6, -0.6, 1.8, 1.8, 0.3)],
+OBST = {'reel': [], 'stage': [BX(-1.6, -0.6, 1.8, 1.8, 0.3), BX(1.6, -0.6, 1.8, 1.8, 0.3)],
         'house': [BX(-2.3, -1.4, 1.2, 2.2, 1.35), BX(-1.35, -2.7, 0.55, 0.5, 0.85), BX(1.5, -2.7, 1.1, 0.5, 1.0), BX(2.75, -1.85, 0.6, 1.2, 2.3), BX(-2.6, 1.6, 0.65, 1.1, 0.85)]}
 def head(a):
     st = a['opts'].get('stretch', 1.0)
@@ -150,7 +163,7 @@ def cam_at(f, sid):
             need = (sp + 0.45) / th
             dist = max(dist, lerp(dist, need, min(1.0, wgt * 2)))
     k = (0, 0, lerp(a[2], b[2], u), lerp(a[3], b[3], u), dist)
-    p = campos(k, T); roll = 1.4 * lerp(a[6], b[6], u); l = [T[0], T[1] + lerp(a[8], b[8], u), T[2]]
+    p = campos(k, T); roll = lerp(a[6], b[6], u); l = [T[0], T[1] + lerp(a[8], b[8], u), T[2]]
     x0, x1, z0, z1, y1 = BOUND[st]
     p[0] = ox + max(x0, min(x1, p[0] - ox)); p[2] = max(z0, min(z1, p[2])); p[1] = max(0.18, min(p[1], y1))
     if st == 'house':
@@ -175,7 +188,7 @@ def cam_at(f, sid):
     sk = shake(f)
     n = [0.010 * math.sin(f * 0.21 + i * 1.7) + 0.005 * math.sin(f * 0.53 + i * 2.9) + sk * math.sin(f * (2.1 + i * 0.7)) for i in range(3)]
     p = [p[0] + n[0], p[1] + n[1], p[2] + n[2]]; l = [l[0] + n[1] * 0.5, l[1] + n[2] * 0.5, l[2]]
-    return {'pos': p, 'look': l, 'fov': fov, 'roll': roll + 0.6 * math.sin(f * 0.07) + 12 * sk * math.sin(f * 1.3)}
+    return {'pos': p, 'look': l, 'fov': fov, 'roll': roll + 12 * sk * math.sin(f * 1.3)}
 
 # ---------- actors ----------
 def A(who, opts, pos, s=0.65, ox=0): return {'id': 0, 'who': who, 'opts': opts, 'flip': False, 'x': pos[0] + ox, 'y': pos[1], 'z': pos[2], 's': s}
@@ -301,6 +314,7 @@ def dog_house(f):
     return None
 def actors(f, sid):
     out = []; st = SID[sid][3]; ox = SX[st]
+    if st == 'reel': return out
     if st == 'stage':
         sy = 0.12
         if f < 218: sy = None
@@ -351,10 +365,14 @@ def pop(f, c, ln=9): return back(ramp(f, c, c + 3)) * (1 - smooth(ramp(f, c + ln
 def fx(f, sid, Cm):
     st = SID[sid][3]; ox = SX[st]; o = {}; cards = []
     acts = actors(f, sid)
+    if st == 'reel':
+        def spin(g, t0, t1, tot):
+            u = clamp((g - t0) / float(t1 - t0)); return tot * (1 - (1 - u) ** 3)
+        for key, t0, t1, tot, sg_, a0 in (('T', -4, 182, 1470, -1, 30), ('B', 62, 198, 1170, 1, 30)):
+            o['reel' + key] = a0 + sg_ * spin(f, t0, t1, tot); o['reel' + key + 'v'] = sg_ * (spin(f + 0.5, t0, t1, tot) - spin(f - 0.5, t0, t1, tot))
+        o['rwinT'] = back(ramp(f, 182, 192)); o['rwinB'] = back(ramp(f, 198, 208))
     if st == 'stage':
-        def spin(t0, t1, turns): return 360 * turns * (1 - (1 - smooth(ramp(f, t0, t1))) ** 2)
-        o['wheelR'] = spin(0, 195, 4); o['wheelB'] = spin(58, 212, 5)
-        o['winR'] = back(ramp(f, 196, 208)); o['winB'] = back(ramp(f, 212, 224))
+        o['vsin'] = back(ramp(f, 218, 234))
         o['vs'] = back(ramp(f, 269, 279)) * (1 - smooth(ramp(f, 290, 296))) if sid == 's05' else 0.0
         if sid == 's04':
             k = back(ramp(f, 238, 248)) * (1 - smooth(ramp(f, 260, 268)))

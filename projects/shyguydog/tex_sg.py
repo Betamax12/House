@@ -1,6 +1,6 @@
 """SCP-096 vs Smile Dog textures -> data/tex/*.png (wheel cards, clock, VS badge, labels, house surfaces). Run: python3 tex_blink.py"""
 import os, random, math
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import ImageChops, Image, ImageDraw, ImageFont, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(H, 'data', 'tex'); os.makedirs(D, exist_ok=True)
 FB = '/home/user/House/tools/fonts'
 def font(sz): return ImageFont.truetype(f'{FB}/LilitaOne.ttf', sz)
@@ -263,6 +263,40 @@ for k, (txt, col) in enumerate((('HE WATCHES', '#222'), ('NO LOOK', '#d01818'), 
     else:
         crayon(d, [(100 + 40 * math.cos(t / 16 * 2 * math.pi), 60 + 40 * math.sin(t / 16 * 2 * math.pi)) for t in range(17)], '#222', 5); crayon(d, [(100, 60), (100, 32)], '#222', 4); crayon(d, [(100, 60), (122, 70)], '#222', 4)
     ctext(d, (0, 112, 200, 156), txt, font(32), col); im.save(f'{D}/kid{k}.png')
+
+# ---------- wheel picker (two giant card wheels seen edge-on) + VS split ----------
+W_, H_ = 720, 1280
+im = Image.new('RGB', (W_, H_), '#06070d'); px = im.load()
+for y in range(H_):
+    for x in range(0, W_, 1):
+        dr = math.exp(-((y - 180) / 330.0) ** 2) * 0.9; db = math.exp(-((y - 760) / 360.0) ** 2) * 0.9
+        cx_ = 1 - abs(x - 360) / 520.0
+        px[x, y] = (int(6 + 120 * dr * cx_), int(7 + 8 * dr * cx_ + 30 * db * cx_), int(13 + 14 * dr * cx_ + 120 * db * cx_))
+d = ImageDraw.Draw(im)
+for k in range(1, 9):   # arena floor: faint concentric arcs + spokes below the blue wheel
+    r = 160 * k; d.arc((360 - r, 1080 - r * 0.45, 360 + r, 1080 + r * 0.45), 180, 360, fill=(30, 48, 80), width=2)
+for k in range(-6, 7): d.line((360, 1080, 360 + k * 160, 1280), fill=(26, 40, 70), width=2)
+im = im.filter(ImageFilter.GaussianBlur(1.2)); im.save(f'{D}/reelbg.png')
+im = Image.new('RGB', (720, 1280), '#000000'); px = im.load()      # VS split: red left, blue right, diagonal seam
+for y in range(1280):
+    seam = 360 + (640 - y) * 0.18
+    for x in range(720):
+        g = math.exp(-((y - 520) / 420.0) ** 2)
+        if x < seam: t = max(0.0, 1 - (seam - x) / 520.0); px[x, y] = (int(20 + 150 * g * (0.35 + 0.65 * t)), int(6 + 10 * g), int(12 + 16 * g))
+        else: t = max(0.0, 1 - (x - seam) / 520.0); px[x, y] = (int(6 + 10 * g), int(16 + 50 * g * (0.35 + 0.65 * t)), int(30 + 150 * g * (0.35 + 0.65 * t)))
+d = ImageDraw.Draw(im); d.line((360 + 640 * 0.18, 0, 360 - 640 * 0.18, 1280), fill=(230, 235, 255), width=3)
+im.save(f'{D}/vsbg.png')
+for nm, col in (('glowR', (255, 50, 60)), ('glowB', (60, 160, 255))):   # soft card halo (alpha)
+    im = Image.new('RGBA', (256, 320), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((40, 40, 216, 280), 20, fill=col + (255,))
+    im = im.filter(ImageFilter.GaussianBlur(18)); im.save(f'{D}/{nm}.png')
+for k_, _ in HUNT + SAVE:   # horizontal motion-blur copies for the spinning reels
+    im = Image.open(f'{D}/card_{k_}.png').convert('RGB')
+    for nm, ln in (('b1', 60), ('b2', 180)):
+        acc = None; n_ = 12
+        for j in range(n_):
+            sh = int(ln * (j / (n_ - 1) - 0.5)); fr = ImageChops.offset(im, sh, 0)
+            acc = fr if acc is None else Image.blend(acc, fr, 1.0 / (j + 1))
+        acc.save(f'{D}/card_{k_}_{nm}.png')
 print('tex ok', len(os.listdir(D)))
 # ---------- comic impact cards (alpha) ----------
 def burst(name, txt, fill, edge, tcol):
