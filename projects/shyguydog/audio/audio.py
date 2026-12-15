@@ -271,7 +271,7 @@ def tvsnow(d):
     n = int(d * SR); t = np.arange(n) / SR
     return (filt(noise(d), 800, 12000) * (0.8 + 0.2 * np.sin(2 * np.pi * 60 * t)) * np.minimum(1, t / 0.2) * np.minimum(1, (d - t).clip(0) / 0.3)).astype(np.float32) * 0.35
 place(sfx, tvsnow(T(2245) - T(2004)), T(2004), 0.7)
-place(sfx, whoosh(0.6, 150, 3000), T(2205), 0.9); place(sfx, shatter(), T(2228), 0.9)
+place(sfx, whoosh(0.6, 150, 3000), T(2210), 0.9); place(sfx, shatter(), T(2224), 0.9)
 place(sfx, scream(1.0, 520), T(2258), 0.6)
 for k in range(9): place(sfx, step(0.9), T(2342) + k * 0.31, 0.45)
 place(sfx, creak(0.9, 220), T(2440), 0.5)

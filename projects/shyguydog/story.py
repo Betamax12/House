@@ -263,8 +263,8 @@ def shy_house(f):
     if f < 2253:   # turns to the window and throws both halves
         x, z = RIPP[0], RIPP[2]; yw = ylerp(0, 180, smooth(ramp(f, 2191, 2203)))
         o.update(yaw=yw, hunch=0.3)
-        if f < 2210: o['grip'] = 1
-        elif f < 2228: o['arms'] = 'up'
+        if f < 2216: o['grip'] = 1
+        elif f < 2234: o['arms'] = 'up'
         return x, z, o
     if f < 2331:   # winner
         x, z = RIPP[0], RIPP[2]; o.update(yaw=ylerp(180, 0, smooth(ramp(f, 2253, 2268))), scream=back(ramp(f, 2258, 2266)) * (1 - smooth(ramp(f, 2290, 2305))), arms='up' if 2258 <= f < 2300 else 'hang', hunch=0.15)
@@ -283,8 +283,8 @@ def hang_pitch(f):
         if f >= c: t_ = (f - c) / 30.0; p += a * math.exp(-t_ * k) * math.sin(t_ * 6.5)
     return p
 def throw_v():
-    """Release at 2210 from the hold point; solve the launch velocity that hits the window centre at 2226 (16 frames) under gravity."""
-    p0 = (RIPP[0], HANG[1], RIPP[2] - HANG[2]); T_ = 16 / 30.0; tgt = (WIN[0], WIN[1] + 0.02, -2.98)
+    """Release at 2216 from the hold point; solve the launch velocity that hits the window centre at 2224 (8 frames) under gravity."""
+    p0 = (RIPP[0], HANG[1], RIPP[2] - HANG[2]); T_ = 8 / 30.0; tgt = (WIN[0], WIN[1] + 0.02, -2.98)
     return p0, ((tgt[0] - p0[0]) / T_, (tgt[1] - p0[1] + 4.9 * T_ * T_) / T_, (tgt[2] - p0[2]) / T_)
 def shy_hand(f):
     """096's right hand in world (house-local) coords from his pose options."""
@@ -324,12 +324,16 @@ def dog_house(f):
         rp = back(ramp(f, 2003, 2034)) if f >= 2003 else 0.0
         o.update(yaw=0, pitch=lerp(0, hang_pitch(f), u), glow=1.0 - 0.6 * smooth(ramp(f, 2005, 2030)), mouth=1.0, rip=rp, flail=0.8 if f < 2040 else 0.15); return x, y, z, o
     if f < 2262:   # swung round to the window, released, flies on a real gravity arc through the glass, falls outside
-        if f < 2210:
+        if f < 2216:
             yw = math.radians(shy_house(f)[2]['yaw']); px, pz = RIPP[0] + math.sin(yw) * HANG[2], RIPP[2] + math.cos(yw) * HANG[2]
             o.update(yaw=math.degrees(yw), pitch=hang_pitch(f), rip=1.0, mouth=1.0, glow=0.4, flail=0.6); return px, HANG[1], pz, o
-        p0, v0 = throw_v(); t_ = (f - 2210) / 30.0
-        x, y, z = p0[0] + v0[0] * t_, p0[1] + v0[1] * t_ - 4.9 * t_ * t_, p0[2] + v0[2] * t_
-        o.update(yaw=180, rip=1.0 + 0.3 * min(1, t_ * 3), mouth=1.0, glow=0.4, flail=1.0, pitch=-75 + 420 * t_, roll=90 * t_)
+        p0, v0 = throw_v(); t_ = (f - 2216) / 30.0; pt = -75 + 200 * t_
+        def off(pd): th = math.radians(pd); return (0.0, 0.45 * math.cos(th), -0.45 * math.sin(th))   # body centre from origin (yaw 180)
+        c0 = [p0[i] + off(-75)[i] for i in range(3)]; T_ = 8 / 30.0; tgt = (WIN[0], WIN[1] + 0.02, -2.98)   # the body CENTRE meets the glass at 2224
+        v0 = ((tgt[0] - c0[0]) / T_, (tgt[1] - c0[1] + 4.9 * T_ * T_) / T_, (tgt[2] - c0[2]) / T_)
+        cx, cy, cz = c0[0] + v0[0] * t_, c0[1] + v0[1] * t_ - 4.9 * t_ * t_, c0[2] + v0[2] * t_   # the body's centre flies the gravity arc
+        x, y, z = cx - off(pt)[0], cy - off(pt)[1], cz - off(pt)[2]                                 # and the dog tumbles about it
+        o.update(yaw=180, rip=1.0, mouth=1.0, glow=0.4, flail=1.0, pitch=pt)
         if y < -1.0: return None
         return x, y, z, o
     return None
@@ -413,7 +417,7 @@ def fx(f, sid, Cm):
         o['dark'] = dk
         if 1666 <= f < 1700: o['zap'] = 1
         o['mface'] = 0.9 * smooth(ramp(f, 1140, 1158)); o['mbreak'] = (f - 1298) / 30.0 if f >= 1298 else -1.0
-        o['wbreak'] = (f - 2226) / 30.0 if f >= 2226 else -1.0   # = the frame the thrown dog reaches the glass (throw_v)
+        o['wbreak'] = (f - 2224) / 30.0 if f >= 2224 else -1.0   # = the frame the thrown dog reaches the glass (throw_v)
         o['ceil'] = 1 if 1573 <= f < 1602 else 0
         dg = next((a for a in acts if a['who'] == 'dog'), None)
         if dg and 2004 <= f < 2245:
@@ -425,7 +429,7 @@ def fx(f, sid, Cm):
         ev = [(1250, 'fx_scream', lambda: at('shy', 2.55), 0.9, 0.5), (1298, 'fx_crash', lambda: [ox + MIRROR[0], MIRROR[1], MIRROR[2] + 0.2], 0.9, 0.1),
               (1440, 'fx_chomp', lambda: at('shy', 2.3), 0.6, 0.6), (1558, 'fx_slam', lambda: [ox - 2.8, 1.2, -0.4], 0.95, 0.1), (1582, 'fx_crunch', lambda: [ox - 1.6, 2.75, -0.4], 0.95, 0.1),
               (1611, 'fx_pow', lambda: [ox - 1.7, 0.45, -0.4], 0.9, 0.2), (1674, 'fx_zap', lambda: [ox - 0.62, 0.85, -2.75], 0.6, 0.1),
-              (2010, 'fx_rip', lambda: [ox + RIPP[0], 1.75, RIPP[2] + 0.55], 0.85, 0.5), (2228, 'fx_crash', lambda: [ox + WIN[0], WIN[1], WIN[2] + 0.2], 0.9, 0.1)]
+              (2010, 'fx_rip', lambda: [ox + RIPP[0], 1.75, RIPP[2] + 0.55], 0.85, 0.5), (2225, 'fx_crash', lambda: [ox + WIN[0], WIN[1], WIN[2] + 0.2], 0.9, 0.1)]
         for c, tx, pf, sz, tw in ev:
             k = pop(f, c, 12)
             if k > 0.01:
@@ -439,7 +443,7 @@ def fx(f, sid, Cm):
             if k > 0.01: cards.append(hud('winner', Cm, 0, 0.3, 0.7 * k, 1.0, roll=-4 + 2 * math.sin(f * 0.15)))
     if cards: o['cards'] = cards
     return o
-HITS = [(484, 0.05, 14), (752, 0.05, 14), (1250, 0.06, 18), (1298, 0.07, 16), (1440, 0.04, 10), (1558, 0.08, 16), (1582, 0.08, 16), (1611, 0.08, 16), (1674, 0.03, 10), (2010, 0.07, 20), (2228, 0.06, 14), (2262, 0.04, 12)]
+HITS = [(484, 0.05, 14), (752, 0.05, 14), (1250, 0.06, 18), (1298, 0.07, 16), (1440, 0.04, 10), (1558, 0.08, 16), (1582, 0.08, 16), (1611, 0.08, 16), (1674, 0.03, 10), (2010, 0.07, 20), (2225, 0.06, 14), (2262, 0.04, 12)]
 def state(f, sid):
     s = SID[sid]; Cm = cam_at(f, sid); d = math.dist(Cm['pos'], Cm['look'])
     return {'sid': sid, 'set': s[3], 'cam': Cm, 'dof': {'focus': d, 'cinf': 0}, 'actors': actors(f, sid), 'fx': fx(f, sid, Cm)}
