@@ -44,10 +44,10 @@ def make_dog(name='dog'):
     _o(name + '_skull', _ell(hr, (1, 0.95, 0.92), CY, True), HEAD, loc=(0, hy, hz), parent=U, smooth=True)
     _o(name + '_jaw', _ell(hr, (1, 0.95, 0.92), CY, False), HEAD, loc=(0, hy, hz), parent=L, smooth=True)
     _o(name + '_cap', _ell(hr * 1.015, (1.02, 0.8, 0.95), 0.12 * hr, True), FUR, loc=(0, hy + 0.035, hz - 0.035), parent=U, smooth=True)
-    MZ = (0, -0.075, 0.13); MS = (0.125, 0.085, 0.13)
-    _o(name + '_mzu', _ell(1.0, MS, CY - MZ[1], True), HEAD, loc=(0, hy + MZ[1], hz + MZ[2]), parent=U, smooth=True, ink=0.005)
-    _o(name + '_mzl', _ell(1.0, MS, CY - MZ[1], False), HEAD, loc=(0, hy + MZ[1], hz + MZ[2]), parent=L, smooth=True, ink=0.005)
-    _o(name + '_nose', _ell(1.0, (0.038, 0.028, 0.03)), mat_toon('#a8675a', 0.6, 0.2), loc=(0, hy + MZ[1] + 0.06, hz + MZ[2] + 0.115), parent=U, smooth=True, ink=0)
+    # small snout bump ABOVE the lip line (never covers the grin) + nose on its tip
+    MZ = (0, 0.008, 0.15); MS = (0.058, 0.045, 0.075)
+    _o(name + '_mzu', _ell(1.0, MS), HEAD, loc=(0, hy + MZ[1], hz + MZ[2]), parent=U, smooth=True, ink=0.004)
+    _o(name + '_nose', _ell(1.0, (0.036, 0.026, 0.028)), mat_toon('#a8675a', 0.6, 0.2), loc=(0, hy + MZ[1] + 0.02, hz + MZ[2] + 0.07), parent=U, smooth=True, ink=0)
     D['mz'] = (MZ, MS)
     for sx in (-1, 1):   # long dark fur hanging at the sides of the head + white fluffy chest
         _o(name + '_side', _ell(1.0, (0.07, 0.2, 0.13)), FUR, loc=(sx * 0.2, hy - 0.06, hz - 0.06), rot=(0.2, 0, sx * 0.18), parent=U, smooth=True)
@@ -64,11 +64,6 @@ def make_dog(name='dog'):
         D['face'][k] = (_o(f'{name}_fu{k}', bu, m, loc=(0, hy, hz), parent=U, ink=0, shadow=False),
                         _o(f'{name}_fl{k}', bl, m, loc=(0, hy, hz), parent=L, ink=0, shadow=False))
         for o_ in D['face'][k]: o_.scale = (1, 0.95, 0.92)
-        MZ, MS = D['mz']; sc = (MS[0] * 1.02, MS[1] * 1.02, MS[2] * 1.02)
-        mu, _ = _decal_shell(1.0, p, (CY - MZ[1]), True, sc=sc, off=MZ, R0=hr * 1.012, zmin=0.0)
-        ml, _ = _decal_shell(1.0, p, (CY - MZ[1]), False, sc=sc, off=MZ, R0=hr * 1.012, zmin=0.0)
-        D['face'][k] += (_o(f'{name}_mu{k}', mu, m, loc=(0, hy + MZ[1], hz + MZ[2]), parent=U, ink=0, shadow=False),
-                         _o(f'{name}_ml{k}', ml, m, loc=(0, hy + MZ[1], hz + MZ[2]), parent=L, ink=0, shadow=False))
     # static where it tears (hidden until ripped)
     D['caps'] = [_o(name + '_s1', g_circle(0.19), ST, loc=(0, by, -0.08), rot=(P2, 0, 0), parent=U, ink=0),
                  _o(name + '_s2', g_circle(0.19), ST, loc=(0, by, -0.08), rot=(-P2, 0, 0), parent=L, ink=0),
@@ -92,7 +87,7 @@ def make_dog(name='dog'):
     _o(name + '_tail', g_tube([(0, 0, 0), (0, 0.14, -0.1), (0, 0.26, -0.04), (0, 0.28, 0.06)], 0.05), FUR, parent=tg, smooth=True)
     return D
 def pose_dog(D, pos, yaw, t, run=0.0, rip=0.0, mouth=0.0, tilt=0.0, sit=0.0, show=True, f=0, pitch=0.0, roll=0.0, glow=0.0, flail=0.0):
-    G = D['G']; G.location = pos; G.rotation_mode = 'YXZ'; G.rotation_euler = (math.radians(pitch), math.radians(yaw), math.radians(roll))
+    G = D['G']; G.location = pos; G.rotation_mode = 'YXZ'; G.rotation_euler = (math.radians(pitch) - 0.35 * tilt, math.radians(yaw), math.radians(roll))
     for o_ in G.children_recursive: o_.hide_render = not show
     if not show: return
     op = mouth > 0.5
@@ -105,7 +100,7 @@ def pose_dog(D, pos, yaw, t, run=0.0, rip=0.0, mouth=0.0, tilt=0.0, sit=0.0, sho
         h.rotation_euler = (0.7 * run * math.sin(ph) - sit * (1.2 if i >= 2 else -0.15) + flail * 0.9 * math.sin(t * 23 + i * 1.7), 0, flail * 0.4 * math.sin(t * 19 + i))
     D['tail'].rotation_euler = (0, 0, 0.4 * math.sin(t * (9 if run else 3)))
     bob = 0.04 * run * abs(math.sin(t * 14)) + 0.008 * math.sin(t * 3)
-    D['U'].location = (0, bob + rip * 0.42, -rip * 0.08); D['U'].rotation_euler = (-tilt - rip * 0.45, 0, rip * 0.12)
+    D['U'].location = (0, bob + rip * 0.42, -rip * 0.08); D['U'].rotation_euler = (-rip * 0.45, 0, rip * 0.12)
     D['L'].location = (0, bob - rip * 0.02, rip * 0.1); D['L'].rotation_euler = (rip * 0.3, 0, -rip * 0.1)
     for o_ in D['caps']: o_.hide_render = rip < 0.02
     for k, fs in D['face'].items():   # the grin glows in the dark
