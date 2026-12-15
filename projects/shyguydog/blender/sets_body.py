@@ -208,7 +208,12 @@ _hl = bpy.data.objects.new('halll', HALLD); S.collection.objects.link(_hl); _hl.
 MIR = grp('hmirror', (1.5, 1.78, -2.97), parent=HS)
 obj('hmirf', g_rbox(0.86, 1.06, 0.05, 0.02, 2), mat_toon('#c9a24a', 0.35, 0.6), (0, 0, 0.0), parent=MIR, ink=0.005)
 MGLASS = obj('hmirg', g_plane(0.74, 0.94), mat_tex('mirror', unlit=True), (0, 0, 0.028), parent=MIR, ink=0, shadow=False)
-MFACE = obj('hmirface', g_plane(0.74, 0.94), mat_tex('mirror_face', alpha=True, unlit=True), (0, 0, 0.031), parent=MIR, ink=0, shadow=False)
+MFACE = obj('hmirface', g_plane(0.74, 0.94), mat_tex('mirror_face', alpha=True, unlit=True).copy(), (0, 0, 0.031), parent=MIR, ink=0, shadow=False)
+def _fader(m):
+    nt_ = m.node_tree; b_ = nt_.nodes['Principled BSDF']; lk = b_.inputs['Alpha'].links[0]; src = lk.from_socket; nt_.links.remove(lk)
+    mm = nt_.nodes.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'; nt_.links.new(src, mm.inputs[0]); mm.inputs[1].default_value = 1.0
+    nt_.links.new(mm.outputs[0], b_.inputs['Alpha']); return mm
+MFADE = _fader(MFACE.data.materials[0])
 MBACK = obj('hmirback', g_plane(0.74, 0.94), mat_toon('#0b0b10', 0.9, 0.0), (0, 0, 0.026), parent=MIR, ink=0, shadow=False)
 WGLASS = obj('hwglass', g_plane(1.4, 1.2), mat_fade('#9fc4e8'), (-0.3, 1.6, -2.99), parent=HS, ink=0, shadow=False)
 try: set_alpha(WGLASS.data.materials[0], 0.18)
@@ -262,8 +267,7 @@ def anim_house(f):
     # mirror: the face fades in; then the glass explodes
     mf = FXS.get('mface', 0.0); mb = FXS.get('mbreak', -1.0)
     MFACE.hide_render = mf < 0.02 or mb >= 0; MFACE.scale = (1, 1, 1)
-    try: set_alpha(MFACE.data.materials[0], mf)
-    except Exception: pass
+    MFADE.inputs[1].default_value = max(0.0, min(1.0, mf))
     MGLASS.hide_render = mb >= 0
     wb = FXS.get('wbreak', -1.0); WGLASS.hide_render = wb >= 0
     if mb >= 0: _flyers(SHARDS, (1.5, 1.78, -2.9), mb, 11, 2.6, 5.0, (0, 0, 0.9))
