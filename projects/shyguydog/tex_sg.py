@@ -137,11 +137,20 @@ for k in range(3):
     sn = Image.effect_noise((270, 480), 120).convert('L').point(lambda v: 60 if v > 200 else 0); im.putalpha(Image.composite(Image.new('L', im.size, 140), im.split()[3], sn) if False else im.split()[3])
     im.save(f'{D}/glitch{k}.png')
 # ---------- house surfaces ----------
-im = Image.new('RGB', (512, 512), '#3e5e58'); d = ImageDraw.Draw(im)       # bedroom wallpaper: stars + moons
-for i in range(26):
-    x, y = R.randint(0, 511), R.randint(0, 511)
-    if i % 3: d.regular_polygon((x, y, 12), 5, fill='#5f8a80')
-    else: d.polygon([(x - 16, y + 10), (x, y - 14), (x + 16, y + 10)], fill='#5f8a80')
+im = Image.new('RGB', (512, 512), '#2b3536'); d = ImageDraw.Draw(im)       # bedroom wallpaper: faded damask, water stains, peeling
+for yy in range(0, 512, 128):
+    for xx in range(0, 512, 128):
+        ox = 64 if (yy // 128) % 2 else 0; cx, cy = xx + ox, yy + 64
+        d.ellipse((cx - 26, cy - 40, cx + 26, cy + 40), outline='#344143', width=5); d.line((cx, cy - 52, cx, cy + 52), fill='#344143', width=4)
+        d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill='#344143')
+st = Image.new('L', (512, 512), 0); sd = ImageDraw.Draw(st)
+for k in range(7):
+    x, y = R.randint(0, 511), R.randint(0, 300); sd.ellipse((x - 60, y - 30, x + 60, y + 200), fill=R.randint(60, 120))
+    sd.rectangle((x - 4, y, x + 4, y + R.randint(150, 300)), fill=90)
+st = st.filter(ImageFilter.GaussianBlur(18)); im = Image.composite(Image.new('RGB', (512, 512), '#1a1d1a'), im, st)
+d = ImageDraw.Draw(im)
+for k in range(5):   # peeling patches
+    x, y = R.randint(20, 490), R.randint(20, 490); d.polygon([(x, y), (x + 30, y + 6), (x + 22, y + 40), (x + 4, y + 28)], fill='#4a4438', outline='#151515')
 im.save(f'{D}/starwall.png')
 im = Image.new('RGB', (512, 512), '#5a4a6a'); d = ImageDraw.Draw(im)       # hallway: tall vertical stripes
 for x in range(0, 512, 64): d.rectangle((x, 0, x + 30, 512), fill='#4c3e5c')
@@ -155,31 +164,56 @@ im = Image.new('RGB', (256, 1024), '#7a2a34'); d = ImageDraw.Draw(im)      # hal
 d.rectangle((14, 0, 242, 1024), outline='#e8b04a', width=10)
 for y in range(40, 1024, 120): d.regular_polygon((128, y + 40, 40), 4, fill='#c95a4a', outline='#e8b04a')
 im.save(f'{D}/runner.png')
-im = Image.new('RGB', (512, 512), '#3a8a8a'); d = ImageDraw.Draw(im)       # round bedroom rug: rings
-for r, c in ((250, '#8a3a5a'), (200, '#f2c94c'), (160, '#8a3a5a'), (110, '#3fa8ff'), (60, '#8a3a5a')): d.ellipse((256 - r, 256 - r, 256 + r, 256 + r), fill=c)
+im = Image.new('RGB', (512, 512), '#3a1e22'); d = ImageDraw.Draw(im)       # round rug: dark, worn, stained
+for r, c in ((250, '#3a1e22'), (205, '#4a2a26'), (170, '#2e1a1c'), (110, '#4a2a26'), (60, '#2e1a1c')): d.ellipse((256 - r, 256 - r, 256 + r, 256 + r), fill=c)
+for k in range(3): x, y = R.randint(120, 390), R.randint(120, 390); d.ellipse((x - 40, y - 26, x + 40, y + 26), fill='#1c1012')
 im.save(f'{D}/rug.png')
 im = Image.new('RGB', (512, 512), '#f2c94c'); d = ImageDraw.Draw(im)       # quilt
 for x in range(0, 512, 128):
     for y in range(0, 512, 128): d.rectangle((x, y, x + 127, y + 127), fill=['#f2c94c', '#3f86c9', '#e8443c', '#5cb85c'][(x // 128 + y // 128) % 4]); d.rectangle((x, y, x + 127, y + 127), outline='#f6f1e6', width=6)
 im.save(f'{D}/quilt.png')
-im = Image.new('RGB', (512, 256), '#0c1430'); d = ImageDraw.Draw(im)       # night sky through the window
-for i in range(60): x, y = R.randint(0, 511), R.randint(0, 255); d.ellipse((x - 2, y - 2, x + 2, y + 2), fill='#dfe8ff')
-d.ellipse((360, 40, 440, 120), fill='#f6efcf'); im.save(f'{D}/nightsky.png')
+im = Image.new('RGB', (512, 256), '#080c1c'); d = ImageDraw.Draw(im)       # night sky: huge pale moon behind dead branches
+gl = Image.new('RGB', (512, 256), (0, 0, 0)); ImageDraw.Draw(gl).ellipse((250, 10, 450, 210), fill=(60, 70, 90)); im = Image.blend(im, gl.filter(ImageFilter.GaussianBlur(30)), 0.6)
+d = ImageDraw.Draw(im); d.ellipse((290, 40, 410, 160), fill='#e8e4d0')
+for k in range(5): x, y = R.randint(300, 400), R.randint(55, 145); d.ellipse((x - 9, y - 6, x + 9, y + 6), fill='#cfcab4')
+for i in range(30): x, y = R.randint(0, 250), R.randint(0, 200); d.ellipse((x - 1, y - 1, x + 1, y + 1), fill='#9aa4c0')
+def branch(x, y, ang, ln, w):
+    if ln < 12 or w < 1: return
+    x2, y2 = x + ln * math.cos(ang), y + ln * math.sin(ang); d.line((x, y, x2, y2), fill='#05060a', width=int(w))
+    branch(x2, y2, ang - 0.45 + R.uniform(-0.2, 0.2), ln * 0.72, w * 0.7); branch(x2, y2, ang + 0.4 + R.uniform(-0.2, 0.2), ln * 0.66, w * 0.65)
+branch(512, 250, math.radians(-150), 120, 14); branch(0, 240, math.radians(-40), 90, 11); branch(512, 60, math.radians(170), 80, 8)
+im.save(f'{D}/nightsky.png')
 def poster(name, draw):
     im = Image.new('RGBA', (256, 384), (0, 0, 0, 255)); d = ImageDraw.Draw(im); draw(d); im.save(f'{D}/{name}.png')
     RR = random.Random(len(name)); t = im.copy(); m = Image.new('L', t.size, 255); dm = ImageDraw.Draw(m)
     for k in range(4):   # four claw slashes cut right through
         x0 = 30 + k * 55 + RR.randint(-8, 8); dm.polygon([(x0, -10), (x0 + 22, -10), (x0 + 70, 394), (x0 + 44, 394)], fill=0)
     t.putalpha(m); t = t.rotate(4, resample=Image.BICUBIC); t.save(f'{D}/{name}_torn.png')
-def p_dino(d):
-    d.rectangle((0, 0, 255, 383), fill='#2a6a4a'); d.ellipse((40, 150, 210, 280), fill='#9ad26a', outline=INK, width=6); d.ellipse((150, 80, 230, 160), fill='#9ad26a', outline=INK, width=6)
-    d.ellipse((196, 104, 208, 116), fill=INK); [d.polygon([(60 + k * 30, 160), (75 + k * 30, 125), (90 + k * 30, 160)], fill='#f2c94c', outline=INK) for k in range(4)]; ctext(d, (0, 300, 256, 370), 'RAWR', font(60), '#f2c94c', 3, INK)
-def p_band(d):
-    d.rectangle((0, 0, 255, 383), fill='#141414'); d.polygon([(128, 60), (220, 200), (36, 200)], fill='#e8443c', outline='#ffffff'); ctext(d, (0, 220, 256, 300), 'SKULL', font(62), '#ffffff'); ctext(d, (0, 290, 256, 360), 'RADIO', font(62), '#e8443c')
-def p_space(d):
-    d.rectangle((0, 0, 255, 383), fill='#1e2a5a'); d.ellipse((50, 90, 210, 250), fill='#e8a23a', outline=INK, width=6); d.arc((20, 140, 240, 200), 0, 360, fill='#f6f1e6', width=8)
-    for i in range(30): x, y = R.randint(0, 255), R.randint(0, 383); d.ellipse((x - 2, y - 2, x + 2, y + 2), fill='#ffffff')
-    ctext(d, (0, 290, 256, 360), 'SATURN', font(54), '#f6f1e6', 3, INK)
+def crayon(d, pts, col, w=7, close=False):
+    pts = [(x + R.uniform(-2, 2), y + R.uniform(-2, 2)) for x, y in pts]
+    if close: pts = pts + pts[:1]
+    d.line(pts, fill=col, width=w, joint='curve')
+def p_dino(d):   # kid drawing: the smiling dog at the bed
+    d.rectangle((0, 0, 255, 383), fill='#e9e3d2'); crayon(d, [(30, 250), (226, 250)], '#5a3a2a', 6)
+    crayon(d, [(70, 120 + 60 * math.sin(t / 10 * math.pi)) if False else (128 + 70 * math.cos(t / 20 * 2 * math.pi), 140 + 60 * math.sin(t / 20 * 2 * math.pi)) for t in range(21)], '#222', 6)
+    for ex in (100, 156): crayon(d, [(ex - 10, 118), (ex + 10, 118), (ex + 10, 132), (ex - 10, 132)], '#222', 5, True)
+    crayon(d, [(70, 160), (100, 185), (128, 190), (156, 185), (186, 160)], '#d01818', 10)
+    for k in range(7): crayon(d, [(82 + k * 15, 165 + 8 * math.sin(k / 6 * math.pi)), (88 + k * 15, 178 + 8 * math.sin(k / 6 * math.pi))], '#222', 4)
+    crayon(d, [(75, 95), (85, 60), (100, 92)], '#222', 6); crayon(d, [(156, 92), (172, 60), (182, 95)], '#222', 6)
+    ctext(d, (0, 290, 256, 370), 'SMILE :)', font(52), '#d01818')
+def p_band(d):   # MISSING dog poster
+    d.rectangle((0, 0, 255, 383), fill='#e6e0cc'); ctext(d, (0, 14, 256, 80), 'MISSING', font(56), '#141414')
+    d.rectangle((40, 90, 216, 250), fill='#5a5a5a'); d.ellipse((80, 110, 176, 220), fill='#d8d4c8'); d.polygon([(118, 110), (138, 110), (128, 170)], fill='#3a3a3a')
+    for ex in (106, 150): d.ellipse((ex - 8, 150, ex + 8, 166), fill='#141414')
+    d.arc((92, 160, 164, 214), 10, 170, fill='#a01010', width=6)
+    ctext(d, (0, 262, 256, 310), 'HAVE YOU SEEN', font(28), '#141414'); ctext(d, (0, 305, 256, 350), 'HIS SMILE?', font(34), '#a01010')
+def p_space(d):   # kid drawing: the tall pale man, DON'T LOOK
+    d.rectangle((0, 0, 255, 383), fill='#e9e3d2'); crayon(d, [(30, 300), (226, 300)], '#5a3a2a', 6)
+    crayon(d, [(128 + 26 * math.cos(t / 16 * 2 * math.pi), 80 + 40 * math.sin(t / 16 * 2 * math.pi)) for t in range(17)], '#555', 6)
+    crayon(d, [(128, 120), (128, 230)], '#555', 6); crayon(d, [(128, 140), (60, 290)], '#555', 5); crayon(d, [(128, 140), (196, 290)], '#555', 5)
+    crayon(d, [(128, 230), (100, 300)], '#555', 6); crayon(d, [(128, 230), (156, 300)], '#555', 6)
+    crayon(d, [(128 + 12 * math.cos(t / 12 * 2 * math.pi), 98 + 20 * math.sin(t / 12 * 2 * math.pi)) for t in range(13)], '#111', 7)
+    ctext(d, (0, 310, 256, 376), "DON'T LOOK", font(44), '#d01818')
 poster('pdino', p_dino); poster('pband', p_band); poster('pspace', p_space)
 # forest silhouette behind the window (alpha)
 im = Image.new('RGBA', (1024, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -203,6 +237,32 @@ d.ellipse((cx - 48, 60, cx + 48, 200), fill=(242, 238, 236, 255), outline=(20, 1
 for s_ in (-1, 1): d.ellipse((cx + s_ * 21 - 16, 105, cx + s_ * 21 + 16, 133), fill=(105, 85, 115, 255)); d.ellipse((cx + s_ * 21 - 9, 111, cx + s_ * 21 + 9, 127), fill=(240, 255, 255, 255))
 d.line((cx - 18, 168, cx + 18, 170), fill=(20, 16, 22, 255), width=4)
 im = im.filter(ImageFilter.GaussianBlur(1.6)); a = im.split()[3].point(lambda v: int(v * 0.85)); im.putalpha(a); im.save(f'{D}/mirror_face.png')
+im = Image.new('RGBA', (1024, 360), (0, 0, 0, 0)); d = ImageDraw.Draw(im)   # "SMILE" smeared on the wall, dripping
+f_ = font(250); x = 40
+for ch in 'SMILE':
+    l = Image.new('RGBA', (260, 360), (0, 0, 0, 0)); ImageDraw.Draw(l).text((10, 10), ch, font=f_, fill=(120, 8, 10, 235)); l = l.rotate(R.uniform(-9, 9), resample=Image.BICUBIC)
+    im.alpha_composite(l, (x, R.randint(-10, 20))); x += int(d.textlength(ch, font=f_)) + 18
+for k in range(14):
+    x0 = R.randint(60, 960); y0 = R.randint(180, 240); ln = R.randint(40, 110); d.line((x0, y0, x0, y0 + ln), fill=(110, 8, 10, 220), width=R.randint(6, 12)); d.ellipse((x0 - 7, y0 + ln - 6, x0 + 7, y0 + ln + 8), fill=(110, 8, 10, 220))
+im.save(f'{D}/scrawl.png')
+im = Image.new('RGBA', (256, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im)    # claw scratches
+for k in range(4): x0 = 40 + k * 45; d.polygon([(x0, 20), (x0 + 12, 22), (x0 + 50, 236), (x0 + 44, 238)], fill=(20, 16, 14, 230))
+im.save(f'{D}/claws.png')
+im = Image.new('RGBA', (256, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im)    # cobweb (corner)
+for k in range(9): a_ = k / 8 * math.pi / 2; d.line((0, 0, 256 * math.cos(a_), 256 * math.sin(a_)), fill=(220, 225, 230, 150), width=2)
+for r_ in range(40, 260, 38): d.line([(r_ * math.cos(k / 8 * math.pi / 2) * (1 - 0.06 * (k % 2)), r_ * math.sin(k / 8 * math.pi / 2) * (1 - 0.06 * (k % 2))) for k in range(9)], fill=(220, 225, 230, 140), width=2)
+im.save(f'{D}/cobweb.png')
+for k, (txt, col) in enumerate((('HE WATCHES', '#222'), ('NO LOOK', '#d01818'), ('3:33', '#d01818'))):   # small kid drawings
+    im = Image.new('RGB', (200, 160), '#ece6d6'); d = ImageDraw.Draw(im)
+    if k == 0:
+        crayon(d, [(100 + 30 * math.cos(t / 12 * 2 * math.pi), 60 + 34 * math.sin(t / 12 * 2 * math.pi)) for t in range(13)], '#444', 5)
+        for ex in (88, 112): d.ellipse((ex - 5, 50, ex + 5, 60), fill='#111')
+    elif k == 1:
+        for ex in (70, 130): crayon(d, [(ex + 22 * math.cos(t / 12 * 2 * math.pi), 60 + 14 * math.sin(t / 12 * 2 * math.pi)) for t in range(13)], '#222', 5); d.ellipse((ex - 5, 55, ex + 5, 65), fill='#111')
+        crayon(d, [(40, 40), (160, 90)], '#d01818', 8)
+    else:
+        crayon(d, [(100 + 40 * math.cos(t / 16 * 2 * math.pi), 60 + 40 * math.sin(t / 16 * 2 * math.pi)) for t in range(17)], '#222', 5); crayon(d, [(100, 60), (100, 32)], '#222', 4); crayon(d, [(100, 60), (122, 70)], '#222', 4)
+    ctext(d, (0, 112, 200, 156), txt, font(32), col); im.save(f'{D}/kid{k}.png')
 print('tex ok', len(os.listdir(D)))
 # ---------- comic impact cards (alpha) ----------
 def burst(name, txt, fill, edge, tcol):

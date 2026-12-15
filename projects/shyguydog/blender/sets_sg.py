@@ -217,6 +217,7 @@ for x_, col in ((-1.6, '#ff3b3b'), (1.6, '#3fa8ff')):
     PLATF.append(obj('gplring', g_torus(0.87, 0.03, 48, 6), mat_emit(col, 2.5), (x_, 0.12, -0.6), (P2, 0, 0), SG, ink=0))
 STAGEL = [lamp(SG, -2.2, 2.6, 0.8, 260, (1.0, 0.25, 0.25), 0.6), lamp(SG, 2.2, 2.6, 0.8, 260, (0.25, 0.55, 1.0), 0.6), lamp(SG, 0, 4.5, 2.5, 60, (0.8, 0.8, 1.0), 2.0)]
 def anim_stage(f):
+    fill.data.energy = 350
     for k, W_ in WHEELS.items():
         ang = FXS.get('wheel' + k, 0.0); W_['d'].rotation_euler = (0, 0, math.radians(ang))
         ph = (ang % 60.0) / 60.0; W_['ptr'].rotation_euler = (0, 0, math.radians((1 if k == 'R' else -1) * 28 * max(0.0, 1 - ph * 5)))
@@ -231,7 +232,7 @@ ANIM['stage'] = anim_stage
 
 # ================================================================== THE HOUSE ('house': bedroom x -3..3, z -3..3; door in the right wall; hallway x 3..12) ==================================================================
 SET_X['house'] = 120; HS = grp('set_house', (120, 0, 0)); SETS['house'] = HS
-SET_LOOK['house'] = ('#0e1630', 0.4, 0.3, (0.6, 0.7, 1.0))
+SET_LOOK['house'] = ('#060a16', 0.25, 0.16, (0.5, 0.6, 1.0))
 BOARDS = mat_tex('boards', rep=(4, 4))
 obj('hfloor', g_plane(6.2, 7), BOARDS, (0, 0.001, 0.5), (-P2, 0, 0), HS, ink=0)
 SW = mat_tex('starwall', rep=(3, 1.5))
@@ -242,7 +243,7 @@ obj('hwL', g_box(0.2, 3.0, 7), SW, (-3.1, 1.5, 0.5), parent=HS, ink=0.004)
 # right wall x=3 with the bedroom door gap z -0.5..0.5, y 0..2.2
 for (z0, z1, y0, y1) in ((-3.1, -0.5, 0, 3.0), (0.5, 4.0, 0, 3.0), (-0.5, 0.5, 2.2, 3.0)):
     obj('hwR', g_box(0.2, y1 - y0, z1 - z0), SW, (3.1, (y0 + y1) / 2, (z0 + z1) / 2), parent=HS, ink=0.004)
-obj('NOCEILh', g_plane(6.4, 7.2), mat_toon('#1a2244'), (0, 3.0, 0.5), (P2, 0, 0), HS, ink=0)
+obj('NOCEILh', g_plane(6.4, 7.2), mat_toon('#0e121c', 0.9, 0.0), (0, 3.0, 0.5), (P2, 0, 0), HS, ink=0, shadow=False)
 WF = mat_toon('#e8e0d0', 0.5, 0.2)
 obj('hdframe', beams([((3.0, 0, -0.52), (3.0, 2.22, -0.52)), ((3.0, 0, 0.52), (3.0, 2.22, 0.52)), ((3.0, 2.22, -0.52), (3.0, 2.22, 0.52))], 0.05), WF, parent=HS, ink=0.004)
 DOOR = grp('hdoor', (2.98, 0, -0.5), parent=HS)     # hinged at z=-0.5, swings into the bedroom
@@ -253,10 +254,10 @@ obj('hsky', g_plane(6, 3), mat_tex('nightsky', unlit=True), (-0.3, 1.6, -5.0), p
 # trees at the edge of the yard, seen through the window
 obj('hsky2', g_plane(7, 3.4), mat_tex('trees', alpha=True, unlit=True), (-0.3, 1.45, -4.3), parent=HS, ink=0, shadow=False)
 CURT = []
-for s_, x_ in ((-1, -1.15), (1, 0.55)): CURT.append(obj('hcurt', g_rbox(0.34, 1.5, 0.06, 0.02, 1), mat_toon('#a84a3a', 0.7, 0.1), (x_, 1.75, -2.9), parent=HS, ink=0.004))
+for s_, x_ in ((-1, -1.15), (1, 0.55)): CURT.append(obj('hcurt', g_rbox(0.34, 1.5, 0.06, 0.02, 1), mat_toon('#4a1a1e', 0.7, 0.1), (x_, 1.75, -2.9), parent=HS, ink=0.004))
 # the bed: along the left wall, head at the back
 BED = grp('hbed', (-2.3, 0, -1.4), parent=HS)
-BW = mat_toon('#3f6a8a', 0.5, 0.2)
+BW = mat_toon('#2c3c4a', 0.55, 0.15)
 BLEGS = []
 for sx in (-0.52, 0.52):
     for sz in (-0.98, 0.98): BLEGS.append(obj('hbleg', g_box(0.09, 0.5, 0.09), BW, (sx, 0.25, sz), parent=BED, ink=0.003, share='hbleg'))
@@ -265,8 +266,8 @@ BMAT = grp('hbmatg', (0, 0, 0), parent=BED)
 obj('hbmat', g_rbox(1.08, 0.18, 1.98, 0.06, 2), mat_toon('#f4efe6'), (0, 0.71, 0), parent=BMAT, ink=0.005)
 obj('hbpil', g_rbox(0.7, 0.16, 0.36, 0.07, 2), mat_toon('#ffffff'), (0, 0.86, -0.76), parent=BMAT, ink=0.004)
 QUILT = grp('hquilt', (0, 0, 0), parent=BMAT)
-obj('hbq', g_rbox(1.18, 0.1, 1.45, 0.04, 2), mat_toon('#5cb87a', 0.7, 0.1), (0, 0.84, 0.27), parent=QUILT, ink=0.005)
-for k in range(4): obj('hbqs', g_box(1.2, 0.102, 0.08), mat_toon('#f2c94c', 0.7, 0.1), (0, 0.84, -0.3 + k * 0.38), parent=QUILT, ink=0, share='hbqs')
+obj('hbq', g_rbox(1.18, 0.1, 1.45, 0.04, 2), mat_toon('#3a5446', 0.7, 0.1), (0, 0.84, 0.27), parent=QUILT, ink=0.005)
+for k in range(4): obj('hbqs', g_box(1.2, 0.102, 0.08), mat_toon('#7a6a3e', 0.7, 0.1), (0, 0.84, -0.3 + k * 0.38), parent=QUILT, ink=0, share='hbqs')
 LUMP = obj('hlump', g_sphere(0.3, 20, 12), mat_toon('#5cb87a', 0.7, 0.1), (0, 0.86, -0.15), parent=BMAT, ink=0.005, smooth=True); LUMP.scale = (1.3, 0.55, 2.2)
 BHEAD = grp('hbheadg', (0, 0.0, -1.06), parent=BED); obj('hbhead', g_rbox(1.16, 1.25, 0.1, 0.05, 2), BW, (0, 0.62, 0), parent=BHEAD, ink=0.006)
 BFOOT = grp('hbfootg', (0, 0.0, 1.06), parent=BED); obj('hbfoot', g_rbox(1.16, 0.85, 0.1, 0.05, 2), BW, (0, 0.42, 0), parent=BFOOT, ink=0.006)
@@ -276,7 +277,7 @@ obj('hnst', g_rbox(0.5, 0.6, 0.42, 0.03, 2), mat_toon('#8a6a5a'), (0, 0.3, 0), p
 CLOCK = grp('hclock', (0.0, 0.68, 0.05), (-0.15, 0.25, 0), NS)
 obj('hclkb', g_rbox(0.3, 0.16, 0.12, 0.03, 2), mat_toon('#222230'), (0, 0, 0), parent=CLOCK, ink=0.004)
 obj('hclkf', g_plane(0.26, 0.13), mat_tex('clock307', unlit=True), (0, 0, 0.062), parent=CLOCK, ink=0, shadow=False)
-CLKL = bpy.data.lights.new('clkl', 'POINT'); CLKL.energy = 1.5; CLKL.color = (1.0, 0.15, 0.1); CLKL.shadow_soft_size = 0.05
+CLKL = bpy.data.lights.new('clkl', 'POINT'); CLKL.energy = 4.0; CLKL.color = (1.0, 0.15, 0.1); CLKL.shadow_soft_size = 0.05
 _cl = bpy.data.objects.new('clkl', CLKL); S.collection.objects.link(_cl); _cl.parent = CLOCK; _cl.location = (0, 0.05, 0.25)
 obj('hrug', g_cyl(1.0, 1.0, 0.012, 40), mat_tex('rug'), (0.2, 0.006, -0.2), parent=HS, ink=0)
 # the dresser (back wall, right) - Jeff sits on it
@@ -304,9 +305,35 @@ obj('hdkb', g_rbox(0.3, 0.04, 0.24, 0.01, 1), mat_toon('#e8443c'), (0.05, 0.81, 
 # posters (clean + shredded copies in the same spots)
 POST = {}
 for nm, pos, rot in (('pdino', (-2.99, 1.75, 1.0), (0, P2, 0)), ('pband', (1.5, 1.95, -2.99), (0, 0, 0)), ('pspace', (2.99, 1.75, 1.6), (0, -P2, 0))):
-    a_ = obj('hposter', g_plane(0.6, 0.9), mat_tex(nm, unlit=True), pos, rot, HS, ink=0.003)
-    b_ = obj('hposter', g_plane(0.6, 0.9), mat_tex(nm + '_torn', alpha=True, unlit=True), pos, rot, HS, ink=0); b_.hide_render = True
+    a_ = obj('hposter', g_plane(0.6, 0.9), mat_tex(nm), pos, rot, HS, ink=0.003)
+    b_ = obj('hposter', g_plane(0.6, 0.9), mat_tex(nm + '_torn', alpha=True), pos, rot, HS, ink=0); b_.hide_render = True
     POST[nm] = (a_, b_)
+# ---------- creepy details ----------
+obj('hscrawl', g_plane(1.3, 0.46), mat_tex('scrawl', alpha=True), (-2.1, 2.2, -2.985), parent=HS, ink=0, shadow=False)          # SMILE above the bed
+obj('hclaw1', g_plane(0.5, 0.5), mat_tex('claws', alpha=True), (-2.985, 1.15, -0.05), (0, P2, 0.2), HS, ink=0, shadow=False)     # claw marks on the walls
+obj('hclaw2', g_plane(0.45, 0.45), mat_tex('claws', alpha=True), (2.985, 0.9, 1.15), (0, -P2, -0.3), HS, ink=0, shadow=False)
+obj('hclaw3', g_plane(0.6, 0.6), mat_tex('claws', alpha=True), (-1.55, 0.009, 0.25), (-P2, 0, 0.7), HS, ink=0, shadow=False)
+for k, z_ in enumerate((2.0, 2.38, 2.76)):   # kid drawings taped above the desk
+    obj('hkid', g_plane(0.32, 0.26), mat_tex('kid%d' % k), (-2.985, 1.45 + 0.12 * (k % 2), z_), (0, P2, math.radians((k - 1) * 6)), HS, ink=0.002)
+for x_, sc_ in ((-2.7, 1), (2.7, -1)):         # cobwebs in the top corners
+    cw = obj('hweb', g_plane(0.62, 0.62), mat_tex('cobweb', alpha=True, unlit=True), (x_, 2.68, -2.98), parent=HS, ink=0, shadow=False); cw.scale = (sc_, 1, 1)
+TB = grp('hteddy', (-2.62, 0, 0.6), (0, math.radians(70), 0), HS)   # one-eyed teddy, slumped against the wall
+TBF = mat_toon('#6a4a34', 0.9, 0.03)
+obj('htb_b', g_sphere(0.13, 16, 10), TBF, (0, 0.13, 0), parent=TB, ink=0.004, smooth=True).scale = (1, 1.1, 0.85)
+obj('htb_h', g_sphere(0.1, 16, 10), TBF, (0.0, 0.3, 0.03), (0.3, 0, 0.35), TB, ink=0.004, smooth=True)
+for sx in (-1, 1):
+    obj('htb_e', g_sphere(0.04, 10, 8), TBF, (sx * 0.075, 0.38, 0.0), parent=TB, ink=0.003, smooth=True)
+    obj('htb_a', g_sphere(0.045, 10, 8), TBF, (sx * 0.13, 0.1, 0.06), parent=TB, ink=0.003, smooth=True).scale = (1, 1.6, 1)
+    obj('htb_l', g_sphere(0.05, 10, 8), TBF, (sx * 0.08, 0.04, 0.12), parent=TB, ink=0.003, smooth=True).scale = (1, 0.8, 1.6)
+obj('htb_eye', g_sphere(0.014, 8, 6), mat_toon('#0a0a0a', 0.3, 0.5), (-0.035, 0.33, 0.115), parent=TB, ink=0, smooth=True)
+obj('htb_hole', g_sphere(0.016, 8, 6), mat_toon('#e8e2d6', 0.9, 0.0), (0.035, 0.32, 0.115), parent=TB, ink=0, smooth=True)   # stuffing where the eye was
+obj('htb_mz', g_sphere(0.035, 10, 8), mat_toon('#b89a7a', 0.9, 0.03), (0.0, 0.29, 0.115), parent=TB, ink=0.002, smooth=True)
+for k, (x_, z_, r_) in enumerate(((1.75, -0.85, 20), (1.95, -0.6, 55), (2.15, -0.95, 80))):   # spilled toy blocks
+    obj('hblk', g_rbox(0.12, 0.12, 0.12, 0.015, 1), mat_toon(['#7a2a2a', '#2a4a6a', '#7a6a2a'][k], 0.7, 0.1), (x_, 0.06, z_), (0, math.radians(r_), 0), HS, ink=0.003)
+# moonlight: a hard cold shaft through the window onto the floor
+MOON = bpy.data.lights.new('moonspot', 'SPOT'); MOON.energy = 1400; MOON.color = (0.55, 0.68, 1.0); MOON.spot_size = math.radians(38); MOON.spot_blend = 0.25; MOON.shadow_soft_size = 0.05
+_mo = bpy.data.objects.new('moonspot', MOON); S.collection.objects.link(_mo); _mo.parent = HS; _mo.location = (-0.15, 2.9, -4.4)
+_mo.rotation_mode = 'QUATERNION'; _mo.rotation_quaternion = Vector((0, 0, -1)).rotation_difference(Vector((-0.45, -2.9, 4.2)).normalized())
 # ---------- hallway x 3..12, z -0.85..0.85 ----------
 HW = mat_tex('hallwall', rep=(5, 1))
 obj('hhfloor', g_plane(9.4, 1.8), BOARDS, (7.6, 0.001, 0), (-P2, 0, 0), HS, ink=0)
@@ -323,7 +350,7 @@ for x_ in (4.5, 7.0, 9.6):
     obj('hhpic', g_plane(0.4, 0.5), mat_toon('#3a4a6a'), (x_, 1.65, -0.84), parent=HS, ink=0)
 obj('hhwin', g_plane(0.7, 0.9), mat_tex('nightsky', unlit=True), (12.21, 1.6, 0), (0, -P2, 0), HS, ink=0.004)
 obj('hhnl', g_sphere(0.06, 10, 8), mat_emit('#ffd27a', 4), (12.18, 0.35, 0.6), parent=HS, ink=0)
-HOUSEL = [lamp(HS, -0.3, 1.8, -2.4, 90, (0.55, 0.65, 1.0), 1.0), lamp(HS, 0.5, 2.7, 1.5, 35, (0.6, 0.7, 1.0), 1.5),
+HOUSEL = [lamp(HS, -0.3, 1.8, -2.4, 55, (0.5, 0.6, 1.0), 1.0), lamp(HS, 0.5, 2.7, 1.5, 18, (0.55, 0.62, 1.0), 1.5), _mo,
           lamp(HS, 7.5, 2.6, 0.0, 30, (0.55, 0.6, 0.95), 1.0)]
 HALLD = bpy.data.lights.new('halll', 'POINT'); HALLD.color = (1.0, 0.82, 0.55); HALLD.shadow_soft_size = 0.4; HALLD.energy = 0
 _hl = bpy.data.objects.new('halll', HALLD); S.collection.objects.link(_hl); _hl.parent = HS; _hl.location = (4.2, 1.9, 0.0)
@@ -381,7 +408,7 @@ def anim_house(f):
     if not HBASE: HBASE.update({id(L_): L_.data.energy for L_ in HOUSEL}); HBASE['clk'] = CLKL.energy
     for L_ in HOUSEL: L_.data.energy = HBASE[id(L_)] * (1 - 0.93 * dk)
     CLKL.energy = HBASE['clk'] * (1 - dk)
-    bg.inputs[1].default_value = 0.4 * (1 - 0.9 * dk); sun.data.energy = 0.3 * (1 - 0.92 * dk); fill.data.energy = 350 * (1 - 0.95 * dk)
+    bg.inputs[1].default_value = 0.25 * (1 - 0.9 * dk); sun.data.energy = 0.16 * (1 - 0.92 * dk); fill.data.energy = 170 * (1 - 0.95 * dk)
     # mirror: the face fades in; then the glass explodes
     mf = FXS.get('mface', 0.0); mb = FXS.get('mbreak', -1.0)
     MFACE.hide_render = mf < 0.02 or mb >= 0; MFACE.scale = (1, 1, 1)
@@ -394,7 +421,7 @@ def anim_house(f):
     else:
         for o_ in SHARDS: o_.hide_render = True
     _nc = bpy.data.objects.get('NOCEILh')
-    if _nc and FXS.get('ceil'): _nc.hide_render = False
+    if _nc: _nc.hide_render = False   # dark ceiling always on in the bedroom (it casts no shadow)
     zp = FXS.get('zap'); run_sparks(SPK, (120 - 0.66, 0.6, -2.9) if zp else (0, -9, 0), f, zp is not None)
 ANIM['house'] = anim_house
 
