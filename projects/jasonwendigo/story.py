@@ -45,7 +45,7 @@ JMID = (0.7, 0.0, -0.2)       # Jason's mark in the middle of the room (facing t
 def K(f, t, az, el, d, fov=44, roll=0.0, ease='smooth', dy=-0.08): return (f, t, az, el, d, fov, roll, ease, dy)
 HJ, HW = (1.25, 0.0, 0.35), (-0.55, 0.0, -0.35)     # hook face-off
 JM = (0.75, 0.0, -0.15)                              # Jason's mark after the door
-JF, WF = (2.25, 0.0, -1.9), (1.75, 0.0, -1.23)        # fireplace smash (Wendigo's skull in the firebox)
+JF, WF = (2.35, 0.0, -2.1), (1.75, 0.0, -1.23)        # fireplace smash (Wendigo's skull in the firebox)
 W2, J2 = (1.3, 0.0, 0.6), (2.1, 0.0, 1.1)        # mask rip + throw
 J3, J4 = (2.4, 0.0, 1.4), (2.05, 0.0, 1.0)        # back in / the swing
 JB = (-0.95, 0.0, -0.75)                             # Jason at the foot of the bed
@@ -273,8 +273,9 @@ def jason_house(f):
         o.update(yaw=-142, arms='raise' if f >= 1512 else 'hang', head_turn=snapv(f, [(1490, 0), (1512, 20)]))
         return JF, o
     if f < 1598:
-        o.update(yaw=YJ2, arms='raise' if f < 1552 else 'hang', mask=0 if f >= 1577 else 1, grabbed=f >= 1552,
-                 head_tilt=snapv(f, [(1537, 0), (1552, -12), (1586, 6)]), lean=snapv(f, [(1537, 0), (1552, -0.15)]))
+        o.update(yaw=YJ2, arms='raise' if f < 1552 else 'grab', mask=0 if f >= 1577 else 1,
+                 head_tilt=snapv(f, [(1537, 0), (1552, -12), (1577, 14), (1586, 4)], 3), lean=snapv(f, [(1537, 0), (1552, -0.15), (1577, 0.12), (1586, 0)], 3),
+                 head_turn=snapv(f, [(1537, 0), (1560, -6), (1566, 6), (1572, -5), (1577, 18), (1586, 0)], 3))
         return J2, o
     if f < 1666:   # carried, thrown back-first through the log panel, lands in the yard
         if f < 1606: o.update(yaw=YJ2, arms='hang', mask=0, carry=1); return J2, o
@@ -349,11 +350,12 @@ def wen_house(f):
         return (p1[0], y, p1[2]), o
     if f < 1396:   # on Jason's back, teeth in his shoulder
         jaw = snapv(f, [(1241, 1.0), (1261, 0.35), (1276, 0.2), (1294, 0.3), (1320, 0.22), (1340, 0.3), (1360, 0.22)], 4)
-        o.update(yaw=15, bite=1, hunch=0.9, arms='wide', jaw=jaw, head_tilt=10)
+        thr = snapv(f, [(1241, 0), (1261, 14), (1267, -10), (1273, 16), (1280, -8), (1288, 12), (1296, -6), (1305, 0), (1332, 8), (1340, -6), (1350, 0)], 3)
+        o.update(yaw=15, bite=1, hunch=0.9, arms='wide', jaw=jaw, head_tilt=10, head_turn=thr)
         return (JM[0] - 0.13, 0.0, JM[2] - 0.5), o
     if f < 1490:   # dragged by the antler, skull driven into the firebox
-        p = path(f, [(1396, (0.95, 0, -0.95)), (1404, (1.15, 0, -0.95)), (1436, (1.75, 0, -1.5)), (1448, WF)], smooth)
-        o.update(yaw=snapy(f, [(1396, 150), (1404, 180)], 6), hunch=snapv(f, [(1396, 1.0), (1448, 1.4)]), crouch=snapv(f, [(1396, 0.3), (1448, 0.6)]),
+        p = path(f, [(1396, (0.3, 0, -0.8)), (1404, (0.45, 0, -0.85)), (1436, (1.6, 0, -1.15)), (1448, WF)], smooth)
+        o.update(yaw=180, hunch=snapv(f, [(1396, 1.0), (1448, 1.4)]), crouch=snapv(f, [(1396, 0.3), (1448, 0.6)]),
                  pitch=snapv(f, [(1396, 0), (1448, 20)], 3), arms=pick(f, [(1396, 'wide'), (1448, 'up')]), jaw=snapv(f, [(1396, 0.9), (1448, 0.2), (1463, 1.0)], 3),
                  walk=1 if 1404 <= f < 1436 else 0)
         return p, o
@@ -362,8 +364,9 @@ def wen_house(f):
                  pitch=snapv(f, [(1490, 20), (1509, -8)], 6), arms=pick(f, [(1490, 'up'), (1509, 'wide')]), jaw=snapv(f, [(1490, 0.3), (1509, 1.0), (1525, 0.6)]))
         return WF, o
     if f < 1598:
-        o.update(yaw=YW2, hunch=0.22, jaw=snapv(f, [(1537, 0.6), (1552, 0.9), (1577, 0.4), (1586, 1.0)]), grabhead=1 if f >= 1552 else 0,
-                 arms='reach' if f < 1552 else 'hang', handL=(-0.5, 0.9, 0.3), head_tilt=12)
+        o.update(yaw=YW2, hunch=0.22, jaw=snapv(f, [(1537, 0.6), (1552, 0.9), (1577, 0.4), (1586, 1.0)]), grabhead=1 if 1552 <= f < 1577 else 0,
+                 arms='reach' if f < 1552 else 'hands', handL=(-0.5, 0.9, 0.3), head_tilt=12,
+                 hands=((-0.45, 0.8, 0.45), (0.4, 2.15, 0.3) if f >= 1580 else (0.35, 1.9, 0.75)))
         if f >= 1577: o['maskat_w'] = 1
         return W2B, o
     if f < 1666:

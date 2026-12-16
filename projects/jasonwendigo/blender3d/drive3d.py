@@ -259,22 +259,42 @@ def _show_mask(p, rot=(0, 0, 0)):
     WMASK.hide_render = False
     for c_ in WMASK.children: c_.hide_render = False
     WMASK.location = p; WMASK.rotation_mode = 'XYZ'; WMASK.rotation_euler = tuple(math.radians(v) for v in rot)
+def _fwd(a):
+    ya = math.radians((a.get('opts') or {}).get('yaw', 0)); return Vector((math.sin(ya), 0, math.cos(ya)))
+def _loc_in(D, p):   # ROOT-space point -> the rig group's own local space (after any snap)
+    bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ D['G'].matrix_world
+    return tuple(M.inverted() @ Vector(p))
+def _sep(W, J, ja, mind):   # keep the Wendigo's ribcage out of Jason's torso: push it back along the horizontal line between chests
+    c1 = _w(W['chest']); c2 = (_w(J['shp']['L']) + _w(J['shp']['R'])) * 0.5 + Vector((0, -0.3, 0))
+    d = Vector((c1.x - c2.x, 0, c1.z - c2.z)); n = d.length
+    if n < mind:
+        dirv = d.normalized() if n > 1e-3 else -_fwd(ja)
+        W['G'].location = W['G'].location + dirv * (mind - n)
 def place_rigs(f, t):
     ja = next((a for a in RIGQ if a['who'] == 'jason'), None); wa = next((a for a in RIGQ if a['who'] == 'wen'), None)
     for k, a in (('jason', ja), ('wen', wa)):
         if a is None and k in RIGS: pose_jason(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'jason' else pose_wen(RIGS[k], (0, -20, 0), 0, t, show=False)
     jo = (ja.get('opts') or {}) if ja else {}; wo = (wa.get('opts') or {}) if wa else {}
     _hide_mask(); J = W = None
-    if ja and wa and wo.get('bite'):          # the Wendigo rides Jason's back, jaws clamped on his right shoulder
-        J = _pose_j(ja, t); W = _pose_w(wa, t)
-        sh = _w(J['knobs']['elR']) * 0.25 + _w(J['head']) * 0.75 + Vector((0.12, -0.12, 0.0))
-        _snap(W, W['jawp'], sh)
-    elif ja and wa and jo.get('antler'):      # Jason holds the Wendigo by an antler (left hand) and drives its head down
-        W = _pose_w(wa, t); tip = _w(W['head']) + Vector((0, 0.3, 0))
-        J = _pose_j(ja, t, hands=(_to_local(tip, ja), jo.get('handR', (0.4, 0.62, 0.1))))
-    elif ja and wa and wo.get('grabhead'):    # the Wendigo's right claw on Jason's face
-        J = _pose_j(ja, t); hp = _w(J['head']) + Vector((0, 0.0, 0.0))
-        W = _pose_w(wa, t, hands=(wo.get('handL', (-0.4, 0.45, 0.55)), _to_local(hp, wa)))
+    if ja and wa and wo.get('bite'):          # on Jason's back: fangs clamped on his shoulder top, claws hooked over his chest
+        J = _pose_j(ja, t); sh = _w(J['shp'][wo.get('bite_side', 'R')]) + Vector((0, 0.04, 0))
+        for _ in range(2):
+            W = _pose_w(wa, t, hands=hs) if _ else _pose_w(wa, t)
+            _snap(W, W['bitept'], sh); _sep(W, J, ja, 0.5)
+            cL = _w(J['shp']['L']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0)); cR = _w(J['shp']['R']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0))
+            hs = (_loc_in(W, cL), _loc_in(W, cR))
+    elif ja and wa and jo.get('antler'):      # Jason's left fist closed on the antler beam; the Wendigo is hauled by it
+        W = _pose_w(wa, t); side = jo.get('ant_side', -1)
+        J = _pose_j(ja, t, hands=(_to_local(_w(W['antgrip'][side]), ja), jo.get('handR', (0.4, 0.62, 0.1))))
+        fist = _w(J['hand']['L']) + (_w(J['hand']['L']) - _w(J['knobs']['elL'])).normalized() * 0.07
+        _snap(W, W['antgrip'][side], fist); _sep(W, J, ja, 0.45)
+        hp = _w(W['pelvis']); jp = Vector((ja['x'], hp.y, ja['z'])); d = hp - jp; d.y = 0
+        if d.length < 0.5:   # hips apart: lean the whole Wendigo forward (away from Jason) instead of sliding it off the grip
+            W['G'].location = W['G'].location + (d.normalized() if d.length > 1e-3 else _fwd(ja)) * (0.5 - d.length) * 0.6
+    elif ja and wa and wo.get('grabhead'):    # the Wendigo's claws hooked over the front of the mask (wrist stays out in front of the face)
+        J = _pose_j(ja, t); fc = _w(J['faceF']) + _fwd(ja) * (0.2 + 0.04 * math.sin(t * 40))
+        W = _pose_w(wa, t)
+        W = _pose_w(wa, t, hands=(wo.get('handL', (-0.4, 0.45, 0.55)), _loc_in(W, fc)))
     elif ja and wa and wo.get('carry'):       # Jason dangles from the Wendigo's right claw (the throw wind-up)
         W = _pose_w(wa, t); J = _pose_j(ja, t); _snap(J, J['head'], _w(W['hand']['R']) + Vector((0, -0.12, 0)))
     else:

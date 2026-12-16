@@ -64,6 +64,10 @@ def make_wendigo(name='wen'):
         for k, (j, d) in enumerate(((1, (sx * 0.02, 0.14, 0.1)), (2, (sx * -0.05, 0.17, 0.08)), (3, (sx * 0.1, 0.15, 0.05)), (4, (sx * 0.0, 0.14, 0.09)))):
             c = _o(name + '_tine', g_cyl(0.008, 0.018, 1.0, 7), ANT, parent=D['head'], smooth=True, ink=0.004)
             _place(c, pts[j], pts[j] + Vector(d))
+    D['antgrip'] = {}
+    for sx in (-1, 1):   # grip points on each antler's main beam (where Jason's fist closes)
+        u = 0.4; D['antgrip'][sx] = grp(f'{name}_ag{sx}', loc=(sx * (0.07 + 0.12 * u + 0.28 * u * u), 0.1 + 0.42 * u, -0.02 - 0.08 * u + 0.1 * u * u), parent=D['head'])
+    D['bitept'] = grp(name + '_bitept', loc=(0, -0.07, 0.27), parent=D['head'])   # between the fangs
     # hands: narrow palm, four long bony fingers with black claws
     D['hand'] = {}
     for sd in ('L', 'R'):

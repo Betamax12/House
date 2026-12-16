@@ -40,6 +40,8 @@ def make_jason(name='jason'):
     bm, m = _decal_shell(1.0, os.path.join(C3_TEX, 'jason_mask.png'), sc=(0.131, 0.165, 0.063), R0=0.165, zmin=0.0)
     D['maskd'] = _o(name + '_maskd', bm, m, loc=(0, -0.005, 0.122), parent=D['mask'], ink=0, shadow=False)
     D['strap'] = _o(name + '_strap', g_cyl(0.14, 0.14, 0.025, 24), BO, loc=(0, 0.06, 0.0), rot=(0.15, 0, 0), parent=D['mask'], smooth=True, ink=0.004)
+    D['faceF'] = grp(name + '_faceF', loc=(0, 0.0, 0.2), parent=D['head'])   # just in front of the mask (contact point for grabs)
+    D['shp'] = {sd: grp(f'{name}_shp{sd}', parent=G) for sd in 'LR'}          # top of each shoulder (bite point)
     # fists: knuckle ball + thumb; boots
     D['hand'] = {}
     for sd in ('L', 'R'):
@@ -95,6 +97,7 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     mach = None
     for i, sd in enumerate('LR'):
         sx = -1 if sd == 'L' else 1; S_ = C + sp * 0.24 + rot(Vector((sx * 0.3, 0, 0)))
+        D['shp'][sd].location = S_ + Vector((0, 0.1, 0))
         sw = 0.25 * gait * math.sin(ph + (math.pi if sd == 'L' else 0))
         if arms == 'raise':
             tg = (0.38, 2.2, -0.08)
