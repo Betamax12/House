@@ -1982,8 +1982,9 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         elif arms == 'swing':
             a = math.radians(-120 + 230 * swing)   # right fist sweeps from back-right, across the front, to the left
             tg = (0.62 * math.cos(a) * -1 if sd == 'R' else -0.42, 1.35 if sd == 'R' else 1.0, 0.55 * math.sin(-a) if sd == 'R' else 0.3)
-            if sd == 'R': tg = (0.15 + 0.55 * math.sin(a + 1.2), 1.35 - 0.1 * swing, 0.15 + 0.45 * math.cos(a - 0.6))
-            mach = (math.sin(a + 1.2) * 0.6, 0.05, math.cos(a + 0.3))
+            b = math.radians(-30 + 180 * min(swing, 1.1))   # fist rides an arc OUTSIDE the torso: right side -> front -> left side
+            if sd == 'R': tg = (0.6 * math.cos(b), 1.45 - 0.2 * swing, 0.25 + 0.45 * math.sin(b))
+            mach = (math.cos(b), 0.05, math.sin(b) + 0.2)
         elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
         elif arms == 'hands' and hands: tg = hands[i]
         else: tg = (sx * 0.4, 0.62, 0.1 + sw)
