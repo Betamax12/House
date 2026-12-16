@@ -250,7 +250,7 @@ def _pose_w(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('wen')
     pose_wen(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
              hunch=o.get('hunch', 0.55), jaw=o.get('jaw', 0), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=hands or o.get('hands'),
-             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0), fall=o.get('fall', 0))
+             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0), fall=o.get('fall', 0), lfall=o.get('lfall', 0))
     return D
 def _hide_mask():
     WMASK.hide_render = True

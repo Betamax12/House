@@ -2093,7 +2093,7 @@ def make_wendigo(name='wen'):
             c = _o(f'{name}_toe{sd}', g_cone(0.02, 0.12, 6), CLAW, loc=(i * 0.035, 0.015, 0.06), rot=(math.pi / 2 - 0.15, 0, -i * 0.25), parent=f, ink=0.003)
     return D
 def pose_wen(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.55, jaw=0.0, head_turn=0.0, head_tilt=0.0, hands=None,
-             crouch=0.0, split=0.0, split_dir=1.0, show=True, ceiling=0.0, breathe=1.0, pitch=0.0, fall=0.0):
+             crouch=0.0, split=0.0, split_dir=1.0, show=True, ceiling=0.0, breathe=1.0, pitch=0.0, fall=0.0, lfall=0.0):
     G = D['G']; G.location = pos; G.rotation_mode = 'XYZ'
     G.rotation_euler = (math.radians(pitch) + (math.pi if ceiling > 0.5 else 0.0), math.radians(yaw) * (1 if ceiling < 0.5 else 1), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
@@ -2145,6 +2145,8 @@ def pose_wen(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.55, jaw=0.0
     D['capU'].location = Vector((0, -0.02, 0)) + (sp * 0.0); D['capL'].location = cut
     D['capU'].hide_render = D['capL'].hide_render = sp_ <= 0.01
     D['cut'] = cut
+    Lg = D['L']; Lg.rotation_mode = 'XYZ'; lf_ = max(0.0, min(1.1, lfall))   # the legs topple backwards onto the floor once the top is gone
+    Lg.rotation_euler = (-1.35 * lf_, 0.0, 0.25 * lf_); Lg.location = (0.0, 0.0, -0.1 * lf_)
 
 # Side Door (from the Ten Alarms template): story cards -> 3D Ricks-style characters (blender/char3d.py).
 # Each card's rick.js opts (pose, expr, arms, props, talk, blink, look, headTilt) map to a 3D pose; walking is read
@@ -2398,7 +2400,7 @@ def _pose_w(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('wen')
     pose_wen(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
              hunch=o.get('hunch', 0.55), jaw=o.get('jaw', 0), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=hands or o.get('hands'),
-             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0), fall=o.get('fall', 0))
+             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0), fall=o.get('fall', 0), lfall=o.get('lfall', 0))
     return D
 def _hide_mask():
     WMASK.hide_render = True

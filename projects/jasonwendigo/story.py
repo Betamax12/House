@@ -50,6 +50,7 @@ W2, J2 = (1.3, 0.0, 0.6), (2.1, 0.0, 1.1)        # mask rip + throw
 J3, J4 = (2.4, 0.0, 1.4), (2.38, 0.0, 1.18)        # back in / the swing
 JB = (-0.95, 0.0, -0.75)                             # Jason at the foot of the bed
 PCUT = (1.33, 1.3, 0.62)
+PFL = (1.1, 0.7, 0.75)
 W2B = (0.98, 0.0, 0.4)   # the Wendigo a step back for the mask rip (its head above Jason's, not in front of his face)
 CAM = {
   's01': [K(0, 'jason', -80, -8, 3.2, 46, 0, 'easeout'), K(30, 'jason', -86, -12, 2.5, 44), K(57, 'jason', -90, -14, 1.9, 42)],
@@ -89,10 +90,10 @@ CAM = {
   's35': [K(1795, 'wen', 30, 4, 2.1, 44, 0, 'easeout'), K(1830, 'wen', 34, 0, 1.6, 42), K(1866, ['wen', 'jason'], -60, 4, 3.8, 48, 0, 'easeout')],
   's36': [K(1867, ['wen', 'jason'], -70, 6, 3.6, 48, 0, 'easeout'), K(1889, ['wen', 'jason'], -66, 4, 3.0, 50, 0, 'easeout'), K(1904, ['wen', 'jason'], -62, 4, 3.2, 48)],
   's37': [K(1905, PCUT, -60, 10, 3.4, 48, 0, 'easeout'), K(1948, PCUT, -54, 16, 3.0, 46)],
-  's38': [K(1949, PCUT, -40, 30, 2.5, 42, 0, 'easeout'), K(1971, PCUT, -34, 35, 2.2, 40)],
-  's39': [K(1972, PCUT, -14, 20, 2.4, 46, 0, 'easeout'), K(2045, PCUT, -6, 25, 2.0, 44)],
+  's38': [K(1949, PFL, -120, 38, 4.2, 46, 0, 'easeout'), K(1971, PFL, -116, 36, 3.8, 44)],
+  's39': [K(1972, PFL, -150, 35, 4.3, 46, 0, 'easeout'), K(2045, PFL, -144, 33, 3.9, 44)],
   's40': [K(2046, 'jason', -150, 4, 3.2, 44, 0, 'easeout'), K(2086, 'jason', -146, 0, 2.6, 44)],
-  's41': [K(2087, PCUT, 30, 35, 2.6, 46, 0, 'easeout'), K(2166, PCUT, 22, 40, 2.2, 44)],
+  's41': [K(2087, ['jason', PFL], 40, 36, 4.2, 48, 0, 'easeout'), K(2166, ['jason', PFL], 48, 34, 3.8, 46)],
   's42': [K(2167, 'jason', -132, -8, 1.8, 48, 0, 'easeout'), K(2238, 'jason', -128, -10, 1.4, 44)],
   's43': [K(2239, RC, 0, 0, 7.8, 44, 0, 'linear', 0), K(2279, RC, -1.5, 0, 6.9, 44, 0, 'smooth', 0)],
 }
@@ -318,7 +319,7 @@ def jason_house(f):
         o.update(yaw=snapy(f, [(2046, YJ4), (2057, YKID)], 8), head_tilt=snapv(f, [(2046, 22), (2057, -4)], 8), arms='hang')
         return J4, o
     if f < 2167:
-        p = path(f, [(2100, J4), (2124, (1.0, 0, 0.35)), (2160, JB)], lambda t: t)
+        p = path(f, [(2100, J4), (2116, (1.6, 0, -0.3)), (2138, (0.2, 0, -0.65)), (2160, JB)], lambda t: t)
         o.update(yaw=yaw_to(p, JB) if f < 2158 else yaw_to(JB, KIDHEAD), walk=1 if 2100 <= f < 2160 else 0, arms='hang')
         return p, o
     o.update(yaw=yaw_to(JB, KIDHEAD), arms='raise' if f >= 2197 else 'hang', head_tilt=snapv(f, [(2167, 12), (2197, 18), (2220, 10)]),
@@ -404,6 +405,7 @@ def wen_house(f):
              jaw=1.0 if f < 1889 else snapv(f, [(1889, 1.0), (1893, 0.35), (1922, 0.7)], 3),
              arms='up' if f < 1909 else 'hang', split=sp, split_dir=-1, fall=fl,
              crouch=0.0 if f < 1936 else 0.9 * back(ramp(f, 1936, 1946), 1.1),
+             lfall=0.0 if f < 1944 else (easein(ramp(f, 1944, 1956)) if f < 1956 else 1.0 + 0.08 * math.sin(math.pi * ramp(f, 1956, 1962)) * (1 - ramp(f, 1956, 1962))),
              head_tilt=snapv(f, [(1860, -10), (1870, -32), (1889, -14), (1896, 28)], 4), head_turn=snapv(f, [(1889, 0), (1896, -8)], 4))
     return pos, o
 def camper_house(f):
