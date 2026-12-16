@@ -17,6 +17,32 @@ def dots(d, cx, cy, sep=40, r=11, col=INK, hi=True):
         if hi: d.ellipse((cx + s * sep - r * 0.35 - 3, cy - r * 0.9, cx + s * sep - r * 0.35 + 5, cy - r * 0.9 + 8), fill='#ffffff')
 def portrait(kind):
     im = Image.new('RGBA', (360, 360), (0, 0, 0, 0)); d = ImageDraw.Draw(im); cx, cy = 180, 190
+    if kind == 'jason':     # hockey mask with red chevrons, green shirt, machete
+        d.polygon([(70, 360), (290, 360), (262, 268), (98, 268)], fill='#4f6b4a', outline=INK); d.line((180, 275, 180, 360), fill='#2f4a2c', width=5)
+        d.ellipse((96, 62, 264, 282), fill='#6f665a', outline=INK, width=8)
+        d.ellipse((112, 70, 248, 272), fill='#ece6d6', outline=INK, width=7)
+        d.polygon([(160, 96), (200, 96), (180, 122)], fill='#c42228')
+        for s_ in (-1, 1):
+            d.polygon([(cx + s_ * 30, 108), (cx + s_ * 58, 92), (cx + s_ * 54, 118)], fill='#c42228'); d.polygon([(cx + s_ * 46, 215), (cx + s_ * 64, 205), (cx + s_ * 60, 232)], fill='#c42228')
+            d.ellipse((cx + s_ * 30 - 20, 140, cx + s_ * 30 + 20, 170), fill=INK); d.ellipse((cx + s_ * 30 - 3, 152, cx + s_ * 30 + 4, 159), fill='#ffffff')
+        for (y_, n_) in ((190, 3), (212, 5), (234, 5), (254, 3)):
+            for i in range(n_): x_ = cx + (i - (n_ - 1) / 2) * 16; d.ellipse((x_ - 4, y_ - 4, x_ + 4, y_ + 4), fill=INK)
+        d.line((300, 360, 312, 300), fill='#1d1b20', width=12); d.polygon([(306, 300), (330, 296), (352, 60), (322, 70)], fill='#c3c7cc', outline=INK)
+        return im
+    if kind == 'wendigo':   # antlered deer-wolf skull, red pin eyes, ribs, brown fur
+        d.polygon([(60, 360), (300, 360), (258, 250), (102, 250)], fill='#6a5240', outline=INK)
+        for i in range(4): d.arc((120, 268 + i * 20, 240, 300 + i * 20), 200, 340, fill='#e8dfca', width=6)
+        for s_ in (-1, 1):
+            pts = [(cx + s_ * 30, 120), (cx + s_ * 70, 60), (cx + s_ * 120, 20)]
+            d.line(pts, fill='#cdbd9c', width=12, joint='curve')
+            for k in range(3): x0, y0 = pts[1] if k == 0 else pts[2]; d.line((x0 - s_ * 6 * k, y0, x0 - s_ * (10 + 12 * k), y0 - 40), fill='#cdbd9c', width=8)
+        d.ellipse((120, 100, 240, 210), fill='#e8dfca', outline=INK, width=7)
+        d.polygon([(140, 180), (220, 180), (200, 300), (160, 300)], fill='#e8dfca', outline=INK)
+        d.ellipse((168, 285, 192, 305), fill=INK)
+        for s_ in (-1, 1):
+            d.polygon([(cx + s_ * 14, 148), (cx + s_ * 50, 132), (cx + s_ * 46, 160)], fill='#0c090b'); d.ellipse((cx + s_ * 34 - 4, 143, cx + s_ * 34 + 4, 151), fill='#ff3b2a')
+        for i in range(4): d.polygon([(158 + i * 13, 250), (166 + i * 13, 250), (162 + i * 13, 272)], fill='#ffffff', outline=INK)
+        return im
     if kind == 'slender':   # blank egg head, black suit, white shirt, tie, tentacles
         for s_ in (-1, 1):
             for k in range(2): d.line([(cx + s_ * 40, 280), (cx + s_ * (90 + k * 40), 200 - k * 50), (cx + s_ * (120 + k * 30), 120 - k * 50)], fill='#141418', width=14 - 4 * k, joint='curve')
@@ -106,8 +132,8 @@ def portrait(kind):
         for s_ in (-1, 1): d.ellipse((cx + s_ * 22 - 9, 165, cx + s_ * 22 + 9, 185), fill=INK)
         d.line((165, 215, 195, 215), fill=INK, width=4); d.line((95, 80, 125, 60), fill='#ffffff', width=5)
     return im
-HUNT = [('scp096', 'SCP-096'), ('rake', 'THE RAKE'), ('slender', 'SLENDER MAN'), ('scp173', 'SCP-173'), ('momo', 'MOMO'), ('hatman', 'THE HAT MAN')]
-SAVE = [('smiledog', 'SMILE DOG'), ('jeff', 'JEFF THE KILLER'), ('eyeless', 'EYELESS JACK'), ('ljack', 'LAUGHING JACK'), ('toby', 'TICCI TOBY'), ('mary', 'BLOODY MARY')]
+HUNT = [('wendigo', 'THE WENDIGO'), ('rake', 'THE RAKE'), ('slender', 'SLENDER MAN'), ('scp173', 'SCP-173'), ('momo', 'MOMO'), ('hatman', 'THE HAT MAN')]
+SAVE = [('jason', 'JASON'), ('jeff', 'JEFF THE KILLER'), ('eyeless', 'EYELESS JACK'), ('ljack', 'LAUGHING JACK'), ('toby', 'TICCI TOBY'), ('mary', 'BLOODY MARY')]
 def wcard(kind, name, col, bg, num):
     im = Image.new('RGB', (400, 560), bg); d = ImageDraw.Draw(im)
     d.rounded_rectangle((10, 10, 389, 549), 26, outline=col, width=14); d.rounded_rectangle((34, 60, 365, 420), 16, fill='#0e1020', outline=col, width=6)
@@ -123,11 +149,11 @@ def banner(name, big, small, col, bg):
 banner('lbl_hunt', 'NIGHTMARE', 'WHAT HUNTS YOU', '#ff3b3b', '#2a0d14'); banner('lbl_save', 'FIGHTER', 'WHAT FIGHTS FOR YOU', '#3fa8ff', '#0b1a33')
 im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 d.ellipse((30, 30, 482, 482), fill='#12121c', outline='#ffffff', width=22); ctext(d, (0, 40, 512, 472), 'VS', font(240), '#ffffff', 8, '#ff3b3b'); im.save(f'{D}/vs.png')
-for nm, txt, col, sc in (('name_096', 'SCP-096', '#ff4b4b', '#140608'), ('name_dog', 'SMILE DOG', '#4fb4ff', '#06101c')):
+for nm, txt, col, sc in (('name_wen', 'THE WENDIGO', '#ff4b4b', '#140608'), ('name_jason', 'JASON', '#4fb4ff', '#06101c')):
     im = Image.new('RGBA', (1024, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ctext(d, (0, 0, 1024, 256), txt, font(150 if len(txt) < 13 else 120), col, 10, sc); im.save(f'{D}/{nm}.png')
 im = Image.new('RGBA', (768, 384), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-d.rounded_rectangle((10, 10, 758, 374), 30, fill='#f6f1e6', outline=INK, width=14); ctext(d, (0, 20, 768, 260), 'WINNER:', font(130), INK); ctext(d, (0, 210, 768, 360), 'SCP-096', font(130), '#e8243a', 6, INK); im.save(f'{D}/winner.png')
-im = Image.new('RGB', (512, 256), '#0a0a0e'); d = ImageDraw.Draw(im); ctext(d, (0, 0, 512, 256), '3:33', font(200), '#ff3a3a'); d.text((440, 40), 'AM', font=font(40), fill='#ff3a3a'); im.save(f'{D}/clock307.png')
+d.rounded_rectangle((10, 10, 758, 374), 30, fill='#f6f1e6', outline=INK, width=14); ctext(d, (0, 20, 768, 260), 'WINNER:', font(130), INK); ctext(d, (0, 210, 768, 360), 'JASON', font(130), '#2f7de8', 6, INK); im.save(f'{D}/winner.png')
+im = Image.new('RGB', (512, 256), '#0a0a0e'); d = ImageDraw.Draw(im); ctext(d, (0, 0, 512, 256), '2:13', font(200), '#ff3a3a'); d.text((440, 40), 'AM', font=font(40), fill='#ff3a3a'); im.save(f'{D}/clock307.png')
 # glitch overlay: RGB-split bars + snow (alpha)
 for k in range(3):
     im = Image.new('RGBA', (270, 480), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RR = random.Random(k * 7 + 1)
@@ -298,6 +324,38 @@ for k_, _ in HUNT + SAVE:   # horizontal motion-blur copies for the spinning ree
             acc = fr if acc is None else Image.blend(acc, fr, 1.0 / (j + 1))
         acc.save(f'{D}/card_{k_}_{nm}.png')
 print('tex ok', len(os.listdir(D)))
+# ---------- cabin ----------
+im = Image.new('RGB', (512, 512), '#5a3a22'); d = ImageDraw.Draw(im)       # stacked logs, dark chinking between them
+for i in range(8):
+    y = i * 64; d.rectangle((0, y, 512, y + 64), fill='#2a1a10')
+    d.rounded_rectangle((0, y + 4, 512, y + 60), 26, fill=['#6a4428', '#5e3c22', '#704a2c'][i % 3])
+    d.line((0, y + 20, 512, y + 22), fill='#7e5634', width=4); d.line((0, y + 46, 512, y + 44), fill='#4a2e1a', width=4)
+    for k in range(3): x_ = R.randint(20, 490); d.ellipse((x_ - 10, y + 24, x_ + 10, y + 38), fill='#4a2e1a')
+im.save(f'{D}/logs.png')
+im = Image.new('RGB', (512, 512), '#6a6660'); d = ImageDraw.Draw(im)       # fieldstone
+for k in range(70):
+    x_, y_ = R.randint(-20, 512), R.randint(-20, 512); w_, h_ = R.randint(50, 110), R.randint(36, 70)
+    d.rounded_rectangle((x_, y_, x_ + w_, y_ + h_), 18, fill=['#7a756c', '#5e5a54', '#86807a', '#6c665e'][k % 4], outline='#2c2a28', width=6)
+im.save(f'{D}/stone.png')
+im = Image.new('RGB', (1024, 512), '#070b1a'); d = ImageDraw.Draw(im)      # lake at night: moon, pines, glittering water
+gl = Image.new('RGB', (1024, 512), (0, 0, 0)); ImageDraw.Draw(gl).ellipse((560, 20, 820, 280), fill=(70, 80, 110)); im = Image.blend(im, gl.filter(ImageFilter.GaussianBlur(40)), 0.7)
+d = ImageDraw.Draw(im); d.ellipse((630, 70, 750, 190), fill='#ece8d6')
+for i in range(60): x_, y_ = R.randint(0, 1024), R.randint(0, 230); d.ellipse((x_ - 1, y_ - 1, x_ + 1, y_ + 1), fill='#9aa4c0')
+d.rectangle((0, 300, 1024, 512), fill='#0a1124')
+for k in range(40): x_ = 690 + R.randint(-60, 60); y_ = R.randint(310, 500); w_ = R.randint(20, 70); d.line((x_ - w_, y_, x_ + w_, y_), fill='#9fb0d8', width=2)
+for i in range(22):
+    x_ = i * 48 + R.randint(-14, 14); h_ = R.randint(90, 200)
+    for k in range(5): w_ = 36 - k * 6; y_ = 305 - h_ * (k * 0.2); d.polygon([(x_ - w_, y_), (x_ + w_, y_), (x_, y_ - h_ * 0.3)], fill='#03050c')
+im.save(f'{D}/lake.png')
+im = Image.new('RGB', (512, 512), '#3a2418'); d = ImageDraw.Draw(im)       # plaid quilt
+for k in range(0, 512, 64): d.rectangle((k, 0, k + 26, 512), fill='#7a1e1e'); d.rectangle((0, k, 512, k + 26), fill='#6a1a1a')
+for k in range(0, 512, 64): d.line((k + 40, 0, k + 40, 512), fill='#c9a24a', width=3)
+im.save(f'{D}/plaid.png')
+im = Image.new('RGB', (512, 512), '#1a2414'); d = ImageDraw.Draw(im)       # dark grass / dirt outside
+for k in range(900): x_, y_ = R.randint(0, 512), R.randint(0, 512); d.line((x_, y_, x_ + R.randint(-3, 3), y_ - 8), fill=['#24331c', '#2e3a20', '#141c10'][k % 3], width=2)
+im.save(f'{D}/grass.png')
+for nm, txt, col in (('tag_9ft', '9 FT', '#ff4b4b'), ('tag_11x', 'x11', '#4fb4ff'), ('tag_mom', '"SWEETIE...?"', '#f2e6c8')):
+    im = Image.new('RGBA', (768, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ctext(d, (0, 0, 768, 256), txt, font(150 if len(txt) < 6 else 100), col, 10, '#0b0b12'); im.save(f'{D}/{nm}.png')
 # ---------- comic impact cards (alpha) ----------
 def burst(name, txt, fill, edge, tcol):
     S_ = 512; im = Image.new('RGBA', (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RR = random.Random(len(name) * 13)
@@ -320,6 +378,9 @@ burst('fx_chomp', 'CHOMP!', '#ffffff', '#c41e1e', '#c41e1e')
 burst('fx_rip', 'RRRIP!', '#2a2a34', '#e8e8e8', '#ffffff')
 burst('fx_zap', 'ZZZT!', '#fff36b', '#3a6aff', '#ffffff')
 burst('fx_scream', 'AAAAH!', '#ffffff', '#3a3a44', '#c41e1e')
+burst('fx_slash', 'SHHNK!', '#e8f4ff', '#2a4a7a', '#ffffff')
+burst('fx_bam', 'BAM!', '#ffd34d', '#b0401a', '#ffffff')
+burst('fx_thud', 'THUD.', '#c9b8a0', '#3a2a1a', '#ffffff')
 im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)     # swing smear: a white crescent
 for k in range(14): d.arc((40 + k * 3, 40 + k * 3, 472 - k * 3, 472 - k * 3), 200, 340, fill=(255, 255, 255, 30 + k * 14), width=6)
 im.save(f'{D}/fx_smear.png')

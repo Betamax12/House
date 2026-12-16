@@ -129,7 +129,7 @@ def place_chars3d(f, st, C):
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
-        if who in ('shy', 'dog'): RIGQ.append(a); continue
+        if who in ('jason', 'wen'): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -227,49 +227,60 @@ def attach_lamp():
     R_ = WLAMP.rotation_euler.to_matrix()
     WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))
 
-# ---------------- custom rigs: SCP-096 (blender/shy.py) and Smile Dog (blender/dog.py) ----------------
+# ---------------- custom rigs: Jason (blender/jason.py) and the Wendigo (blender/wendigo.py) ----------------
 RIGQ = []; RIGS = {}
 def _rig(k):
-    if k not in RIGS: RIGS[k] = make_shy('shyR') if k == 'shy' else make_dog('dogR')
+    if k not in RIGS: RIGS[k] = make_jason('jasR') if k == 'jason' else make_wendigo('wenR')
     return RIGS[k]
 def _w(o): bpy.context.view_layer.update(); return ROOT.matrix_world.inverted() @ o.matrix_world.translation
-def _to_local(p, a):   # ROOT-space point -> shy local (undo position + yaw)
+def _to_local(p, a):   # ROOT-space point -> rig local (undo position + yaw)
     ya = math.radians((a.get('opts') or {}).get('yaw', 0)); dx, dy, dz = p[0] - a['x'], p[1] - a['y'], p[2] - a['z']
     return (dx * math.cos(-ya) + dz * math.sin(-ya), dy, -dx * math.sin(-ya) + dz * math.cos(-ya))
 def _snap(D, pt, target):
-    """Move the dog so its attachment empty sits on a ROOT-space target point."""
     w = _w(pt); D['G'].location = D['G'].location + (Vector(target) - w)
-def _pose_dog(a, t, f):
-    o = a.get('opts') or {}; D = _rig('dog')
-    pose_dog(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, run=o.get('run', 0), rip=o.get('rip', 0), mouth=o.get('mouth', 0), tilt=o.get('tilt', 0),
-             sit=o.get('sit', 0), f=f, pitch=o.get('pitch', 0), roll=o.get('roll', 0), glow=o.get('glow', 0), flail=o.get('flail', 0))
-    D['G'].scale = (o.get('sc', 1.0),) * 3
+def _pose_j(a, t, hands=None):
+    o = a.get('opts') or {}; D = _rig('jason')
+    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+               hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0))
+    G = D['G']; G.rotation_mode = 'XYZ'
+    G.rotation_euler = (math.radians(o.get('pitch', 0)), math.radians(o.get('yaw', 0)), math.radians(o.get('roll', 0)))
     return D
-def _pose_shy(a, t, hands=None, hand_axes=None):
-    o = a.get('opts') or {}; D = _rig('shy')
-    pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
-             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands, head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=hand_axes)
-    if o.get('handR'):   # one arm reaches to a ROOT-space point (slam / grab), the other follows the base arms pose
-        pass
+def _pose_w(a, t, hands=None):
+    o = a.get('opts') or {}; D = _rig('wen')
+    pose_wen(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+             hunch=o.get('hunch', 0.55), jaw=o.get('jaw', 0), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=hands or o.get('hands'),
+             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0))
     return D
+def _hide_mask():
+    WMASK.hide_render = True
+    for c_ in WMASK.children: c_.hide_render = True
+def _show_mask(p, rot=(0, 0, 0)):
+    WMASK.hide_render = False
+    for c_ in WMASK.children: c_.hide_render = False
+    WMASK.location = p; WMASK.rotation_mode = 'XYZ'; WMASK.rotation_euler = tuple(math.radians(v) for v in rot)
 def place_rigs(f, t):
-    sa = next((a for a in RIGQ if a['who'] == 'shy'), None); da = next((a for a in RIGQ if a['who'] == 'dog'), None)
-    for k, a in (('shy', sa), ('dog', da)):
-        if a is None and k in RIGS: pose_shy(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'shy' else pose_dog(RIGS[k], (0, -20, 0), 0, t, show=False)
-    so = (sa.get('opts') or {}) if sa else {}; do = (da.get('opts') or {}) if da else {}
-    if sa and da and so.get('grip'):        # 096 holds the dog by both jaws: pose the dog, then put his hands on it
-        D = _pose_dog(da, t, f); top = _w(D['toppt']); jaw = _w(D['jawpt'])
-        def _dir(p0, p1):
-            a_, b_ = _to_local(p0, sa), _to_local(p1, sa); return tuple(b_[i] - a_[i] for i in range(3))
-        axes = ((_dir(top, _w(D['topfd'])), _dir(top, _w(D['topn']))), (_dir(jaw, _w(D['jawfd'])), _dir(jaw, _w(D['jawn']))))
-        _pose_shy(sa, t, hands=(_to_local(top, sa), _to_local(jaw, sa)), hand_axes=axes)
-        return
-    if sa and da and do.get('held'):        # the dog dangles from 096's hand (slams): pose 096, then hang the dog's middle on his right hand
-        S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f); _snap(D, D['mid'], _w(S_['hand']['R']))
-        return
-    if sa and da and do.get('bite'):        # the dog clamps onto 096's forearm
-        S_ = _pose_shy(sa, t, hands=so.get('hands')); D = _pose_dog(da, t, f)
-        p = (_w(S_['hand']['R']) * 0.6 + _w(S_['knobs']['elR']) * 0.4); _snap(D, D['muzzle'], p)
-        return
-    if sa: _pose_shy(sa, t, hands=so.get('hands'))
-    if da: _pose_dog(da, t, f)
+    ja = next((a for a in RIGQ if a['who'] == 'jason'), None); wa = next((a for a in RIGQ if a['who'] == 'wen'), None)
+    for k, a in (('jason', ja), ('wen', wa)):
+        if a is None and k in RIGS: pose_jason(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'jason' else pose_wen(RIGS[k], (0, -20, 0), 0, t, show=False)
+    jo = (ja.get('opts') or {}) if ja else {}; wo = (wa.get('opts') or {}) if wa else {}
+    _hide_mask(); J = W = None
+    if ja and wa and wo.get('bite'):          # the Wendigo rides Jason's back, jaws clamped on his right shoulder
+        J = _pose_j(ja, t); W = _pose_w(wa, t)
+        sh = _w(J['knobs']['elR']) * 0.25 + _w(J['head']) * 0.75 + Vector((0.12, -0.12, 0.0))
+        _snap(W, W['jawp'], sh)
+    elif ja and wa and jo.get('antler'):      # Jason holds the Wendigo by an antler (left hand) and drives its head down
+        W = _pose_w(wa, t); tip = _w(W['head']) + Vector((0, 0.3, 0))
+        J = _pose_j(ja, t, hands=(_to_local(tip, ja), jo.get('handR', (0.4, 0.62, 0.1))))
+    elif ja and wa and wo.get('grabhead'):    # the Wendigo's right claw on Jason's face
+        J = _pose_j(ja, t); hp = _w(J['head']) + Vector((0, 0.0, 0.0))
+        W = _pose_w(wa, t, hands=(wo.get('handL', (-0.4, 0.45, 0.55)), _to_local(hp, wa)))
+    elif ja and wa and wo.get('carry'):       # Jason dangles from the Wendigo's right claw (the throw wind-up)
+        W = _pose_w(wa, t); J = _pose_j(ja, t); _snap(J, J['head'], _w(W['hand']['R']) + Vector((0, -0.12, 0)))
+    else:
+        if ja: J = _pose_j(ja, t)
+        if wa: W = _pose_w(wa, t)
+    m = jo.get('maskat') or wo.get('maskat')
+    if m == 'wenR' and W: _show_mask(_w(W['hand']['R']) + Vector((0, -0.1, 0.05)), (20, 30, 160))
+    elif m == 'jasL' and J: _show_mask(_w(J['hand']['L']) + Vector((0, -0.05, 0.1)), (10, (jo.get('yaw', 0)), 0))
+    elif isinstance(m, (list, tuple)): _show_mask(Vector(m[:3]), m[3] if len(m) > 3 else (-90, 0, 20))
