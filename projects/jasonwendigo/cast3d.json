@@ -1,0 +1,22 @@
+{
+ "exprs": "all",
+ "props": [],
+ "chars": {
+  "you": {
+   "outfit": "tee",
+   "top": "#ff9b3d",
+   "pants": "#f28a2a",
+   "hairStyle": "short",
+   "hair": "#1b1a20",
+   "shoes": "#f6f1e8"
+  },
+  "shy": {
+   "outfit": "tee",
+   "top": "#e4e0d8",
+   "pants": "#dcd8cf",
+   "hairStyle": "bald",
+   "hair": "#ece9e2",
+   "shoes": "#dcd8cf"
+  }
+ }
+}

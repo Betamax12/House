@@ -1,0 +1,436 @@
+{
+ "duration": 75.898667,
+ "frames30": 2277,
+ "source": "silence-align (cost 2.52)",
+ "segments": [
+  [
+   0.0,
+   1.01913
+  ],
+  [
+   1.14344,
+   1.57648
+  ],
+  [
+   1.98335,
+   3.79383
+  ],
+  [
+   4.10333,
+   6.54496
+  ],
+  [
+   6.86831,
+   7.69381
+  ],
+  [
+   8.08633,
+   9.51533
+  ],
+  [
+   9.7985,
+   11.522
+  ],
+  [
+   11.8409,
+   13.039
+  ],
+  [
+   13.1891,
+   13.7867
+  ],
+  [
+   13.9499,
+   14.8031
+  ],
+  [
+   15.1868,
+   16.3856
+  ],
+  [
+   16.5541,
+   17.3815
+  ],
+  [
+   17.5179,
+   19.9187
+  ],
+  [
+   20.2596,
+   21.9908
+  ],
+  [
+   22.1555,
+   23.5268
+  ],
+  [
+   23.6887,
+   24.5585
+  ],
+  [
+   24.7939,
+   25.9902
+  ],
+  [
+   26.357,
+   27.5845
+  ],
+  [
+   28.0224,
+   29.2742
+  ],
+  [
+   29.6556,
+   31.5044
+  ],
+  [
+   31.9059,
+   32.9858
+  ],
+  [
+   33.3374,
+   34.574
+  ],
+  [
+   34.8209,
+   35.54
+  ],
+  [
+   35.8057,
+   36.6655
+  ],
+  [
+   36.9623,
+   38.5283
+  ],
+  [
+   38.7891,
+   40.6513
+  ],
+  [
+   40.9307,
+   43.6039
+  ],
+  [
+   43.8671,
+   44.853
+  ],
+  [
+   45.17,
+   46.204
+  ],
+  [
+   46.483,
+   49.5289
+  ],
+  [
+   49.6796,
+   50.9636
+  ],
+  [
+   51.256,
+   54.2456
+  ],
+  [
+   54.5927,
+   55.2141
+  ],
+  [
+   55.5766,
+   55.8934
+  ],
+  [
+   56.2664,
+   56.8936
+  ],
+  [
+   57.2419,
+   58.3275
+  ],
+  [
+   58.6482,
+   59.528
+  ],
+  [
+   59.865,
+   61.9773
+  ],
+  [
+   62.2457,
+   63.3611
+  ],
+  [
+   63.5416,
+   64.7106
+  ],
+  [
+   64.9775,
+   65.4857
+  ],
+  [
+   65.7748,
+   67.9087
+  ],
+  [
+   68.229,
+   69.1698
+  ],
+  [
+   69.5884,
+   70.1262
+  ],
+  [
+   70.4818,
+   71.8905
+  ],
+  [
+   72.2883,
+   72.8833
+  ],
+  [
+   73.2441,
+   74.2872
+  ],
+  [
+   74.6515,
+   75.6091
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Jason can't die.",
+   "s": 0.0,
+   "e": 1.576
+  },
+  {
+   "text": "The Wendigo can't stop eating.",
+   "s": 1.983,
+   "e": 3.794
+  },
+  {
+   "text": "So what happens when the thing that can't die...",
+   "s": 4.103,
+   "e": 6.545
+  },
+  {
+   "text": "gets eaten?",
+   "s": 6.868,
+   "e": 7.694
+  },
+  {
+   "text": "One wheel picks what hunts you.",
+   "s": 8.086,
+   "e": 9.515
+  },
+  {
+   "text": "The other picks what fights for you.",
+   "s": 9.799,
+   "e": 11.522
+  },
+  {
+   "text": "Jason Voorhees...",
+   "s": 11.841,
+   "e": 13.039
+  },
+  {
+   "text": "versus...",
+   "s": 13.189,
+   "e": 13.787
+  },
+  {
+   "text": "the Wendigo.",
+   "s": 13.95,
+   "e": 14.803
+  },
+  {
+   "text": "Jason has a machete,",
+   "s": 15.187,
+   "e": 16.386
+  },
+  {
+   "text": "a hockey mask,",
+   "s": 16.554,
+   "e": 17.381
+  },
+  {
+   "text": "and he has come back from the dead eleven times.",
+   "s": 17.518,
+   "e": 19.919
+  },
+  {
+   "text": "The Wendigo is nine feet tall,",
+   "s": 20.26,
+   "e": 21.991
+  },
+  {
+   "text": "all bones and antlers,",
+   "s": 22.155,
+   "e": 23.527
+  },
+  {
+   "text": "and the more it eats,",
+   "s": 23.689,
+   "e": 24.558
+  },
+  {
+   "text": "the hungrier it gets.",
+   "s": 24.794,
+   "e": 25.99
+  },
+  {
+   "text": "It's 2: 13 AM.",
+   "s": 26.357,
+   "e": 27.584
+  },
+  {
+   "text": "You're in a cabin by the lake.",
+   "s": 28.022,
+   "e": 29.274
+  },
+  {
+   "text": "Something outside is calling your name...",
+   "s": 29.656,
+   "e": 31.504
+  },
+  {
+   "text": "in your mom's voice.",
+   "s": 31.906,
+   "e": 32.986
+  },
+  {
+   "text": "The door bursts open.",
+   "s": 33.337,
+   "e": 34.574
+  },
+  {
+   "text": "It's Jason.",
+   "s": 34.821,
+   "e": 35.54
+  },
+  {
+   "text": "He's here for you.",
+   "s": 35.806,
+   "e": 36.666
+  },
+  {
+   "text": "Then the window explodes.",
+   "s": 36.962,
+   "e": 38.528
+  },
+  {
+   "text": "The Wendigo crawls in on the ceiling.",
+   "s": 38.789,
+   "e": 40.651
+  },
+  {
+   "text": "It drops on Jason and sinks its teeth into his shoulder.",
+   "s": 40.931,
+   "e": 43.604
+  },
+  {
+   "text": "Jason doesn't scream.",
+   "s": 43.867,
+   "e": 44.853
+  },
+  {
+   "text": "He doesn't even flinch.",
+   "s": 45.17,
+   "e": 46.204
+  },
+  {
+   "text": "He grabs an antler and smashes its skull into the fireplace.",
+   "s": 46.483,
+   "e": 49.529
+  },
+  {
+   "text": "Sparks everywhere.",
+   "s": 49.68,
+   "e": 50.964
+  },
+  {
+   "text": "The Wendigo rips Jason's mask off and throws him through the wall.",
+   "s": 51.256,
+   "e": 54.246
+  },
+  {
+   "text": "Silence.",
+   "s": 54.593,
+   "e": 55.214
+  },
+  {
+   "text": "Then...",
+   "s": 55.577,
+   "e": 55.893
+  },
+  {
+   "text": "footsteps.",
+   "s": 56.266,
+   "e": 56.894
+  },
+  {
+   "text": "Jason walks back in.",
+   "s": 57.242,
+   "e": 58.328
+  },
+  {
+   "text": "Mask back on.",
+   "s": 58.648,
+   "e": 59.528
+  },
+  {
+   "text": "The Wendigo opens its jaws wide.",
+   "s": 59.865,
+   "e": 61.977
+  },
+  {
+   "text": "Jason swings once...",
+   "s": 62.246,
+   "e": 63.361
+  },
+  {
+   "text": "and splits it in half.",
+   "s": 63.542,
+   "e": 64.711
+  },
+  {
+   "text": "No blood.",
+   "s": 64.978,
+   "e": 65.486
+  },
+  {
+   "text": "Just frost and dead leaves pouring out.",
+   "s": 65.775,
+   "e": 67.909
+  },
+  {
+   "text": "Jason turns to you.",
+   "s": 68.229,
+   "e": 69.17
+  },
+  {
+   "text": "Good news?",
+   "s": 69.588,
+   "e": 70.126
+  },
+  {
+   "text": "The Wendigo isn't hungry anymore.",
+   "s": 70.482,
+   "e": 71.891
+  },
+  {
+   "text": "Bad news?",
+   "s": 72.288,
+   "e": 72.883
+  },
+  {
+   "text": "Jason still is.",
+   "s": 73.244,
+   "e": 74.287
+  },
+  {
+   "text": "Spin again tomorrow.",
+   "s": 74.651,
+   "e": 75.609
+  }
+ ]
+}
