@@ -51,12 +51,13 @@ J3, J4 = (2.4, 0.0, 1.4), (2.38, 0.0, 1.18)        # back in / the swing
 JB = (-0.95, 0.0, -0.75)                             # Jason at the foot of the bed
 PCUT = (1.33, 1.3, 0.62)
 PFL = (1.1, 0.7, 0.75)
+BITE_HOOK = 'R'
 W2B = (0.98, 0.0, 0.4)   # the Wendigo a step back for the mask rip (its head above Jason's, not in front of his face)
 CAM = {
   's01': [K(0, 'jason', -80, -8, 3.2, 46, 0, 'easeout'), K(30, 'jason', -86, -12, 2.5, 44), K(57, 'jason', -90, -14, 1.9, 42)],
   's02': [K(58, 'wen', 16, 4, 3.0, 44, 0, 'easeout'), K(90, 'wen', 22, 0, 2.5, 42), K(121, 'wen', 26, -4, 2.2, 42)],
   's03': [K(122, ['jason', 'wen'], 42, 6, 4.2, 46, 0, 'easeout'), K(170, ['jason', 'wen'], 46, 4, 3.6, 46), K(204, 'wen', 50, 2, 2.8, 44)],
-  's04': [K(205, ['jason', 'wen'], -14, 6, 3.6, 46, 0, 'easeout'), K(214, ['jason', 'wen'], -20, 2, 2.9, 48, 0, 'easeout'), K(242, ['jason', 'wen'], -24, 0, 2.6, 48)],
+  's04': [K(205, ['jason', 'wen'], -140, 18, 3.2, 46, 0, 'easeout'), K(214, ['jason', 'wen'], -145, 28, 2.6, 48, 0, 'easeout'), K(242, ['jason', 'wen'], -148, 30, 2.3, 48)],
   's05': [K(243, (0, 3.45, 0), 0, 0, 7.9, 44, 0, 'linear', 0), K(272, (0, 3.5, 0), 1.5, 0, 7.2, 44, 0, 'smooth', 0), K(283, (0, 4.4, 0), 0, 0, 4.6, 42, 0, 'easeout', 0), K(292, (0, 4.4, 0), 0, 0, 4.2, 42, 0, 'smooth', 0)],
   's06': [K(293, (0, 2.85, 0), -2, 0, 6.6, 44, 0, 'linear', 0), K(330, (0, 2.9, 0), 0, 0, 7.3, 44, 0, 'smooth', 0), K(343, (0, 2.0, 0), 0, 0, 4.4, 42, 0, 'easeout', 0), K(354, (0, 2.0, 0), 0, 0, 3.8, 42, 0, 'smooth', 0)],
   's07': [K(355, WB, 0, 0, 2.9, 40, 0, 'easeout'), K(395, WB, 0, 0, 2.4, 40)],
@@ -329,9 +330,12 @@ def wen_house(f):
     o = {'hunch': 0.55, 'arms': 'hang', 'jaw': 0.0}
     if f < 243:
         jaw = snapv(f, [(0, 0.2), (61, 0.6), (98, 1.0), (104, 0.15), (110, 0.9), (116, 0.2), (181, 0.5), (214, 1.0)], 3)
-        o.update(yaw=YWJ_H, jaw=jaw, arms=pick(f, [(0, 'hang'), (98, 'up'), (122, 'wide'), (205, 'up')]), hunch=snapv(f, [(0, 0.7), (122, 0.45), (205, 0.8)]),
+        o.update(yaw=YWJ_H, jaw=jaw, arms=pick(f, [(0, 'hang'), (98, 'up'), (122, 'wide'), (205, 'wide')]), hunch=snapv(f, [(0, 0.7), (122, 0.45), (205, 0.8)]),
                  head_tilt=snapv(f, [(0, 0), (61, 10), (98, -10), (122, 0)]))
         p = path(f, [(205, HW), (218, (0.0, 0, -0.1))], easeout)
+        if f >= 205:   # the chomp lands: fangs clamped on Jason's shoulder (no head-through-head)
+            o.update(bite=1, bite_side=BITE_HOOK, hunch=0.9, arms='wide', jaw=snapv(f, [(205, 0.95), (214, 0.3), (226, 0.5), (230, 0.25)], 2),
+                     head_tilt=22 + 6 * math.sin(f * 0.9), head_turn=snapv(f, [(205, 0), (220, 14), (228, 0), (236, 14)], 2))
         return p, o
     if f < 889: return None
     if f < 999:   # outside the back window, the mom-voice mimic

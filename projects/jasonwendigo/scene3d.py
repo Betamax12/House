@@ -563,6 +563,7 @@ LOGS = mat_tex('logs', rep=(3, 2))
 for (x0, x1, y0, y1) in ((-3.1, -1.0, 0, CH), (0.4, 3.1, 0, CH), (-1.0, 0.4, 0, 1.0), (-1.0, 0.4, 2.2, CH)):
     obj('hwB', g_box(x1 - x0, y1 - y0, 0.2), LOGS, ((x0 + x1) / 2, (y0 + y1) / 2, -3.1), parent=HS, ink=0.004)
 obj('hwL', g_box(0.2, CH, 7), LOGS, (-3.1, CH / 2, 0.5), parent=HS, ink=0.004)
+obj('hwF', g_box(6.4, CH, 0.2), LOGS, (0, CH / 2, 3.1), parent=HS, ink=0.004)   # front wall (camera side): closes the room for reverse angles
 for (z0, z1, y0, y1) in ((-3.1, -0.5, 0, CH), (0.5, 1.0, 0, CH), (2.2, 4.0, 0, CH), (-0.5, 0.5, 2.2, CH), (1.0, 2.2, 2.4, CH)):
     obj('hwR', g_box(0.2, y1 - y0, z1 - z0), LOGS, (3.1, (y0 + y1) / 2, (z0 + z1) / 2), parent=HS, ink=0.004)
 # breakable panel: 5 stacked logs filling z 1.0..2.2, y 0..2.4; after the break they fly outward (+x)
