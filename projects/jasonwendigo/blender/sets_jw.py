@@ -331,7 +331,7 @@ obj('hlantt', g_cone(0.08, 0.08, 12), mat_toon('#2a2a2a'), (0, 0.26, 0), parent=
 SPK = spark_pool(None, 24, '#ffcf5a', 6)
 for _o in SPK: _o.hide_render = True
 # table + chair + axe on the wall + antlers trophy over the window (irony)
-TB = grp('htable', (1.3, 0, 1.4), parent=HS)
+TB = grp('htable', (-1.0, 0, 1.9), parent=HS)
 obj('htt', g_rbox(1.1, 0.07, 0.7, 0.02, 1), mat_toon('#7a5030'), (0, 0.75, 0), parent=TB, ink=0.005)
 for sx in (-0.48, 0.48):
     for sz in (-0.28, 0.28): obj('htl', g_box(0.07, 0.74, 0.07), mat_toon('#5a3a22'), (sx, 0.37, sz), parent=TB, ink=0.003, share='htl')
@@ -339,7 +339,7 @@ obj('htmug', g_cyl(0.05, 0.05, 0.1, 12), mat_toon('#c9d4dc'), (0.2, 0.84, 0.05),
 obj('htcan', g_cyl(0.03, 0.03, 0.14, 10), mat_toon('#f2ead2', emit='#f2ead2', emit_s=0.2), (-0.25, 0.86, -0.1), parent=TB, ink=0.003)
 obj('htcanf', g_cone(0.02, 0.05, 8), mat_emit('#ffd27a', 5), (-0.25, 0.96, -0.1), parent=TB, ink=0, shadow=False)
 CANL = lamp(TB, -0.25, 1.05, -0.1, 18, (1.0, 0.75, 0.4), 0.1)
-CHR = grp('hchair', (0.6, 0, 1.6), (0, 0.5, 0), HS)
+CHR = grp('hchair', (-1.75, 0, 1.75), (0, 1.2, 0), HS)
 obj('hchs', g_box(0.45, 0.05, 0.45), mat_toon('#6a4428'), (0, 0.45, 0), parent=CHR, ink=0.004)
 obj('hchb', g_box(0.45, 0.5, 0.05), mat_toon('#6a4428'), (0, 0.72, -0.2), parent=CHR, ink=0.004)
 for sx in (-0.2, 0.2):

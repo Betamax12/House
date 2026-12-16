@@ -632,7 +632,7 @@ obj('hlantt', g_cone(0.08, 0.08, 12), mat_toon('#2a2a2a'), (0, 0.26, 0), parent=
 SPK = spark_pool(None, 24, '#ffcf5a', 6)
 for _o in SPK: _o.hide_render = True
 # table + chair + axe on the wall + antlers trophy over the window (irony)
-TB = grp('htable', (1.3, 0, 1.4), parent=HS)
+TB = grp('htable', (-1.0, 0, 1.9), parent=HS)
 obj('htt', g_rbox(1.1, 0.07, 0.7, 0.02, 1), mat_toon('#7a5030'), (0, 0.75, 0), parent=TB, ink=0.005)
 for sx in (-0.48, 0.48):
     for sz in (-0.28, 0.28): obj('htl', g_box(0.07, 0.74, 0.07), mat_toon('#5a3a22'), (sx, 0.37, sz), parent=TB, ink=0.003, share='htl')
@@ -640,7 +640,7 @@ obj('htmug', g_cyl(0.05, 0.05, 0.1, 12), mat_toon('#c9d4dc'), (0.2, 0.84, 0.05),
 obj('htcan', g_cyl(0.03, 0.03, 0.14, 10), mat_toon('#f2ead2', emit='#f2ead2', emit_s=0.2), (-0.25, 0.86, -0.1), parent=TB, ink=0.003)
 obj('htcanf', g_cone(0.02, 0.05, 8), mat_emit('#ffd27a', 5), (-0.25, 0.96, -0.1), parent=TB, ink=0, shadow=False)
 CANL = lamp(TB, -0.25, 1.05, -0.1, 18, (1.0, 0.75, 0.4), 0.1)
-CHR = grp('hchair', (0.6, 0, 1.6), (0, 0.5, 0), HS)
+CHR = grp('hchair', (-1.75, 0, 1.75), (0, 1.2, 0), HS)
 obj('hchs', g_box(0.45, 0.05, 0.45), mat_toon('#6a4428'), (0, 0.45, 0), parent=CHR, ink=0.004)
 obj('hchb', g_box(0.45, 0.5, 0.05), mat_toon('#6a4428'), (0, 0.72, -0.2), parent=CHR, ink=0.004)
 for sx in (-0.2, 0.2):
@@ -2093,7 +2093,7 @@ def make_wendigo(name='wen'):
             c = _o(f'{name}_toe{sd}', g_cone(0.02, 0.12, 6), CLAW, loc=(i * 0.035, 0.015, 0.06), rot=(math.pi / 2 - 0.15, 0, -i * 0.25), parent=f, ink=0.003)
     return D
 def pose_wen(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.55, jaw=0.0, head_turn=0.0, head_tilt=0.0, hands=None,
-             crouch=0.0, split=0.0, split_dir=1.0, show=True, ceiling=0.0, breathe=1.0, pitch=0.0):
+             crouch=0.0, split=0.0, split_dir=1.0, show=True, ceiling=0.0, breathe=1.0, pitch=0.0, fall=0.0):
     G = D['G']; G.location = pos; G.rotation_mode = 'XYZ'
     G.rotation_euler = (math.radians(pitch) + (math.pi if ceiling > 0.5 else 0.0), math.radians(yaw) * (1 if ceiling < 0.5 else 1), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
@@ -2137,8 +2137,11 @@ def pose_wen(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.55, jaw=0.0
     U = D['U']; U.rotation_mode = 'XYZ'
     sp_ = max(0.0, min(1.0, split))
     for o_ in U.children: o_.location = o_.location - cut
-    U.location = cut + Vector((0.42 * split_dir * sp_, 0.12 * sp_ - 0.3 * sp_ * sp_, 0.12 * sp_))
-    U.rotation_euler = (0.15 * sp_, 0.0, -0.55 * split_dir * sp_)
+    fl = max(0.0, min(1.15, fall))   # after the slide the upper half topples off and hits the floor (fl > 1 = bounce overshoot)
+    off = Vector((0.42 * split_dir * sp_ + 0.35 * split_dir * fl, 0.12 * sp_ - 0.3 * sp_ * sp_, 0.12 * sp_ + 0.12 * fl))
+    off.y -= (cut.y + off.y - 0.26) * min(1.0, fl)
+    U.location = cut + off
+    U.rotation_euler = (0.15 * sp_ + 0.25 * fl, 0.0, -0.55 * split_dir * sp_ - 1.02 * split_dir * fl)
     D['capU'].location = Vector((0, -0.02, 0)) + (sp * 0.0); D['capL'].location = cut
     D['capU'].hide_render = D['capL'].hide_render = sp_ <= 0.01
     D['cut'] = cut
@@ -2395,7 +2398,7 @@ def _pose_w(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('wen')
     pose_wen(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
              hunch=o.get('hunch', 0.55), jaw=o.get('jaw', 0), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=hands or o.get('hands'),
-             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0))
+             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0), fall=o.get('fall', 0))
     return D
 def _hide_mask():
     WMASK.hide_render = True
@@ -2426,6 +2429,10 @@ def place_rigs(f, t):
         for _ in range(2):
             W = _pose_w(wa, t, hands=hs) if _ else _pose_w(wa, t)
             _snap(W, W['bitept'], sh); _sep(W, J, ja, 0.5)
+            rv = (_w(J['shp']['R']) - _w(J['shp']['L'])); rv.y = 0; rv = rv.normalized()
+            for _k in range(3):   # skull never inside Jason's head: slide out over the shoulder edge
+                dh = (_w(W['head']) - _w(J['head'])).length
+                if dh < 0.5: W['G'].location = W['G'].location + rv * (0.5 - dh + 0.02)
             cL = _w(J['shp']['L']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0)); cR = _w(J['shp']['R']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0))
             hs = (_loc_in(W, cL), _loc_in(W, cR))
     elif ja and wa and jo.get('antler'):      # Jason's left fist closed on the antler beam; the Wendigo is hauled by it
@@ -2445,6 +2452,14 @@ def place_rigs(f, t):
     else:
         if ja: J = _pose_j(ja, t)
         if wa: W = _pose_w(wa, t)
+        if J and W and not wo.get('ceiling') and (ja.get('opts') or {}).get('pitch', 0) == 0:   # no head/body interpenetration when they square off
+            for _k in range(3):
+                hd = _w(W['head']) - _w(J['head']); hd.y = 0; n_ = hd.length
+                if n_ >= 0.85: break
+                bk = (Vector((wa['x'] - ja['x'], 0, wa['z'] - ja['z'])).normalized())
+                W['G'].location = W['G'].location + bk * (0.85 - n_ + 0.02)
+    if W and wa and wo.get('split', 0) > 0.01 and FXS.get('pour'):   # frost + leaves pour from the real cut faces, wherever the halves are
+        FXS['pour']['pos'] = [list(_w(W['capL'])), list(_w(W['capU']))]; ANIM['house'](f)
     m = jo.get('maskat') or wo.get('maskat')
     if m == 'wenR' and W: _show_mask(_w(W['hand']['R']) + Vector((0, -0.1, 0.05)), (20, 30, 160))
     elif m == 'jasL' and J: _show_mask(_w(J['hand']['L']) + Vector((0, -0.05, 0.1)), (10, (jo.get('yaw', 0)), 0))

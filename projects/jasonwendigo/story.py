@@ -47,7 +47,7 @@ HJ, HW = (1.25, 0.0, 0.35), (-0.55, 0.0, -0.35)     # hook face-off
 JM = (0.75, 0.0, -0.15)                              # Jason's mark after the door
 JF, WF = (2.35, 0.0, -2.1), (1.75, 0.0, -1.23)        # fireplace smash (Wendigo's skull in the firebox)
 W2, J2 = (1.3, 0.0, 0.6), (2.1, 0.0, 1.1)        # mask rip + throw
-J3, J4 = (2.4, 0.0, 1.4), (2.05, 0.0, 1.0)        # back in / the swing
+J3, J4 = (2.4, 0.0, 1.4), (2.38, 0.0, 1.18)        # back in / the swing
 JB = (-0.95, 0.0, -0.75)                             # Jason at the foot of the bed
 PCUT = (1.33, 1.3, 0.62)
 W2B = (0.98, 0.0, 0.4)   # the Wendigo a step back for the mask rip (its head above Jason's, not in front of his face)
@@ -111,7 +111,7 @@ EASE = {'smooth': smooth, 'easeout': easeout, 'linear': lambda t: t}
 BOUND = {'reel': (-6.5, 6.5, -3.0, 12.0, 12.0), 'stage': (-6.5, 6.5, -3.0, 6.0, 5.5)}
 def BX(x, z, w, d, h, m=0.25): return (x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m, h)
 OBST = {'reel': [], 'stage': [BX(-1.6, -0.6, 1.8, 1.8, 0.3), BX(1.6, -0.6, 1.8, 1.8, 0.3)],
-        'house': [BX(-2.3, -1.4, 1.2, 2.2, 1.35), BX(-1.35, -2.7, 0.55, 0.5, 0.85), BX(1.75, -2.72, 1.5, 0.6, 9.0), BX(1.3, 1.4, 1.1, 0.7, 0.85), BX(0.6, 1.6, 0.5, 0.5, 1.0)]}
+        'house': [BX(-2.3, -1.4, 1.2, 2.2, 1.35), BX(-1.35, -2.7, 0.55, 0.5, 0.85), BX(1.75, -2.72, 1.5, 0.6, 9.0), BX(-1.0, 1.9, 1.1, 0.7, 0.85), BX(-1.75, 1.75, 0.5, 0.5, 1.0)]}
 
 def _rot(v, pitch, yaw, flip=False):
     x, y, z = v
@@ -300,10 +300,18 @@ def jason_house(f):
             o.update(yaw=y, arms='raise' if f >= 1850 else 'hang', head_tilt=-4)
         return J3, o
     if f < 2046:
-        p = path(f, [(1867, J3), (1882, J4)], easeout)
-        sw = 0.0 if f < 1889 else back(ramp(f, 1889, 1894), 1.2)
-        o.update(yaw=YJ4, walk=1 if f < 1882 else 0, arms='raise' if f < 1889 else 'swing', swing=sw, hunch=0.2 if f < 1889 else 0.35,
-                 head_tilt=snapv(f, [(1867, -4), (1949, 22)], 6))
+        fw = (math.sin(math.radians(YJ4)), 0, math.cos(math.radians(YJ4)))
+        lunge = 0.06 * easeout(ramp(f, 1886, 1893))
+        p = path(f, [(1867, J3), (1880, J4)], easeout); p = (p[0] + fw[0] * lunge, 0, p[2] + fw[2] * lunge)
+        if f < 1876:   arms, sw = 'raise', 0.0
+        elif f < 1886: arms, sw = 'swing', -0.12 * easeout(ramp(f, 1876, 1884))                      # wind-up: blade cocked back over the shoulder
+        elif f < 1892: arms, sw = 'swing', lerp(-0.12, 1.15, easein(ramp(f, 1886, 1892)) ** 0.8)    # the swing: 6 frames, accelerating
+        else:          arms, sw = 'swing', lerp(1.15, 1.0, smooth(ramp(f, 1892, 1906)))             # follow-through overshoot, settle
+        o.update(yaw=YJ4 + 12 * (1 - smooth(ramp(f, 1884, 1892))) - 10 * smooth(ramp(f, 1888, 1896)) * (1 - smooth(ramp(f, 1905, 1925))),
+                 walk=1 if f < 1880 else 0, arms=arms, swing=sw,
+                 hunch=0.12 + 0.18 * ramp(f, 1876, 1884) + 0.22 * smooth(ramp(f, 1888, 1894)) - 0.3 * smooth(ramp(f, 1906, 1930)),
+                 crouch=0.3 * smooth(ramp(f, 1876, 1884)) * (1 - smooth(ramp(f, 1900, 1925))),
+                 head_tilt=snapv(f, [(1867, -4), (1886, 4), (1949, 22)], 6))
         if f >= 1960: o.update(arms='hang', hunch=0.15)
         return p, o
     if f < 2087:
@@ -320,9 +328,9 @@ def wen_house(f):
     o = {'hunch': 0.55, 'arms': 'hang', 'jaw': 0.0}
     if f < 243:
         jaw = snapv(f, [(0, 0.2), (61, 0.6), (98, 1.0), (104, 0.15), (110, 0.9), (116, 0.2), (181, 0.5), (214, 1.0)], 3)
-        o.update(yaw=YWJ_H, jaw=jaw, arms=pick(f, [(0, 'hang'), (98, 'reach'), (122, 'wide'), (214, 'reach')]), hunch=snapv(f, [(0, 0.7), (122, 0.45), (205, 0.8)]),
+        o.update(yaw=YWJ_H, jaw=jaw, arms=pick(f, [(0, 'hang'), (98, 'up'), (122, 'wide'), (205, 'up')]), hunch=snapv(f, [(0, 0.7), (122, 0.45), (205, 0.8)]),
                  head_tilt=snapv(f, [(0, 0), (61, 10), (98, -10), (122, 0)]))
-        p = path(f, [(205, HW), (218, (0.35, 0, 0.0))], easeout)
+        p = path(f, [(205, HW), (218, (0.0, 0, -0.1))], easeout)
         return p, o
     if f < 889: return None
     if f < 999:   # outside the back window, the mom-voice mimic
@@ -350,8 +358,8 @@ def wen_house(f):
         return (p1[0], y, p1[2]), o
     if f < 1396:   # on Jason's back, teeth in his shoulder
         jaw = snapv(f, [(1241, 1.0), (1261, 0.35), (1276, 0.2), (1294, 0.3), (1320, 0.22), (1340, 0.3), (1360, 0.22)], 4)
-        thr = snapv(f, [(1241, 0), (1261, 14), (1267, -10), (1273, 16), (1280, -8), (1288, 12), (1296, -6), (1305, 0), (1332, 8), (1340, -6), (1350, 0)], 3)
-        o.update(yaw=15, bite=1, hunch=0.9, arms='wide', jaw=jaw, head_tilt=10, head_turn=thr)
+        thr = snapv(f, [(1241, 0), (1261, 12), (1267, 2), (1273, 14), (1280, 0), (1288, 10), (1296, 0), (1332, 8), (1340, 0)], 3)
+        o.update(yaw=15, bite=1, hunch=0.9, arms='wide', jaw=jaw, head_tilt=22 + 6 * math.sin(f * 0.9), head_turn=thr)
         return (JM[0] - 0.13, 0.0, JM[2] - 0.5), o
     if f < 1490:   # dragged by the antler, skull driven into the firebox
         p = path(f, [(1396, (0.3, 0, -0.8)), (1404, (0.45, 0, -0.85)), (1436, (1.6, 0, -1.15)), (1448, WF)], smooth)
@@ -382,9 +390,22 @@ def wen_house(f):
         o.update(yaw=y, hunch=snapv(f, [(1666, 0.65), (1717, 0.5), (1815, 0.35)]), jaw=snapv(f, [(1666, 0.1), (1687, 0.4), (1717, 0.2), (1815, 0.6), (1832, 1.0)], 4),
                  arms=pick(f, [(1666, 'hang'), (1843, 'wide')]), head_tilt=snapv(f, [(1666, 0), (1687, -8), (1815, -12), (1843, -18)]), head_turn=snapv(f, [(1666, 0), (1687, 15), (1717, 0)]))
         return W2, o
-    sp = 0.0 if f < 1909 else smooth(ramp(f, 1909, 1935))
-    o.update(yaw=YW4, hunch=0.35, jaw=1.0 if f < 1909 else 0.6, arms='wide' if f < 1909 else 'hang', split=sp, split_dir=1, head_tilt=-18 if f < 1909 else 10)
-    return W2, o
+    fw = (math.sin(math.radians(YW4)), 0, math.cos(math.radians(YW4)))
+    lg = 0.1 * smooth(ramp(f, 1867, 1880)) * (1 - 0.4 * smooth(ramp(f, 1889, 1900)))
+    pos = (W2[0] + fw[0] * lg, 0, W2[2] + fw[2] * lg)
+    sp = smooth(ramp(f, 1909, 1924))
+    fl = 0.0
+    if f >= 1922:
+        u = ramp(f, 1922, 1934); fl = easein(u)
+        if f >= 1934: fl = 1.0 + 0.12 * math.sin(math.pi * ramp(f, 1934, 1941)) * (1 - ramp(f, 1934, 1941))   # bounce on the floorboards
+    hit = 1889 <= f < 1909
+    shiver = 2.5 * math.sin(f * 2.7) if hit else 0.0
+    o.update(yaw=YW4 + shiver, hunch=0.35 - 0.2 * smooth(ramp(f, 1867, 1878)) + 0.1 * smooth(ramp(f, 1889, 1896)),
+             jaw=1.0 if f < 1889 else snapv(f, [(1889, 1.0), (1893, 0.35), (1922, 0.7)], 3),
+             arms='up' if f < 1909 else 'hang', split=sp, split_dir=-1, fall=fl,
+             crouch=0.0 if f < 1936 else 0.9 * back(ramp(f, 1936, 1946), 1.1),
+             head_tilt=snapv(f, [(1860, -10), (1870, -32), (1889, -14), (1896, 28)], 4), head_turn=snapv(f, [(1889, 0), (1896, -8)], 4))
+    return pos, o
 def camper_house(f):
     ex = pick(f, [(0, 'sleepy'), (921, 'nervous'), (1014, 'shock'), (1060, 'nervous'), (1136, 'shock'), (1241, 'nervous'), (1448, 'shock'), (1637, 'nervous'), (1909, 'shock'), (2057, 'nervous'), (2197, 'shock')])
     shut = f < 921
@@ -471,6 +492,8 @@ def fx(f, sid, Cm):
             cl = _rot((0, 1.33, 0.03), 0, wo['yaw']); cu = _rot((0.42 * d_ * sp, 1.33 + 0.12 * sp - 0.3 * sp * sp, 0.15 + 0.12 * sp), 0, wo['yaw'])
             amt = smooth(ramp(f, 1909, 1922)) * (1 - 0.6 * smooth(ramp(f, 2080, 2160)))
             o['pour'] = {'pos': [[wa['x'] + cl[0], cl[1], wa['z'] + cl[2]], [wa['x'] + cu[0], cu[1], wa['z'] + cu[2]]], 'amt': amt}
+        k = smooth(ramp(f, 1887, 1890)) * (1 - smooth(ramp(f, 1893, 1899))) if 1887 <= f < 1899 else 0.0
+        if k > 0.01: cards.append(bill('fx_smear', [ox + PCUT[0] + 0.15, PCUT[1] + 0.05, PCUT[2] + 0.1], Cm, 1.5 * k, roll=-12, toward=0.6))
         if sid == 's19':
             k = back(ramp(f, 963, 971)) * (1 - smooth(ramp(f, 990, 997)))
             if k > 0.01: cards.append(hud('tag_mom', Cm, 0, 0.3, 0.7 * k, 1.5, roll=-4))

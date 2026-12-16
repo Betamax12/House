@@ -250,7 +250,7 @@ def _pose_w(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('wen')
     pose_wen(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
              hunch=o.get('hunch', 0.55), jaw=o.get('jaw', 0), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=hands or o.get('hands'),
-             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0))
+             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0), fall=o.get('fall', 0))
     return D
 def _hide_mask():
     WMASK.hide_render = True
@@ -281,6 +281,10 @@ def place_rigs(f, t):
         for _ in range(2):
             W = _pose_w(wa, t, hands=hs) if _ else _pose_w(wa, t)
             _snap(W, W['bitept'], sh); _sep(W, J, ja, 0.5)
+            rv = (_w(J['shp']['R']) - _w(J['shp']['L'])); rv.y = 0; rv = rv.normalized()
+            for _k in range(3):   # skull never inside Jason's head: slide out over the shoulder edge
+                dh = (_w(W['head']) - _w(J['head'])).length
+                if dh < 0.5: W['G'].location = W['G'].location + rv * (0.5 - dh + 0.02)
             cL = _w(J['shp']['L']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0)); cR = _w(J['shp']['R']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0))
             hs = (_loc_in(W, cL), _loc_in(W, cR))
     elif ja and wa and jo.get('antler'):      # Jason's left fist closed on the antler beam; the Wendigo is hauled by it
@@ -300,6 +304,14 @@ def place_rigs(f, t):
     else:
         if ja: J = _pose_j(ja, t)
         if wa: W = _pose_w(wa, t)
+        if J and W and not wo.get('ceiling') and (ja.get('opts') or {}).get('pitch', 0) == 0:   # no head/body interpenetration when they square off
+            for _k in range(3):
+                hd = _w(W['head']) - _w(J['head']); hd.y = 0; n_ = hd.length
+                if n_ >= 0.85: break
+                bk = (Vector((wa['x'] - ja['x'], 0, wa['z'] - ja['z'])).normalized())
+                W['G'].location = W['G'].location + bk * (0.85 - n_ + 0.02)
+    if W and wa and wo.get('split', 0) > 0.01 and FXS.get('pour'):   # frost + leaves pour from the real cut faces, wherever the halves are
+        FXS['pour']['pos'] = [list(_w(W['capL'])), list(_w(W['capU']))]; ANIM['house'](f)
     m = jo.get('maskat') or wo.get('maskat')
     if m == 'wenR' and W: _show_mask(_w(W['hand']['R']) + Vector((0, -0.1, 0.05)), (20, 30, 160))
     elif m == 'jasL' and J: _show_mask(_w(J['hand']['L']) + Vector((0, -0.05, 0.1)), (10, (jo.get('yaw', 0)), 0))
