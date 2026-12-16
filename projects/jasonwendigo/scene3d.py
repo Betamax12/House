@@ -2054,13 +2054,13 @@ def make_wendigo(name='wen'):
         _o(name + '_brow', _ell(1.0, (0.05, 0.014, 0.03)), BONE, loc=(sx * 0.062, 0.058, 0.12), rot=(0, sx * 0.5, sx * 0.5), parent=D['head'], smooth=True, ink=0.004)
         _o(name + '_ear', g_cone(0.035, 0.1, 5), FURd, loc=(sx * 0.1, 0.1, -0.04), rot=(-0.4, 0, -sx * 0.7), parent=D['head'], ink=0.005)
         for k in range(3):   # upper fangs
-            _o(name + '_fang', g_cone(0.012, 0.05, 5), BONE, loc=(sx * (0.04 - k * 0.008), -0.08, 0.36 - k * 0.07), rot=(math.pi, 0, 0), parent=D['head'], ink=0.003)
+            D.setdefault('fangs', []).append(_o(name + '_fang', g_cone(0.012, 0.05, 5), BONE, loc=(sx * (0.04 - k * 0.008), -0.08, 0.36 - k * 0.07), rot=(math.pi, 0, 0), parent=D['head'], ink=0.003))
     D['jawp'] = grp(name + '_jawp', loc=(0, -0.07, 0.04), parent=D['head'])
     _o(name + '_jaw', _ell(1.0, (0.05, 0.028, 0.22)), BONE, loc=(0, -0.02, 0.16), parent=D['jawp'], smooth=True, ink=0.008)
     _o(name + '_mouth', _ell(1.0, (0.05, 0.015, 0.17)), mat_toon('#5a1418', 0.9, 0.0), loc=(0, 0.01, 0.13), parent=D['jawp'], smooth=True, ink=0)
     for sx in (-1, 1):
         for k in range(3):
-            _o(name + '_lfang', g_cone(0.011, 0.045, 5), BONE, loc=(sx * (0.035 - k * 0.008), 0.02, 0.32 - k * 0.07), parent=D['jawp'], ink=0.003)
+            D.setdefault('fangs', []).append(_o(name + '_lfang', g_cone(0.011, 0.045, 5), BONE, loc=(sx * (0.035 - k * 0.008), 0.02, 0.32 - k * 0.07), parent=D['jawp'], ink=0.003))
     # antlers: curved main beam + tines, bone colour
     for sx in (-1, 1):
         base = Vector((sx * 0.07, 0.1, -0.02)); pts = [base]
@@ -2113,6 +2113,8 @@ def pose_wen(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.55, jaw=0.0
     D['head'].location = Hd; D['head'].rotation_mode = 'XYZ'
     D['head'].rotation_euler = (math.radians(head_tilt) - 0.25 * hu + 0.25 * jaw * -1, math.radians(head_turn), 0.06 * math.sin(t * 1.7))
     D['jawp'].rotation_mode = 'XYZ'; D['jawp'].rotation_euler = (0.95 * jaw, 0, 0)
+    fs_ = max(0.0, min(1.0, (jaw - 0.12) / 0.25))   # fangs retract into the gums as the mouth shuts (never poke through the snout)
+    for o_ in D.get('fangs', []): o_.scale = (1.0, max(fs_, 0.001), 1.0); o_.hide_render = fs_ < 0.02
     for i, sd in enumerate('LR'):   # digitigrade legs: hip -> knee (forward) -> hock (back) -> toes
         sx = -1 if sd == 'L' else 1; ph2 = ph + (0 if sd == 'L' else math.pi)
         hip = P + Vector((sx * 0.11, -0.03, 0))
