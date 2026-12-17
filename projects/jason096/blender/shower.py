@@ -11,16 +11,40 @@ obj('sdrain', g_cyl(0.12, 0.12, 0.01, 16), mat_toon('#1a1e20', 0.3, 0.6), (0.2, 
 obj('swB', g_box(6.4, CH, 0.2), TILE, (0, CH / 2, -3.1), parent=HS, ink=0.004)
 obj('swL', g_box(0.2, CH, 6.4), TILE, (-3.1, CH / 2, 0), parent=HS, ink=0.004)
 obj('swF', g_box(6.4, CH, 0.2), TILE, (0, CH / 2, 3.1), parent=HS, ink=0.004)
-for (z0, z1, y0, y1) in ((-3.2, -0.5, 0, CH), (0.5, 1.0, 0, CH), (2.2, 3.2, 0, CH), (-0.5, 0.5, 2.2, CH), (1.0, 2.2, 2.4, CH)):
+for (z0, z1, y0, y1) in ((-3.2, -0.5, 0, CH), (0.5, 0.6, 0, CH), (2.8, 3.2, 0, CH), (-0.5, 0.5, 2.2, CH), (0.6, 2.8, 2.8, CH)):
     obj('swR', g_box(0.2, y1 - y0, z1 - z0), TILE, (3.1, (y0 + y1) / 2, (z0 + z1) / 2), parent=HS, ink=0.004)
 obj('hceil', g_plane(6.4, 6.4), mat_toon('#3a423f', 0.9, 0.0), (0, CH, 0), (P2, 0, 0), HS, ink=0)
-# breakable block panel (6 rows x 3 blocks) in the right wall; flies inward (-x) when 096 bursts through
-BW_ = mat_tex('tiles', rep=(0.35, 0.3))
+# breakable wall section z 0.6..2.8, y 0..2.8: 0.2 m bricks behind the tiles. 096 punches a RAGGED hole: bricks inside a noisy outline blow
+# inward (centre first), bricks on the rim crack, tilt and sag, the rest stay put -> a torn, jagged opening, never a clean doorway.
+BW_ = mat_tex('tiles', rep=(0.09, 0.1)); BRK_ = mat_toon('#8f8a80', 0.95, 0.0); RB_ = mat_toon('#4a3a30', 0.6, 0.3)
+def _hole_r(yy, zz):   # <1 inside the ragged hole
+    dy, dz = (yy - 1.25) / 1.3, (zz - 1.6) / 0.82; a_ = math.atan2(dy, dz)
+    return math.hypot(dy, dz) / (1.0 + 0.16 * math.sin(3 * a_ + 0.7) + 0.1 * math.sin(7 * a_ + 2.1) + 0.06 * math.sin(13 * a_))
 PANEL = []
-for r_ in range(6):
-    for c_ in range(3):
-        PANEL.append((obj('hpanel', g_box(0.2, 0.4, 0.4), BW_, (3.1, 0.2 + r_ * 0.4, 1.2 + c_ * 0.4), parent=HS, ink=0.004), (3.1, 0.2 + r_ * 0.4, 1.2 + c_ * 0.4)))
-HOLE = obj('hhole', beams([((3.0, 0, 1.0), (3.0, 2.4, 1.0)), ((3.0, 0, 2.2), (3.0, 2.4, 2.2)), ((3.0, 2.4, 1.0), (3.0, 2.4, 2.2))], 0.07), mat_toon('#6a6e6a', 0.9, 0.0), parent=HS, ink=0.004)
+for r_ in range(14):
+    for c_ in range(11):
+        yy, zz = 0.1 + r_ * 0.2, 0.7 + c_ * 0.2; hr = _hole_r(yy, zz)
+        inside = hr < 1.0 or (yy < 0.25 and abs(zz - 1.6) < 0.75); rim = (not inside) and hr < 1.3
+        m_ = BRK_ if (inside or rim) and (r_ * 7 + c_ * 3) % 4 == 0 else BW_
+        PANEL.append((obj('hpanel', g_box(0.2, 0.2, 0.2), m_, (3.1, yy, zz), parent=HS, ink=0.003, share='hpanel' if m_ is BW_ else 'hpanelb'), (3.1, yy, zz), inside, rim, hr))
+WINT = obj('swR', g_box(0.2, 2.8, 2.2), TILE, (3.1, 1.4, 1.7), parent=HS, ink=0.004)   # the wall; a ragged boolean hole is punched in it at the burst
+def _cutter():
+    bm = bmesh.new(); ring = []
+    for k in range(72):
+        a_ = 2 * math.pi * k / 72; rr = 1.0 + 0.16 * math.sin(3 * a_ + 0.7) + 0.1 * math.sin(7 * a_ + 2.1) + 0.06 * math.sin(13 * a_)
+        ring.append((max(-0.3, 1.25 + 1.3 * rr * math.sin(a_)), 1.6 + 0.82 * rr * math.cos(a_)))
+    A_ = [bm.verts.new((2.85, y, z)) for y, z in ring]; B_ = [bm.verts.new((3.35, y, z)) for y, z in ring]
+    bm.faces.new(A_[::-1]); bm.faces.new(B_)
+    for k in range(72): j = (k + 1) % 72; bm.faces.new((A_[k], A_[j], B_[j], B_[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return bm
+WCUT = obj('hcut', _cutter(), mat_toon('#000000'), parent=HS, ink=0); WCUT.hide_render = True; WCUT.hide_viewport = True
+WMOD = WINT.modifiers.new('hole', 'BOOLEAN'); WMOD.operation = 'DIFFERENCE'; WMOD.object = WCUT; WMOD.solver = 'EXACT'
+try: WINT.modifiers.move(len(WINT.modifiers) - 1, 0)
+except Exception: pass
+# bent rebar poking out of the torn rim
+HOLE = grp('hhole', parent=HS)
+for k_, (yy, zz, ln, ang) in enumerate(((2.45, 1.2, 0.45, 0.5), (2.5, 1.9, 0.4, -0.4), (1.3, 0.62, 0.38, 1.4), (1.0, 2.55, 0.42, -1.3), (2.1, 2.35, 0.35, -0.8), (0.5, 0.9, 0.3, 1.0))):
+    obj('hrebar', g_cyl(0.012, 0.012, ln, 6), RB_, (3.02, yy, zz), (ang, 0, 0.4 * ((k_ % 3) - 1)), HOLE, ink=0.002)
 HOLE.hide_render = True
 CHUNK = [obj('fx_chunk', g_box(0.12, 0.09, 0.1), mat_toon(['#c9d6cc', '#8a8f88', '#bfccc2'][k % 3], 0.9, 0.0), parent=HS, ink=0.003, shadow=False) for k in range(20)]
 for o_ in CHUNK: o_.hide_render = True
@@ -136,12 +160,25 @@ def anim_house(f):
     t = f / 30.0
     d_ = FXS.get('door', 0.0); DOOR.rotation_euler = (0, math.radians(-88 * min(1.06, d_)), 0)
     wb2 = FXS.get('wallbreak', -1.0); HOLE.hide_render = wb2 < 0
-    for k, (o_, p0) in enumerate(PANEL):
-        if wb2 < 0: o_.location = p0; o_.rotation_euler = (0, 0, 0); o_.hide_render = False; continue
-        tt = min(wb2, 1.4); vx = -1.1 - 0.35 * (k % 4); vy = 0.8 + 0.4 * ((k * 3) % 4)
-        y = p0[1] + vy * tt - 4.9 * tt * tt
-        if y < 0.1: y = 0.1
-        o_.location = (p0[0] + vx * tt, y, p0[2] + ((k % 3) - 1) * 0.6 * tt); o_.rotation_euler = (tt * (2 + k % 3), tt * 3, tt * (1 + k % 2))
+    for c_ in HOLE.children: c_.hide_render = wb2 < 0
+    WMOD.show_render = WMOD.show_viewport = wb2 >= 0
+    WCUT.hide_render = True
+    for k, (o_, p0, ins, rim, hr) in enumerate(PANEL):
+        o_.hide_render = wb2 < 0 or not (ins or (rim and hr < 1.12)); o_.scale = (1, 1, 1)
+        if wb2 < 0 or not (ins or rim): o_.location = p0; o_.rotation_euler = (0, 0, 0); continue
+        rnd = ((k * 37) % 11) / 10.0
+        if rim:   # cracked rim: jolts on impact, tilts/sags, a few drop out
+            j_ = min(1.0, wb2 * 12); sag = (1.3 - hr) / 0.3
+            o_.location = (p0[0] - 0.05 * j_ * sag - 0.03 * rnd, p0[1] - 0.04 * j_ * sag * (p0[1] > 1.25), p0[2]); o_.rotation_euler = (0.35 * sag * j_ * (rnd - 0.5), 0.3 * sag * j_ * (0.5 - rnd), 0.25 * sag * j_)
+            continue
+        tt = max(0.0, min(wb2 - 0.03 * hr, 1.6)); spd = 6.5 - 1.8 * hr; o_.scale = (0.55 + 0.35 * rnd,) * 3
+        vx = -spd * (0.8 + 0.4 * rnd); vy = (p0[1] - 1.25) * 1.2 + 0.6 + 0.6 * rnd; vz = (p0[2] - 1.6) * 2.4 + 0.4 * (rnd - 0.5)
+        tl = (vy + math.sqrt(vy * vy + 2 * 4.9 * max(0.0, p0[1] - 0.1))) / 4.9   # time it hits the floor
+        if tt < tl:
+            y = p0[1] + vy * tt - 4.9 * tt * tt; ta = tt; o_.rotation_euler = (tt * (4 + 6 * rnd), tt * (5 - 3 * rnd), tt * (3 + 5 * rnd))
+        else:      # landed: short skid, then rest
+            y = 0.1; ta = tl + 0.3 * min(tt - tl, 0.35); o_.rotation_euler = (0.0, tl * (5 - 3 * rnd), 0.0)
+        o_.location = (max(0.6, p0[0] + vx * ta), y, max(-2.8, min(2.8, p0[2] + vz * ta)))
     if wb2 >= 0: _flyers(CHUNK, (3.0, 1.2, 1.6), wb2, 7, 2.6, 6.0, (-1.0, 0, 0))
     else:
         for o_ in CHUNK: o_.hide_render = True
