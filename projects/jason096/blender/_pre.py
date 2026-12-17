@@ -9,7 +9,7 @@ obj('gsplit', g_box(0.05, 7, 0.05), mat_emit('#ffffff', 2.0), (0, 3.5, -4.08), (
 WHEELS = {}
 obj('gvsbg', g_plane(14, 7.2), mat_tex('vsbg', unlit=True), (0, 3.5, -4.06), parent=SG, ink=0, shadow=False)
 VSC = {}
-for key, x_, k_, gl in (('R', -1.05, 'wendigo', 'glowR'), ('B', 1.05, 'jason', 'glowB')):
+for key, x_, k_, gl in (('R', -1.05, 'jason', 'glowR'), ('B', 1.05, 'scp096', 'glowB')):
     G = grp('gvsc' + key, (x_, 3.0, -3.85), parent=SG)
     obj('gvsg', g_plane(2.0, 2.6), mat_tex(gl, alpha=True, unlit=True), (0, 0, -0.04), parent=G, ink=0, shadow=False)
     obj('gvsc', g_plane(1.2, 1.68), mat_tex('card_' + k_, unlit=True), (0, 0, 0), parent=G, ink=0.006, shadow=False)
@@ -57,8 +57,8 @@ def reel(key, cy, sgn, col, kinds):
     G = grp('rglow' + key, (0, cy - sgn * RR, 0.01), parent=RG)
     obj('rglw', g_plane(1.45, 1.8), mat_tex('glowR' if key == 'T' else 'glowB', alpha=True, unlit=True), (0, 0, -0.03), parent=G, ink=0, shadow=False)
     REELS[key] = {'d': D_, 'cards': cards, 'glow': G}
-reel('T', 1.32 + RR, 1, '#ff3b3b', ['wendigo', 'rake', 'slender', 'scp173', 'momo', 'hatman'])
-reel('B', -1.32 - RR, -1, '#3fa8ff', ['jason', 'jeff', 'eyeless', 'ljack', 'toby', 'mary'])
+reel('T', 1.32 + RR, 1, '#ff3b3b', ['jason', 'rake', 'slender', 'scp173', 'momo', 'hatman'])
+reel('B', -1.32 - RR, -1, '#3fa8ff', ['scp096', 'jeff', 'eyeless', 'ljack', 'toby', 'smiledog'])
 obj('rlblT', g_plane(2.2, 0.65), mat_tex('lbl_hunt', alpha=True, unlit=True), (0, 2.62, 0.05), parent=RG, ink=0, shadow=False)
 obj('rlblB', g_plane(2.2, 0.65), mat_tex('lbl_save', alpha=True, unlit=True), (0, -2.62, 0.05), parent=RG, ink=0, shadow=False)
 RPT = []

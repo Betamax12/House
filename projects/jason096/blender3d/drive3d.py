@@ -24,7 +24,7 @@ def _actor_at(g, sid, who, n):
 
 # ---------------- collision against the visible set ----------------
 OBJ_BVH = {}; SET_OBJS = {}
-FX_NAMES = ('NOCEIL', 'fx_', 'gfloor', 'gsplit', 'gvs', 'gplring', 'glbl', 'hfloor', 'hhfloor', 'hhrun', 'hrug', 'hsky', 'hunder', 'hhwin', 'hhnl', 'hhpic', 'hclk', 'hposter', 'card', 'wsk', 'hsock', 'hbq', 'hquilt')
+FX_NAMES = ('NOCEIL', 'fx_', 'gfloor', 'gsplit', 'gvs', 'gplring', 'glbl', 'hfloor', 'hhfloor', 'hhrun', 'hrug', 'hsky', 'hunder', 'hhwin', 'hhnl', 'hhpic', 'hclk', 'hposter', 'card', 'wsk', 'hsock', 'hbq', 'hquilt', 'sblood', 'sfloor', 'scurt', 'cground', 'cpath', 'cshore', 'cwater', 'csky', 'cmoon', 'lpipe', 'lmach', 'lphone')
 def _set_objs(setname):
     if setname not in SET_OBJS:
         SET_OBJS[setname] = [o for o in SETS[setname].children_recursive if o.type == 'MESH' and len(o.data.polygons) and not o.name.startswith(FX_NAMES)]
@@ -129,7 +129,7 @@ def place_chars3d(f, st, C):
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
-        if who in ('jason', 'wen'): RIGQ.append(a); continue
+        if who in ('jason', 'shy'): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -227,92 +227,109 @@ def attach_lamp():
     R_ = WLAMP.rotation_euler.to_matrix()
     WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))
 
-# ---------------- custom rigs: Jason (blender/jason.py) and the Wendigo (blender/wendigo.py) ----------------
+# ---------------- custom rigs: Jason (blender/jason.py) and SCP-096 (blender/shy.py), with blood (blender/blood.py) ----------------
 RIGQ = []; RIGS = {}
 def _rig(k):
-    if k not in RIGS: RIGS[k] = make_jason('jasR') if k == 'jason' else make_wendigo('wenR')
+    if k not in RIGS:
+        if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR')
+        else: D = make_shy('shyR'); blood_shy(D, 'shyR'); add_mask(D, 'shyR')
+        RIGS[k] = D
     return RIGS[k]
+# Jason's hockey mask as a loose prop (in his hand between his face and 096's)
+LMASK = grp('lmask', parent=ROOT)
+_o('lmaskb', _ell(1.0, (0.128, 0.162, 0.06)), mat_toon('#ece6d6', 0.6, 0.1, emit='#ece6d6', emit_s=0.3), loc=(0, 0, 0), parent=LMASK, smooth=True, ink=0.008)
+_bm, _m = _decal_shell(1.0, os.path.join(C3_TEX, 'jason_mask.png'), sc=(0.131, 0.165, 0.063), R0=0.165, zmin=0.0)
+_o('lmaskd', _bm, _m, loc=(0, 0, 0.002), parent=LMASK, ink=0, shadow=False)
 def _w(o): bpy.context.view_layer.update(); return ROOT.matrix_world.inverted() @ o.matrix_world.translation
 def _to_local(p, a):   # ROOT-space point -> rig local (undo position + yaw)
     ya = math.radians((a.get('opts') or {}).get('yaw', 0)); dx, dy, dz = p[0] - a['x'], p[1] - a['y'], p[2] - a['z']
     return (dx * math.cos(-ya) + dz * math.sin(-ya), dy, -dx * math.sin(-ya) + dz * math.cos(-ya))
 def _snap(D, pt, target):
     w = _w(pt); D['G'].location = D['G'].location + (Vector(target) - w)
-def _pose_j(a, t, hands=None):
-    o = a.get('opts') or {}; D = _rig('jason')
-    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
-               hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
-               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0))
-    G = D['G']; G.rotation_mode = 'XYZ'
-    G.rotation_euler = (math.radians(o.get('pitch', 0)), math.radians(o.get('yaw', 0)), math.radians(o.get('roll', 0)))
-    return D
-def _pose_w(a, t, hands=None):
-    o = a.get('opts') or {}; D = _rig('wen')
-    pose_wen(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
-             hunch=o.get('hunch', 0.55), jaw=o.get('jaw', 0), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=hands or o.get('hands'),
-             crouch=o.get('crouch', 0), split=o.get('split', 0), split_dir=o.get('split_dir', 1), ceiling=o.get('ceiling', 0), pitch=o.get('pitch', 0), fall=o.get('fall', 0), lfall=o.get('lfall', 0))
-    return D
-def _hide_mask():
-    WMASK.hide_render = True
-    for c_ in WMASK.children: c_.hide_render = True
-def _show_mask(p, rot=(0, 0, 0)):
-    WMASK.hide_render = False
-    for c_ in WMASK.children: c_.hide_render = False
-    WMASK.location = p; WMASK.rotation_mode = 'XYZ'; WMASK.rotation_euler = tuple(math.radians(v) for v in rot)
 def _fwd(a):
     ya = math.radians((a.get('opts') or {}).get('yaw', 0)); return Vector((math.sin(ya), 0, math.cos(ya)))
 def _loc_in(D, p):   # ROOT-space point -> the rig group's own local space (after any snap)
     bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ D['G'].matrix_world
     return tuple(M.inverted() @ Vector(p))
-def _sep(W, J, ja, mind):   # keep the Wendigo's ribcage out of Jason's torso: push it back along the horizontal line between chests
-    c1 = _w(W['chest']); c2 = (_w(J['shp']['L']) + _w(J['shp']['R'])) * 0.5 + Vector((0, -0.3, 0))
-    d = Vector((c1.x - c2.x, 0, c1.z - c2.z)); n = d.length
-    if n < mind:
-        dirv = d.normalized() if n > 1e-3 else -_fwd(ja)
-        W['G'].location = W['G'].location + dirv * (mind - n)
+def _rot(D, o):
+    G = D['G']; G.rotation_mode = 'XYZ'
+    G.rotation_euler = (math.radians(o.get('pitch', 0)), math.radians(o.get('yaw', 0)), math.radians(o.get('roll', 0)))
+def _pose_j(a, t, hands=None):
+    o = a.get('opts') or {}; D = _rig('jason')
+    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+               hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57))
+    _rot(D, o)
+    return D
+def _pose_s(a, t, hands=None, axes=None):
+    o = a.get('opts') or {}; D = _rig('shy')
+    pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands or o.get('hands'), head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=axes)
+    _rot(D, o)
+    if o.get('head_tilt'): D['head'].rotation_euler.z += math.radians(o['head_tilt'])
+    return D
+def _finish(D, o, jason):
+    """After posing (pose_* unhides every child): blood level, mask, machete visibility."""
+    set_blood(D, o.get('blood', 0.0))
+    if jason:
+        if o.get('nomach'):
+            D['mach'].hide_render = True
+            for c_ in D['mach'].children_recursive: c_.hide_render = True
+    else: set_mask(D, bool(o.get('smask')))
+def _sep(A, B, mind, ka, kb):   # push rig B away from rig A until their key points are mind apart (horizontal)
+    for _k in range(3):
+        d = _w(B[kb]) - _w(A[ka]); d.y = 0; n = d.length
+        if n >= mind: break
+        dv = d.normalized() if n > 1e-3 else Vector((1, 0, 0))
+        B['G'].location = B['G'].location + dv * (mind - n + 0.01)
+def _hide_g(g):
+    g.hide_render = True
+    for c_ in g.children_recursive: c_.hide_render = True
+def _show_g(g, p, q=None, rot=None):
+    g.hide_render = False
+    for c_ in g.children_recursive: c_.hide_render = False
+    g.location = p
+    if q is not None: g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = q
+    elif rot is not None: g.rotation_mode = 'XYZ'; g.rotation_euler = tuple(math.radians(v) for v in rot)
+def _grip_dir(D, sd):   # ROOT-space forearm direction (elbow -> wrist)
+    return (_w(D['hand'][sd]) - _w(D['knobs']['el' + sd])).normalized()
 def place_rigs(f, t):
-    ja = next((a for a in RIGQ if a['who'] == 'jason'), None); wa = next((a for a in RIGQ if a['who'] == 'wen'), None)
-    for k, a in (('jason', ja), ('wen', wa)):
-        if a is None and k in RIGS: pose_jason(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'jason' else pose_wen(RIGS[k], (0, -20, 0), 0, t, show=False)
-    jo = (ja.get('opts') or {}) if ja else {}; wo = (wa.get('opts') or {}) if wa else {}
-    _hide_mask(); J = W = None
-    if ja and wa and wo.get('bite'):          # on Jason's back: fangs clamped on his shoulder top, claws hooked over his chest
-        J = _pose_j(ja, t); sh = _w(J['shp'][wo.get('bite_side', 'R')]) + Vector((0, 0.04, 0))
-        for _ in range(2):
-            W = _pose_w(wa, t, hands=hs) if _ else _pose_w(wa, t)
-            _snap(W, W['bitept'], sh); _sep(W, J, ja, 0.5)
-            rv = (_w(J['shp']['R']) - _w(J['shp']['L'])); rv.y = 0; rv = rv.normalized()
-            for _k in range(3):   # skull never inside Jason's head: slide out over the shoulder edge
-                dh = (_w(W['head']) - _w(J['head'])).length
-                if dh < 0.5: W['G'].location = W['G'].location + rv * (0.5 - dh + 0.02)
-            cL = _w(J['shp']['L']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0)); cR = _w(J['shp']['R']) + _fwd(ja) * 0.22 + Vector((0, -0.3, 0))
-            hs = (_loc_in(W, cL), _loc_in(W, cR))
-    elif ja and wa and jo.get('antler'):      # Jason's left fist closed on the antler beam; the Wendigo is hauled by it
-        W = _pose_w(wa, t); side = jo.get('ant_side', -1)
-        J = _pose_j(ja, t, hands=(_to_local(_w(W['antgrip'][side]), ja), jo.get('handR', (0.4, 0.62, 0.1))))
-        fist = _w(J['hand']['L']) + (_w(J['hand']['L']) - _w(J['knobs']['elL'])).normalized() * 0.07
-        _snap(W, W['antgrip'][side], fist); _sep(W, J, ja, 0.45)
-        hp = _w(W['pelvis']); jp = Vector((ja['x'], hp.y, ja['z'])); d = hp - jp; d.y = 0
-        if d.length < 0.5:   # hips apart: lean the whole Wendigo forward (away from Jason) instead of sliding it off the grip
-            W['G'].location = W['G'].location + (d.normalized() if d.length > 1e-3 else _fwd(ja)) * (0.5 - d.length) * 0.6
-    elif ja and wa and wo.get('grabhead'):    # the Wendigo's claws hooked over the front of the mask (wrist stays out in front of the face)
-        J = _pose_j(ja, t); fc = _w(J['faceF']) + _fwd(ja) * (0.2 + 0.04 * math.sin(t * 40))
-        W = _pose_w(wa, t)
-        W = _pose_w(wa, t, hands=(wo.get('handL', (-0.4, 0.45, 0.55)), _loc_in(W, fc)))
-    elif ja and wa and wo.get('carry'):       # Jason dangles from the Wendigo's right claw (the throw wind-up)
-        W = _pose_w(wa, t); J = _pose_j(ja, t); _snap(J, J['head'], _w(W['hand']['R']) + Vector((0, -0.12, 0)))
+    ja = next((a for a in RIGQ if a['who'] == 'jason'), None); sa = next((a for a in RIGQ if a['who'] == 'shy'), None)
+    for k, a in (('jason', ja), ('shy', sa)):
+        if a is None and k in RIGS: pose_jason(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'jason' else pose_shy(RIGS[k], (0, -20, 0), 0, t, show=False)
+    jo = (ja.get('opts') or {}) if ja else {}; so = (sa.get('opts') or {}) if sa else {}
+    _hide_g(LMASK); J = W = None
+    if ja and sa and so.get('legheld'):        # 096's right hand closed round Jason's ankle; Jason dangles / is swung from it
+        W = _pose_s(sa, t); J = _pose_j(ja, t)
+        _snap(J, J['foot']['R'], _w(W['hand'][so.get('leghand', 'R')]) + Vector((0, -0.06, 0)))
+    elif ja and sa and jo.get('stab'):         # Jason's right fist at 096's back, blade buried in it
+        W = _pose_s(sa, t); c = _w(W['chest']); bk = -_fwd(sa)
+        tgt = c + bk * jo.get('stab_d', 0.32) + Vector((0, jo.get('stab_h', 0.05), 0))
+        J = _pose_j(ja, t, hands=(jo.get('handL', (-0.38, 1.2, 0.35)), _to_local(tgt, ja)))
+    elif ja and sa and jo.get('pushjaw'):      # 096's jaw gapes at Jason's face; Jason's hands brace the jaw open (no head inside the mouth)
+        J = _pose_j(ja, t); W = _pose_s(sa, t)
+        _sep(J, W, so.get('sep', 0.42), 'head', 'head')
+        jw = _w(W['jawp']) + Vector((0, -0.25, 0)); hd = _w(W['head']) + Vector((0, 0.08, 0))
+        J = _pose_j(ja, t, hands=(_to_local(hd, ja), _to_local(jw, ja)))
+    elif ja and sa and jo.get('maskput'):      # Jason presses the mask onto 096's face with both hands
+        W = _pose_s(sa, t); fc = _w(W['head']) + _fwd(sa) * 0.16 + Vector((0, 0.0, 0))
+        J = _pose_j(ja, t, hands=(_to_local(fc + Vector((-0.12, 0.02, 0)), ja), _to_local(fc + Vector((0.12, 0.02, 0)), ja)))
     else:
         if ja: J = _pose_j(ja, t)
-        if wa: W = _pose_w(wa, t)
-        if J and W and not wo.get('ceiling') and (ja.get('opts') or {}).get('pitch', 0) == 0:   # no head/body interpenetration when they square off
-            for _k in range(3):
-                hd = _w(W['head']) - _w(J['head']); hd.y = 0; n_ = hd.length
-                if n_ >= 0.85: break
-                bk = (Vector((wa['x'] - ja['x'], 0, wa['z'] - ja['z'])).normalized())
-                W['G'].location = W['G'].location + bk * (0.85 - n_ + 0.02)
-    if W and wa and wo.get('split', 0) > 0.01 and FXS.get('pour'):   # frost + leaves pour from the real cut faces, wherever the halves are
-        FXS['pour']['pos'] = [list(_w(W['capL'])), list(_w(W['capU']))]; ANIM['house'](f)
-    m = jo.get('maskat') or wo.get('maskat')
-    if m == 'wenR' and W: _show_mask(_w(W['hand']['R']) + Vector((0, -0.1, 0.05)), (20, 30, 160))
-    elif m == 'jasL' and J: _show_mask(_w(J['hand']['L']) + Vector((0, -0.05, 0.1)), (10, (jo.get('yaw', 0)), 0))
-    elif isinstance(m, (list, tuple)): _show_mask(Vector(m[:3]), m[3] if len(m) > 3 else (-90, 0, 20))
+        if sa: W = _pose_s(sa, t)
+        if J and W and not so.get('nosep') and jo.get('pitch', 0) == 0 and so.get('pitch', 0) == 0:
+            _sep(J, W, 0.8, 'head', 'head'); _sep(J, W, 0.55, 'chest', 'chest')
+    if J: _finish(J, jo, True)
+    if W: _finish(W, so, False)
+    # loose props carried by the rigs
+    if J and jo.get('pipe'):
+        h = _w(J['hand']['R']); d = _grip_dir(J, 'R'); up = (d + Vector(jo.get('pipe_dir', (0, 0, 0)))).normalized()
+        _show_g(PIPE, h + up * 0.3, Vector((0, 0, 1)).rotation_difference(up))
+    m = jo.get('maskat')
+    if m == 'jasR' and J:
+        h = _w(J['hand']['R']); _show_g(LMASK, h + _fwd(ja) * 0.08 + Vector((0, 0.05, 0)), rot=(0, jo.get('yaw', 0) + jo.get('mask_yaw', 0), 0))
+    elif m == 'jasL' and J:
+        h = _w(J['hand']['L']); _show_g(LMASK, h + _fwd(ja) * 0.08 + Vector((0, 0.05, 0)), rot=(0, jo.get('yaw', 0) + jo.get('mask_yaw', 0), 0))
+    if J and jo.get('mach_drip'): J['blood'].hide_render = False
+    if J and jo.get('holdphone'):    # your phone in Jason's right hand, screen up toward his face
+        h = _w(J['hand']['R']); _show_g(PHONE, h + _fwd(ja) * 0.06 + Vector((0, 0.04, 0)), rot=(-120, jo.get('yaw', 0), 0)); PHL.energy = 6

@@ -1,4 +1,4 @@
-"""SCP-096 vs Smile Dog textures -> data/tex/*.png (wheel cards, clock, VS badge, labels, house surfaces). Run: python3 tex_blink.py"""
+"""Jason vs SCP-096 textures -> data/tex/*.png (wheel cards, clock, VS badge, labels, house surfaces). Run: python3 tex_blink.py"""
 import os, random, math
 from PIL import ImageChops, Image, ImageDraw, ImageFont, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(H, 'data', 'tex'); os.makedirs(D, exist_ok=True)
@@ -132,8 +132,8 @@ def portrait(kind):
         for s_ in (-1, 1): d.ellipse((cx + s_ * 22 - 9, 165, cx + s_ * 22 + 9, 185), fill=INK)
         d.line((165, 215, 195, 215), fill=INK, width=4); d.line((95, 80, 125, 60), fill='#ffffff', width=5)
     return im
-HUNT = [('wendigo', 'THE WENDIGO'), ('rake', 'THE RAKE'), ('slender', 'SLENDER MAN'), ('scp173', 'SCP-173'), ('momo', 'MOMO'), ('hatman', 'THE HAT MAN')]
-SAVE = [('jason', 'JASON'), ('jeff', 'JEFF THE KILLER'), ('eyeless', 'EYELESS JACK'), ('ljack', 'LAUGHING JACK'), ('toby', 'TICCI TOBY'), ('mary', 'BLOODY MARY')]
+HUNT = [('jason', 'JASON'), ('rake', 'THE RAKE'), ('slender', 'SLENDER MAN'), ('scp173', 'SCP-173'), ('momo', 'MOMO'), ('hatman', 'THE HAT MAN')]
+SAVE = [('scp096', 'SCP-096'), ('jeff', 'JEFF THE KILLER'), ('eyeless', 'EYELESS JACK'), ('ljack', 'LAUGHING JACK'), ('toby', 'TICCI TOBY'), ('smiledog', 'SMILE DOG')]
 def wcard(kind, name, col, bg, num):
     im = Image.new('RGB', (400, 560), bg); d = ImageDraw.Draw(im)
     d.rounded_rectangle((10, 10, 389, 549), 26, outline=col, width=14); d.rounded_rectangle((34, 60, 365, 420), 16, fill='#0e1020', outline=col, width=6)
@@ -149,11 +149,11 @@ def banner(name, big, small, col, bg):
 banner('lbl_hunt', 'NIGHTMARE', 'WHAT HUNTS YOU', '#ff3b3b', '#2a0d14'); banner('lbl_save', 'FIGHTER', 'WHAT FIGHTS FOR YOU', '#3fa8ff', '#0b1a33')
 im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 d.ellipse((30, 30, 482, 482), fill='#12121c', outline='#ffffff', width=22); ctext(d, (0, 40, 512, 472), 'VS', font(240), '#ffffff', 8, '#ff3b3b'); im.save(f'{D}/vs.png')
-for nm, txt, col, sc in (('name_wen', 'THE WENDIGO', '#ff4b4b', '#140608'), ('name_jason', 'JASON', '#4fb4ff', '#06101c')):
+for nm, txt, col, sc in (('name_jason', 'JASON', '#ff4b4b', '#140608'), ('name_shy', 'SCP-096', '#4fb4ff', '#06101c')):
     im = Image.new('RGBA', (1024, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ctext(d, (0, 0, 1024, 256), txt, font(150 if len(txt) < 13 else 120), col, 10, sc); im.save(f'{D}/{nm}.png')
 im = Image.new('RGBA', (768, 384), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-d.rounded_rectangle((10, 10, 758, 374), 30, fill='#f6f1e6', outline=INK, width=14); ctext(d, (0, 20, 768, 260), 'WINNER:', font(130), INK); ctext(d, (0, 210, 768, 360), 'JASON', font(130), '#2f7de8', 6, INK); im.save(f'{D}/winner.png')
-im = Image.new('RGB', (512, 256), '#0a0a0e'); d = ImageDraw.Draw(im); ctext(d, (0, 0, 512, 256), '2:13', font(200), '#ff3a3a'); d.text((440, 40), 'AM', font=font(40), fill='#ff3a3a'); im.save(f'{D}/clock307.png')
+d.rounded_rectangle((10, 10, 758, 374), 30, fill='#f6f1e6', outline=INK, width=14); ctext(d, (0, 20, 768, 260), 'WINNER:', font(130), INK); ctext(d, (0, 210, 768, 360), 'JASON', font(130), '#d8283a', 6, INK); im.save(f'{D}/winner.png')
+im = Image.new('RGB', (512, 256), '#0a0a0e'); d = ImageDraw.Draw(im); ctext(d, (0, 0, 512, 256), '1:47', font(200), '#ff3a3a'); d.text((440, 40), 'AM', font=font(40), fill='#ff3a3a'); im.save(f'{D}/clock307.png')
 # glitch overlay: RGB-split bars + snow (alpha)
 for k in range(3):
     im = Image.new('RGBA', (270, 480), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RR = random.Random(k * 7 + 1)
@@ -354,7 +354,7 @@ im.save(f'{D}/plaid.png')
 im = Image.new('RGB', (512, 512), '#1a2414'); d = ImageDraw.Draw(im)       # dark grass / dirt outside
 for k in range(900): x_, y_ = R.randint(0, 512), R.randint(0, 512); d.line((x_, y_, x_ + R.randint(-3, 3), y_ - 8), fill=['#24331c', '#2e3a20', '#141c10'][k % 3], width=2)
 im.save(f'{D}/grass.png')
-for nm, txt, col in (('tag_9ft', '9 FT', '#ff4b4b'), ('tag_11x', 'x11', '#4fb4ff'), ('tag_mom', '"SWEETIE...?"', '#f2e6c8')):
+for nm, txt, col in (('tag_cantdie', "CAN'T DIE", '#ff4b4b'), ('tag_dontlook', "DON'T LOOK", '#4fb4ff'), ('tag_time', '1:47 AM', '#ff3a3a')):
     im = Image.new('RGBA', (768, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ctext(d, (0, 0, 768, 256), txt, font(150 if len(txt) < 6 else 100), col, 10, '#0b0b12'); im.save(f'{D}/{nm}.png')
 # ---------- comic impact cards (alpha) ----------
 def burst(name, txt, fill, edge, tcol):
@@ -417,3 +417,94 @@ def rays(name, col):
     m = Image.new('L', (S, S), 0); ImageDraw.Draw(m).ellipse((40, 40, S - 40, S - 40), fill=255); m = m.filter(ImageFilter.GaussianBlur(80))
     a_ = im.split()[3]; im.putalpha(Image.composite(a_, Image.new('L', (S, S), 0), m)); im.save(f'{D}/{name}.png')
 rays('wrays_R', (255, 60, 70)); rays('wrays_B', (70, 160, 255))
+
+# ================= Jason vs 096: camp + shower block =================
+burst('fx_crack', 'CRACK!', '#ffffff', '#c41e1e', '#c41e1e')
+burst('fx_whack', 'WHACK!', '#ffd34d', '#b0401a', '#ffffff')
+burst('fx_kaboom', 'KABOOM!', '#ffd34d', '#c41e1e', '#ffffff')
+burst('fx_squelch', 'SHLUK!', '#ff6a6a', '#6a0010', '#ffffff')
+burst('fx_kick', 'BAM!', '#ffffff', '#3a3a44', '#c41e1e')
+im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)      # "?" over 096
+ctext(d, (0, 0, 512, 512), '?', font(420), '#ffffff', 14, INK); im.save(f'{D}/fx_qmark.png')
+# blood splatter on the camera lens (alpha)
+im = Image.new('RGBA', (720, 1280), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RB = random.Random(9)
+for k in range(9):
+    x, y, r = RB.randint(60, 660), RB.randint(80, 1200), RB.randint(40, 120)
+    d.ellipse((x - r, y - r * 0.8, x + r, y + r * 0.8), fill=(150, 10, 22, 235))
+    for j in range(9):
+        a = RB.uniform(0, 6.28); ln = r * RB.uniform(1.2, 2.4); w = RB.randint(6, 16)
+        d.line((x, y, x + ln * math.cos(a), y + ln * math.sin(a)), fill=(150, 10, 22, 235), width=w)
+        d.ellipse((x + ln * math.cos(a) - w, y + ln * math.sin(a) - w, x + ln * math.cos(a) + w, y + ln * math.sin(a) + w), fill=(150, 10, 22, 235))
+    for j in range(3):
+        xx = x + RB.randint(-r, r); ln = RB.randint(80, 260); d.line((xx, y, xx, y + ln), fill=(140, 8, 20, 230), width=RB.randint(10, 18)); d.ellipse((xx - 11, y + ln - 8, xx + 11, y + ln + 12), fill=(140, 8, 20, 230))
+im.save(f'{D}/fx_bloodscreen.png')
+# blood decal (alpha) for tiles / lockers / floor
+for k in range(3):
+    im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im); RB = random.Random(30 + k)
+    d.ellipse((170, 170, 342, 330), fill=(140, 8, 20, 240)); d.ellipse((230, 140, 330, 260), fill=(140, 8, 20, 240))
+    for j in range(16):
+        a = RB.uniform(0, 6.28); ln = RB.uniform(110, 240); w = RB.randint(8, 18)
+        d.line((256, 250, 256 + ln * math.cos(a), 250 + ln * math.sin(a)), fill=(140, 8, 20, 240), width=w)
+        d.ellipse((256 + ln * math.cos(a) - w, 250 + ln * math.sin(a) - w, 256 + ln * math.cos(a) + w, 250 + ln * math.sin(a) + w), fill=(140, 8, 20, 240))
+    for j in range(4):
+        xx = RB.randint(190, 320); ln = RB.randint(60, 200); d.line((xx, 280, xx, 280 + ln), fill=(130, 6, 18, 235), width=RB.randint(10, 16))
+    im.save(f'{D}/bloodsplat{k}.png')
+# wall tiles: grimy white-green squares, dark grout, rust streaks
+im = Image.new('RGB', (512, 512), '#3a4a44'); d = ImageDraw.Draw(im)
+for y in range(0, 512, 64):
+    for x in range(0, 512, 64):
+        c = ['#c9d6cc', '#bfccc2', '#d2ddd2', '#b8c6bb'][(x // 64 + 2 * (y // 64)) % 4]; d.rectangle((x + 3, y + 3, x + 61, y + 61), fill=c)
+d.rectangle((0, 384, 512, 512), fill='#3a4a44')
+for y in range(384, 512, 64):
+    for x in range(0, 512, 64): d.rectangle((x + 3, y + 3, x + 61, y + 61), fill=['#2e6a66', '#2a625e'][(x // 64) % 2])
+st = Image.new('L', (512, 512), 0); sd = ImageDraw.Draw(st)
+for k in range(6): x = R.randint(0, 511); sd.rectangle((x - 6, 0, x + 6, R.randint(150, 420)), fill=R.randint(70, 140))
+st = st.filter(ImageFilter.GaussianBlur(8)); im = Image.composite(Image.new('RGB', (512, 512), '#7a5a3a'), im, st); im.save(f'{D}/tiles.png')
+im = Image.new('RGB', (512, 512), '#2a2f30'); d = ImageDraw.Draw(im)     # floor tiles: small dark hex-ish squares
+for y in range(0, 512, 32):
+    for x in range(0, 512, 32): d.rectangle((x + 2, y + 2, x + 30, y + 30), fill=['#5a6466', '#525c5e', '#626c6c'][(x // 32 + y // 32) % 3])
+for k in range(10): x, y = R.randint(0, 511), R.randint(0, 511); d.ellipse((x - 40, y - 20, x + 40, y + 20), fill='#40484a')
+im.save(f'{D}/floortiles.png')
+im = Image.new('RGB', (256, 512), '#3a6a8a'); d = ImageDraw.Draw(im)      # locker door
+d.rectangle((6, 6, 250, 506), outline='#1c3448', width=10)
+for y in range(40, 120, 16): d.rectangle((60, y, 196, y + 7), fill='#1c3448')
+d.rectangle((200, 230, 222, 290), fill='#c9ccd0', outline='#1c3448', width=4)
+d.text((100, 400), str(R.randint(10, 99)), font=font(60), fill='#e8e4d0')
+im.save(f'{D}/locker.png')
+im = Image.new('RGB', (1024, 384), '#5a3a22'); d = ImageDraw.Draw(im)     # the wooden camp sign
+for i in range(4): d.rectangle((0, i * 96, 1024, i * 96 + 92), fill=['#6a4428', '#5e3c22'][i % 2])
+d.rectangle((0, 0, 1023, 383), outline='#2a1a10', width=16)
+ctext(d, (0, 30, 1024, 220), 'CAMP CRYSTAL', font(150), '#f2e6c8', 8, '#2a1a10'); ctext(d, (0, 200, 1024, 370), 'LAKE', font(150), '#f2e6c8', 8, '#2a1a10')
+d.line((700, 250, 980, 300), fill='#8a1018', width=14)
+im.save(f'{D}/campsign.png')
+im = Image.new('RGB', (512, 512), '#8a8a84'); d = ImageDraw.Draw(im)     # block wall (outside of the shower house)
+for y in range(0, 512, 64):
+    ox = 64 if (y // 64) % 2 else 0
+    for x in range(-64, 512, 128): d.rectangle((x + ox + 3, y + 3, x + ox + 125, y + 61), fill=['#8f8f88', '#84847e', '#999992'][(x // 128 + y // 64) % 3])
+im.save(f'{D}/blocks.png')
+im = Image.new('RGB', (512, 512), '#4a5a2a'); d = ImageDraw.Draw(im)     # shower curtain: mildewed mint with rings
+d.rectangle((0, 0, 512, 512), fill='#7fa89a')
+for x in range(0, 512, 64): d.rectangle((x, 0, x + 32, 512), fill='#73998c')
+for k in range(12): x, y = R.randint(0, 511), R.randint(300, 511); d.ellipse((x - 30, y - 18, x + 30, y + 18), fill='#5a7a62')
+im.save(f'{D}/curtain.png')
+im = Image.new('RGB', (256, 256), '#5a4a3a'); d = ImageDraw.Draw(im)     # gravel path
+for k in range(500): x, y = R.randint(0, 255), R.randint(0, 255); r = R.randint(2, 6); d.ellipse((x - r, y - r, x + r, y + r), fill=['#6a5a48', '#4a3e30', '#7a6a58'][k % 3])
+im.save(f'{D}/gravel.png')
+# phone screens (portrait, RGB): loading bar; the blurry pale face
+for nm, prog in (('phone_load', 0.0), ('phone_face', 1.0)):
+    im = Image.new('RGB', (360, 640), '#0c0e14'); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 360, 60), fill='#1c2030'); ctext(d, (0, 0, 360, 60), 'PHOTOS', font(34), '#cfd6e6')
+    if prog < 0.5:
+        d.rounded_rectangle((60, 300, 300, 330), 14, fill='#2a3044'); d.rounded_rectangle((60, 300, 200, 330), 14, fill='#4fb4ff')
+        ctext(d, (0, 340, 360, 400), 'LOADING...', font(36), '#cfd6e6')
+    else:
+        ph = Image.new('RGB', (320, 480), '#2a2e2a'); pd = ImageDraw.Draw(ph); cx = 160
+        pd.rectangle((0, 0, 320, 480), fill='#1a201c'); pd.polygon([(0, 480), (60, 120), (90, 480)], fill='#0c100e'); pd.polygon([(320, 480), (250, 100), (230, 480)], fill='#0c100e')
+        pd.polygon([(70, 480), (250, 480), (220, 370), (100, 370)], fill=(226, 218, 220))
+        pd.ellipse((cx - 70, 110, cx + 70, 330), fill=(242, 238, 236), outline=(20, 16, 22), width=6)
+        for s_ in (-1, 1): pd.ellipse((cx + s_ * 32 - 22, 180, cx + s_ * 32 + 22, 214), fill=(105, 85, 115)); pd.ellipse((cx + s_ * 32 - 12, 188, cx + s_ * 32 + 12, 206), fill=(240, 255, 255))
+        pd.line((cx - 24, 262, cx + 24, 264), fill=(20, 16, 22), width=5)
+        ph = ph.filter(ImageFilter.GaussianBlur(4)); im.paste(ph, (20, 80))
+        ctext(d, (0, 570, 360, 630), 'IMG_0096.jpg', font(30), '#cfd6e6')
+    im.save(f'{D}/{nm}.png')
+print('j96 tex ok')
