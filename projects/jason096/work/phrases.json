@@ -1,0 +1,448 @@
+{
+ "duration": 90.547063,
+ "frames30": 2716,
+ "source": "silence-align (cost 4.55)",
+ "segments": [
+  [
+   0.0,
+   1.49169
+  ],
+  [
+   1.87667,
+   2.619
+  ],
+  [
+   2.97269,
+   5.26462
+  ],
+  [
+   5.59706,
+   7.0975
+  ],
+  [
+   7.44502,
+   8.97477
+  ],
+  [
+   9.33073,
+   10.4951
+  ],
+  [
+   10.7215,
+   11.3446
+  ],
+  [
+   11.6565,
+   13.5334
+  ],
+  [
+   13.8522,
+   16.2367
+  ],
+  [
+   16.5844,
+   18.5713
+  ],
+  [
+   18.8941,
+   19.9999
+  ],
+  [
+   20.3313,
+   21.5188
+  ],
+  [
+   21.8769,
+   22.9247
+  ],
+  [
+   23.2747,
+   24.4299
+  ],
+  [
+   24.5515,
+   26.0216
+  ],
+  [
+   26.3818,
+   27.7656
+  ],
+  [
+   28.2635,
+   29.1491
+  ],
+  [
+   29.4931,
+   30.1893
+  ],
+  [
+   30.5346,
+   32.8309
+  ],
+  [
+   33.2119,
+   34.6108
+  ],
+  [
+   34.935,
+   36.0594
+  ],
+  [
+   36.336,
+   38.3316
+  ],
+  [
+   38.6621,
+   42.0045
+  ],
+  [
+   42.3514,
+   43.4385
+  ],
+  [
+   43.7753,
+   45.2439
+  ],
+  [
+   45.6093,
+   47.9279
+  ],
+  [
+   48.2131,
+   48.7607
+  ],
+  [
+   48.907,
+   49.539
+  ],
+  [
+   49.8742,
+   51.4554
+  ],
+  [
+   51.8048,
+   54.6624
+  ],
+  [
+   54.8782,
+   55.4129
+  ],
+  [
+   55.6444,
+   56.3027
+  ],
+  [
+   56.6587,
+   60.5611
+  ],
+  [
+   60.8712,
+   61.9567
+  ],
+  [
+   62.2412,
+   63.4289
+  ],
+  [
+   63.7519,
+   67.712
+  ],
+  [
+   68.0492,
+   70.2987
+  ],
+  [
+   70.4253,
+   71.1201
+  ],
+  [
+   71.4825,
+   72.6875
+  ],
+  [
+   72.9401,
+   74.5665
+  ],
+  [
+   74.8964,
+   76.8231
+  ],
+  [
+   77.1455,
+   78.4922
+  ],
+  [
+   78.8036,
+   79.4837
+  ],
+  [
+   79.8179,
+   81.1706
+  ],
+  [
+   81.536,
+   82.3885
+  ],
+  [
+   82.7517,
+   83.2398
+  ],
+  [
+   83.581,
+   84.166
+  ],
+  [
+   84.5142,
+   85.3091
+  ],
+  [
+   85.503,
+   87.3657
+  ],
+  [
+   87.7069,
+   88.7155
+  ],
+  [
+   89.086,
+   90.3802
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Jason is hunting you.",
+   "s": 0.0,
+   "e": 1.492
+  },
+  {
+   "text": "So you hide...",
+   "s": 1.877,
+   "e": 2.619
+  },
+  {
+   "text": "and accidentally make it so much worse.",
+   "s": 2.973,
+   "e": 5.265
+  },
+  {
+   "text": "One wheel picks what hunts you.",
+   "s": 5.597,
+   "e": 7.098
+  },
+  {
+   "text": "The other picks what fights for you.",
+   "s": 7.445,
+   "e": 8.975
+  },
+  {
+   "text": "Jason Voorhees...",
+   "s": 9.331,
+   "e": 10.495
+  },
+  {
+   "text": "versus... SCP-096.",
+   "s": 10.722,
+   "e": 11.345
+  },
+  {
+   "text": "It's 1: 47 AM at Camp Crystal Lake.",
+   "s": 11.656,
+   "e": 13.533
+  },
+  {
+   "text": "Jason is doing what Jason does.",
+   "s": 13.852,
+   "e": 16.237
+  },
+  {
+   "text": "Dragging his machete.",
+   "s": 16.584,
+   "e": 18.571
+  },
+  {
+   "text": "Checking every cabin.",
+   "s": 18.894,
+   "e": 20.0
+  },
+  {
+   "text": "He's never in a hurry.",
+   "s": 20.331,
+   "e": 21.519
+  },
+  {
+   "text": "You hide in the shower block and open your phone to call for help.",
+   "s": 21.877,
+   "e": 26.022
+  },
+  {
+   "text": "A blurry photo loads.",
+   "s": 26.382,
+   "e": 27.766
+  },
+  {
+   "text": "A pale face.",
+   "s": 28.264,
+   "e": 29.149
+  },
+  {
+   "text": "You looked.",
+   "s": 29.493,
+   "e": 30.189
+  },
+  {
+   "text": "Miles away, something starts screaming.",
+   "s": 30.535,
+   "e": 32.831
+  },
+  {
+   "text": "Jason kicks the door open.",
+   "s": 33.212,
+   "e": 34.611
+  },
+  {
+   "text": "He raises the machete...",
+   "s": 34.935,
+   "e": 36.059
+  },
+  {
+   "text": "and the wall behind him explodes.",
+   "s": 36.336,
+   "e": 38.332
+  },
+  {
+   "text": "SCP-096 runs straight through Jason to get to you.",
+   "s": 38.662,
+   "e": 42.005
+  },
+  {
+   "text": "Jason gets back up.",
+   "s": 42.351,
+   "e": 43.438
+  },
+  {
+   "text": "Nobody runs through Jason.",
+   "s": 43.775,
+   "e": 45.244
+  },
+  {
+   "text": "He buries the machete in 096's back.",
+   "s": 45.609,
+   "e": 47.928
+  },
+  {
+   "text": "Blood everywhere.",
+   "s": 48.213,
+   "e": 49.539
+  },
+  {
+   "text": "096 screams louder.",
+   "s": 49.874,
+   "e": 51.455
+  },
+  {
+   "text": "He grabs Jason by the leg and slams him into the lockers.",
+   "s": 51.805,
+   "e": 54.662
+  },
+  {
+   "text": "Again.",
+   "s": 54.878,
+   "e": 55.413
+  },
+  {
+   "text": "And again.",
+   "s": 55.644,
+   "e": 56.303
+  },
+  {
+   "text": "Jason rips a pipe off the wall and smashes it across 096's face.",
+   "s": 56.659,
+   "e": 60.561
+  },
+  {
+   "text": "Both of them are bleeding.",
+   "s": 60.871,
+   "e": 61.957
+  },
+  {
+   "text": "Neither of them stops.",
+   "s": 62.241,
+   "e": 63.429
+  },
+  {
+   "text": "096 opens his jaw wide enough to swallow Jason's whole head.",
+   "s": 63.752,
+   "e": 67.712
+  },
+  {
+   "text": "So Jason does the one thing nobody has ever tried.",
+   "s": 68.049,
+   "e": 71.12
+  },
+  {
+   "text": "He takes off his mask...",
+   "s": 71.483,
+   "e": 72.688
+  },
+  {
+   "text": "and puts it on 096.",
+   "s": 72.94,
+   "e": 74.567
+  },
+  {
+   "text": "Now nobody can see his face.",
+   "s": 74.896,
+   "e": 76.823
+  },
+  {
+   "text": "096 goes quiet.",
+   "s": 77.145,
+   "e": 78.492
+  },
+  {
+   "text": "Confused.",
+   "s": 78.804,
+   "e": 79.484
+  },
+  {
+   "text": "Jason picks up the machete.",
+   "s": 79.818,
+   "e": 81.171
+  },
+  {
+   "text": "One swing.",
+   "s": 81.536,
+   "e": 82.388
+  },
+  {
+   "text": "Winner...",
+   "s": 82.752,
+   "e": 83.24
+  },
+  {
+   "text": "Jason.",
+   "s": 83.581,
+   "e": 84.166
+  },
+  {
+   "text": "He walks over,",
+   "s": 84.514,
+   "e": 85.309
+  },
+  {
+   "text": "picks up your phone, and looks at the photo.",
+   "s": 85.503,
+   "e": 87.366
+  },
+  {
+   "text": "Then he looks at you.",
+   "s": 87.707,
+   "e": 88.716
+  },
+  {
+   "text": "He wants his mask back.",
+   "s": 89.086,
+   "e": 90.38
+  }
+ ]
+}
