@@ -107,7 +107,7 @@ CAM = {
   's35': [K(1553, SLM, 70, 6, 3.4, 48, 0, 'easeout'), K(1597, SLM, 76, 4, 3.0, 48)],
   's36': [K(1598, (-1.6, 1.55, 0.1), 30, 4, 5.1, 48, 0, 'easeout'), K(1622, (-1.6, 1.5, 0.1), 24, 2, 4.7, 48, 0, 'easeout'), K(1645, (-1.6, 1.55, 0.1), 20, 2, 4.9, 48)],
   's37': [K(1646, (-1.6, 1.55, 0.1), 36, 8, 4.8, 48, 0, 'easeout'), K(1667, (-1.6, 1.5, 0.1), 30, 6, 4.5, 48)],
-  's38': [K(1668, (-1.6, 1.55, 0.1), 40, 12, 4.7, 48, 0, 'easeout'), K(1699, SLM, 46, 14, 3.8, 48)],
+  's38': [K(1668, (-1.6, 1.55, 0.1), 40, 12, 4.7, 48, 0, 'easeout'), K(1688, (-1.2, 1.4, 0.1), 12, 12, 4.6, 48), K(1694, (0.4, 1.6, -1.2), 2, 14, 4.6, 48), K(1699, (1.5, 1.3, -2.3), -8, 6, 4.4, 48)],
   's39': [K(1700, ['jason', PIPE0], -32, 2, 2.9, 46, 0, 'easeout'), K(1750, ['jason', PIPE0], -26, 0, 2.5, 46)],
   's40': [K(1751, ['jason', 'shy'], -8, 6, 4.0, 48, 0, 'easeout'), K(1782, ['jason', 'shy'], -14, 4, 3.6, 48)],
   's41': [K(1783, 'shy', 58, 0, 2.1, 44, 0, 'easeout'), K(1825, ['shy', 'jason'], 50, 2, 2.9, 46)],
@@ -416,7 +416,7 @@ def jason_house(f):
         u = back(ramp(f, 1557, 1562), 1.0)
         o.update(yaw=180, pitch=-90 * u, nomach=1, blood=0.35, head_tilt=10)
         return (JL[0], 0.2 * u, JL[2] - 0.12 * u), o
-    if f < 1690:     # dangling by the ankle from 096's left hand, swung into the lockers
+    if f < 1688:     # dangling by the ankle from 096's left hand, swung into the lockers
         hp = -90 - 90 * smooth(ramp(f, 1563, 1574))
         bl = 0.35 + 0.15 * (f >= 1622) + 0.15 * (f >= 1654) + 0.15 * (f >= 1677)
         rv = SLAM_ROLL(f + 1) - SLAM_ROLL(f - 1); lag = max(-0.45, min(0.45, rv * 0.012)); hit = SLAM_HIT(f)   # arms dangle past his head and trail the swing
@@ -424,19 +424,24 @@ def jason_house(f):
                  hands=((-0.32 + lag, 2.25 - 0.25 * hit, 0.12 + 0.2 * hit), (0.32 + lag, 2.2 - 0.25 * hit, 0.02 + 0.2 * hit)) if f >= 1574 else ((-0.35, 0.9, -0.25), (0.35, 0.9, -0.25)),
                  lean=0.3 * hit, head_tilt=12 + 25 * hit + 4 * math.sin(f * 0.4), head_turn=-20 * hit)
         return JL, o
-    if f < 1700:     # thrown across the room
-        u = ramp(f, 1690, 1699)
-        p = (lerp(-1.9, 1.0, u), lerp(2.4, 0.0, u) + 0.5 * math.sin(math.pi * u), lerp(0.2, -1.2, u))
-        o.update(yaw=180, pitch=-180 - 180 * smooth(u), nomach=1, blood=0.8, arms='hang')
+    if f < 1698:     # hurled across the room: one tumble, face-first into the back wall under the pipe
+        u = ramp(f, 1688, 1698); e = u ** 0.85; th = math.radians(-180 - 180 * smooth(u))
+        c = (lerp(-1.35, 1.88, e), lerp(1.2, 2.05, e) + 0.4 * math.sin(math.pi * u), lerp(0.2, -2.5, e * e))   # body centre (stays clear of the stall fronts until past them)
+        p = (c[0], c[1] - 1.05 * math.cos(th), c[2] + 1.05 * math.sin(th))                                 # -> feet (rig origin)
+        fl = math.sin(f * 1.7)
+        o.update(yaw=180, pitch=math.degrees(th), nomach=1, blood=0.8, arms='hands',
+                 hands=((-0.65, 1.9 + 0.25 * fl, 0.35), (0.65, 1.7 - 0.25 * fl, 0.3)), head_tilt=20 * fl, lean=0.15)
         return p, o
     if f < 1751:     # rips the pipe off the wall
         hy = 2.05 if f < 1724 else lerp(2.05, 1.5, easeout(ramp(f, 1724, 1730)))
         hz = 0.62 if f < 1724 else lerp(0.62, 0.32, easeout(ramp(f, 1724, 1730)))
-        if f < 1740:
-            o.update(yaw=180, arms='hands', hands=((-0.3, hy, hz), (0.3, hy, hz)), nomach=1, blood=0.8, pipe=1 if f >= 1724 else 0, pipe_dir=(-9, 0, 0),
-                     lean=snapv(f, [(1700, 0.1), (1709, 0.2), (1724, -0.2), (1730, 0.0)], 3), head_tilt=snapv(f, [(1700, -18), (1724, 0)], 4),
-                     crouch=snapv(f, [(1700, 0), (1709, 0.2), (1724, 0.0)], 3))
-            return JP, o
+        if f < 1740:   # slides down the wall, slumps, pushes up, grabs the pipe
+            hnd = ((-0.3, hy, hz), (0.3, hy, hz)) if f >= 1712 else ((-0.35, 1.1 + 0.6 * (f < 1702), 0.45), (0.35, 1.0 + 0.6 * (f < 1702), 0.45))
+            o.update(yaw=180, arms='hands', hands=hnd, nomach=1, blood=0.8, pipe=1 if f >= 1724 else 0, pipe_dir=(-9, 0, 0),
+                     lean=snapv(f, [(1698, 0.05), (1702, 0.35), (1708, 0.3), (1714, 0.12), (1724, -0.2), (1730, 0.0)], 3), head_tilt=snapv(f, [(1698, -10), (1702, 25), (1709, 12), (1714, -18), (1724, 0)], 3),
+                     crouch=snapv(f, [(1698, 0.0), (1703, 0.65), (1708, 0.6), (1715, 0.1), (1724, 0.0)], 3))
+            p = path(f, [(1698, (1.88, 1.0, -2.5)), (1703, (1.88, 0.0, -2.32)), (1708, (1.88, 0.0, -2.32)), (1715, JP)], easeout)
+            return p, o
         p = path(f, [(1740, JP), (1750, JP2)])
         o.update(yaw=snapy(f, [(1740, 180), (1742, yaw_to(JP2, S2))], 6), walk=1, arms='raise', nomach=1, blood=0.8, pipe=1, head_tilt=-4)
         return p, o
@@ -527,7 +532,7 @@ SLAM_IMP = (1622, 1654, 1677)
 def SLAM_HAND(f):   # 096's left hand (local) through the lift, the three slams and the throw: big wind-up over the shoulder, whip down into the lockers, hit-stop, recoil
     W_ = (0.15, 2.45, 0.55); I_ = (-0.62, 2.05, 0.75); H_ = (-0.64, 2.0, 0.75); R_ = (-0.35, 2.3, 0.7)
     keys = [(1557, (-0.3, 0.45, 0.95)), (1574, (-0.3, 2.35, 0.7)), (1608, (-0.25, 2.35, 0.7)), (1616, W_), (1622, I_), (1624, H_), (1632, R_),
-            (1646, W_), (1654, I_), (1656, H_), (1663, R_), (1670, W_), (1677, I_), (1679, H_), (1685, (-0.4, 2.3, 0.7)), (1688, (0.3, 2.6, 0.2)), (1692, (0.4, 2.2, 1.0))]
+            (1646, W_), (1654, I_), (1656, H_), (1663, R_), (1670, W_), (1677, I_), (1679, H_), (1684, (-0.5, 2.3, 0.4)), (1688, (0.3, 2.55, 0.6)), (1693, (0.45, 1.9, 1.1)), (1699, (0.4, 1.5, 0.8))]
     for (k0, a), (k1, b) in zip(keys, keys[1:]):
         if k0 <= f < k1:
             u = ramp(f, k0, k1); e = easein(u) if b[0] < -0.55 else smooth(u)
@@ -574,12 +579,16 @@ def shy_house(f):
         if f >= 1553: o.update(arms='hands', hands=((-0.5, 1.0, 0.4), (-0.3, 0.45, 0.95)), hunch=0.9, crouch=0.6)
         return SL, o
     if f < 1700:
-        hl = SLAM_HAND(f); held = 1563 <= f < 1690
+        hl = SLAM_HAND(f); held = 1563 <= f < 1688
         hit = SLAM_HIT(f)
         o.update(yaw=0, arms='hands', hands=(tuple(hl), (0.42, 1.2, 0.3)), curl=(0, 1.0), scream=0.7 + 0.2 * math.sin(f * 0.9) + 0.3 * hit, blood=0.45 if f < 1622 else 0.55,
                  hunch=0.25 + 0.25 * smooth(min(1.0, max(0.0, SLAM_ROLL(f) / 24))) + 0.25 * hit, crouch=0.15 + 0.2 * hit, legheld=1 if held else 0, leghand='L', nosep=1, head_tilt=-8, elbows=0.3)
         return SL, o
-    if f < 1783:     # charges the pipe
+    if f < 1783:     # stalks after him, then charges the pipe
+        if f < 1720:
+            p = path(f, [(1700, SL), (1718, (-0.9, 0, 0.7))], smooth)
+            o.update(yaw=snapy(f, [(1700, 0), (1703, yaw_to(SL, (-0.9, 0, 0.7)))], 3) if f < 1716 else yaw_to((-0.9, 0, 0.7), S2), walk=1 if f < 1718 else 0, arms='wide', scream=1.0, blood=0.6, hunch=0.3, head_tilt=-10)
+            return p, o
         p = path(f, [(1758, (-0.9, 0, 0.7)), (1781, S2)], easein)
         o.update(yaw=yaw_to((-0.9, 0, 0.7), S2), run=1 if 1758 <= f < 1781 else 0, arms='reach', scream=1.0, blood=0.6, hunch=0.4)
         if f < 1758: o.update(run=0, arms='wide', hunch=0.2, head_tilt=-10)
@@ -776,6 +785,7 @@ def fx(f, sid, Cm):
         burst(1622, 'fx_slam', [ox - 2.2, 1.6, 0.3], 0.9, 0.2)
         burst(1654, 'fx_slam', [ox - 2.2, 1.3, 0.4], 0.9, 0.2)
         burst(1677, 'fx_crunch', [ox - 2.2, 1.5, 0.2], 1.0, 0.2)
+        burst(1698, 'fx_bam', [ox + 1.88, 1.9, -2.75], 0.9, 0.2)
         burst(1724, 'fx_rip', [ox + PIPE0[0] + 0.5, 2.55, PIPE0[2] + 0.5], 0.7, 0.2)
         burst(1784, 'fx_crack', sh, 0.95, 0.4)
         burst(1893, 'fx_thud', [ox + (J3[0] + S3[0]) / 2, 1.7, (J3[2] + S3[2]) / 2], 0.8, 0.5)
@@ -784,7 +794,7 @@ def fx(f, sid, Cm):
     if cards: o['cards'] = cards
     return o
 HITS = [(150, 0.04, 12), (969, 0.03, 16), (1009, 0.06, 14), (1122, 0.09, 18), (1219, 0.07, 14), (1395, 0.06, 14), (1517, 0.04, 20), (1622, 0.08, 14),
-        (1654, 0.08, 14), (1677, 0.1, 16), (1724, 0.04, 10), (1784, 0.08, 16), (1893, 0.05, 12), (1960, 0.03, 16), (2462, 0.09, 18), (2476, 0.04, 10)]
+        (1654, 0.08, 14), (1677, 0.1, 16), (1698, 0.08, 14), (1724, 0.04, 10), (1784, 0.08, 16), (1893, 0.05, 12), (1960, 0.03, 16), (2462, 0.09, 18), (2476, 0.04, 10)]
 def state(f, sid):
     s = SID[sid]; Cm = cam_at(f, sid); d = math.dist(Cm['pos'], Cm['look'])
     return {'sid': sid, 'set': s[3], 'cam': Cm, 'dof': {'focus': d, 'cinf': 0}, 'actors': actors(f, sid), 'fx': fx(f, sid, Cm)}
