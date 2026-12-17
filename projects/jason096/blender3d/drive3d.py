@@ -258,13 +258,14 @@ def _pose_j(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('jason')
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
-               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57))
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0))
     _rot(D, o)
     return D
 def _pose_s(a, t, hands=None, axes=None):
     o = a.get('opts') or {}; D = _rig('shy')
     pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
-             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands or o.get('hands'), head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=axes)
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands or o.get('hands'), head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=axes, elbows=o.get('elbows', 1.0),
+             curl=tuple(o.get('curl', (0, 0))) if not o.get('legheld') else ((1.0, o.get('curl', (0, 0))[1]) if o.get('leghand', 'R') == 'L' else (o.get('curl', (0, 0))[0], 1.0)))
     _rot(D, o)
     if o.get('head_tilt'): D['head'].rotation_euler.z += math.radians(o['head_tilt'])
     return D

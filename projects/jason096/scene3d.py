@@ -687,7 +687,7 @@ def _place_prop(g_, spec):
 HBASE = {}
 def anim_house(f):
     t = f / 30.0
-    d_ = FXS.get('door', 0.0); DOOR.rotation_euler = (0, 0, math.radians(88 * min(1.0, d_)))
+    d_ = FXS.get('door', 0.0); DOOR.rotation_euler = (0, math.radians(-88 * min(1.06, d_)), 0)
     wb2 = FXS.get('wallbreak', -1.0); HOLE.hide_render = wb2 < 0
     for k, (o_, p0) in enumerate(PANEL):
         if wb2 < 0: o_.location = p0; o_.rotation_euler = (0, 0, 0); o_.hide_render = False; continue
@@ -1872,19 +1872,19 @@ def make_shy(name='shy'):
         bm, m = _decal_shell(1.0, os.path.join(C3_TEX, fn), sc=(0.082, 0.087, 0.097), R0=0.09, zmin=0.0)
         D['jawd'][k] = _o(f'{name}_jd{k}', bm, m, loc=(0, -0.05, 0), parent=D['jawp'], ink=0, shadow=False)
     # hands: palm + four long fingers + thumb (on a wrist group)
-    D['hand'] = {}
+    D['hand'] = {}; D['fing'] = {'L': [], 'R': []}; D['thumb'] = {}
     for sd in ('L', 'R'):
         w = grp(f'{name}_wr{sd}', parent=G); D['hand'][sd] = w; sx = -1 if sd == 'L' else 1
         _o(f'{name}_palm{sd}', _ell(1.0, (0.055, 0.075, 0.022)), HAND, loc=(0, -0.07, 0), parent=w, smooth=True, ink=0.004)
         for i in range(4):
             xo = (i - 1.5) * 0.026; ln = 0.17 - abs(i - 1.5) * 0.02
             f_ = _o(f'{name}_fg{sd}{i}', g_cyl(0.009, 0.012, ln, 8), HAND, parent=w, smooth=True, ink=0.003)
-            f_.location = (xo * 1.2, -0.14 - ln / 2, 0.0); f_.rotation_euler = (0, 0, xo * 1.6)
+            f_.location = (xo * 1.2, -0.14 - ln / 2, 0.0); f_.rotation_euler = (0, 0, xo * 1.6); D['fing'][sd].append(f_)
         t_ = _o(f'{name}_th{sd}', g_cyl(0.009, 0.012, 0.1, 8), HAND, parent=w, smooth=True, ink=0.003)
-        t_.location = (-sx * 0.06, -0.08, 0.02); t_.rotation_euler = (0.3, 0, sx * 0.9)
+        t_.location = (-sx * 0.06, -0.08, 0.02); t_.rotation_euler = (0.3, 0, sx * 0.9); D['thumb'][sd] = t_
     D['foot'] = {sd: _o(f'{name}_ft{sd}', _ell(1.0, (0.05, 0.03, 0.12)), M, parent=G, smooth=True, ink=0.004) for sd in ('L', 'R')}
     return D
-def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15, hand_axes=None):
+def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15, hand_axes=None, curl=(0.0, 0.0), elbows=1.0):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     if not show: return
@@ -1919,11 +1919,20 @@ def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=
             fd = Vector(ax[0]).normalized(); nn = Vector(ax[1]).normalized()
             T = Vector(tg) - fd * 0.091 + nn * 0.035
         else: T = Vector(tg) + Vector((0, 0.03 * math.sin(t * 2 + i), 0))
-        pole = (sx * 0.6, -0.3, -0.6) if arms in ('hang', 'wide') else (sx * 0.8, -0.6, -0.2)
+        pole = (sx * 0.6 * elbows, -0.3, -0.6) if arms in ('hang', 'wide') else (sx * 0.8 * elbows, -0.6 - 0.8 * (1 - elbows), -0.2 * elbows)
         E, W_ = _ik2(S_, T, 0.8, 0.78, pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         h = D['hand'][sd]; h.location = W_; h.rotation_mode = 'QUATERNION'
         h.rotation_quaternion = Vector((0, -1, 0)).rotation_difference((W_ - E).normalized()); h.scale = (1.3, 1.3, 1.3)
+        c_ = curl[i]
+        for j in range(4):
+            fg = D['fing'][sd][j]
+            xo = (j - 1.5) * 0.026; ln = 0.17 - abs(j - 1.5) * 0.02; a_ = 2.6 * c_
+            b_ = Vector((xo * 1.2 * (1 - 0.4 * c_), -0.14, 0.0)); dv = Vector((0, -math.cos(a_ * 0.5), -math.sin(a_ * 0.5)))
+            # two-phase bend approximated: tip curls under the palm
+            fg.location = b_ + dv * ln / 2 * (1 - 0.35 * c_); fg.rotation_mode = 'XYZ'; fg.rotation_euler = (a_ * 0.5, 0, xo * 1.6 * (1 - c_))
+            fg.scale = (1, 1 - 0.35 * c_, 1)
+        th = D['thumb'][sd]; th.rotation_mode = 'XYZ'; th.rotation_euler = (0.3 + 1.0 * c_, 0, sx * 0.9 * (1 - 0.6 * c_))
         if ax:
             Y = -fd; Z = (nn - Y * nn.dot(Y)).normalized(); X = Y.cross(Z)
             from mathutils import Matrix
@@ -1994,7 +2003,7 @@ def make_jason(name='jason'):
     D['blood'].hide_render = True
     return D
 def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0, head_tilt=0.0, mask=1.0, swing=0.0, hands=None,
-               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57):
+               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     D['blood'].hide_render = True
@@ -2020,6 +2029,7 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         hip = P + Vector((sx * 0.13, -0.06, 0))
         fz = (0.36 if run > walk else 0.26) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
         foot = Vector((sx * 0.17, 0.07 + fy, fz + 0.02))
+        if sd == 'R' and kick > 0: foot = foot.lerp(Vector((0.12, 0.62, 0.78)) if kick <= 1 else Vector((0.12, 0.5, 0.95)), min(1.0, kick))
         K, F = _ik2(hip, foot, 0.5, 0.5, (0, 0, 1))
         _place(D['segs']['th' + sd], hip, K); _place(D['segs']['sh' + sd], K, F); D['knobs']['kn' + sd].location = K
         D['foot'][sd].location = F + Vector((0, -0.01, 0.06)); D['foot'][sd].rotation_euler = (0, 0, 0)
@@ -2040,6 +2050,10 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             b = math.radians(-30 + 180 * min(swing, 1.1))   # fist rides an arc OUTSIDE the torso: right side -> front -> left side
             if sd == 'R': tg = (0.6 * math.cos(b), 1.45 - 0.2 * swing, 0.25 + 0.45 * math.sin(b))
             mach = (math.cos(b), 0.05, math.sin(b) + 0.2)
+        elif arms == 'chop':      # overhead diagonal chop: fist rides a vertical arc from up-behind to low-front-left, blade radial
+            th = math.radians(125 - 165 * swing)
+            tg = (0.38 - 0.55 * min(1.0, max(0.0, swing)), 1.58 + 0.7 * math.sin(th), 0.7 * math.cos(th)) if sd == 'R' else (-0.42, 1.0 + 0.1 * swing, 0.3)
+            mach = (-0.35 * swing, math.sin(th), math.cos(th))
         elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
         elif arms == 'hands' and hands: tg = hands[i]
         else: tg = (sx * 0.4, 0.62, 0.1 + sw)
@@ -2402,13 +2416,14 @@ def _pose_j(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('jason')
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
-               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57))
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0))
     _rot(D, o)
     return D
 def _pose_s(a, t, hands=None, axes=None):
     o = a.get('opts') or {}; D = _rig('shy')
     pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
-             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands or o.get('hands'), head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=axes)
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands or o.get('hands'), head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15), hand_axes=axes, elbows=o.get('elbows', 1.0),
+             curl=tuple(o.get('curl', (0, 0))) if not o.get('legheld') else ((1.0, o.get('curl', (0, 0))[1]) if o.get('leghand', 'R') == 'L' else (o.get('curl', (0, 0))[0], 1.0)))
     _rot(D, o)
     if o.get('head_tilt'): D['head'].rotation_euler.z += math.radians(o['head_tilt'])
     return D

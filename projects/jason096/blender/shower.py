@@ -134,7 +134,7 @@ def _place_prop(g_, spec):
 HBASE = {}
 def anim_house(f):
     t = f / 30.0
-    d_ = FXS.get('door', 0.0); DOOR.rotation_euler = (0, 0, math.radians(88 * min(1.0, d_)))
+    d_ = FXS.get('door', 0.0); DOOR.rotation_euler = (0, math.radians(-88 * min(1.06, d_)), 0)
     wb2 = FXS.get('wallbreak', -1.0); HOLE.hide_render = wb2 < 0
     for k, (o_, p0) in enumerate(PANEL):
         if wb2 < 0: o_.location = p0; o_.rotation_euler = (0, 0, 0); o_.hide_render = False; continue
