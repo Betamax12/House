@@ -232,7 +232,7 @@ RIGQ = []; RIGS = {}
 def _rig(k):
     if k not in RIGS:
         if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR')
-        else: D = make_shy('shyR'); blood_shy(D, 'shyR'); add_mask(D, 'shyR')
+        else: D = make_shy('shyR'); blood_shy(D, 'shyR'); wound_shy(D, 'shyR'); add_mask(D, 'shyR')
         RIGS[k] = D
     return RIGS[k]
 # Jason's hockey mask as a loose prop (in his hand between his face and 096's)
@@ -294,6 +294,14 @@ def _show_g(g, p, q=None, rot=None):
     elif rot is not None: g.rotation_mode = 'XYZ'; g.rotation_euler = tuple(math.radians(v) for v in rot)
 def _grip_dir(D, sd):   # ROOT-space forearm direction (elbow -> wrist)
     return (_w(D['hand'][sd]) - _w(D['knobs']['el' + sd])).normalized()
+def _shy_wound(W):   # ROOT-space point of 096's shoulder wound + the blade direction into it
+    Mc = ROOT.matrix_world.inverted() @ W['chest'].matrix_world; wp, wn = W['wound_sh']
+    nW = (Mc.to_3x3() @ wn).normalized(); return Mc @ wp, (-nW + Vector((0, -0.45, 0))).normalized()
+def _blade_q(bd):    # rotate +z onto bd, blade width (+y) kept in the vertical plane
+    from mathutils import Matrix as _M
+    up = Vector((0, 1, 0)); yv = up - bd * up.dot(bd)
+    yv = yv.normalized() if yv.length > 1e-4 else Vector((1, 0, 0)); xv = yv.cross(bd)
+    return _M((xv, yv, bd)).transposed().to_quaternion()
 def place_rigs(f, t):
     ja = next((a for a in RIGQ if a['who'] == 'jason'), None); sa = next((a for a in RIGQ if a['who'] == 'shy'), None)
     for k, a in (('jason', ja), ('shy', sa)):
@@ -309,13 +317,7 @@ def place_rigs(f, t):
         J = _pose_j(ja, t, hands=(jo.get('handL', (-0.38, 1.2, 0.35)), _to_local(tgt, ja)))
     elif ja and sa and jo.get('hack'):         # machete chopped into 096's upper back (left shoulder blade); blade locked in the wound
         W = _pose_s(sa, t); bpy.context.view_layer.update()
-        Mc = (ROOT.matrix_world.inverted() @ W['chest'].matrix_world); c = Mc.translation
-        hp = (ROOT.matrix_world.inverted() @ W['head'].matrix_world).translation
-        sp = (hp - c).normalized(); fw = _fwd(sa); side = fw.cross(Vector((0, 1, 0))).normalized()
-        if side.dot(Vector((ja['x'] - sa['x'], 0, ja['z'] - sa['z']))) < 0: side = -side
-        bn = (-fw - sp * (-fw).dot(sp)).normalized()          # back normal: faces up-behind on the hunched spine
-        surf = c + bn * 0.07 + sp * jo.get('hack_up', 0.1) + side * 0.12
-        bd = (-bn * 0.85 + side * -0.25).normalized()       # chop goes down into the shoulder blade, angled toward the spine
+        surf, bd = _shy_wound(W)
         fist = surf - bd * jo.get('hack_d', 0.66)
         J = _pose_j(ja, t, hands=(jo.get('handL', (-0.4, 1.15, 0.35)), _to_local(fist, ja)))
         bpy.context.view_layer.update(); from mathutils import Quaternion as _Q
@@ -350,5 +352,14 @@ def place_rigs(f, t):
     elif m == 'jasL' and J:
         h = _w(J['hand']['L']); _show_g(LMASK, h + _fwd(ja) * 0.08 + Vector((0, 0.05, 0)), rot=(0, jo.get('yaw', 0) + jo.get('mask_yaw', 0), 0))
     if J and jo.get('mach_drip'): J['blood'].hide_render = False
+    if W and (FXS.get('machin') or FXS.get('machdrop') is not None):   # machete left buried in 096's shoulder; knocked loose by the throw
+        surf, bd = _shy_wound(W); pos = surf - bd * 0.54; q = _blade_q(bd)
+        u = FXS.get('machdrop')
+        if u is not None:
+            from mathutils import Euler as _E, Quaternion as _Q
+            e = FXS['machend']; p1 = Vector(e[:3]); q1 = _E([math.radians(v) for v in e[3]], 'XYZ').to_quaternion()
+            p0 = pos.copy(); pos = p0.lerp(p1, u); pos.y = lerp(p0.y, p1.y, u * u) + 0.35 * math.sin(math.pi * u)
+            q = q.slerp(q1, u) @ _Q(Vector((1, 0, 0)), 4 * math.pi * u)
+        _show_g(LMACH, pos, q)
     if J and jo.get('holdphone'):    # your phone in Jason's right hand, screen up toward his face
         h = _w(J['hand']['R']); _show_g(PHONE, h + _fwd(ja) * 0.06 + Vector((0, 0.04, 0)), rot=(-120, jo.get('yaw', 0), 0)); PHL.energy = 6

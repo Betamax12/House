@@ -107,7 +107,7 @@ CAM = {
   's35': [K(1553, SLM, 70, 6, 3.4, 48, 0, 'easeout'), K(1597, SLM, 76, 4, 3.0, 48)],
   's36': [K(1598, (-1.6, 1.55, 0.1), 30, 4, 5.1, 48, 0, 'easeout'), K(1622, (-1.6, 1.5, 0.1), 24, 2, 4.7, 48, 0, 'easeout'), K(1645, (-1.6, 1.55, 0.1), 20, 2, 4.9, 48)],
   's37': [K(1646, (-1.6, 1.55, 0.1), 36, 8, 4.8, 48, 0, 'easeout'), K(1667, (-1.6, 1.5, 0.1), 30, 6, 4.5, 48)],
-  's38': [K(1668, (-1.6, 1.55, 0.1), 40, 12, 4.7, 48, 0, 'easeout'), K(1688, (-1.2, 1.4, 0.1), 12, 12, 4.6, 48), K(1694, (0.4, 1.6, -1.2), 2, 14, 4.6, 48), K(1699, (1.5, 1.3, -2.3), -8, 6, 4.4, 48)],
+  's38': [K(1668, (-1.6, 1.55, 0.1), 40, 12, 4.7, 48, 0, 'easeout'), K(1688, (-1.0, 1.4, -0.7), 14, 12, 4.4, 48), K(1694, (0.4, 1.6, -1.5), 4, 14, 4.4, 48), K(1699, (1.5, 1.3, -2.3), -8, 6, 4.4, 48)],
   's39': [K(1700, ['jason', PIPE0], -32, 2, 2.9, 46, 0, 'easeout'), K(1750, ['jason', PIPE0], -26, 0, 2.5, 46)],
   's40': [K(1751, ['jason', 'shy'], -8, 6, 4.0, 48, 0, 'easeout'), K(1782, ['jason', 'shy'], -14, 4, 3.6, 48)],
   's41': [K(1783, 'shy', 58, 0, 2.1, 44, 0, 'easeout'), K(1825, ['shy', 'jason'], 50, 2, 2.9, 46)],
@@ -124,7 +124,7 @@ CAM = {
   's52': [K(2314, ['shy', 'jason'], 30, 4, 3.3, 46, 0, 'easeout'), K(2355, ['shy', 'jason'], 36, 4, 2.9, 46)],
   's53': [K(2356, 'shy', 70, 2, 1.9, 40, 0, 'easeout'), K(2393, 'shy', 76, 2, 1.65, 38)],
   's54': [K(2394, 'jason', 60, 10, 3.1, 46, 0, 'easeout'), K(2420, 'jason', 66, 14, 2.6, 46), K(2446, ['jason', 'shy'], 50, 6, 3.4, 46)],
-  's55': [K(2447, ['jason', 'shy'], 2, 8, 3.2, 48, 0, 'easeout'), K(2481, ['jason', 'shy'], -6, 10, 2.8, 46)],
+  's55': [K(2447, ['jason', 'shy'], 2, 8, 3.2, 48, 0, 'easeout'), K(2464, ['jason', 'shy'], -4, 10, 3.0, 46, 0, 'easeout'), K(2481, 'shy', 20, 38, 2.6, 46)],
   's56': [K(2482, 'jason', 30, -10, 2.5, 44, 0, 'easeout'), K(2534, 'jason', 24, -12, 2.0, 42)],
   's57': [K(2535, 'jason', -56, 8, 3.2, 46, 0, 'easeout'), K(2592, 'jason', -62, 14, 2.6, 44)],
   's58': [K(2593, 'jason@1.5', 56, 20, 2.5, 44, 0, 'easeout'), K(2630, 'jason@1.45', 62, 22, 2.2, 42)],
@@ -406,10 +406,10 @@ def jason_house(f):
         return JB, o
     if f < 1496:     # rips it out: blood everywhere
         p = path(f, [(1448, JB), (1456, JB2)], easeout)
-        o.update(yaw=YS_Y, arms=pick(f, [(1445, 'raise'), (1462, 'hang')]), lean=snapv(f, [(1445, 0.2), (1452, -0.1), (1462, 0)], 3), blood=0.3, head_tilt=10)
+        o.update(yaw=YS_Y, nomach=1, arms='hands' if f < 1452 else 'hang', hands=((-0.4, 1.2, 0.35), (0.35, 1.6, 0.45)), lean=snapv(f, [(1445, 0.2), (1452, -0.12), (1462, 0)], 3), blood=0.3, head_tilt=10)
         return p, o
     if f < 1557:     # faces 096 by the lockers, machete up
-        o.update(yaw=180, arms=pick(f, [(1496, 'hang'), (1530, 'raise')]), blood=0.3, head_tilt=snapv(f, [(1496, 0), (1517, -10), (1530, -4)]),
+        o.update(yaw=180, nomach=1, arms='hang' if f < 1530 else 'hands', hands=((-0.32, 1.45, 0.42), (0.32, 1.5, 0.45)), blood=0.3, head_tilt=snapv(f, [(1496, 0), (1517, -10), (1530, -4)]),
                  lean=snapv(f, [(1496, 0), (1517, -0.12), (1530, 0.06)], 4))
         return JL, o
     if f < 1563:     # yanked off his feet onto his back
@@ -420,16 +420,17 @@ def jason_house(f):
         hp = -90 - 90 * smooth(ramp(f, 1563, 1574))
         bl = 0.35 + 0.15 * (f >= 1622) + 0.15 * (f >= 1654) + 0.15 * (f >= 1677)
         rv = SLAM_ROLL(f + 1) - SLAM_ROLL(f - 1); lag = max(-0.45, min(0.45, rv * 0.012)); hit = SLAM_HIT(f)   # arms dangle past his head and trail the swing
-        o.update(yaw=180, pitch=hp, roll=SLAM_ROLL(f), nomach=1, blood=bl, arms='hands',
+        o.update(yaw=180 + Y096(f), pitch=hp, roll=SLAM_ROLL(f), nomach=1, blood=bl, arms='hands',
                  hands=((-0.32 + lag, 2.25 - 0.25 * hit, 0.12 + 0.2 * hit), (0.32 + lag, 2.2 - 0.25 * hit, 0.02 + 0.2 * hit)) if f >= 1574 else ((-0.35, 0.9, -0.25), (0.35, 0.9, -0.25)),
                  lean=0.3 * hit, head_tilt=12 + 25 * hit + 4 * math.sin(f * 0.4), head_turn=-20 * hit)
         return JL, o
     if f < 1698:     # hurled across the room: one tumble, face-first into the back wall under the pipe
-        u = ramp(f, 1688, 1698); e = u ** 0.85; th = math.radians(-180 - 180 * smooth(u))
-        c = (lerp(-1.35, 1.88, e), lerp(1.2, 2.05, e) + 0.4 * math.sin(math.pi * u), lerp(0.2, -2.5, e * e))   # body centre (stays clear of the stall fronts until past them)
-        p = (c[0], c[1] - 1.05 * math.cos(th), c[2] + 1.05 * math.sin(th))                                 # -> feet (rig origin)
+        u = ramp(f, 1688, 1698); e = u ** 0.85; th = math.radians(-180 - 180 * smooth(u)); yj = lerp(180 + YTHROW, 180, smooth(u)); yr = math.radians(yj)
+        c = (lerp(-0.93, 1.88, e), lerp(1.29, 2.05, e) + 0.4 * math.sin(math.pi * u), lerp(-1.03, -2.5, e * e))   # body centre, released straight ahead of 096
+        bv = (math.sin(th) * math.sin(yr), math.cos(th), math.sin(th) * math.cos(yr))                          # feet->head
+        p = (c[0] - 1.05 * bv[0], c[1] - 1.05 * bv[1], c[2] - 1.05 * bv[2])
         fl = math.sin(f * 1.7)
-        o.update(yaw=180, pitch=math.degrees(th), nomach=1, blood=0.8, arms='hands',
+        o.update(yaw=yj, pitch=math.degrees(th), nomach=1, blood=0.8, arms='hands',
                  hands=((-0.65, 1.9 + 0.25 * fl, 0.35), (0.65, 1.7 - 0.25 * fl, 0.3)), head_tilt=20 * fl, lean=0.15)
         return p, o
     if f < 1751:     # rips the pipe off the wall
@@ -529,10 +530,12 @@ def jason_house(f):
              head_turn=snapv(f, [(2671, 0), (2690, 55), (2702, 0)], 5))
     return JPH, o
 SLAM_IMP = (1622, 1654, 1677)
+YTHROW = 121.0
+def Y096(f): return YTHROW * smooth(ramp(f, 1680, 1688))   # 096 pivots to face the throw
 def SLAM_HAND(f):   # 096's left hand (local) through the lift, the three slams and the throw: big wind-up over the shoulder, whip down into the lockers, hit-stop, recoil
     W_ = (0.15, 2.45, 0.55); I_ = (-0.62, 2.05, 0.75); H_ = (-0.64, 2.0, 0.75); R_ = (-0.35, 2.3, 0.7)
     keys = [(1557, (-0.3, 0.45, 0.95)), (1574, (-0.3, 2.35, 0.7)), (1608, (-0.25, 2.35, 0.7)), (1616, W_), (1622, I_), (1624, H_), (1632, R_),
-            (1646, W_), (1654, I_), (1656, H_), (1663, R_), (1670, W_), (1677, I_), (1679, H_), (1684, (-0.5, 2.3, 0.4)), (1688, (0.3, 2.55, 0.6)), (1693, (0.45, 1.9, 1.1)), (1699, (0.4, 1.5, 0.8))]
+            (1646, W_), (1654, I_), (1656, H_), (1663, R_), (1670, W_), (1677, I_), (1679, H_), (1684, (0.25, 2.65, -0.45)), (1688, (0.2, 2.4, 0.9)), (1693, (0.3, 1.8, 1.1)), (1699, (0.4, 1.4, 0.8))]
     for (k0, a), (k1, b) in zip(keys, keys[1:]):
         if k0 <= f < k1:
             u = ramp(f, k0, k1); e = easein(u) if b[0] < -0.55 else smooth(u)
@@ -540,7 +543,7 @@ def SLAM_HAND(f):   # 096's left hand (local) through the lift, the three slams 
     return list(keys[-1][1]) if f >= keys[-1][0] else list(keys[0][1])
 def SLAM_ROLL(f):   # Jason's body lags the hand: swung out wide, whipped flat into the lockers, crumples, rebounds
     keys = [(1563, 0), (1608, 0), (1617, 24), (1622, -14), (1624, -19), (1628, 7), (1632, 2), (1646, 24), (1654, -14), (1656, -19), (1660, 7), (1663, 2),
-            (1670, 24), (1677, -14), (1679, -19), (1683, 7), (1688, 20)]
+            (1670, 24), (1677, -14), (1679, -19), (1683, 4), (1688, 0)]
     for (k0, a), (k1, b) in zip(keys, keys[1:]):
         if k0 <= f < k1:
             u = ramp(f, k0, k1); return lerp(a, b, easein(u) if b < a - 10 else smooth(u))
@@ -581,13 +584,13 @@ def shy_house(f):
     if f < 1700:
         hl = SLAM_HAND(f); held = 1563 <= f < 1688
         hit = SLAM_HIT(f)
-        o.update(yaw=0, arms='hands', hands=(tuple(hl), (0.42, 1.2, 0.3)), curl=(0, 1.0), scream=0.7 + 0.2 * math.sin(f * 0.9) + 0.3 * hit, blood=0.45 if f < 1622 else 0.55,
+        o.update(yaw=Y096(f), arms='hands', hands=(tuple(hl), (0.42, 1.2, 0.3)), curl=(0, 1.0), scream=0.7 + 0.2 * math.sin(f * 0.9) + 0.3 * hit, blood=0.45 if f < 1622 else 0.55,
                  hunch=0.25 + 0.25 * smooth(min(1.0, max(0.0, SLAM_ROLL(f) / 24))) + 0.25 * hit, crouch=0.15 + 0.2 * hit, legheld=1 if held else 0, leghand='L', nosep=1, head_tilt=-8, elbows=0.3)
         return SL, o
     if f < 1783:     # stalks after him, then charges the pipe
         if f < 1720:
             p = path(f, [(1700, SL), (1718, (-0.9, 0, 0.7))], smooth)
-            o.update(yaw=snapy(f, [(1700, 0), (1703, yaw_to(SL, (-0.9, 0, 0.7)))], 3) if f < 1716 else yaw_to((-0.9, 0, 0.7), S2), walk=1 if f < 1718 else 0, arms='wide', scream=1.0, blood=0.6, hunch=0.3, head_tilt=-10)
+            o.update(yaw=snapy(f, [(1700, YTHROW), (1704, yaw_to(SL, (-0.9, 0, 0.7)))], 3) if f < 1716 else yaw_to((-0.9, 0, 0.7), S2), walk=1 if f < 1718 else 0, arms='wide', scream=1.0, blood=0.6, hunch=0.3, head_tilt=-10)
             return p, o
         p = path(f, [(1758, (-0.9, 0, 0.7)), (1781, S2)], easein)
         o.update(yaw=yaw_to((-0.9, 0, 0.7), S2), run=1 if 1758 <= f < 1781 else 0, arms='reach', scream=1.0, blood=0.6, hunch=0.4)
@@ -736,7 +739,9 @@ def fx(f, sid, Cm):
         if f >= 1726:
             o['water'] = {'pos': [ox + 1.43, 2.05, -2.85], 'dir': (0.25, 0, 1.0)}
         if 1893 <= f: o['pipeat'] = [ox + 0.75, 0.05, -0.85, (0, 60, 0)]
-        if 1557 <= f < 2422: o['machat'] = [ox + MCH[0], MCH[1], MCH[2], (0, 25, 90)]
+        if 1445 <= f < 1688: o['machin'] = 1
+        if 1688 <= f < 1704: o['machdrop'] = ramp(f, 1688, 1703); o['machend'] = [ox + MCH[0], MCH[1], MCH[2], (0, 25, 90)]
+        if 1704 <= f < 2422: o['machat'] = [ox + MCH[0], MCH[1], MCH[2], (0, 25, 90)]
         if 1251 <= f < 2576: o['phoneat'] = [ox + PH[0], PH[1], PH[2], (-90, 30, 0)]
         o['cwhip'] = max(pop(f, 1236, 14), pop(f, 1395, 10), pop(f, 70, 10))
         # blood sprays from the wounds

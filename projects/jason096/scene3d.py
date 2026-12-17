@@ -2192,6 +2192,32 @@ def set_mask(D, on):
     for k in ('_skd',):
         for o in D['head'].children:
             if o.name.endswith(k): o.hide_render = on   # face decal hidden under the mask
+# ---- open wounds on 096: the machete gash in the back of the left shoulder, and the final chop through the top of the head ----
+def _gash(D, par, p, n, along, L, name, thr):
+    from mathutils import Matrix as _M
+    n = _V(n).normalized(); t = (_V(along) - n * _V(along).dot(n)).normalized(); b = n.cross(t)
+    q = _M((t, b, n)).transposed().to_quaternion()
+    dn = _V((0, -1, 0)) - n * (-n.y)
+    dn = dn.normalized() if dn.length > 1e-3 else -b
+    out = D.setdefault('bsplat', []); M = _blood_mat()
+    DK = mat_toon('#1c0204', 1.0, 0.0); RM = mat_toon('#7a0a12', 0.5, 0.2)
+    parts = [(RM, _V(p) + n * 0.004, (L * 0.62, L * 0.2, 0.012), q),        # torn red rim
+             (DK, _V(p) + n * 0.008, (L * 0.5, L * 0.06, 0.01), q)]         # dark open cut
+    for k, (s_, ln) in enumerate(((-0.25, 0.16), (0.1, 0.24), (0.32, 0.12))):   # blood running down from the cut
+        c = _V(p) + t * (s_ * L) + dn * (ln * 0.5 + 0.02) + n * 0.006
+        qd = _M((n.cross(dn).normalized(), dn, n)).transposed().to_quaternion()
+        parts.append((M, c, (0.009 + 0.004 * k, ln * 0.5, 0.006), qd))
+    for k, (m_, c, sc, qq) in enumerate(parts):
+        o = _o('%s_%d' % (name, k), _ell(1.0, sc), m_, loc=tuple(c), parent=par, smooth=True, ink=0, shadow=False)
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = qq
+        out.append((o, thr))
+def wound_shy(D, name):
+    a, b_, c = 0.167, 0.232, 0.102                       # chest ellipsoid radii; back = local -z, up = +y
+    x, y = -0.1, 0.15; z = -c * math.sqrt(max(0.0, 1 - (x / a) ** 2 - (y / b_) ** 2))
+    n = _V((x / a ** 2, y / b_ ** 2, z / c ** 2)).normalized()
+    D['wound_sh'] = (_V((x, y, z)), n)
+    _gash(D, D['chest'], (x, y, z), n, (0.3, 0.2, 0.9), 0.17, name + '_wsh', 0.12)
+    _gash(D, D['head'], (0, 0.166, 0.03), (0, 0.97, 0.25), (0, -0.25, 0.97), 0.16, name + '_whd', 0.99)
 
 # Side Door (from the Ten Alarms template): story cards -> 3D Ricks-style characters (blender/char3d.py).
 # Each card's rick.js opts (pose, expr, arms, props, talk, blink, look, headTilt) map to a 3D pose; walking is read
@@ -2427,7 +2453,7 @@ RIGQ = []; RIGS = {}
 def _rig(k):
     if k not in RIGS:
         if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR')
-        else: D = make_shy('shyR'); blood_shy(D, 'shyR'); add_mask(D, 'shyR')
+        else: D = make_shy('shyR'); blood_shy(D, 'shyR'); wound_shy(D, 'shyR'); add_mask(D, 'shyR')
         RIGS[k] = D
     return RIGS[k]
 # Jason's hockey mask as a loose prop (in his hand between his face and 096's)
@@ -2489,6 +2515,14 @@ def _show_g(g, p, q=None, rot=None):
     elif rot is not None: g.rotation_mode = 'XYZ'; g.rotation_euler = tuple(math.radians(v) for v in rot)
 def _grip_dir(D, sd):   # ROOT-space forearm direction (elbow -> wrist)
     return (_w(D['hand'][sd]) - _w(D['knobs']['el' + sd])).normalized()
+def _shy_wound(W):   # ROOT-space point of 096's shoulder wound + the blade direction into it
+    Mc = ROOT.matrix_world.inverted() @ W['chest'].matrix_world; wp, wn = W['wound_sh']
+    nW = (Mc.to_3x3() @ wn).normalized(); return Mc @ wp, (-nW + Vector((0, -0.45, 0))).normalized()
+def _blade_q(bd):    # rotate +z onto bd, blade width (+y) kept in the vertical plane
+    from mathutils import Matrix as _M
+    up = Vector((0, 1, 0)); yv = up - bd * up.dot(bd)
+    yv = yv.normalized() if yv.length > 1e-4 else Vector((1, 0, 0)); xv = yv.cross(bd)
+    return _M((xv, yv, bd)).transposed().to_quaternion()
 def place_rigs(f, t):
     ja = next((a for a in RIGQ if a['who'] == 'jason'), None); sa = next((a for a in RIGQ if a['who'] == 'shy'), None)
     for k, a in (('jason', ja), ('shy', sa)):
@@ -2504,13 +2538,7 @@ def place_rigs(f, t):
         J = _pose_j(ja, t, hands=(jo.get('handL', (-0.38, 1.2, 0.35)), _to_local(tgt, ja)))
     elif ja and sa and jo.get('hack'):         # machete chopped into 096's upper back (left shoulder blade); blade locked in the wound
         W = _pose_s(sa, t); bpy.context.view_layer.update()
-        Mc = (ROOT.matrix_world.inverted() @ W['chest'].matrix_world); c = Mc.translation
-        hp = (ROOT.matrix_world.inverted() @ W['head'].matrix_world).translation
-        sp = (hp - c).normalized(); fw = _fwd(sa); side = fw.cross(Vector((0, 1, 0))).normalized()
-        if side.dot(Vector((ja['x'] - sa['x'], 0, ja['z'] - sa['z']))) < 0: side = -side
-        bn = (-fw - sp * (-fw).dot(sp)).normalized()          # back normal: faces up-behind on the hunched spine
-        surf = c + bn * 0.07 + sp * jo.get('hack_up', 0.1) + side * 0.12
-        bd = (-bn * 0.85 + side * -0.25).normalized()       # chop goes down into the shoulder blade, angled toward the spine
+        surf, bd = _shy_wound(W)
         fist = surf - bd * jo.get('hack_d', 0.66)
         J = _pose_j(ja, t, hands=(jo.get('handL', (-0.4, 1.15, 0.35)), _to_local(fist, ja)))
         bpy.context.view_layer.update(); from mathutils import Quaternion as _Q
@@ -2545,6 +2573,15 @@ def place_rigs(f, t):
     elif m == 'jasL' and J:
         h = _w(J['hand']['L']); _show_g(LMASK, h + _fwd(ja) * 0.08 + Vector((0, 0.05, 0)), rot=(0, jo.get('yaw', 0) + jo.get('mask_yaw', 0), 0))
     if J and jo.get('mach_drip'): J['blood'].hide_render = False
+    if W and (FXS.get('machin') or FXS.get('machdrop') is not None):   # machete left buried in 096's shoulder; knocked loose by the throw
+        surf, bd = _shy_wound(W); pos = surf - bd * 0.54; q = _blade_q(bd)
+        u = FXS.get('machdrop')
+        if u is not None:
+            from mathutils import Euler as _E, Quaternion as _Q
+            e = FXS['machend']; p1 = Vector(e[:3]); q1 = _E([math.radians(v) for v in e[3]], 'XYZ').to_quaternion()
+            p0 = pos.copy(); pos = p0.lerp(p1, u); pos.y = lerp(p0.y, p1.y, u * u) + 0.35 * math.sin(math.pi * u)
+            q = q.slerp(q1, u) @ _Q(Vector((1, 0, 0)), 4 * math.pi * u)
+        _show_g(LMACH, pos, q)
     if J and jo.get('holdphone'):    # your phone in Jason's right hand, screen up toward his face
         h = _w(J['hand']['R']); _show_g(PHONE, h + _fwd(ja) * 0.06 + Vector((0, 0.04, 0)), rot=(-120, jo.get('yaw', 0), 0)); PHL.energy = 6
 

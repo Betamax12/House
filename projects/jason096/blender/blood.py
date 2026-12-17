@@ -78,3 +78,29 @@ def set_mask(D, on):
     for k in ('_skd',):
         for o in D['head'].children:
             if o.name.endswith(k): o.hide_render = on   # face decal hidden under the mask
+# ---- open wounds on 096: the machete gash in the back of the left shoulder, and the final chop through the top of the head ----
+def _gash(D, par, p, n, along, L, name, thr):
+    from mathutils import Matrix as _M
+    n = _V(n).normalized(); t = (_V(along) - n * _V(along).dot(n)).normalized(); b = n.cross(t)
+    q = _M((t, b, n)).transposed().to_quaternion()
+    dn = _V((0, -1, 0)) - n * (-n.y)
+    dn = dn.normalized() if dn.length > 1e-3 else -b
+    out = D.setdefault('bsplat', []); M = _blood_mat()
+    DK = mat_toon('#1c0204', 1.0, 0.0); RM = mat_toon('#7a0a12', 0.5, 0.2)
+    parts = [(RM, _V(p) + n * 0.004, (L * 0.62, L * 0.2, 0.012), q),        # torn red rim
+             (DK, _V(p) + n * 0.008, (L * 0.5, L * 0.06, 0.01), q)]         # dark open cut
+    for k, (s_, ln) in enumerate(((-0.25, 0.16), (0.1, 0.24), (0.32, 0.12))):   # blood running down from the cut
+        c = _V(p) + t * (s_ * L) + dn * (ln * 0.5 + 0.02) + n * 0.006
+        qd = _M((n.cross(dn).normalized(), dn, n)).transposed().to_quaternion()
+        parts.append((M, c, (0.009 + 0.004 * k, ln * 0.5, 0.006), qd))
+    for k, (m_, c, sc, qq) in enumerate(parts):
+        o = _o('%s_%d' % (name, k), _ell(1.0, sc), m_, loc=tuple(c), parent=par, smooth=True, ink=0, shadow=False)
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = qq
+        out.append((o, thr))
+def wound_shy(D, name):
+    a, b_, c = 0.167, 0.232, 0.102                       # chest ellipsoid radii; back = local -z, up = +y
+    x, y = -0.1, 0.15; z = -c * math.sqrt(max(0.0, 1 - (x / a) ** 2 - (y / b_) ** 2))
+    n = _V((x / a ** 2, y / b_ ** 2, z / c ** 2)).normalized()
+    D['wound_sh'] = (_V((x, y, z)), n)
+    _gash(D, D['chest'], (x, y, z), n, (0.3, 0.2, 0.9), 0.17, name + '_wsh', 0.12)
+    _gash(D, D['head'], (0, 0.166, 0.03), (0, 0.97, 0.25), (0, -0.25, 0.97), 0.16, name + '_whd', 0.99)
