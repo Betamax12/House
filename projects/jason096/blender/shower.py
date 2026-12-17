@@ -152,7 +152,7 @@ def anim_house(f):
         fk = 1.0
         if k < 3:
             fk = 0.85 + 0.15 * math.sin(f * 0.7 + k * 2)
-            if (f * 7 + k * 13) % 97 < 3: fk = 0.25
+            if (f * 7 + k * 13) % 97 < 3: fk = 0.6
             if fl > 0 and ((f + k * 3) % 5) < 2: fk *= 1 - 0.9 * fl
         L_.data.energy = HBASE[id(L_)] * fk * (1 - 0.85 * dk)
     for k, o_ in enumerate(TUBES): o_.hide_render = (HOUSEL[k].data.energy < 15)
