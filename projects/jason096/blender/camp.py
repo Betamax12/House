@@ -24,7 +24,7 @@ def _cabin(name, x, z, face):                         # face: +1 door on the +x 
     D_ = grp(name + 'door', (face * 1.52, 0, 0.15), parent=C_)
     obj(name + 'dp', g_box(0.07, 1.95, 0.9), mat_toon('#6a4426', 0.8, 0.05), (0, 0.98, face * 0.45), parent=D_, ink=0.005)
     obj(name + 'dk', g_sphere(0.04, 8, 6), mat_toon('#c9b070', 0.3, 0.6), (face * 0.06, 1.0, face * 0.8), parent=D_, ink=0.002)
-    obj(name + 'dark', g_box(0.04, 1.95, 0.9), mat_toon('#050608', 1.0, 0.0), (face * 1.48, 0.98, 0.6), parent=C_, ink=0)
+    obj(name + 'dark', g_box(0.012, 1.93, 0.88), mat_emit('#0b0d12', 1.0), (face * 1.514, 0.98, 0.6), parent=C_, ink=0, shadow=False)
     lamp(C_, face * 1.9, 2.2, 0.6, 18 if name != 'cabB' else 0, (1.0, 0.75, 0.45), 0.2)
     CDOORS.append((D_, face))
     return C_

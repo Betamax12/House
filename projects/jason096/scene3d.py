@@ -766,7 +766,7 @@ def _cabin(name, x, z, face):                         # face: +1 door on the +x 
     D_ = grp(name + 'door', (face * 1.52, 0, 0.15), parent=C_)
     obj(name + 'dp', g_box(0.07, 1.95, 0.9), mat_toon('#6a4426', 0.8, 0.05), (0, 0.98, face * 0.45), parent=D_, ink=0.005)
     obj(name + 'dk', g_sphere(0.04, 8, 6), mat_toon('#c9b070', 0.3, 0.6), (face * 0.06, 1.0, face * 0.8), parent=D_, ink=0.002)
-    obj(name + 'dark', g_box(0.04, 1.95, 0.9), mat_toon('#050608', 1.0, 0.0), (face * 1.48, 0.98, 0.6), parent=C_, ink=0)
+    obj(name + 'dark', g_box(0.012, 1.93, 0.88), mat_emit('#0b0d12', 1.0), (face * 1.514, 0.98, 0.6), parent=C_, ink=0, shadow=False)
     lamp(C_, face * 1.9, 2.2, 0.6, 18 if name != 'cabB' else 0, (1.0, 0.75, 0.45), 0.2)
     CDOORS.append((D_, face))
     return C_
@@ -2465,17 +2465,24 @@ def place_rigs(f, t):
         W = _pose_s(sa, t); c = _w(W['chest']); bk = -_fwd(sa)
         tgt = c + bk * jo.get('stab_d', 0.32) + Vector((0, jo.get('stab_h', 0.05), 0))
         J = _pose_j(ja, t, hands=(jo.get('handL', (-0.38, 1.2, 0.35)), _to_local(tgt, ja)))
-    elif ja and sa and jo.get('hack'):         # machete hacked down into 096's left shoulder from behind; blade locked to the shoulder
+    elif ja and sa and jo.get('hack'):         # machete chopped into 096's upper back (left shoulder blade); blade locked in the wound
         W = _pose_s(sa, t); bpy.context.view_layer.update()
-        M = ROOT.matrix_world.inverted() @ W['segs']['uaL'].matrix_world; sh = M @ Vector((0, -0.5, 0)) + Vector((0, 0.05, 0))
-        hd = sh - Vector((ja['x'], 0, ja['z'])); hd.y = 0; hd.normalize()
-        bd = (hd * jo.get('hack_f', 0.55) + Vector((0, -0.85, 0))).normalized()
-        fist = sh - bd * jo.get('hack_d', 0.4)
+        Mc = (ROOT.matrix_world.inverted() @ W['chest'].matrix_world); c = Mc.translation
+        hp = (ROOT.matrix_world.inverted() @ W['head'].matrix_world).translation
+        sp = (hp - c).normalized(); fw = _fwd(sa); side = fw.cross(Vector((0, 1, 0))).normalized()
+        if side.dot(Vector((ja['x'] - sa['x'], 0, ja['z'] - sa['z']))) < 0: side = -side
+        bn = (-fw - sp * (-fw).dot(sp)).normalized()          # back normal: faces up-behind on the hunched spine
+        surf = c + bn * 0.07 + sp * jo.get('hack_up', 0.1) + side * 0.12
+        bd = (-bn * 0.85 + side * -0.25).normalized()       # chop goes down into the shoulder blade, angled toward the spine
+        fist = surf - bd * jo.get('hack_d', 0.66)
         J = _pose_j(ja, t, hands=(jo.get('handL', (-0.4, 1.15, 0.35)), _to_local(fist, ja)))
         bpy.context.view_layer.update(); from mathutils import Quaternion as _Q
         Rg = (ROOT.matrix_world.inverted() @ J['G'].matrix_world).to_3x3().normalized(); bl = (Rg.inverted() @ bd).normalized()
+        q0 = Vector((0, 0, 1)).rotation_difference(bl); y0 = q0 @ Vector((0, 1, 0))
+        upg = Rg.inverted() @ Vector((0, 1, 0)); want = (upg - bl * upg.dot(bl)).normalized()
+        ang = math.atan2(bl.dot(y0.cross(want)), y0.dot(want))
         J['mach'].rotation_mode = 'QUATERNION'
-        J['mach'].rotation_quaternion = J['hand']['R'].rotation_quaternion.inverted() @ (_Q(bl, jo.get('mach_roll', 1.57)) @ Vector((0, 0, 1)).rotation_difference(bl))
+        J['mach'].rotation_quaternion = J['hand']['R'].rotation_quaternion.inverted() @ (_Q(bl, ang) @ q0)
     elif ja and sa and jo.get('pushjaw'):      # 096's jaw gapes at Jason's face; Jason's hands brace the jaw open (no head inside the mouth)
         J = _pose_j(ja, t); W = _pose_s(sa, t)
         _sep(J, W, so.get('sep', 0.42), 'head', 'head')
