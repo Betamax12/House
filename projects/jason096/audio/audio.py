@@ -1,8 +1,8 @@
-"""Jason vs the Wendigo: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
-Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 75.9 s).
-Score (new for this video, backwoods horror): E-phrygian cello ostinato in 5/8 + a breathy 'ch-ah' noise pulse, frozen wind,
-bone-rattle percussion for the Wendigo, an out-of-tune camp harmonica motif for the cabin, braams on the impacts,
-a frost-glass shimmer for the split and a low brass stinger for the winner."""
+"""Jason vs SCP-096: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
+Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 90.55 s; video 2776 frames).
+Score (new for this video, shower-block industrial horror): D-locrian 7/8 pulse of detuned bass + metal-pipe clanks,
+fluorescent-tube buzz, dripping-water pings, a warped camp music box for Crystal Lake, choir swells for 096's scream,
+braams on every hit, and a hollow low-brass stinger for the winner."""
 import numpy as np, wave
 exec(open(__file__.replace('audio.py', '_base.py')).read())
 mus = np.zeros(N, np.float32); sfx = np.zeros(N, np.float32)
@@ -168,132 +168,138 @@ def lowbrass(ms, d):
     n = int(d * SR); t = np.arange(n) / SR; s = np.zeros(n)
     for m in ms: s += 2 * ((midi(m) * t) % 1) - 1
     return (filt(s.astype(np.float32), 40, 900) * env(n, 0.05, d * 0.5) / len(ms)).astype(np.float32)
-OST = [40, 41, 40, 47, 41]          # E phrygian, 5/8
-def ostinato(t0, t1, gain=1.0, bpm=150, oct_=0):
+
+def buzz(d, f0=120):        # fluorescent tube hum
+    n = int(d * SR); t = np.arange(n) / SR
+    s = sum(np.sign(np.sin(2 * np.pi * f0 * k * t)) / k for k in (1, 2, 3)) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.3 * t))
+    return (filt(s.astype(np.float32), 100, 1800) * env(n, 0.2, 0.5) * 0.4).astype(np.float32)
+def drip():
+    n = int(0.25 * SR); t = np.arange(n) / SR; f = 1400 * (1 + 0.8 * np.exp(-t * 40))
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 22)).astype(np.float32)
+def drips(t0, t1, rate=1.3, g=0.35):
+    t = t0
+    while t < t1: place(mus, drip(), t, g * rng.uniform(0.5, 1)); t += rng.uniform(0.4, 1.4) / rate
+PUL = [38, 38, 41, 38, 44, 43, 38]       # D locrian, 7/8
+def pulse(t0, t1, gain=1.0, bpm=150):
     b = 60 / bpm / 2; k = 0; t = t0
     while t < t1:
-        place(mus, cello(OST[k % 5] + oct_, b * 0.95), t, 0.6 * gain)
-        if k % 5 in (0, 3): place(mus, taiko(46 if k % 5 == 0 else 58), t, 0.45 * gain)
-        if k % 5 == 2: place(mus, breath(0.12), t, 0.35 * gain)
-        if k % 10 == 9: place(mus, bones(0.4), t, 0.25 * gain)
+        place(mus, dbass(PUL[k % 7], b * 0.9), t, 0.55 * gain)
+        if k % 7 in (0, 4): place(mus, dkick(), t, 0.5 * gain)
+        if k % 7 == 2: place(mus, metal(0.12), t, 0.22 * gain)
+        if k % 7 == 6: place(mus, breath(0.1), t, 0.25 * gain)
         t += b; k += 1
-# hook (0-242): wind, ostinato in, braam on "gets eaten?"
-place(mus, wind(T(243)), 0, 0.6); place(mus, drone([28, 29, 35], T(243), 380), 0, 0.5)
-ostinato(T(2), T(205), 0.7)
-place(mus, braam((28, 35, 40), 2.2), T(32), 0.6); place(mus, braam((29, 36, 41), 2.2), T(98), 0.55)
-place(mus, rswell(1.2), T(214) - 1.2, 0.7); place(mus, braam((26, 33, 38), 2.6), T(214), 0.95)
-# reels (243-354): ticking tension, swells into each landing
-place(mus, drone([40, 41, 47], T(355) - T(243), 500), T(243), 0.55)
-for c in (282, 342): place(mus, rswell(1.1), T(c) - 1.1, 0.55); place(mus, braam((28, 35, 40), 2.0), T(c), 0.75)
-# VS stage (355-788): ostinato driving, brass for Jason, bones for the Wendigo
-ostinato(T(355), T(788), 0.85, 156)
-place(mus, lowbrass([40, 47, 52], 2.0), T(370), 0.6); place(mus, braam((28, 35, 40), 2.4), T(422), 0.8)
-place(mus, lowbrass([40, 47], 1.4), T(565), 0.5)
-for k in range(6): place(mus, bones(0.6), T(607) + k * 0.6, 0.4)
-place(mus, cluster([64, 65, 70, 71], T(789) - T(710), 2600), T(710), 0.35); place(mus, riser(T(789) - T(720), 90, 2400), T(720), 0.3)
-# cabin, 2:13 (789-998): near silence, wind, harmonica motif, the mom-voice whisper
-place(mus, wind(T(1000) - T(789), 200, 1200), T(789), 0.7)
-place(mus, drone([33, 34, 40], T(1000) - T(789), 300, 0.12), T(789), 0.45)
-for k, ch in enumerate([(64, 67, 71), (65, 69, 72), (64, 67, 70), (63, 67, 70)]): place(mus, harmonica(ch, 1.4), T(840) + k * 1.3, 0.35)
-place(mus, whisper(T(999) - T(921)), T(921), 0.45); place(mus, cluster([57, 58, 63], T(1014) - T(957), 2600), T(957), 0.35)
-place(mus, rswell(1.0), T(1014) - 1.0, 0.7)
-# the fight (1014-1636): ostinato at full tilt, braams on every hit
-place(mus, braam((26, 33, 38), 2.4), T(1014), 0.9)
-ostinato(T(1044), T(1637), 1.0, 164)
-place(mus, drone([40, 46], T(1637) - T(1044), 600, 0.2), T(1044), 0.4)
-for c in (1136, 1241, 1448, 1552, 1611): place(mus, braam((26, 32, 38), 2.0), T(c), 0.8)
-# silence (1637-1716): everything drops out; wind only, heartbeat on the footsteps
-place(mus, wind(T(1760) - T(1637), 150, 900), T(1637), 0.6)
-for k in range(5): place(mus, heart(), T(1687) + k * 0.8, 0.45)
-place(mus, lowbrass([40, 47, 52], 2.0), T(1759), 0.7)
-# the end (1795-2086): cluster climb, the split, frost shimmer, the turn
-place(mus, cluster([52, 53, 58, 59, 64], T(1889) - T(1795), 3000), T(1795), 0.5); place(mus, rswell(1.2), T(1889) - 1.2, 0.8)
-place(mus, braam((22, 29, 34), 3.2), T(1909), 1.0)
-place(mus, frostglass(3.0), T(1949), 0.55); place(mus, frostglass(2.5), T(1990), 0.4)
-place(mus, drone([28, 35], T(2087) - T(1909), 300, 0.08), T(1909), 0.5)
-place(mus, braam((28, 35, 40), 2.0), T(2057), 0.7)
-# winner + bad news + spin again
-place(mus, lowbrass([40, 47, 52, 55], 2.6), T(2092), 0.8)
-ostinato(T(2167), T(2280), 0.8, 170)
-place(mus, rswell(1.0), T(2197) - 1.0, 0.6); place(mus, braam((26, 33, 38), 2.2), T(2197), 0.85)
+def lullaby(t0, t1, g=0.4):   # warped camp music box
+    mel = [74, 77, 76, 72, 74, 69, 70, 72]; t = t0; k = 0
+    while t < t1: place(mus, ghostbox(mel[k % 8], 1.4, 0.03), t, g); t += 0.55; k += 1
+# hook (0-166)
+place(mus, wind(T(167), 300, 1400), 0, 0.5); place(mus, drone([26, 27, 33], T(167), 380), 0, 0.5)
+pulse(T(2), T(140), 0.7); place(mus, braam((26, 33, 38), 2.2), T(26), 0.6)
+place(mus, rswell(1.2), T(143) - 1.2, 0.7); place(mus, braam((24, 31, 36), 2.6), T(143), 0.95)
+place(mus, choir([62, 63, 68], 0.8), T(146), 0.5)
+# reels (167-280)
+place(mus, drone([38, 39, 45], T(281) - T(167), 500), T(167), 0.55)
+for c in (210, 268): place(mus, rswell(1.0), T(c) - 1.0, 0.55); place(mus, braam((26, 33, 38), 2.0), T(c), 0.75)
+# VS stage (281-414)
+pulse(T(281), T(414), 0.85, 156)
+place(mus, lowbrass([38, 45, 50], 1.6), T(286), 0.6); place(mus, braam((26, 33, 38), 2.0), T(323), 0.8)
+place(mus, choir([62, 63, 69], 1.6), T(370), 0.55)
+# camp (415-697): lullaby, wind, drips, slow pulse under the walk
+place(mus, wind(T(698) - T(415), 200, 1200), T(415), 0.65); place(mus, drone([31, 32, 38], T(698) - T(415), 300, 0.12), T(415), 0.45)
+lullaby(T(420), T(690), 0.35)
+for k in range(8): place(mus, heart(), T(498) + k * 1.0, 0.3)
+# shower block, the phone (698-996)
+place(mus, buzz(T(997) - T(698)), T(698), 0.5); drips(T(698), T(997))
+place(mus, cluster([62, 63, 68], T(884) - T(791), 2600), T(791), 0.3); place(mus, rswell(0.8), T(884) - 0.8, 0.6)
+place(mus, braam((24, 31, 36), 2.4), T(884), 0.85)
+place(mus, choir([60, 61, 66, 67], T(997) - T(916)), T(916), 0.45)
+# the fight (997-1911): pulse at full tilt, braams on every hit
+place(mus, braam((26, 33, 38), 2.2), T(1009), 0.9)
+pulse(T(1047), T(1911), 1.0, 168)
+place(mus, buzz(T(1911) - T(997), 110), T(997), 0.25)
+for c in (1122, 1222, 1395, 1517, 1622, 1654, 1677, 1784, 1893): place(mus, braam((24, 31, 36), 1.8), T(c), 0.8)
+# the jaw + the mask (1912-2245): cluster climb, then everything stops when the mask goes on
+place(mus, cluster([50, 51, 56, 57, 62], T(2208) - T(1912), 3000), T(1912), 0.5); place(mus, riser(T(2208) - T(2100), 90, 2600), T(2100), 0.35)
+place(mus, choir([62, 63, 68, 69], T(2208) - T(1934)), T(1934), 0.4)
+# quiet (2208-2446): drips and buzz only
+place(mus, buzz(T(2447) - T(2208)), T(2208), 0.5); drips(T(2208), T(2447), 1.6, 0.45)
+place(mus, ghostbox(74, 2.0), T(2362), 0.4)
+# the swing, the winner, the ending
+place(mus, rswell(1.0), T(2462) - 1.0, 0.8); place(mus, braam((22, 29, 34), 3.0), T(2462), 1.0)
+place(mus, lowbrass([38, 45, 50, 53], 2.6), T(2486), 0.8)
+lullaby(T(2535), T(2700), 0.3); place(mus, drone([26, 33], T(2776) - T(2535), 300, 0.08), T(2535), 0.45)
+place(mus, rswell(1.0), T(2690) - 1.0, 0.6); place(mus, braam((26, 33, 38), 2.2), T(2690), 0.8)
+pulse(T(2731), T(2776), 0.8, 170)
 
 # ---------------- SFX ----------------
 def wheel_ticks(t0, t1, n0=26, n1=3):
     t = t0
     while t < t1:
         place(sfx, tick(), t, 0.55); u = (t - t0) / (t1 - t0); t += 1 / (n0 * (1 - u) + n1 * u)
-def growl(d=1.0, f0=70):
-    n = int(d * SR); t = np.arange(n) / SR; f = f0 * (1 + 0.15 * np.sin(2 * np.pi * 3 * t))
+def scream(d=1.5, f0=520):      # 096's shriek: wavering formant noise + sawtooth
+    n = int(d * SR); t = np.arange(n) / SR; f = f0 * (1 + 0.25 * np.minimum(1, t / 0.3)) * (1 + 0.06 * np.sin(2 * np.pi * 11 * t))
     s = 2 * ((np.cumsum(f) / SR) % 1) - 1
-    return np.tanh(3 * (filt(s.astype(np.float32), 60, 900) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9 * t))) + filt(noise(d), 300, 2000) * 0.3) * env(n, 0.05, d * 0.3)).astype(np.float32)
-def roar(d=1.2, f0=260):
-    n = int(d * SR); t = np.arange(n) / SR; f = f0 * (1 + 0.3 * np.minimum(1, t / 0.2)) * (1 + 0.04 * np.sin(2 * np.pi * 8 * t))
-    s = 2 * ((np.cumsum(f) / SR) % 1) - 1
-    s = filt(s.astype(np.float32), 300, 2600) * 0.7 + filt(noise(d), 800, 6000) * 0.5
-    return np.tanh(2.5 * s * env(n, 0.03, d * 0.4).astype(np.float32)).astype(np.float32)
-def shatter():
+    s = filt(s.astype(np.float32), 500, 3800) * 0.6 + filt(noise(d), 1200, 7000) * 0.5
+    return np.tanh(2.2 * s * env(n, 0.05, d * 0.35).astype(np.float32)).astype(np.float32)
+def rubble():
     s = np.zeros(int(1.4 * SR), np.float32)
-    for k in range(18): place(s, filt(noise(0.05), 2500, 9000) * np.hanning(int(0.05 * SR)).astype(np.float32) * (1 - k / 20), k * 0.045 + rng.uniform(0, 0.03), 1.0)
-    for k in range(6): place(s, glock(98 + k, 0.3), k * 0.07, 0.3)
-    return s + hit(40)[: len(s)] * 0.6
-def chomp():
-    n = int(0.35 * SR); t = np.arange(n) / SR
-    return (filt(noise(0.35), 200, 3000) * np.exp(-t * 18) + np.sin(2 * np.pi * (90 + 200 * np.exp(-t * 30)) * t) * np.exp(-t * 14)).astype(np.float32)
-def woodbreak():
-    s = np.zeros(int(1.2 * SR), np.float32)
-    for k in range(10): place(s, filt(noise(0.08), 150, 2500) * np.hanning(int(0.08 * SR)).astype(np.float32), k * 0.06 + rng.uniform(0, 0.03), 1 - k / 12)
-    return s + hit(32)[: len(s)] * 0.9
-def tear(d=1.1):
+    for k in range(16): place(s, filt(noise(0.06), 120, 3000) * np.hanning(int(0.06 * SR)).astype(np.float32), k * 0.07 + rng.uniform(0, 0.04), 1 - k / 18)
+    return s + hit(30)[: len(s)] * 1.0
+def squelch(d=0.4):
     n = int(d * SR); t = np.arange(n) / SR
-    return (filt(noise(d), 150, 4000) * (0.4 + 0.6 * np.abs(np.sin(t * 90))) * env(n, 0.02, d * 0.3)).astype(np.float32)
-def fire(d):
-    n = int(d * SR); s = filt(noise(d), 200, 3000) * 0.3
-    for k in range(int(d * 14)): place(s, filt(noise(0.01), 2000, 8000) * 2, rng.uniform(0, d - 0.02), rng.uniform(0.3, 1))
-    return (s * np.minimum(1, np.arange(n) / SR / 0.05)).astype(np.float32)
-for k in range(3): place(sfx, step(1.2), T(8) + k * 0.5, 0.4)
-place(sfx, whoosh(0.4, 200, 4000), T(32), 0.6); place(sfx, growl(1.2), T(61), 0.7)
-for c in (98, 110): place(sfx, chomp(), T(c), 0.6)
-place(sfx, roar(0.9), T(205), 0.8); place(sfx, chomp(), T(214), 0.9)
-wheel_ticks(T(234), T(282)); wheel_ticks(T(268), T(342), 22, 3)
-place(sfx, glock(85, 1.0), T(282), 0.5); place(sfx, glock(84, 1.0), T(342), 0.5)
-for c in (243, 293, 355, 396, 418, 456, 607): place(sfx, whoosh(0.35, 300, 5000), T(c - 3), 0.45)
-place(sfx, whoosh(0.6, 150, 2500), T(452), 0.7); place(sfx, hit(36), T(466), 0.6)
-place(sfx, whoosh(0.4, 300, 4000), T(474), 0.6); place(sfx, metal(0.3), T(478), 0.5)
-place(sfx, whoosh(0.6, 150, 2500), T(603), 0.7); place(sfx, hit(34), T(618), 0.6); place(sfx, bones(0.6), T(640), 0.6)
-place(sfx, growl(1.4, 60), T(745), 0.8)
-for k in range(13): place(sfx, tick(), T(795) + k * 1.0, 0.3)
-place(sfx, creak(0.7, 240), T(889), 0.4)
-for k in range(4): place(sfx, step(0.7), T(895) + k * 0.25, 0.3)
-place(sfx, woodbreak(), T(1014), 1.0); place(sfx, hit(30), T(1020), 0.7)
-for k in range(5): place(sfx, step(1.3), T(1016) + k * 0.33, 0.55)
-place(sfx, whoosh(0.4, 300, 4000), T(1051), 0.6); place(sfx, metal(0.3), T(1053), 0.4)
-for k in range(5): place(sfx, step(1.2), T(1078) + k * 0.15 * 2.4, 0.5)
-place(sfx, shatter(), T(1136), 1.0); place(sfx, roar(1.0), T(1140), 0.8)
-for k in range(12): place(sfx, paw(), T(1165) + k * 0.17, 0.45)
-place(sfx, creak(0.6, 300), T(1204), 0.4)
-place(sfx, whoosh(0.5, 150, 3000), T(1232), 0.8); place(sfx, hit(32), T(1241), 1.0)
-place(sfx, chomp(), T(1261), 1.0); place(sfx, tear(0.6), T(1276), 0.6); place(sfx, growl(2.0, 75), T(1294), 0.7)
-place(sfx, growl(1.6, 70), T(1330), 0.5)
-place(sfx, bones(0.4), T(1396), 0.6); place(sfx, whoosh(0.4, 200, 3500), T(1410), 0.6)
-for k in range(6): place(sfx, step(1.2), T(1404) + k * 0.18, 0.5)
-place(sfx, whoosh(0.4, 150, 3000), T(1440), 0.8); place(sfx, hit(30), T(1448), 1.0); place(sfx, woodbreak(), T(1448), 0.6)
-place(sfx, fire(3.0), T(1448), 0.7); place(sfx, roar(1.3, 300), T(1509), 0.9)
-place(sfx, tear(0.8), T(1552), 0.8); place(sfx, rip(0.35), T(1577), 0.8); place(sfx, roar(0.9, 240), T(1586), 0.7)
-place(sfx, whoosh(0.6, 150, 2500), T(1600), 0.9); place(sfx, woodbreak(), T(1611), 1.0); place(sfx, hit(28), T(1630), 0.8)
-place(sfx, growl(1.5, 55), T(1640), 0.4)
-for k in range(6): place(sfx, step(1.4), T(1687) + k * 0.55, 0.7)
-for k in range(4): place(sfx, step(1.3), T(1717) + k * 0.4, 0.6)
-place(sfx, creak(0.5, 400), T(1717), 0.4); place(sfx, click(), T(1772), 0.6)
-place(sfx, roar(1.6, 220), T(1832), 1.0)
-place(sfx, whoosh(0.3, 300, 5000), T(1876), 0.6); place(sfx, whoosh(0.35, 400, 8000), T(1886), 1.0); place(sfx, metal(0.4), T(1890), 0.7)
-place(sfx, tear(1.2), T(1909), 1.0); place(sfx, hit(26), T(1934), 1.0); place(sfx, bones(0.5), T(1934), 0.7); place(sfx, hit(34), T(1946), 0.7); place(sfx, creak(0.4, 180), T(1946), 0.4); place(sfx, hit(30), T(1956), 0.9); place(sfx, bones(0.5), T(1956), 0.6)
-place(sfx, whoosh(0.5, 100, 1500), T(1870), 0.5); place(sfx, roar(1.0, 300), T(1868), 0.7)
-for k in range(30): place(sfx, rustle(0.25), T(1949) + k * 0.12, 0.35)
-place(sfx, frostglass(1.5), T(1980), 0.5)
-place(sfx, creak(0.4, 260), T(2057), 0.4)
-for k in range(9): place(sfx, step(1.0), T(2100) + k * 0.24 * 2.8, 0.5)
-place(sfx, sting(), T(2197), 0.6); place(sfx, metal(0.3), T(2199), 0.4)
-wheel_ticks(T(2239), T(2280), 26, 20)
+    return (filt(noise(d), 150, 1600) * np.abs(np.sin(t * 60)) * np.exp(-t * 7) + np.sin(2 * np.pi * (70 + 120 * np.exp(-t * 20)) * t) * np.exp(-t * 10) * 0.7).astype(np.float32)
+def spray(d):
+    n = int(d * SR); return (filt(noise(d), 1500, 9000) * 0.35 * (0.8 + 0.2 * np.sin(np.arange(n) / SR * 13))).astype(np.float32)
+def pipehit():
+    n = int(1.0 * SR); t = np.arange(n) / SR
+    s = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, k in ((420, 5), (1130, 7), (2210, 9)))
+    return (s * 0.4).astype(np.float32) + np.pad(hit(40), (0, max(0, n - len(hit(40)))))[:n] * 0.7
+for k in range(6): place(sfx, step(1.2), T(4) + k * 0.45, 0.4)
+for k in range(30): place(sfx, filt(noise(0.05), 2000, 7000) * 0.3, T(2) + k * 0.06, 0.25)   # blade scraping gravel
+for k in range(5): place(sfx, step(0.8), T(56) + k * 0.12, 0.45)
+place(sfx, click(), T(95), 0.5); place(sfx, scream(1.0), T(146), 0.8)
+wheel_ticks(T(172), T(210)); wheel_ticks(T(226), T(268), 22, 3)
+place(sfx, glock(85, 1.0), T(210), 0.5); place(sfx, glock(84, 1.0), T(268), 0.5)
+for c in (167, 222, 281, 321, 350): place(sfx, whoosh(0.35, 300, 5000), T(c - 3), 0.45)
+place(sfx, whoosh(0.6, 150, 2500), T(284), 0.7); place(sfx, hit(36), T(296), 0.6); place(sfx, metal(0.3), T(302), 0.5)
+place(sfx, whoosh(0.6, 150, 2500), T(352), 0.7); place(sfx, hit(34), T(366), 0.6); place(sfx, scream(1.3, 560), T(370), 0.8)
+for k in range(9): place(sfx, step(1.0), T(462) + k * 0.6, 0.35)
+for k in range(10): place(sfx, step(1.1), T(498) + k * 0.55, 0.45)
+for k in range(40): place(sfx, filt(noise(0.04), 2500, 8000) * 0.4, T(566) + k * 0.05, 0.3)
+place(sfx, creak(1.0, 220), T(620), 0.6)
+for k in range(7): place(sfx, step(1.0), T(656) + k * 0.55, 0.4)
+for k in range(6): place(sfx, step(0.7), T(698) + k * 0.12, 0.45)
+place(sfx, click(), T(749), 0.6); place(sfx, click(), T(761), 0.4); place(sfx, sting(), T(842), 0.4)
+place(sfx, scream(2.4, 480), T(958), 0.7)
+place(sfx, hit(30), T(1009), 1.0); place(sfx, rubble(), T(1009), 0.7)
+for k in range(5): place(sfx, step(1.3), T(1018) + k * 0.3, 0.55)
+place(sfx, whoosh(0.4, 300, 4000), T(1064), 0.6); place(sfx, metal(0.3), T(1066), 0.4)
+place(sfx, rubble(), T(1122), 1.0); place(sfx, scream(1.8, 540), T(1136), 0.85); place(sfx, scream(1.2, 600), T(1170), 0.7)
+for k in range(10): place(sfx, step(1.5), T(1198) + k * 0.12, 0.55)
+place(sfx, hit(28), T(1222), 1.0); place(sfx, whoosh(0.5, 150, 3000), T(1220), 0.7)
+place(sfx, creak(0.6, 180), T(1284), 0.5)
+for k in range(6): place(sfx, step(1.3), T(1326) + k * 0.3, 0.5)
+place(sfx, whoosh(0.4, 200, 3500), T(1387), 0.7); place(sfx, squelch(0.5), T(1395), 1.0); place(sfx, scream(2.0, 620), T(1397), 0.9)
+place(sfx, squelch(0.4), T(1450), 0.8); place(sfx, spray(1.2), T(1452), 0.5)
+place(sfx, scream(1.2, 640), T(1517), 1.0)
+place(sfx, whoosh(0.4, 150, 3000), T(1557), 0.8); place(sfx, hit(34), T(1561), 0.7)
+for c in (1616, 1646, 1670): place(sfx, whoosh(0.4, 120, 2500), T(c), 0.8)
+for c in (1622, 1654, 1677): place(sfx, clang(), T(c), 1.0); place(sfx, hit(30), T(c), 0.9); place(sfx, squelch(0.3), T(c + 1), 0.5)
+place(sfx, whoosh(0.5, 150, 2500), T(1688), 0.8); place(sfx, hit(32), T(1699), 0.8)
+place(sfx, metal(0.5), T(1709), 0.6); place(sfx, clang(), T(1724), 0.8); place(sfx, spray(T(1911) - T(1726)), T(1726), 0.5)
+for k in range(8): place(sfx, step(1.5), T(1758) + k * 0.1, 0.5)
+place(sfx, whoosh(0.35, 400, 8000), T(1781), 1.0); place(sfx, pipehit(), T(1784), 1.0); place(sfx, squelch(0.3), T(1785), 0.7)
+for k in range(6): place(sfx, breath(0.3), T(1830) + k * 0.6, 0.3)
+place(sfx, hit(30), T(1893), 0.9); place(sfx, metal(0.4), T(1895), 0.6)
+place(sfx, scream(2.4, 460), T(1934), 0.8); place(sfx, creak(0.8, 140), T(1958), 0.5)
+place(sfx, whoosh(0.3, 300, 3000), T(2152), 0.5); place(sfx, click(), T(2158), 0.6)
+place(sfx, whoosh(0.3, 300, 3000), T(2196), 0.5); place(sfx, click(), T(2208), 0.8)
+place(sfx, sting(), T(2362), 0.4)
+for k in range(5): place(sfx, step(1.0), T(2396) + k * 0.35, 0.45)
+place(sfx, metal(0.3), T(2422), 0.6)
+place(sfx, whoosh(0.35, 400, 8000), T(2458), 1.0); place(sfx, squelch(0.6), T(2462), 1.0); place(sfx, spray(0.8), T(2462), 0.6); place(sfx, hit(26), T(2478), 0.9)
+for k in range(6): place(sfx, step(1.0), T(2537) + k * 0.38, 0.45)
+place(sfx, click(), T(2578), 0.5)
+wheel_ticks(T(2731), T(2776), 26, 20)
 def save(p, x):
     x = np.clip(x / max(1e-6, np.abs(x).max()) * 0.9, -1, 1)
     with wave.open(p, 'wb') as w:
