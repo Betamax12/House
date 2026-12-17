@@ -307,6 +307,17 @@ def place_rigs(f, t):
         W = _pose_s(sa, t); c = _w(W['chest']); bk = -_fwd(sa)
         tgt = c + bk * jo.get('stab_d', 0.32) + Vector((0, jo.get('stab_h', 0.05), 0))
         J = _pose_j(ja, t, hands=(jo.get('handL', (-0.38, 1.2, 0.35)), _to_local(tgt, ja)))
+    elif ja and sa and jo.get('hack'):         # machete hacked down into 096's left shoulder from behind; blade locked to the shoulder
+        W = _pose_s(sa, t); bpy.context.view_layer.update()
+        M = ROOT.matrix_world.inverted() @ W['segs']['uaL'].matrix_world; sh = M @ Vector((0, -0.5, 0)) + Vector((0, 0.05, 0))
+        hd = sh - Vector((ja['x'], 0, ja['z'])); hd.y = 0; hd.normalize()
+        bd = (hd * jo.get('hack_f', 0.55) + Vector((0, -0.85, 0))).normalized()
+        fist = sh - bd * jo.get('hack_d', 0.4)
+        J = _pose_j(ja, t, hands=(jo.get('handL', (-0.4, 1.15, 0.35)), _to_local(fist, ja)))
+        bpy.context.view_layer.update(); from mathutils import Quaternion as _Q
+        Rg = (ROOT.matrix_world.inverted() @ J['G'].matrix_world).to_3x3().normalized(); bl = (Rg.inverted() @ bd).normalized()
+        J['mach'].rotation_mode = 'QUATERNION'
+        J['mach'].rotation_quaternion = J['hand']['R'].rotation_quaternion.inverted() @ (_Q(bl, jo.get('mach_roll', 1.57)) @ Vector((0, 0, 1)).rotation_difference(bl))
     elif ja and sa and jo.get('pushjaw'):      # 096's jaw gapes at Jason's face; Jason's hands brace the jaw open (no head inside the mouth)
         J = _pose_j(ja, t); W = _pose_s(sa, t)
         _sep(J, W, so.get('sep', 0.42), 'head', 'head')

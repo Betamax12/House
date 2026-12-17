@@ -100,8 +100,8 @@ CAM = {
   's28': [K(1216, ['shy', 'jason'], -2, 10, 3.3, 48, 0, 'easeout'), K(1234, 'jason@0.6', 4, 16, 3.0, 48, 0, 'easeout'), K(1252, ['shy', 'camper'], 16, 10, 3.0, 46, 0, 'easeout'), K(1270, ['shy', 'camper'], 20, 8, 2.6, 44)],
   's29': [K(1271, 'jason', 80, 24, 2.8, 46, 0, 'easeout'), K(1311, 'jason', 96, 6, 2.4, 44)],
   's30': [K(1312, 'jason', 120, -4, 2.4, 40, 0, 'easeout'), K(1340, 'jason', 112, -6, 2.1, 38), K(1366, ['jason', 'shy'], 70, 4, 3.4, 46)],
-  's31': [K(1367, ['jason', 'shy'], 22, 20, 3.2, 46, 0, 'easeout'), K(1404, ['jason', 'shy'], 16, 16, 2.7, 44)],
-  's32': [K(1405, 'shy', 104, -2, 2.1, 44, 0, 'easeout'), K(1444, 'shy', 110, -4, 1.85, 42)],
+  's31': [K(1367, (-1.85, 1.6, -1.0), 62, 18, 3.1, 46, 0, 'easeout'), K(1390, (-1.9, 1.7, -1.3), 68, 24, 2.8, 46, 0, 'easeout'), K(1404, (-1.95, 1.75, -1.4), 74, 26, 2.5, 44)],
+  's32': [K(1405, 'shy', 72, 6, 2.3, 44, 0, 'easeout'), K(1444, 'shy', 80, 2, 2.0, 42)],
   's33': [K(1445, ['shy', 'jason'], 26, 20, 4.0, 50, 0, 'easeout'), K(1495, ['shy', 'jason'], 34, 18, 3.6, 48)],
   's34': [K(1496, 'shy', 76, -6, 2.8, 44, 0, 'easeout'), K(1530, 'shy', 72, -8, 2.5, 42), K(1552, 'shy', 68, -10, 2.3, 42)],
   's35': [K(1553, SLM, 70, 6, 3.4, 48, 0, 'easeout'), K(1597, SLM, 76, 4, 3.0, 48)],
@@ -272,8 +272,10 @@ def snapy(f, keys, n=4):
 def fwdv(y): return (math.sin(math.radians(y)), 0.0, math.cos(math.radians(y)))
 def addv(p, v, k=1.0): return (p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k)
 Y_JY = yaw_to(JR, YOUP); YS_Y = yaw_to(SR, YOUP)
-JB = (SR[0] + 0.48, 0.0, SR[2] + 0.85)       # Jason right behind 096 for the stab (clear of the lockers)
+SHL = (SR[0] + 0.2, 0.0, SR[2] - 0.3)            # 096's left shoulder (hunched at the stall)
+JB = (SR[0] + 0.4, 0.0, SR[2] + 0.62)       # Jason right behind 096 for the stab (clear of the lockers)
 JB2 = (SR[0] + 0.55, 0.0, SR[2] + 1.15)
+YJH = yaw_to(JB, SHL)
 SL = (-1.6, 0.0, -0.4); JL = (-1.6, 0.0, 0.5)   # the locker slams: 096 faces +z, Jason faces -z (lockers on their left, x -2.55)
 MCH = (-0.95, 0.012, 1.0)
 J4 = (1.35, 0.0, -1.25)                     # Jason steps aside after the mask
@@ -390,10 +392,17 @@ def jason_house(f):
         return p, o
     if f < 1445:     # buries the machete in 096's back
         o.update(yaw=YS_Y)
-        if f < 1387: o.update(arms='raise', lean=snapv(f, [(1367, 0), (1371, -0.12)], 4), head_tilt=-6)
-        else:
-            o.update(stab=1, stab_d=lerp(0.75, 0.22, easein(ramp(f, 1387, 1394))) + 0.04 * math.sin(f * 1.9) * ramp(f, 1404, 1410),
-                     stab_h=0.05, lean=0.22, head_tilt=snapv(f, [(1387, -4), (1395, 14)], 3), blood=0.15)
+        o['yaw'] = YJH
+        if f < 1388:     # winds up: machete cocked back over his right shoulder
+            o.update(arms='chop', swing=-0.16 * smooth(ramp(f, 1367, 1376)), lean=snapv(f, [(1367, 0), (1376, -0.14)], 4),
+                     head_tilt=snapv(f, [(1367, -6), (1378, -12)], 4))
+        elif f < 1395:   # the chop: one arc, over the top and down into 096's left shoulder
+            u = ramp(f, 1388, 1395)
+            o.update(arms='chop', swing=lerp(-0.16, 0.62, u ** 1.6), lean=lerp(-0.14, 0.08, smooth(u)), head_tilt=lerp(-12, 10, u),
+                     hunch=0.12 + 0.12 * u)
+        else:            # blade buried in the shoulder; he leans on it, then works it deeper (blade locked to 096's shoulder)
+            o.update(hack=1, hack_f=0.75, hack_d=lerp(0.64, 0.56, smooth(ramp(f, 1404, 1412))), lean=snapv(f, [(1395, 0.08), (1404, 0.14), (1412, 0.06)], 4),
+                     hunch=0.24, head_tilt=snapv(f, [(1395, 14), (1404, 20), (1420, 8)], 4), blood=0.15)
         return JB, o
     if f < 1496:     # rips it out: blood everywhere
         p = path(f, [(1448, JB), (1456, JB2)], easeout)
@@ -548,8 +557,8 @@ def shy_house(f):
         cl = 0.08 * math.sin(f * 0.9)
         o.update(yaw=YS_Y, arms='hands', hands=((-0.22, 1.55 + cl, 1.35 - cl), (0.22, 1.45 - cl, 1.3 + cl)), crouch=0.35, hunch=0.6, scream=0.5 + 0.25 * math.sin(f * 0.8), elbows=0.25)
         if f >= 1395:
-            o.update(arms='hands', hands=((-0.22, 2.35, 0.85), (0.22, 2.35, 0.85)) if f < 1420 else ((-0.2, 1.9, 0.75), (0.2, 1.9, 0.75)), hunch=snapv(f, [(1395, -0.15), (1420, 0.1)], 3), scream=1.0 + 0.1 * math.sin(f * 1.1), crouch=0.1,
-                     head_tilt=snapv(f, [(1395, 0), (1410, -14), (1445, 10), (1466, -10)], 3), blood=0.15 if f < 1445 else 0.3, pitch=snapv(f, [(1395, -10), (1420, 0)], 3))
+            o.update(arms='hands', hands=((-0.2, 1.75 + 0.15 * math.sin(f * 1.3), 1.05), (0.25, 1.95 - 0.15 * math.sin(f * 1.3), 0.95)) if f < 1445 else ((-0.2, 1.9, 0.75), (0.2, 1.9, 0.75)), hunch=snapv(f, [(1395, 0.6), (1445, 0.3)], 3), scream=1.0 + 0.1 * math.sin(f * 1.1), crouch=0.3 if f < 1445 else 0.1,
+                     head_tilt=snapv(f, [(1395, 0), (1410, -14), (1445, 10), (1466, -10)], 3), blood=0.15 if f < 1445 else 0.3, pitch=snapv(f, [(1395, 6), (1400, 0)], 3))
             o['head_turn'] = snapv(f, [(1395, 0), (1400, -100), (1445, -30), (1470, 0), (1480, 60)], 4)
         return SR, o
     if f < 1557:     # screams louder, face to face by the lockers
@@ -720,7 +729,7 @@ def fx(f, sid, Cm):
             if c <= f < c + 48: ev = (c, kind, spd, sd)
         if ev:
             c, kind, spd, sd = ev
-            if kind == 'back': p = [ox + SR[0] - fwdv(YS_Y)[0] * 0.25, 1.55, SR[2] - fwdv(YS_Y)[2] * 0.25]; out_ = (-fwdv(YS_Y)[0] * 0.6, 0.3, -fwdv(YS_Y)[2] * 0.6)
+            if kind == 'back': p = [ox + SHL[0], 1.75, SHL[2]]; out_ = (0.45, 0.55, 0.25)
             elif kind == 'slam': p = [ox - 2.35, 1.1, 0.3]; out_ = (0.7, 0.2, 0.0)
             elif kind == 'face': p = at('shy') or [ox, 1.9, 0]; out_ = (-0.5, 0.3, 0.4)
             elif kind == 'clash': p = [ox + (J3[0] + S3[0]) / 2, 1.6, (J3[2] + S3[2]) / 2]; out_ = (0, 0.4, 0)
@@ -755,7 +764,7 @@ def fx(f, sid, Cm):
         burst(1008, 'fx_kick', [ox + 2.95, 1.4, 0.0], 0.95, 0.1)
         burst(1122, 'fx_kaboom', [ox + HOLE[0] - 0.1, 1.4, HOLE[2]], 1.1, 0.1, 14)
         burst(1219, 'fx_bam', [ox + JR[0] - 0.2, 2.2, JR[2] + 0.3], 0.7, 0.3)
-        burst(1395, 'fx_squelch', [ox + SR[0], 1.7, SR[2]], 0.8, 0.5)
+        burst(1395, 'fx_squelch', [ox + SR[0] - 0.35, 2.45, SR[2] - 0.1], 0.7, 0.5)
         burst(1517, 'fx_scream', sh and [sh[0], sh[1] + 0.45, sh[2]], 0.9, 0.4, 16)
         burst(1622, 'fx_slam', [ox - 2.2, 1.6, 0.3], 0.9, 0.2)
         burst(1654, 'fx_slam', [ox - 2.2, 1.3, 0.4], 0.9, 0.2)
