@@ -299,8 +299,8 @@ sun.data.energy = 2.2; sun.data.color = (1.0, 0.95, 0.88); sun.data.angle = math
 fill = bpy.data.objects.new('fill', bpy.data.lights.new('fill', 'AREA')); S.collection.objects.link(fill)
 fill.data.energy = 350; fill.data.size = 6; fill.data.color = (0.85, 0.9, 1.0); fill.location = (0, -9, 4); fill.rotation_euler = (math.radians(70), 0, 0)
 
-# Jason vs SCP-096 sets (passed to blender/build.py with --sets).
-# Set X offsets: reel -120, stage 0, shower block ('house') 120, camp 240.
+# Jason vs Jeff the Killer sets (passed to blender/build.py with --sets).
+# Set X offsets: reel -120, stage 0, shower block ('house') 120, lake 360.
 
 SETS = {}; SET_X = {}; SET_LOOK = {}; ANIM = {}; SPOT = []
 RNG = random.Random(1942)
@@ -777,84 +777,181 @@ def anim_house(f):
     else:
         for o_ in WDROP: o_.hide_render = True
 ANIM['house'] = anim_house
-# ================================================================== CAMP CRYSTAL LAKE AT NIGHT ('camp': x 240) ==================================================================
-# Gravel path runs along z from +6 (near) to the shower block at z -11. Cabins: A (-4.6, z 1.5, door faces +x), B (-4.6, z -4), C (4.8, z -1.5, door faces -x).
-# Sign at (2.4, z 4.6). Lake shore behind the shower block (z -18..), where 096 screams at (9, 0, -17).
-SET_X['camp'] = 240; CG = grp('set_camp', (240, 0, 0)); SETS['camp'] = CG
-SET_LOOK['camp'] = ('#0a1226', 0.35, 0.22, (0.55, 0.68, 1.0))
-obj('cground', g_plane(60, 60), mat_tex('grass', rep=(14, 14)), (0, 0, -8), (-P2, 0, 0), CG, ink=0)
-obj('cpath', g_plane(2.2, 20), mat_tex('gravel', rep=(1.5, 12)), (0, 0.006, -3.5), (-P2, 0, 0), CG, ink=0)
-obj('cshore', g_plane(60, 4), mat_toon('#3a3428', 0.95, 0.0), (0, 0.004, -19.5), (-P2, 0, 0), CG, ink=0)
-obj('cwater', g_plane(80, 40), mat_toon('#16284a', 0.08, 0.8, emit='#0e1c3a', emit_s=0.6), (0, -0.02, -41), (-P2, 0, 0), CG, ink=0)
-obj('csky', g_plane(120, 40), mat_tex('nightsky', unlit=True), (0, 14, -60), parent=CG, ink=0)
-obj('cmoon', g_sphere(2.6, 24, 16), mat_emit('#f2f4ff', 4.0), (-14, 22, -58), parent=CG, ink=0, shadow=False, smooth=True)
-obj('cmoonr', g_plane(3.0, 18), mat_toon('#c9d6ff', 0.1, 0.5, emit='#a8b8ff', emit_s=1.4), (-14, 0.0, -32), (-P2, 0, 0), CG, ink=0, shadow=False)
-LOGM = mat_tex('logs', rep=(1, 3)); ROOFM = mat_toon('#3a2a1e', 0.9, 0.05); WINM = mat_toon('#ffcf7a', 0.4, 0.1, emit='#ff9a3a', emit_s=1.2)
-CDOORS = []
-def _cabin(name, x, z, face):                         # face: +1 door on the +x side, -1 on the -x side
-    C_ = grp(name, (x, 0, z), parent=CG)
-    obj(name + 'w', g_box(3.0, 2.3, 3.6), LOGM, (0, 1.15, 0), parent=C_, ink=0.006)
-    for s_ in (-1, 1):
-        obj(name + 'r', g_box(2.0, 0.12, 4.0), ROOFM, (s_ * 0.8, 2.75, 0), (0, 0, -s_ * 0.62), C_, ink=0.006)
-    obj(name + 'gab', g_box(0.12, 0.9, 3.4), LOGM, (0, 2.65, 0), parent=C_, ink=0.004)
-    obj(name + 'chim', g_box(0.4, 1.2, 0.4), mat_tex('stone', rep=(0.5, 1)), (-face * 0.7, 3.0, -1.1), parent=C_, ink=0.005)
-    obj(name + 'step', g_box(0.6, 0.18, 1.2), mat_toon('#5a3e26'), (face * 1.75, 0.09, 0.6), parent=C_, ink=0.004)
-    obj(name + 'win', g_box(0.06, 0.6, 0.7), WINM if name != 'cabB' else mat_toon('#1a1e2a', 0.2, 0.5), (face * 1.51, 1.4, -0.9), parent=C_, ink=0.004)
-    D_ = grp(name + 'door', (face * 1.52, 0, 0.15), parent=C_)
-    obj(name + 'dp', g_box(0.07, 1.95, 0.9), mat_toon('#6a4426', 0.8, 0.05), (0, 0.98, face * 0.45), parent=D_, ink=0.005)
-    obj(name + 'dk', g_sphere(0.04, 8, 6), mat_toon('#c9b070', 0.3, 0.6), (face * 0.06, 1.0, face * 0.8), parent=D_, ink=0.002)
-    obj(name + 'dark', g_box(0.012, 1.93, 0.88), mat_emit('#0b0d12', 1.0), (face * 1.514, 0.98, 0.6), parent=C_, ink=0, shadow=False)
-    lamp(C_, face * 1.9, 2.2, 0.6, 18 if name != 'cabB' else 0, (1.0, 0.75, 0.45), 0.2)
-    CDOORS.append((D_, face))
-    return C_
-_cabin('cabA', -4.6, 1.5, 1); _cabin('cabB', -4.6, -4.0, 1); _cabin('cabC', 4.8, -1.5, -1)
-# the shower block at the end of the path
-SB = grp('cshowerb', (0, 0, -11.5), parent=CG)
-obj('sbw', g_box(7.0, 3.2, 5.0), mat_tex('blocks', rep=(3, 1.5)), (0, 1.6, 0), parent=SB, ink=0.006)
-obj('sbroof', g_box(7.4, 0.25, 5.4), mat_toon('#2a2c2e', 0.9, 0.05), (0, 3.3, 0), parent=SB, ink=0.006)
-obj('sbdoor', g_box(1.0, 2.1, 0.06), mat_toon('#8a3a30', 0.7, 0.1), (0, 1.05, 2.52), parent=SB, ink=0.005)
-obj('sbsign', g_box(1.6, 0.35, 0.05), mat_toon('#e8e4d0'), (0, 2.55, 2.53), parent=SB, ink=0.004)
-for x_ in (-2.4, 2.4): obj('sbwin', g_box(0.9, 0.35, 0.05), mat_toon('#cfe8ff', 0.2, 0.3, emit='#9fd0ff', emit_s=1.3), (x_, 2.6, 2.53), parent=SB, ink=0.004, share='sbwin')
-obj('sbbulb', g_sphere(0.09, 10, 8), mat_emit('#fff2c0', 6), (0, 2.95, 2.65), parent=SB, ink=0, shadow=False)
-SBL = lamp(SB, 0, 2.7, 3.2, 90, (1.0, 0.85, 0.6), 0.3)
-# camp sign on two posts
-SIGN = grp('csign', (2.6, 0, 4.4), parent=CG); SIGN.rotation_euler = (0, math.radians(-25), 0)
-for x_ in (-1.0, 1.0): obj('csp', g_cyl(0.08, 0.09, 2.2, 8), mat_toon('#4a3220'), (x_, 1.1, 0), parent=SIGN, ink=0.004, share='csp')
-obj('csb', g_box(2.4, 0.8, 0.08), mat_toon('#5e3c22', 0.8, 0.05), (0, 1.75, 0.03), parent=SIGN, ink=0.005)
-obj('csbt', g_plane(2.3, 0.72), mat_tex('campsign'), (0, 1.75, 0.075), parent=SIGN, ink=0)
-# lamp posts along the path
-for z_ in (2.5, -5.5):
-    obj('clp', g_cyl(0.05, 0.06, 3.0, 8), mat_toon('#2a2a2a'), (-1.6, 1.5, z_), parent=CG, ink=0.004, share='clp')
-    obj('clh', g_cone(0.22, 0.2, 10), mat_toon('#2a2a2a'), (-1.45, 3.0, z_), parent=CG, ink=0.003, share='clh')
-    obj('clb', g_sphere(0.07, 8, 6), mat_emit('#fff0c0', 5), (-1.45, 2.9, z_), parent=CG, ink=0, shadow=False, share='clb')
-    lamp(CG, -1.3, 2.7, z_, 60, (1.0, 0.82, 0.55), 0.25)
-# canoe + fire pit ring
-obj('ccanoe', g_rbox(0.7, 0.3, 3.4, 0.15, 3), mat_toon('#b8402e', 0.6, 0.1), (3.0, 0.15, -16.5), (0, 0.4, 0.15), CG, ink=0.005)
+# ================================================================== THE LAKESHORE IN THE RAIN ('lake': x 360) ==================================================================
+# Back of the shower block at z +8.5 (door on its -z face at z 6.0, x 0). Mud path from the door to the fire pit (-1.6, -0.4).
+# Dock 2 runs out into the lake from the shore (x 1.3..2.7, z -2.4 .. -12, deck y 0.16). Pines crowd the west side (Jeff's trees, x -7..-3.4).
+# Lake water z < -3.2. Rain everywhere; ripples on the lake and the puddles.
+SET_X['lake'] = 360; LG = grp('set_lake', (360, 0, 0)); SETS['lake'] = LG
+SET_LOOK['lake'] = ('#13234a', 0.5, 0.45, (0.6, 0.72, 1.0))
+import random as _lr
+LR = _lr.Random(2026)
+obj('lground', g_plane(70, 70), mat_tex('grass2', rep=(18, 18)), (0, 0, 0), (-P2, 0, 0), LG, ink=0)
+for i, (a, b) in enumerate((((0, 6.0), (-0.6, 2.4)), ((-0.6, 2.4), (-1.2, 0.4)), ((-0.4, 1.6), (1.6, -2.4)))):   # mud paths
+    ln = math.dist(a, b); cx, cz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2; ang = math.atan2(b[0] - a[0], b[1] - a[1])
+    obj('lpath', g_plane(1.6, ln + 0.6), mat_tex('mud', rep=(1, ln / 1.5)), (cx, 0.004 + 0.001 * i, cz), (-P2, 0, ang), LG, ink=0)
+obj('lshore', g_plane(70, 2.4), mat_tex('mud', rep=(30, 1)), (0, 0.003, -3.0), (-P2, 0, 0), LG, ink=0)
+WATM = mat_toon('#1a3466', 0.06, 0.85, emit='#14295a', emit_s=0.7)
+obj('lwater', g_plane(90, 50), WATM, (0, -0.12, -28.2), (-P2, 0, 0), LG, ink=0)
+obj('lsky', g_plane(140, 46), mat_tex('nightsky', unlit=True), (0, 15, -62), parent=LG, ink=0)
+obj('lmoon', g_sphere(2.8, 24, 16), mat_emit('#f2f4ff', 4.0), (12, 21, -58), parent=LG, ink=0, shadow=False, smooth=True)
+obj('lmoonr', g_plane(3.2, 22), mat_toon('#c9d6ff', 0.1, 0.5, emit='#a8b8ff', emit_s=1.6), (12, -0.1, -36), (-P2, 0, 0), LG, ink=0, shadow=False)
+# rocks along the waterline
+for k in range(26):
+    x_ = -14 + k * 1.1 + LR.uniform(-0.3, 0.3)
+    if 0.9 < x_ < 3.1: continue
+    r_ = LR.uniform(0.12, 0.3); obj('lrock', g_sphere(1.0, 10, 7), mat_toon(['#5c5a56', '#6c6862', '#4c4a48'][k % 3], 0.9, 0.05), (x_, r_ * 0.4, -3.3 + LR.uniform(-0.3, 0.3)), parent=LG, ink=0.004, smooth=True).scale = (r_ * 1.3, r_ * 0.7, r_)
+# ---- Dock 2 ----
+DK = grp('ldock', (2.0, 0, 0), parent=LG)
+PLK = mat_tex('planks', rep=(1, 5)); POST = mat_toon('#3e2a1a', 0.9, 0.05)
+obj('ldeck', g_box(1.4, 0.08, 9.8), PLK, (0, 0.16, -7.3), parent=DK, ink=0.006)
+for z_ in (-2.5, -4.0, -5.5, -7.0, -8.5, -10.0, -11.5):
+    for x_ in (-0.66, 0.66):
+        obj('ldpost', g_cyl(0.07, 0.08, 1.4 if z_ != -2.5 else 1.5, 8), POST, (x_, -0.4 + (0.35 if z_ == -2.5 else 0.0), z_), parent=DK, ink=0.004, share='ldpost')
+for x_ in (-0.66, 0.66): obj('ldrail', g_box(0.06, 0.06, 9.0), POST, (x_, 0.62, -7.0), parent=DK, ink=0.004)
+obj('ldarch', g_box(1.6, 0.12, 0.12), POST, (0, 1.6, -2.5), parent=DK, ink=0.004)
+for x_ in (-0.66, 0.66): obj('ldap', g_cyl(0.07, 0.08, 1.6, 8), POST, (x_, 0.8, -2.5), parent=DK, ink=0.004, share='ldap')
+sign(DK, 'ldsign', 'sign_dock', 1.1, 0.55, (0, 1.95, -2.48))
+sign(DK, 'lswim', 'sign_swim', 0.9, 0.45, (0.95, 0.75, -2.35), rot=(0, -0.35, 0))
+obj('lring', g_torus(0.22, 0.06, 20, 8), mat_toon('#e8e4dc', 0.6, 0.1), (-0.7, 0.85, -4.0), (0, P2, 0), DK, ink=0.004)
+for k in range(4): obj('lrstripe', g_torus(0.22, 0.062, 6, 8, 0.45), mat_toon('#d8342c', 0.6, 0.1), (-0.7, 0.85, -4.0), (k * P2, P2, 0), DK, ink=0)
+LANT = grp('llant', (0.66, 1.25, -4.0), parent=DK)
+obj('llantb', g_box(0.16, 0.22, 0.16), mat_toon('#2a2a2a', 0.6, 0.3), (0, 0, 0), parent=LANT, ink=0.004)
+obj('llantg', g_box(0.12, 0.16, 0.12), mat_emit('#ffcf7a', 5.0), (0, 0, 0), parent=LANT, ink=0, shadow=False)
+LANTL = lamp(LANT, 0, -0.1, 0.1, 60, (1.0, 0.78, 0.45), 0.15)
+obj('lcanoe', g_rbox(0.7, 0.3, 3.4, 0.15, 3), mat_toon('#c84a30', 0.6, 0.1), (1.4, -0.02, -6.5), (0, 0.12, 0.05), DK, ink=0.005)
+obj('loar', g_box(0.08, 0.03, 1.6), mat_toon('#9a6a3a'), (1.3, 0.16, -6.0), (0, 0.4, 0), DK, ink=0.003)
+obj('lcrate', g_box(0.45, 0.4, 0.45), mat_tex('boards', rep=(0.5, 0.5)), (0.35, 0.4, -5.2), (0, 0.3, 0), DK, ink=0.005)
+DOCKB = []   # blood on the planks (revealed by the spray)
+for k in range(14):
+    z_ = -2.6 - k * 0.32 - LR.uniform(0, 0.2); x_ = LR.uniform(-0.55, 0.5); r_ = LR.uniform(0.05, 0.16) * (1.3 if k < 4 else 1.0)
+    o_ = obj('lbld', g_sphere(1.0, 12, 6), mat_toon('#9a101c', 0.3, 0.3, emit='#6a0a12', emit_s=0.3), (x_, 0.205, z_), parent=DK, ink=0, smooth=True, shadow=False)
+    o_.scale = (r_, 0.004, r_ * LR.uniform(0.6, 1.6)); o_.rotation_euler = (0, LR.uniform(0, 3), 0); o_.hide_render = True; DOCKB.append((o_, k / 14.0))
+# ---- fire pit ----
+FIRE = (-1.6, 0.0, -0.4)
+FP = grp('lfire', FIRE, parent=LG)
+for k in range(10):
+    a_ = k * math.tau / 10; obj('lfstone', g_sphere(0.15, 9, 6), mat_toon(['#6a6a66', '#5a5854', '#7a7670'][k % 3]), (0.62 * math.cos(a_), 0.07, 0.62 * math.sin(a_)), parent=FP, ink=0.003, share='lfst%d' % (k % 3)).scale = (1.2, 0.8, 1.0)
+for k in range(4):
+    a_ = k * math.pi / 4; obj('lflog', g_cyl(0.07, 0.08, 0.9, 9), mat_tex('logs', rep=(1, 1)), (0, 0.18, 0), (0.55, a_, 0), FP, ink=0.004)
+obj('lember', g_circle(0.4, 24), mat_emit('#ff5a1a', 2.5), (0, 0.03, 0), (-P2, 0, 0), FP, ink=0, shadow=False)
+FLAMES = []
+for i, (x_, z_, r_, h_, c_) in enumerate(((0, 0, 0.3, 0.95, '#ff7a1a'), (0.12, 0.08, 0.2, 0.7, '#ffb52a'), (-0.13, -0.05, 0.2, 0.75, '#ff9a22'),
+                                          (0.05, -0.12, 0.17, 0.6, '#ffd84a'), (-0.08, 0.12, 0.16, 0.55, '#ffe46a'), (0, 0, 0.14, 0.5, '#fff2a8'))):
+    g_ = grp('lflm', (x_, 0.15, z_), parent=FP)
+    obj('lflmc', g_cone(r_, h_, 10), mat_emit(c_, 4.0), (0, h_ * 0.5, 0), parent=g_, ink=0.004 if i < 3 else 0, smooth=True, shadow=False)
+    FLAMES.append((g_, h_))
+FIREL = lamp(FP, 0, 0.8, 0, 420, (1.0, 0.55, 0.22), 0.35)
+FSPK = spark_pool(FP, 16, '#ffd27a', 5); FSMK = puff_pool(FP, 6, '#6a6670')
+sign(LG, 'lsfire', 'sign_fire', 0.8, 0.4, (-0.3, 0.85, 0.75), rot=(0, 0.5, 0))
+obj('lsfp', g_cyl(0.04, 0.05, 1.0, 8), POST, (-0.3, 0.5, 0.72), parent=LG, ink=0.003)
+for (x_, z_, ry) in ((-2.9, 0.5, 0.9), (-2.6, -1.9, -0.6)):    # log benches
+    obj('lbench', g_cyl(0.16, 0.17, 1.6, 10), mat_tex('logs', rep=(1, 1)), (x_, 0.17, z_), (0, ry, P2), LG, ink=0.005)
+obj('lpot', g_cyl(0.14, 0.12, 0.2, 12), mat_toon('#2a2a2e', 0.4, 0.5), (-2.3, 0.1, 1.2), parent=LG, ink=0.003)
+obj('lmug', g_cyl(0.05, 0.045, 0.1, 10), mat_toon('#2f6fb8', 0.4, 0.2), (-2.1, 0.05, 1.45), parent=LG, ink=0.003)
+# ---- back of the shower block + its door ----
+SBK = grp('lsb', (0, 0, 8.5), parent=LG)
+obj('lsbw', g_box(7.0, 3.2, 5.0), mat_tex('blocks', rep=(3, 1.5)), (0, 1.6, 0), parent=SBK, ink=0.006)
+obj('lsbroof', g_box(7.4, 0.25, 5.4), mat_toon('#2a2c2e', 0.9, 0.05), (0, 3.3, 0), parent=SBK, ink=0.006)
+obj('lsbdark', g_box(1.0, 2.1, 0.05), mat_emit('#0b0d12', 1.0), (0, 1.05, -2.51), parent=SBK, ink=0, shadow=False)
+SBD = grp('lsbdoor', (-0.5, 0, -2.53), parent=SBK)
+obj('lsbdp', g_box(1.0, 2.1, 0.06), mat_toon('#8a3a30', 0.7, 0.1), (0.5, 1.05, 0), parent=SBD, ink=0.005)
+obj('lsbbulb', g_sphere(0.09, 10, 8), mat_emit('#fff2c0', 6), (0, 2.6, -2.65), parent=SBK, ink=0, shadow=False)
+SBKL = lamp(SBK, 0, 2.4, -3.1, 110, (1.0, 0.85, 0.6), 0.3)
+sign(SBK, 'lsbdead', 'sign_dead', 1.2, 0.6, (2.0, 1.9, -2.53))
+sign(SBK, 'lsblost', 'sign_lost', 0.9, 0.45, (-2.1, 1.7, -2.53))
+for x_ in (-3.6, 3.6): obj('lsbbin', g_cyl(0.3, 0.27, 0.8, 12), mat_toon('#3a5a3a', 0.6, 0.2), (x_ * 0.8, 0.4, 5.5), parent=LG, ink=0.004)
+# ---- pines: Jeff's thicket (west), the ring around the clearing, the far shore ----
+PINEM = mat_toon('#12261c', 0.9, 0.02); PINEM2 = mat_toon('#0e1f17', 0.9, 0.02); TRKM = mat_toon('#2a1a10')
+TREES = []
+def _pine(x_, z_, h_, m=PINEM):
+    T_ = grp('lpine', (x_, 0, z_), parent=LG)
+    obj('lptr', g_cyl(0.13, 0.18, 1.3, 8), TRKM, (0, 0.65, 0), parent=T_, ink=0.004, share='lptr')
+    for j in range(4): obj('lpcone', g_cone(1.25 - j * 0.24, h_ * 0.34, 9), m, (0, 1.0 + j * h_ * 0.18, 0), parent=T_, ink=0.005, share='lpc%d_%d' % (j, int(h_ * 2)))
+    TREES.append(T_); return T_
+for (x_, z_) in ((-4.0, -2.0), (-4.6, -4.4), (-5.6, -1.0), (-3.5, 0.6), (-6.4, -3.2), (-5.0, 1.8), (-7.2, 0.2), (-6.0, -5.6), (-4.2, 3.6), (-7.6, -2.4)):
+    _pine(x_, z_, 4.2 + LR.uniform(0, 2.2))
+for k in range(40):
+    a_ = k * 2.39996; r_ = 10.0 + (k % 7) * 1.4; x_ = r_ * math.cos(a_); z_ = 1.5 + r_ * 0.8 * math.sin(a_)
+    if z_ < -3.5 or (abs(x_) < 4.5 and z_ > 4.5 and z_ < 12): continue
+    _pine(x_, z_, 4.5 + (k % 5) * 0.6, PINEM2)
+for k in range(34):
+    x_ = -34 + k * 2.1 + LR.uniform(-0.6, 0.6); _pine(x_, -27 - LR.uniform(0, 3), 5 + LR.uniform(0, 3), PINEM2)
+# bushes + ferns + mushrooms (ground clutter)
+for k in range(30):
+    x_, z_ = LR.uniform(-9, 9), LR.uniform(-2.6, 7)
+    if abs(x_ + 1.6) < 1.4 and abs(z_ + 0.4) < 1.4: continue
+    if -0.8 < x_ < 2.8 and -2.6 < z_ < 2.0: continue
+    obj('lbush', g_sphere(1.0, 10, 7), mat_toon(['#1e3a24', '#244a2c', '#1a3020'][k % 3], 0.9, 0.0), (x_, 0.12, z_), parent=LG, ink=0.004, smooth=True).scale = (LR.uniform(0.3, 0.6), LR.uniform(0.2, 0.35), LR.uniform(0.3, 0.6))
 for k in range(8):
-    a_ = k * math.tau / 8; obj('cfpit', g_sphere(0.16, 8, 6), mat_toon('#6a6a66'), (2.4 + 0.6 * math.cos(a_), 0.08, 2.0 + 0.6 * math.sin(a_)), parent=CG, ink=0.003, share='cfpit')
-# pines (many, dark), framing the camp and the shore
-PINEM = mat_toon('#0b1913', 0.9, 0.02); TRKM = mat_toon('#1c120c')
-for k in range(46):
-    h_ = 4.0 + ((k * 37) % 23) / 6.0
-    a_ = k * 2.39996; r_ = 9.0 + (k % 9) * 1.6
-    x_ = r_ * math.cos(a_); z_ = -6 + r_ * 0.8 * math.sin(a_)
-    if abs(x_) < 2.0 and z_ > -14: x_ += 4.0 if x_ >= 0 else -4.0
-    if z_ < -18.5: z_ = -18.5 + ((k * 13) % 5) * 0.3 - 1.0 if x_ < 6 or x_ > 12 else -16.0
-    if math.hypot(x_ - 9.0, z_ + 17.0) < 5.5 or (x_ > 3 and z_ < -9 and z_ > -16): continue
-    T_ = grp('cpine', (x_, 0, z_), parent=CG)
-    obj('cptr', g_cyl(0.12, 0.16, 1.2, 8), TRKM, (0, 0.6, 0), parent=T_, ink=0.004, share='cptr')
-    for j in range(4): obj('cpcone', g_cone(1.3 - j * 0.25, h_ * 0.35, 9), PINEM, (0, 1.0 + j * h_ * 0.18, 0), parent=T_, ink=0.005, share='cpc%d_%d' % (j, int(h_ * 2)))
-MOONL = bpy.data.lights.new('cmoonl', 'SPOT'); MOONL.energy = 14000; MOONL.color = (0.55, 0.68, 1.0); MOONL.spot_size = math.radians(60); MOONL.spot_blend = 0.6; MOONL.shadow_soft_size = 0.3
-_cm = bpy.data.objects.new('cmoonl', MOONL); S.collection.objects.link(_cm); _cm.parent = CG; _cm.location = (-8, 18, -8)
-_cmt = bpy.data.objects.new('cmoont', None); S.collection.objects.link(_cmt); _cmt.parent = CG; _cmt.location = (0, 0, -4)
-_c = _cm.constraints.new('TRACK_TO'); _c.target = _cmt; _c.track_axis = 'TRACK_NEGATIVE_Z'; _c.up_axis = 'UP_Y'
-def anim_camp(f):
-    od = FXS.get('cdoor', {})
-    for k, (D_, face) in enumerate(CDOORS):
-        D_.rotation_euler = (0, math.radians(face * 95 * od.get(str(k), 0.0)), 0)
-    SBL.data.energy = 90 * (0.75 + 0.25 * math.sin(f * 0.9)) * (0.2 if (f * 11) % 83 < 3 else 1.0)
-ANIM['camp'] = anim_camp
-lamp(CG, 9.0, 3.0, -14.0, 120, (0.6, 0.7, 1.0), 1.5)
+    x_, z_ = LR.uniform(-4, -2.2), LR.uniform(-3, 2)
+    obj('lmush', g_sphere(0.05, 8, 5), mat_toon('#d8402e', 0.5, 0.1), (x_, 0.06, z_), parent=LG, ink=0.003, share='lmush').scale = (1.2, 0.6, 1.2)
+# puddles (reflective) with ripple rings
+PUDS = [(0.2, 3.4, 0.6), (-0.9, 1.4, 0.45), (0.9, -0.9, 0.5), (-2.6, -2.4, 0.5), (3.6, 0.8, 0.55)]
+for x_, z_, r_ in PUDS: obj('lpud', g_circle(r_, 24), mat_toon('#2a3c66', 0.05, 0.9, emit='#1a2a50', emit_s=0.35), (x_, 0.008, z_), (-P2, 0, 0), LG, ink=0, shadow=False).scale = (1.0, 0.7, 1.0)
+RIPM = mat_toon('#a8c0ff', 0.2, 0.3, emit='#8aa8ff', emit_s=1.0)
+RIPS = []
+for k in range(36):
+    if k < 14: x_, z_, r_ = PUDS[k % len(PUDS)]; p = (x_ + LR.uniform(-r_, r_) * 0.6, 0.012, z_ + LR.uniform(-r_, r_) * 0.4)
+    else: p = (LR.uniform(-8, 9), -0.1, LR.uniform(-12, -3.6))
+    o_ = obj('lrip', g_ring(0.9, 1.0, 20), RIPM, p, (-P2, 0, 0), LG, ink=0, shadow=False, share='lrip'); RIPS.append((o_, LR.uniform(0, 1)))
+# rain: thin bright streaks falling through a box around the clearing
+RAINM = mat_toon('#c8d8ff', 0.2, 0.3, emit='#b8ccff', emit_s=1.2)
+RAIN = []
+for k in range(520):
+    x_, z_ = LR.uniform(-8, 9), LR.uniform(-10, 8)
+    o_ = obj('lrain', g_box(0.008, 0.24, 0.008), RAINM, (x_, 3, z_), (0.12, 0, 0.06), LG, ink=0, shadow=False, share='lrain'); RAIN.append((o_, LR.uniform(0, 6.5), LR.uniform(0.85, 1.15)))
+# moths around the dock lantern
+MOTHS = [obj('lmoth', g_sphere(0.02, 6, 4), mat_emit('#f0e8c8', 2.0), (0, 0, 0), parent=DK, ink=0, shadow=False, share='lmoth') for _ in range(5)]
+# lights: moon spot + cool fill so the night stays readable blue
+MOONL2 = bpy.data.lights.new('lmoonl', 'SPOT'); MOONL2.energy = 16000; MOONL2.color = (0.55, 0.68, 1.0); MOONL2.spot_size = math.radians(70); MOONL2.spot_blend = 0.6; MOONL2.shadow_soft_size = 0.4
+_lm = bpy.data.objects.new('lmoonl', MOONL2); S.collection.objects.link(_lm); _lm.parent = LG; _lm.location = (6, 16, -10)
+_lmt = bpy.data.objects.new('lmoont', None); S.collection.objects.link(_lmt); _lmt.parent = LG; _lmt.location = (0, 0, -1)
+_c = _lm.constraints.new('TRACK_TO'); _c.target = _lmt; _c.track_axis = 'TRACK_NEGATIVE_Z'; _c.up_axis = 'UP_Y'
+lamp(LG, -3, 4.0, 3.0, 220, (0.55, 0.65, 1.0), 2.5); lamp(LG, 3, 4.0, -6.0, 200, (0.6, 0.7, 1.0), 2.5)
+def anim_lake(f):
+    t = f / 30.0
+    for o_, y0, sp in RAIN:
+        o_.location.y = 6.4 - ((y0 + 9.0 * sp * t) % 6.6)
+    for o_, ph in RIPS:
+        u = (t * 1.3 + ph) % 1.0; s_ = 0.04 + 0.22 * u; o_.scale = (s_, s_, 1); o_.hide_render = u > 0.92
+    fl = FXS.get('fireflare', 0.0)
+    for i, (g_, h_) in enumerate(FLAMES):
+        k_ = (1 + 0.6 * fl) * (0.85 + 0.18 * math.sin(t * 17 + i * 1.9) + 0.1 * math.sin(t * 29 + i))
+        g_.scale = (1 + 0.3 * fl, k_, 1 + 0.3 * fl); g_.rotation_euler = (0.12 * math.sin(t * 11 + i), 0, 0.12 * math.sin(t * 13 + i * 0.6))
+    FIREL.data.energy = 420 * (1 + 1.2 * fl) * (0.82 + 0.14 * math.sin(t * 19) + 0.08 * math.sin(t * 41))
+    run_sparks(FSPK, (0, 0.6, 0), f, True, 0.35 + 0.5 * fl, 0.025 + 0.02 * fl, 0.05 + 0.04 * fl)
+    run_steam(FSMK, (0, 0.9, 0), f, True, (0.2, -0.3), 0.18, 1.8, 0.45, 0.015)
+    LANT.rotation_euler = (0.08 * math.sin(t * 1.7), 0, 0.06 * math.sin(t * 1.3)); LANTL.data.energy = 60 * (0.9 + 0.1 * math.sin(t * 9))
+    for i, m_ in enumerate(MOTHS):
+        a_ = t * (3 + i * 0.7) + i * 1.3; m_.location = (0.66 + 0.25 * math.cos(a_), 1.3 + 0.12 * math.sin(a_ * 1.7), -4.0 + 0.25 * math.sin(a_))
+    db = FXS.get('dockblood', 0.0)
+    for o_, th in DOCKB: o_.hide_render = db <= th
+    SBD.rotation_euler = (0, math.radians(-100 * FXS.get('sbdoor', 1.0)), 0)
+    SBKL.data.energy = 110 * (0.75 + 0.25 * math.sin(f * 0.9)) * (0.25 if (f * 7) % 71 < 3 else 1.0)
+    bl = FXS.get('blood')
+    if bl: _flyers(BDROP, bl['pos'], bl['t'], 11 + int(bl.get('seed', 0)), bl.get('spd', 2.4), 6.0, tuple(bl.get('out', (0, 0, 0))))
+    else:
+        for o_ in BDROP: o_.hide_render = True
+    anim_pool(f)
+ANIM['lake'] = anim_lake
+# blood pools (world space, any set): FXS['pool'] = [[x, y, z, r], ...]
+POOLM = mat_toon('#8a0c18', 0.15, 0.6, emit='#5a0610', emit_s=0.35)
+POOLS = []
+for i in range(3):
+    g_ = grp('fx_poolg%d' % i, parent=ROOT); RR_ = _lr.Random(70 + i)
+    for k in range(7):
+        a_ = k * 0.9; r_ = 0.35 + 0.25 * RR_.random(); o_ = obj('fx_pool', g_sphere(1.0, 16, 6), POOLM, (0.45 * math.cos(a_) * (k > 0), 0, 0.45 * math.sin(a_) * (k > 0)), parent=g_, ink=0, smooth=True, shadow=False)
+        o_.scale = (r_ * (1.6 if k == 0 else 1.0), 0.006, r_ * (1.2 if k == 0 else 0.8))
+    POOLS.append(g_)
+def anim_pool(f):
+    pl = FXS.get('pool') or []
+    for i, g_ in enumerate(POOLS):
+        on = i < len(pl)
+        for o_ in [g_] + list(g_.children): o_.hide_render = not on
+        if on: x_, y_, z_, r_ = pl[i]; g_.location = (x_, y_ + 0.006 + 0.001 * i, z_); g_.scale = (max(0.001, r_), 1, max(0.001, r_)); g_.rotation_euler = (0, i * 1.3, 0)
+_ah = ANIM['house']
+def _anim_house2(f): _ah(f); anim_pool(f)
+ANIM['house'] = _anim_house2
 # ================================================================== TENTACLES, THE DESK LAMP, FLOATING CARDS (world space) ==================================================================
 TENTS = make_tents('tent', 4)
 WLAMP = grp('wlamp', (0, 0, 0))
@@ -866,7 +963,7 @@ LMPD = bpy.data.lights.new('lmpl', 'POINT'); LMPD.energy = 25; LMPD.color = (1.0
 _ll = bpy.data.objects.new('lmpl', LMPD); S.collection.objects.link(_ll); _ll.parent = WLAMP; _ll.location = (0, 0.33, 0.12)
 HCARDS = {}
 for tx, w, h in tuple((n_, 1.0, 1.0) for n_ in ('fx_burst', 'fx_smash', 'fx_crash', 'fx_slam', 'fx_crunch', 'fx_rip', 'fx_scream', 'fx_slash', 'fx_bam', 'fx_thud', 'fx_crack', 'fx_whack',
-                 'fx_kaboom', 'fx_squelch', 'fx_kick', 'fx_qmark', 'fx_smear')) + (('name_jason', 1.6, 0.4), ('name_shy', 1.6, 0.4), ('tag_cantdie', 1.5, 0.5), ('tag_dontlook', 1.5, 0.5),
+                 'fx_kaboom', 'fx_squelch', 'fx_kick', 'fx_qmark', 'fx_smear', 'fx_stab', 'fx_shnk', 'fx_giggle', 'fx_fwoosh', 'fx_grab', 'fx_shlick', 'fx_whump', 'fx_slice', 'fx_catch', 'fx_chop', 'fx_squish')) + (('name_jason', 1.6, 0.4), ('name_shy', 1.6, 0.4), ('name_jeff', 1.6, 0.4), ('tag_vs', 1.0, 0.5), ('tag_x6', 1.0, 0.5), ('tag_sleep', 1.6, 0.4), ('tag_cantdie', 1.5, 0.5), ('tag_dontlook', 1.5, 0.5),
                  ('tag_time', 1.5, 0.5), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5), ('phone_load', 0.5625, 1.0), ('phone_face', 0.5625, 1.0), ('fx_bloodscreen', 0.5625, 1.0), ('black', 1.0, 1.0), ('black2', 1.0, 1.0)):
     G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=tx not in ('black', 'black2', 'clock307', 'phone_load', 'phone_face'), unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
 DUST = puff_pool(None, 10, '#cdbfa8')
@@ -893,7 +990,7 @@ HAZE.inputs['Color'].default_value = (0, 0, 0, 1); HAZE.inputs['Density'].defaul
 try:
     S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 80.0; S.eevee.volumetric_tile_size = '16'; S.eevee.volumetric_samples = 16
 except Exception: pass
-SET_HAZE = {'stage': (0.012, '#3a2a6a'), 'house': (0.006, '#7f9cff')}
+SET_HAZE = {'stage': (0.012, '#3a2a6a'), 'house': (0.006, '#7f9cff'), 'lake': (0.012, '#6f8cff')}
 def set_haze(setname):
     d_, col_ = SET_HAZE.get(setname, (0.0, '#ffffff')); c_ = hexc(col_)
     HAZE.inputs['Density'].default_value = d_
@@ -2040,13 +2137,13 @@ def make_jason(name='jason'):
     D['blood'].hide_render = True
     return D
 def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0, head_tilt=0.0, mask=1.0, swing=0.0, hands=None,
-               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0):
+               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     D['blood'].hide_render = True
     if not show: return
     gait = max(walk, run); ph = t * (6.5 if run > walk else 4.2)
-    P = Vector((0, 1.02 - 0.18 * crouch + 0.025 * gait * abs(math.sin(ph)), 0.0))
+    P = Vector((0, 1.02 - 0.18 * crouch - 0.44 * kneel + 0.025 * gait * abs(math.sin(ph)), 0.0))
     hu = hunch + 0.15 * run + lean; sp = Vector((0, math.cos(hu), math.sin(hu)))
     tw = 0.0
     if arms == 'swing': tw = (-0.6 + 1.4 * swing)   # torso twist through the swing
@@ -2067,19 +2164,23 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         fz = (0.36 if run > walk else 0.26) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
         foot = Vector((sx * 0.17, 0.07 + fy, fz + 0.02))
         if sd == 'R' and kick > 0: foot = foot.lerp(Vector((0.12, 0.62, 0.78)) if kick <= 1 else Vector((0.12, 0.5, 0.95)), min(1.0, kick))
-        K, F = _ik2(hip, foot, 0.5, 0.5, (0, 0, 1))
+        pole_ = (0, 0, 1)
+        if kneel > 0:
+            fk = Vector((0.17, 0.06, -0.44)) if sd == 'R' else Vector((-0.17, 0.07, 0.36))
+            foot = foot.lerp(fk, min(1.0, kneel)); pole_ = (0, -0.6, 1) if sd == 'R' else (0, 0.3, 1)
+        K, F = _ik2(hip, foot, 0.5, 0.5, pole_)
         _place(D['segs']['th' + sd], hip, K); _place(D['segs']['sh' + sd], K, F); D['knobs']['kn' + sd].location = K
         D['foot'][sd].location = F + Vector((0, -0.01, 0.06)); D['foot'][sd].rotation_euler = (0, 0, 0)
     cz, sz = math.cos(tw * 0.5), math.sin(tw * 0.5)
     rot = lambda v: Vector((v.x * cz + v.z * sz, v.y, -v.x * sz + v.z * cz))
     mach = None
     for i, sd in enumerate('LR'):
-        sx = -1 if sd == 'L' else 1; S_ = C + sp * 0.24 + rot(Vector((sx * 0.3, 0, 0)))
+        sx = -1 if sd == 'L' else 1; S_ = C + sp * 0.24 + rot(Vector((sx * D.get('shw', 0.3), 0, 0)))
         D['shp'][sd].location = S_ + Vector((0, 0.1, 0))
         sw = 0.25 * gait * math.sin(ph + (math.pi if sd == 'L' else 0))
         if arms == 'raise':
             tg = (0.38, 2.2, -0.08)
-            if sd == 'L': tg = (-0.42, 1.05, 0.28)
+            if sd == 'L': tg = hands[0] if hands else (-0.42, 1.05, 0.28)
             mach = (0.0, 0.5, -0.9)
         elif arms == 'swing':
             a = math.radians(-120 + 230 * swing)   # right fist sweeps from back-right, across the front, to the left
@@ -2091,11 +2192,12 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             th = math.radians(125 - 165 * swing)
             tg = (0.38 - 0.55 * min(1.0, max(0.0, swing)), 1.58 + 0.7 * math.sin(th), 0.7 * math.cos(th)) if sd == 'R' else (-0.42, 1.0 + 0.1 * swing, 0.3)
             mach = (-0.35 * swing, math.sin(th), math.cos(th))
+            if sd == 'L' and hands: tg = hands[0]
         elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
         elif arms == 'hands' and hands: tg = hands[i]
-        else: tg = (sx * 0.4, 0.62, 0.1 + sw)
+        else: tg = (sx * (D.get('shw', 0.3) + 0.1), 0.62, 0.1 + sw)
         T = Vector(tg) + Vector((0, 0.01 * math.sin(t * 2 + i), 0))
-        pole = (sx * 0.5, -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
+        pole = (sx * D.get('pole_x', 0.5), -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
         E, W_ = _ik2(S_, T, 0.42, 0.42, pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         cf = D['knobs']['cf' + sd]; cf.location = E + (W_ - E).normalized() * 0.05; cf.rotation_mode = 'QUATERNION'
@@ -2111,6 +2213,226 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     from mathutils import Quaternion as _Q
     q_roll = _Q(bd, mach_roll)
     M_.rotation_quaternion = D['hand']['R'].rotation_quaternion.inverted() @ (q_roll @ q_world)
+
+# Jeff the Killer: lanky knife fighter. Builds a dict with the SAME keys as make_jason so pose_jason() drives it
+# (shared IK skeleton; G is scaled to ~1.8 m). Flat white face decal (ringed eyes, carved grin), long straight black hair,
+# white hoodie with hood bunched behind the neck, black jeans, black sneakers, kitchen knife in the right fist (D['mach']).
+# make_jeff(name) -> dict ; pose with pose_jason(D, ...) ; set_jeff_face(D, dead) swaps to the X-eyed face.
+JEFF_SC = 0.88
+def make_jeff(name='jeff'):
+    D = {'name': name, 'shw': 0.19, 'pole_x': 0.2}; G = grp(name); D['G'] = G; G.scale = (JEFF_SC, JEFF_SC, JEFF_SC)
+    HO = mat_toon('#efeee9', 0.9, 0.04, emit='#efeee9', emit_s=0.2); HOd = mat_toon('#d9d7d0', 0.9, 0.04)
+    JE = mat_toon('#23262f', 0.9, 0.05); SK = mat_toon('#f6f5f1', 0.9, 0.02, emit='#f6f5f1', emit_s=0.35)
+    HAIR = mat_toon('#121214', 0.6, 0.15); SHOE = mat_toon('#1a1a1f', 0.7, 0.15); SOLE = mat_toon('#e9e7e1', 0.8, 0.05)
+    seg = lambda k, r0, r1, M: _seg(f'{name}_{k}', r0, r1, M, G)
+    D['segs'] = {'uaL': seg('uaL', 0.056, 0.05, HO), 'uaR': seg('uaR', 0.056, 0.05, HO),
+                 'faL': seg('faL', 0.05, 0.046, HO), 'faR': seg('faR', 0.05, 0.046, HO),
+                 'thL': seg('thL', 0.085, 0.072, JE), 'thR': seg('thR', 0.085, 0.072, JE),
+                 'shL': seg('shL', 0.07, 0.062, JE), 'shR': seg('shR', 0.07, 0.062, JE),
+                 'neck': seg('neck', 0.055, 0.05, SK)}
+    D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(r, 12, 8), M, parent=G, smooth=True, ink=0.008)
+                  for k, r, M in (('elL', 0.05, HO), ('elR', 0.05, HO), ('knL', 0.075, JE), ('knR', 0.075, JE))}
+    for sd in 'LR':   # hoodie cuff at the wrist end of the forearm (placed at the elbow by pose_jason; kept slim)
+        D['knobs']['cf' + sd] = _o(f'{name}_cf{sd}', g_cyl(0.001, 0.001, 0.001, 6), HOd, parent=G, smooth=True, ink=0)
+    D['chest'] = grp(name + '_chest', parent=G)
+    _o(name + '_torso', _ell(1.0, (0.22, 0.33, 0.15)), HO, parent=D['chest'], smooth=True, ink=0.01)
+    bm, m = _decal_shell(1.0, os.path.join(C3_TEX, 'jeff_hoodie.png'), sc=(0.222, 0.332, 0.152), R0=0.34, zmin=0.05)
+    _o(name + '_hoodd', bm, m, parent=D['chest'], ink=0, shadow=False)
+    for sx in (-1, 1): _o(name + '_shoulder', _ell(1.0, (0.06, 0.055, 0.065)), HO, loc=(sx * 0.17, 0.2, 0), parent=D['chest'], smooth=True, ink=0.008)
+    # hood: thick bunched roll behind the neck + droop down the back
+    _o(name + '_hood', _ell(1.0, (0.17, 0.09, 0.1)), HOd, loc=(0, 0.3, -0.12), rot=(0.5, 0, 0), parent=D['chest'], smooth=True, ink=0.009)
+    _o(name + '_hood2', _ell(1.0, (0.13, 0.12, 0.05)), HOd, loc=(0, 0.2, -0.17), rot=(0.2, 0, 0), parent=D['chest'], smooth=True, ink=0.007)
+    D['pelvis'] = _o(name + '_pel', _ell(1.0, (0.19, 0.13, 0.13)), JE, parent=G, smooth=True, ink=0.01)
+    D['belt'] = _o(name + '_belt', g_cyl(0.205, 0.205, 0.07, 24), HO, parent=G, smooth=True, ink=0.006)   # hoodie waistband
+    # head: flat white face decal on a white egg + long straight black hair
+    D['head'] = grp(name + '_head', parent=G); D['head'].scale = (1.25, 1.25, 1.25)
+    _o(name + '_skull', _ell(1.0, (0.13, 0.16, 0.14)), SK, parent=D['head'], smooth=True, ink=0.011)
+    D['faces'] = {}
+    for k, f_ in (('live', 'jeff_face.png'), ('dead', 'jeff_face_dead.png')):
+        bm, m = _decal_shell(1.0, os.path.join(C3_TEX, f_), sc=(0.132, 0.162, 0.142), R0=0.165, zmin=0.0)
+        D['faces'][k] = _o(f'{name}_face_{k}', bm, m, parent=D['head'], ink=0, shadow=False)
+    D['face'] = D['faces']['live']; D['faces']['dead'].hide_render = True
+    R_ = __import__('random').Random(13)
+    from mathutils import Vector as _JV
+    _o(name + '_hcap', _ell(1.0, (0.143, 0.1, 0.148)), HAIR, loc=(0, 0.088, -0.022), parent=D['head'], smooth=True, ink=0.009)
+    from mathutils import Vector as _JV
+    def spike(nm, base, dirv, r, L):
+        o = _o(nm, g_cone(r, L, 8), HAIR, parent=D['head'], smooth=True, ink=0.005)
+        d = _JV(dirv).normalized(); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = _JV((0, 1, 0)).rotation_difference(d)
+        o.location = _JV(base) + d * (L * 0.5); return o
+    # long straight black hair: centre-parted crown + flat strands hanging to the chest around the sides and back
+    for i in range(26):
+        a = math.radians(-118 + 236 * i / 25) + R_.uniform(-0.04, 0.04)   # a = 0 straight back (-z); |a| ~ 110 deg frames the cheeks
+        L = R_.uniform(0.5, 0.6) if abs(a) > 1.4 else R_.uniform(0.56, 0.68)
+        rr = 0.148 if abs(a) > 1.4 else 0.152
+        o = _o(f'{name}_hair{i}', _ell(1.0, (0.034, L * 0.5, 0.016)), HAIR, parent=D['head'], smooth=True, ink=0.004)
+        out_ = _JV((math.sin(a), 0, -math.cos(a)))
+        top = _JV((0, 0.11, -0.01)) + out_ * rr * 0.92
+        d = (_JV((0, -1, 0)) + out_ * 0.12).normalized()
+        o.rotation_mode = 'QUATERNION'
+        q1 = _JV((0, 1, 0)).rotation_difference(-d)
+        from mathutils import Quaternion as _JQ
+        o.rotation_quaternion = q1 @ _JQ((0, 1, 0), -a)
+        o.location = top + d * (L * 0.5 - 0.03)
+    D['mask'] = grp(name + '_maskg', parent=D['head'])   # (no mask; kept so pose_jason works)
+    D['strap'] = D['mask']
+    D['faceF'] = grp(name + '_faceF', loc=(0, 0.0, 0.18), parent=D['head'])
+    D['shp'] = {sd: grp(f'{name}_shp{sd}', parent=G) for sd in 'LR'}
+    D['hand'] = {}
+    for sd in ('L', 'R'):   # small white hands
+        w = grp(f'{name}_wr{sd}', parent=G); D['hand'][sd] = w; sx = -1 if sd == 'L' else 1
+        _o(f'{name}_fist{sd}', _ell(1.0, (0.058, 0.066, 0.055)), SK, loc=(0, -0.06, 0), parent=w, smooth=True, ink=0.006)
+        _o(f'{name}_thumb{sd}', _ell(1.0, (0.02, 0.036, 0.02)), SK, loc=(-sx * 0.048, -0.05, 0.025), parent=w, smooth=True, ink=0.004)
+    D['foot'] = {}
+    for sd in ('L', 'R'):   # black sneakers with white soles
+        f_ = _o(f'{name}_bt{sd}', _ell(1.0, (0.062, 0.045, 0.13)), JE, parent=G, smooth=True, ink=0.006); D['foot'][sd] = f_
+    # kitchen knife: black handle with rivets + broad pointed blade (blade along local +z of the group)
+    D['mach'] = grp(name + '_knife', loc=(0, -0.06, 0), parent=D['hand']['R'])
+    STEEL = mat_toon('#d0d4d9', 0.2, 0.65, emit='#d0d4d9', emit_s=0.3); BO = mat_toon('#151417', 0.7, 0.1)
+    _o(name + '_kgrip', _ell(1.0, (0.02, 0.026, 0.07)), BO, loc=(0, 0, 0.0), parent=D['mach'], smooth=True, ink=0.004)
+    for z in (-0.03, 0.02): _o(name + '_rivet', g_sphere(0.008, 8, 6), STEEL, loc=(0.02, 0, z), parent=D['mach'], ink=0)
+    bl = bmesh.new()
+    P_ = [(0, -0.012, 0.07), (0, 0.04, 0.07), (0, 0.035, 0.24), (0, 0.0, 0.34), (0, -0.012, 0.2)]
+    vs = [bl.verts.new((x - 0.004, y, z)) for x, y, z in P_] + [bl.verts.new((x + 0.004, y, z)) for x, y, z in P_]
+    n_ = len(P_); bl.faces.new(vs[:n_]); bl.faces.new(vs[n_:][::-1])
+    for i in range(n_): j = (i + 1) % n_; bl.faces.new((vs[i], vs[j], vs[n_ + j], vs[n_ + i]))
+    D['blade'] = _o(name + '_kblade', bl, STEEL, parent=D['mach'], ink=0.005)
+    D['blood'] = _o(name + '_kbld', _ell(1.0, (0.006, 0.02, 0.07)), mat_toon('#8a1820', 0.6, 0.1), loc=(0, 0.02, 0.24), parent=D['mach'], smooth=True, ink=0)
+    D['blood'].hide_render = True
+    # fire on the hoodie (hidden until he lands in the campfire) + smoke puffs
+    FL1 = mat_emit('#ff8a1f', 3.5); FL2 = mat_emit('#ffd84a', 4.5); SMK = mat_toon('#5a5560', 0.9, 0.0)
+    D['flames'] = []
+    for i, (par, loc, r, h) in enumerate([('chest', (0.1, 0.1, -0.12), 0.09, 0.32), ('chest', (-0.12, 0.0, -0.1), 0.08, 0.28), ('chest', (0.0, 0.25, -0.14), 0.1, 0.36),
+                                         ('chest', (0.18, -0.15, 0.05), 0.07, 0.24), ('chest', (-0.18, -0.1, 0.06), 0.07, 0.26), ('chest', (0.0, 0.32, 0.05), 0.08, 0.3)]):
+        g_ = grp(f'{name}_flg{i}', loc, parent=D[par])
+        o1 = _o(f'{name}_fl{i}a', g_cone(r, h, 9), FL1, loc=(0, h * 0.5, 0), parent=g_, smooth=True, ink=0.004)
+        o2 = _o(f'{name}_fl{i}b', g_cone(r * 0.55, h * 0.7, 9), FL2, loc=(0, h * 0.35, 0.02), parent=g_, smooth=True, ink=0)
+        D['flames'].append(g_)
+    D['smoke'] = [_o(f'{name}_smk{i}', g_sphere(0.09, 10, 8), SMK, parent=G, smooth=True, ink=0.004) for i in range(7)]
+    D['flamel'] = None
+    return D
+def set_jeff_fire(D, burn, smoke, t):
+    for i, g_ in enumerate(D['flames']):
+        on = burn > 0.02 and i < 2 + int(5 * burn)
+        for o_ in [g_] + list(g_.children): o_.hide_render = not on
+        k_ = max(0.001, burn) * (0.8 + 0.3 * math.sin(t * 23 + i * 1.7)); g_.scale = (k_ * (0.9 + 0.15 * math.sin(t * 31 + i)), k_ * (1.0 + 0.25 * math.sin(t * 19 + i * 2.3)), k_)
+        g_.rotation_euler = (0.25 * math.sin(t * 13 + i), 0, 0.2 * math.sin(t * 17 + i * 0.7))
+    ch = D['chest'].location
+    for i, o_ in enumerate(D['smoke']):
+        u = (t * 0.9 + i / len(D['smoke'])) % 1.0; o_.hide_render = smoke <= 0.02
+        o_.location = (ch.x + 0.12 * math.sin(i * 2.1 + u * 3), ch.y + 0.3 + 1.1 * u, ch.z - 0.08 + 0.1 * math.cos(i * 1.3))
+        s_ = smoke * (0.6 + 1.6 * u) * (1 - 0.6 * u); o_.scale = (s_, s_, s_)
+def set_jeff_face(D, dead=False):
+    D['faces']['live'].hide_render = dead; D['faces']['dead'].hide_render = not dead
+def blood_jeff(D, name):
+    add_blood(D, name, [
+        ('chest', (0.222, 0.332, 0.152), (0, 0, 0), [(0.4, 0.3, 1, 0.045, 0.25), (-0.4, -0.4, 1, 0.05, 0.5), (0.1, 0.0, 1, 0.06, 0.8), (0.8, 0.2, 0.5, 0.04, 0.6)]),
+        ('head', (0.132, 0.162, 0.142), (0, 0, 0), [(0.7, 0.5, 0.6, 0.025, 0.55), (-0.6, -0.3, 0.7, 0.022, 0.75)]),
+        (('hand', 'R'), (0.058, 0.066, 0.055), (0, -0.06, 0), [(1, 0, 0.3, 0.03, 0.0), (-0.5, -0.5, 1, 0.025, 0.0), (0, -1, -0.4, 0.025, 0.2)]),
+        (('hand', 'L'), (0.058, 0.066, 0.055), (0, -0.06, 0), [(-1, 0, 0.3, 0.03, 0.0), (0.4, -0.6, 1, 0.025, 0.1)]),
+    ], seed=17)
+
+# "You" cut in half at the waist: two rigs that match the Char3D camper exactly (same body mesh split at the waist, same
+# materials, head, cap + hair) so the swap from the whole camper to the halves is seamless. Y-up under ROOT.
+# make_halves(cfg) -> dict ; pose_halves(D, k, top=dict|None, bot=dict|None, t)
+#   top: pos (ROOT-space cut point), yaw/pitch/roll (deg), expr, hands=((x,y,z),(x,y,z)) top-local, guts 0..1, show
+#   bot: pos, yaw/pitch/roll, run 0..1 (running legs), ph (stride phase), splay 0..1 (legs collapsed), show
+HALF_YC = 0.24          # cut height in body-local units (waistline)
+def _split_body(keep_top):
+    import bmesh as _bm
+    bm = _body_bm(); geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    r = _bm.ops.bisect_plane(bm, geom=geom, plane_co=(0, HALF_YC, 0), plane_no=(0, 1, 0), clear_inner=keep_top, clear_outer=not keep_top)
+    edges = [e for e in r['geom_cut'] if isinstance(e, _bm.types.BMEdge)]
+    if edges: _bm.ops.holes_fill(bm, edges=edges, sides=0)
+    return bm
+def _cap_disc(top):
+    ax, az = _body_half(HALF_YC); bm = g_sphere(1.0, 24, 10)
+    for v in bm.verts: v.co = Vector((v.co.x * ax * 0.97, v.co.y * 0.018, v.co.z * az * 0.97))
+    return bm
+def make_halves(cfg, name='halves'):
+    D = {'name': name}
+    P = C3; MF = mat_toon('#a3121d', 0.35, 0.25, emit='#6a0a12', emit_s=0.35); MI = mat_toon('#5a060c', 0.5, 0.1)
+    MG = mat_toon('#e8899a', 0.35, 0.3, emit='#c0607a', emit_s=0.25); MB = mat_toon('#f2ead8', 0.5, 0.1)
+    BODY = mat_body('camper', cfg.get('top', '#888888'), cfg.get('pants', '#333344'))
+    # ---- top half ----
+    T = grp(name + '_top'); D['T'] = T
+    tb = grp(name + '_tbody', (0, -HALF_YC, 0), parent=T); D['tbody'] = tb
+    _o(name + '_tmesh', _split_body(True), BODY, parent=tb, smooth=True, ink=INKW['body'])
+    _o(name + '_tcap', _cap_disc(True), MF, loc=(0, HALF_YC - 0.004, 0), parent=tb, smooth=True, ink=0.004)
+    _o(name + '_tcap2', _ell(1.0, (0.09, 0.012, 0.06)), MI, loc=(0, HALF_YC - 0.016, 0.01), parent=tb, smooth=True, ink=0)
+    _o(name + '_tspine', g_sphere(0.026, 10, 8), MB, loc=(0, HALF_YC - 0.02, -0.11), parent=tb, smooth=True, ink=0.003)
+    hd = _o(name + '_head', _head_bm(), mat_head('camper', 'shock'), loc=(0, P['BH'] + P['RH'] * 0.62, 0), parent=tb, smooth=True, ink=INKW['head'])
+    D['head'] = hd
+    hat = cfg.get('hat')
+    if hat: build_hat(hd, hat, cfg.get('hatCol')); build_hair(hd, 'under', cfg.get('hair', '#3b2418'))
+    else: build_hair(hd, cfg.get('hairStyle', 'short'), cfg.get('hair', '#3b2418'))
+    D['thands'] = [_o(f'{name}_th{s}', g_sphere(P['HAND'], 12, 8), limb_mat(), parent=T, smooth=True, ink=0) for s in (0, 1)]
+    D['tlimbs'] = None; D['guts'] = None; D['expr'] = 'shock'
+    # ---- bottom half ----
+    B = grp(name + '_bot'); D['B'] = B
+    bb = grp(name + '_bbody', (0, -HALF_YC, 0), parent=B); D['bbody'] = bb
+    _o(name + '_bmesh', _split_body(False), BODY, parent=bb, smooth=True, ink=INKW['body'])
+    _o(name + '_bcap', _cap_disc(False), MF, loc=(0, HALF_YC + 0.004, 0), parent=bb, smooth=True, ink=0.004)
+    _o(name + '_bcap2', _ell(1.0, (0.08, 0.012, 0.055)), MI, loc=(0, HALF_YC + 0.016, 0.01), parent=bb, smooth=True, ink=0)
+    _o(name + '_bspine', g_sphere(0.026, 10, 8), MB, loc=(0, HALF_YC + 0.02, -0.11), parent=bb, smooth=True, ink=0.003)
+    shoe = g_sphere(1.0, 14, 8)
+    for v in shoe.verts: v.co = Vector((v.co.x * 0.036, v.co.y * 0.03 + 0.024, v.co.z * 0.06 + 0.022))
+    D['shoes'] = [_o(f'{name}_sh{s}', shoe.copy(), mat_soft(cfg.get('shoes', P['LINE']), 0.1), parent=B, smooth=True, ink=0) for s in (0, 1)]
+    shoe.free(); D['blimbs'] = None
+    D['MG'] = MG
+    return D
+def _tube_obj(D, key, parent, segs, r, M):
+    if D.get(key): bpy.data.objects.remove(D[key], do_unlink=True); D[key] = None
+    if not segs: return
+    bm = bmesh.new()
+    for pts, rr in segs:
+        t_ = g_tube(pts, rr, 8); me = bpy.data.meshes.new('tmp'); t_.to_mesh(me); t_.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    D[key] = _o(D['name'] + '_' + key, bm, M, parent=parent, smooth=True, ink=0.003 if key == 'guts' else 0)
+def _place_g(G, o, k):
+    G.location = tuple(o['pos']); G.rotation_mode = 'ZXY'
+    G.rotation_euler = (math.radians(o.get('pitch', 0)), math.radians(o.get('yaw', 0)), math.radians(o.get('roll', 0))); G.scale = (k, k, k)
+def _vis(G, v):
+    for o_ in [G] + list(G.children_recursive): o_.hide_render = not v
+def pose_halves(D, k, top=None, bot=None, t=0.0):
+    P = C3
+    _vis(D['T'], bool(top)); _vis(D['B'], bool(bot))
+    if top:
+        _place_g(D['T'], top, k)
+        ex = top.get('expr', 'shock')
+        if ex != D['expr']: D['head'].data.materials[0] = mat_head('camper', ex); D['expr'] = ex
+        D['head'].rotation_mode = 'YXZ'; D['head'].rotation_euler = tuple(math.radians(v) for v in top.get('head', (0, 0, 0)))
+        segs = []
+        hs = top.get('hands') or ((-0.32, 0.25, 0.12), (0.32, 0.25, 0.12))
+        for i, s in enumerate((-1, 1)):
+            ys = P['BH'] - 0.12; ax, _ = _body_half(ys); S_ = Vector((s * (ax - 0.006), ys - HALF_YC, -0.01)); T_ = Vector(hs[i])
+            K_ = _ik(S_, T_, P['ARM'] * 2.1, Vector((s * 1.0, -0.3, -0.5)))
+            segs.append((_noodle(S_, K_, T_), P['ARM'])); D['thands'][i].location = tuple(T_)
+        _tube_obj(D, 'tlimbs', D['T'], segs, P['ARM'], limb_mat())
+        g = top.get('guts', 0.0)
+        if g > 0.01:
+            gs = []
+            for j in range(3):   # loops of intestine spilling out of the cut and along the floor (top-local -y, then out along +/-x/z)
+                L = 0.12 + 0.75 * g * (1.0 - 0.22 * j); n = 22; pts = []
+                for i in range(n):
+                    u = i / (n - 1); d = u * L
+                    x = 0.05 * (j - 1) + 0.04 * math.sin(u * 9 + j * 2) + d * 0.18 * (j - 1)
+                    z = 0.03 * math.cos(u * 7 + j) + d * (0.15 if j == 1 else -0.1)
+                    pts.append((x, -d - 0.005, z))
+                gs.append((pts, 0.022 - 0.003 * j))
+            _tube_obj(D, 'guts', D['T'], gs, 0.02, D['MG'])
+        elif D.get('guts'): bpy.data.objects.remove(D['guts'], do_unlink=True); D['guts'] = None
+    if bot:
+        _place_g(D['B'], bot, k)
+        run = bot.get('run', 0.0); ph = bot.get('ph', 0.0); sp = bot.get('splay', 0.0); segs = []
+        for i, s in enumerate((-1, 1)):
+            H_ = Vector((s * 0.07, 0.05 - HALF_YC, 0)); ph2 = ph + (0 if i == 0 else math.pi)
+            fz = 0.26 * run * math.sin(ph2); fy = 0.09 * run * max(0.0, math.cos(ph2))
+            F_ = Vector((s * 0.09, -P['LEG'] - HALF_YC + 0.035 + fy, fz))
+            if sp > 0: F_ = F_.lerp(Vector((s * (0.25 + 0.1 * i), -0.55 - HALF_YC, 0.35 + 0.1 * i)), sp)
+            if bot.get('feet'): F_ = Vector(bot['feet'][i])
+            K_ = _ik(H_, F_, P['LEG'] * 1.03, Vector((0, 0, 1)))
+            segs.append((_noodle(H_, K_, F_), P['LIMB'])); D['shoes'][i].location = tuple(F_ - Vector((0, 0.035, 0)))
+        _tube_obj(D, 'blimbs', D['B'], segs, P['LIMB'], limb_mat())
 
 # Cartoon blood splats on the rigs. add_blood(D, name, spec) builds hidden splats; set_blood(D, level 0..1) reveals them
 # progressively (each splat has a threshold). spec: [(group, (rx, ry, rz), (cx, cy, cz), [(dx, dy, dz, size, thr), ...]), ...]
@@ -2245,7 +2567,7 @@ def _actor_at(g, sid, who, n):
 
 # ---------------- collision against the visible set ----------------
 OBJ_BVH = {}; SET_OBJS = {}
-FX_NAMES = ('NOCEIL', 'fx_', 'gfloor', 'gsplit', 'gvs', 'gplring', 'glbl', 'hfloor', 'hhfloor', 'hhrun', 'hrug', 'hsky', 'hunder', 'hhwin', 'hhnl', 'hhpic', 'hclk', 'hposter', 'card', 'wsk', 'hsock', 'hbq', 'hquilt', 'sblood', 'sfloor', 'scurt', 'cground', 'cpath', 'cshore', 'cwater', 'csky', 'cmoon', 'lpipe', 'lmach', 'lphone')
+FX_NAMES = ('NOCEIL', 'fx_', 'gfloor', 'gsplit', 'gvs', 'gplring', 'glbl', 'hfloor', 'hhfloor', 'hhrun', 'hrug', 'hsky', 'hunder', 'hhwin', 'hhnl', 'hhpic', 'hclk', 'hposter', 'card', 'wsk', 'hsock', 'hbq', 'hquilt', 'sblood', 'sfloor', 'scurt', 'cground', 'cpath', 'cshore', 'cwater', 'csky', 'cmoon', 'lpipe', 'lmach', 'lphone', 'lground', 'lpath', 'lshore', 'lwater', 'lsky', 'lmoon', 'lrain', 'lrip', 'lpud', 'lbld', 'lmoth', 'lember', 'lflm', 'lfstone', 'lflog', 'lbush', 'lmush', 'lrock')
 def _set_objs(setname):
     if setname not in SET_OBJS:
         SET_OBJS[setname] = [o for o in SETS[setname].children_recursive if o.type == 'MESH' and len(o.data.polygons) and not o.name.startswith(FX_NAMES)]
@@ -2350,7 +2672,7 @@ def place_chars3d(f, st, C):
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
-        if who in ('jason', 'shy'): RIGQ.append(a); continue
+        if who in ('jason', 'shy', 'jeff', 'halves'): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -2453,6 +2775,8 @@ RIGQ = []; RIGS = {}
 def _rig(k):
     if k not in RIGS:
         if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR')
+        elif k == 'jeff': D = make_jeff('jefR'); blood_jeff(D, 'jefR')
+        elif k == 'halves': D = make_halves(CAST3D['camper'], 'halvR')
         else: D = make_shy('shyR'); blood_shy(D, 'shyR'); wound_shy(D, 'shyR'); add_mask(D, 'shyR')
         RIGS[k] = D
     return RIGS[k]
@@ -2477,9 +2801,11 @@ def _rot(D, o):
     G.rotation_euler = (math.radians(o.get('pitch', 0)), math.radians(o.get('yaw', 0)), math.radians(o.get('roll', 0)))
 def _pose_j(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('jason')
-    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+    arms = o.get('arms', 'hang')
+    if hands and arms not in ('chop', 'raise'): arms = 'hands'
+    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms=arms, walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
-               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0))
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0))
     _rot(D, o)
     return D
 def _pose_s(a, t, hands=None, axes=None):
@@ -2523,67 +2849,82 @@ def _blade_q(bd):    # rotate +z onto bd, blade width (+y) kept in the vertical 
     up = Vector((0, 1, 0)); yv = up - bd * up.dot(bd)
     yv = yv.normalized() if yv.length > 1e-4 else Vector((1, 0, 0)); xv = yv.cross(bd)
     return _M((xv, yv, bd)).transposed().to_quaternion()
+def _pose_f(a, t, hands=None):
+    o = a.get('opts') or {}; D = _rig('jeff')
+    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+               hunch=o.get('hunch', 0.18), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), swing=o.get('swing', 0),
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0.2), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0))
+    _rot(D, o)
+    if o.get('head_roll'): D['head'].rotation_euler.z += math.radians(o['head_roll'])
+    return D
+def _jg(D):   # ROOT-space rig group matrix
+    bpy.context.view_layer.update(); return ROOT.matrix_world.inverted() @ D['G'].matrix_world
+def _hood(F):   # ROOT-space point of Jeff's hood (behind the neck)
+    M = ROOT.matrix_world.inverted() @ F['chest'].matrix_world; bpy.context.view_layer.update()
+    M = ROOT.matrix_world.inverted() @ F['chest'].matrix_world; return M @ Vector((0, 0.3, -0.16))
+def _chest_front(J, d=0.0, h=0.0):
+    M = ROOT.matrix_world.inverted() @ J['chest'].matrix_world; return M @ Vector((0, h, 0.2 + d))
+def _back_pt(J, d=0.3, h=-0.1):
+    bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ J['chest'].matrix_world; return M @ Vector((0, h, -d))
+def _blade_pt(F, u=0.7):
+    bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ F['mach'].matrix_world; return M @ Vector((0, 0.01, 0.07 + 0.27 * u))
 def place_rigs(f, t):
     ja = next((a for a in RIGQ if a['who'] == 'jason'), None); sa = next((a for a in RIGQ if a['who'] == 'shy'), None)
-    for k, a in (('jason', ja), ('shy', sa)):
-        if a is None and k in RIGS: pose_jason(RIGS[k], (0, -20, 0), 0, t, show=False) if k == 'jason' else pose_shy(RIGS[k], (0, -20, 0), 0, t, show=False)
-    jo = (ja.get('opts') or {}) if ja else {}; so = (sa.get('opts') or {}) if sa else {}
-    _hide_g(LMASK); J = W = None
-    if ja and sa and so.get('legheld'):        # 096's right hand closed round Jason's ankle; Jason dangles / is swung from it
-        W = _pose_s(sa, t); J = _pose_j(ja, t)
-        _snap(J, J['foot']['R'], _w(W['hand'][so.get('leghand', 'R')]) + Vector((0, -0.06, 0)))
-    elif ja and sa and jo.get('stab'):         # Jason's right fist at 096's back, blade buried in it
-        W = _pose_s(sa, t); c = _w(W['chest']); bk = -_fwd(sa)
-        tgt = c + bk * jo.get('stab_d', 0.32) + Vector((0, jo.get('stab_h', 0.05), 0))
-        J = _pose_j(ja, t, hands=(jo.get('handL', (-0.38, 1.2, 0.35)), _to_local(tgt, ja)))
-    elif ja and sa and jo.get('hack'):         # machete chopped into 096's upper back (left shoulder blade); blade locked in the wound
-        W = _pose_s(sa, t); bpy.context.view_layer.update()
-        surf, bd = _shy_wound(W)
-        fist = surf - bd * jo.get('hack_d', 0.66)
-        J = _pose_j(ja, t, hands=(jo.get('handL', (-0.4, 1.15, 0.35)), _to_local(fist, ja)))
-        bpy.context.view_layer.update(); from mathutils import Quaternion as _Q
-        Rg = (ROOT.matrix_world.inverted() @ J['G'].matrix_world).to_3x3().normalized(); bl = (Rg.inverted() @ bd).normalized()
-        q0 = Vector((0, 0, 1)).rotation_difference(bl); y0 = q0 @ Vector((0, 1, 0))
-        upg = Rg.inverted() @ Vector((0, 1, 0)); want = (upg - bl * upg.dot(bl)).normalized()
-        ang = math.atan2(bl.dot(y0.cross(want)), y0.dot(want))
-        J['mach'].rotation_mode = 'QUATERNION'
-        J['mach'].rotation_quaternion = J['hand']['R'].rotation_quaternion.inverted() @ (_Q(bl, ang) @ q0)
-    elif ja and sa and jo.get('pushjaw'):      # 096's jaw gapes at Jason's face; Jason's hands brace the jaw open (no head inside the mouth)
-        J = _pose_j(ja, t); W = _pose_s(sa, t)
-        _sep(J, W, so.get('sep', 0.42), 'head', 'head')
-        jw = _w(W['jawp']) + Vector((0, -0.25, 0)); hd = _w(W['head']) + Vector((0, 0.08, 0))
-        J = _pose_j(ja, t, hands=(_to_local(hd, ja), _to_local(jw, ja)))
-    elif ja and sa and jo.get('maskput'):      # Jason presses the mask onto 096's face with both hands
-        W = _pose_s(sa, t); fc = _w(W['head']) + _fwd(sa) * 0.16 + Vector((0, 0.0, 0))
-        J = _pose_j(ja, t, hands=(_to_local(fc + Vector((-0.12, 0.02, 0)), ja), _to_local(fc + Vector((0.12, 0.02, 0)), ja)))
-    else:
-        if ja: J = _pose_j(ja, t)
-        if sa: W = _pose_s(sa, t)
-        if J and W and not so.get('nosep') and jo.get('pitch', 0) == 0 and so.get('pitch', 0) == 0:
-            _sep(J, W, 0.8, 'head', 'head'); _sep(J, W, 0.55, 'chest', 'chest')
-    if J: _finish(J, jo, True)
-    if W: _finish(W, so, False)
-    # loose props carried by the rigs
-    if J and jo.get('pipe'):
-        h = _w(J['hand']['R']); d = _grip_dir(J, 'R'); up = (d + Vector(jo.get('pipe_dir', (0, 0, 0)))).normalized()
-        _show_g(PIPE, h + up * 0.3, Vector((0, 0, 1)).rotation_difference(up))
-    m = jo.get('maskat')
-    if m == 'jasR' and J:
-        h = _w(J['hand']['R']); _show_g(LMASK, h + _fwd(ja) * 0.08 + Vector((0, 0.05, 0)), rot=(0, jo.get('yaw', 0) + jo.get('mask_yaw', 0), 0))
-    elif m == 'jasL' and J:
-        h = _w(J['hand']['L']); _show_g(LMASK, h + _fwd(ja) * 0.08 + Vector((0, 0.05, 0)), rot=(0, jo.get('yaw', 0) + jo.get('mask_yaw', 0), 0))
+    fa = next((a for a in RIGQ if a['who'] == 'jeff'), None); ha = next((a for a in RIGQ if a['who'] == 'halves'), None)
+    for k, a in (('jason', ja), ('shy', sa), ('jeff', fa)):
+        if a is None and k in RIGS:
+            if k == 'shy': pose_shy(RIGS[k], (0, -20, 0), 0, t, show=False)
+            else:
+                pose_jason(RIGS[k], (0, -20, 0), 0, t, show=False)
+                if k == 'jeff': set_jeff_fire(RIGS[k], 0, 0, t)
+    if ha is None and 'halves' in RIGS: pose_halves(RIGS['halves'], 1.0, None, None, t)
+    jo = (ja.get('opts') or {}) if ja else {}; so = (sa.get('opts') or {}) if sa else {}; fo = (fa.get('opts') or {}) if fa else {}
+    _hide_g(LMASK); J = W = F = None
+    if sa: W = _pose_s(sa, t); _finish(W, so, False)
+    jeff_first = fa and (jo.get('grabhood') or jo.get('catch'))
+    if jeff_first: F = _pose_f(fa, t)
+    if ja:
+        hands = None
+        if F and jo.get('grabhood'):
+            hp = _hood(F); hl = jo.get('handL', (-0.42, 1.0, 0.3)); hr = jo.get('handR', (0.42, 0.9, 0.2))
+            hands = (_to_local(hp, ja), hr) if jo['grabhood'] == 'L' else (hl, _to_local(hp, ja))
+        if F and jo.get('catch'):
+            bp = _blade_pt(F, 0.65); hands = (_to_local(bp, ja), jo.get('handR', (0.42, 1.2, 0.2)))
+        J = _pose_j(ja, t, hands=hands)
+        _finish(J, jo, True)
+    if fa and not jeff_first:
+        F = _pose_f(fa, t)
+        if J and fo.get('onback'):        # riding Jason's back: Jeff's pelvis just behind Jason's shoulders
+            _snap(F, F['pelvis'], _back_pt(J, fo.get('back_d', 0.34), fo.get('back_h', -0.32)))
+        if J and fo.get('hooded'):        # held up by the hood in Jason's fist
+            hd = jo.get('hoodhand', 'R'); _snap(F, F['chest'], _w(J['hand'][hd]) + (_w(F['chest']) - _hood(F)))
+        if J and fo.get('stabto') is not None:   # knife hand driven into Jason's chest (stabto = distance back from the surface)
+            tp = _chest_front(J, fo['stabto'], fo.get('stab_h', 0.05))
+            hl = fo.get('handL', (-0.38, 1.1, 0.3))
+            F = _pose_f(fa, t, hands=(hl, tuple(v / JEFF_SC for v in _to_local(tp + Vector((0, 0.02, 0)), fa))))
+            if fo.get('onback'): _snap(F, F['pelvis'], _back_pt(J, fo.get('back_d', 0.34), fo.get('back_h', -0.32)))
+    if F:
+        set_blood(F, fo.get('blood', 0.0)); set_jeff_face(F, bool(fo.get('dead')))
+        set_jeff_fire(F, fo.get('burn', 0.0), fo.get('smoke', 0.0), t)
+        if fo.get('noknife'): _hide_g(F['mach'])
+        if fo.get('knife_drip'): F['blood'].hide_render = False
+    if J and F and not fo.get('nosep') and not jo.get('nosep') and not fo.get('onback') and not fo.get('hooded') and fo.get('pitch', 0) == 0 and jo.get('pitch', 0) == 0:
+        _sep(J, F, 0.62, 'head', 'head'); _sep(J, F, 0.45, 'chest', 'chest')
     if J and jo.get('mach_drip'): J['blood'].hide_render = False
-    if W and (FXS.get('machin') or FXS.get('machdrop') is not None):   # machete left buried in 096's shoulder; knocked loose by the throw
-        surf, bd = _shy_wound(W); pos = surf - bd * 0.54; q = _blade_q(bd)
-        u = FXS.get('machdrop')
-        if u is not None:
-            from mathutils import Euler as _E, Quaternion as _Q
-            e = FXS['machend']; p1 = Vector(e[:3]); q1 = _E([math.radians(v) for v in e[3]], 'XYZ').to_quaternion()
-            p0 = pos.copy(); pos = p0.lerp(p1, u); pos.y = lerp(p0.y, p1.y, u * u) + 0.35 * math.sin(math.pi * u)
-            q = q.slerp(q1, u) @ _Q(Vector((1, 0, 0)), 4 * math.pi * u)
-        _show_g(LMACH, pos, q)
-    if J and jo.get('holdphone'):    # your phone in Jason's right hand, screen up toward his face
+    if J and jo.get('holdphone'):
         h = _w(J['hand']['R']); _show_g(PHONE, h + _fwd(ja) * 0.06 + Vector((0, 0.04, 0)), rot=(-120, jo.get('yaw', 0), 0)); PHL.energy = 6
+    # the two halves of you
+    if ha:
+        o = ha.get('opts') or {}; D = _rig('halves'); k = 0.88 * ha['s'] / 0.65
+        top = dict(o['top']) if o.get('top') else None; bot = dict(o['bot']) if o.get('bot') else None
+        pose_halves(D, k, top, bot, t)
+        if J and top and o.get('dragtop'):     # collar in Jason's left fist
+            bpy.context.view_layer.update(); hw = _w(J['hand']['L'])
+            Mt = ROOT.matrix_world.inverted() @ D['T'].matrix_world; cp = Mt @ Vector((0, C3['BH'] - HALF_YC - 0.02, -0.12))
+            D['T'].location = Vector(D['T'].location) + (hw - cp)
+        if J and bot and o.get('dragbot'):     # an ankle in Jason's right fist
+            bpy.context.view_layer.update(); hw = _w(J['hand']['R'])
+            sp = _w(D['shoes'][0]); D['B'].location = Vector(D['B'].location) + (hw - sp) + Vector((0, -0.04, 0))
 
 # Blender stage, part 6: the per-frame driver. Reads data/frames.json (exported from your story.js in the browser),
 # shows the right set, moves the camera, places the character cards, renders, and mixes dissolves. Resumable.

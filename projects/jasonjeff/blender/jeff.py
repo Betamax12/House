@@ -83,7 +83,29 @@ def make_jeff(name='jeff'):
     D['blade'] = _o(name + '_kblade', bl, STEEL, parent=D['mach'], ink=0.005)
     D['blood'] = _o(name + '_kbld', _ell(1.0, (0.006, 0.02, 0.07)), mat_toon('#8a1820', 0.6, 0.1), loc=(0, 0.02, 0.24), parent=D['mach'], smooth=True, ink=0)
     D['blood'].hide_render = True
+    # fire on the hoodie (hidden until he lands in the campfire) + smoke puffs
+    FL1 = mat_emit('#ff8a1f', 3.5); FL2 = mat_emit('#ffd84a', 4.5); SMK = mat_toon('#5a5560', 0.9, 0.0)
+    D['flames'] = []
+    for i, (par, loc, r, h) in enumerate([('chest', (0.1, 0.1, -0.12), 0.09, 0.32), ('chest', (-0.12, 0.0, -0.1), 0.08, 0.28), ('chest', (0.0, 0.25, -0.14), 0.1, 0.36),
+                                         ('chest', (0.18, -0.15, 0.05), 0.07, 0.24), ('chest', (-0.18, -0.1, 0.06), 0.07, 0.26), ('chest', (0.0, 0.32, 0.05), 0.08, 0.3)]):
+        g_ = grp(f'{name}_flg{i}', loc, parent=D[par])
+        o1 = _o(f'{name}_fl{i}a', g_cone(r, h, 9), FL1, loc=(0, h * 0.5, 0), parent=g_, smooth=True, ink=0.004)
+        o2 = _o(f'{name}_fl{i}b', g_cone(r * 0.55, h * 0.7, 9), FL2, loc=(0, h * 0.35, 0.02), parent=g_, smooth=True, ink=0)
+        D['flames'].append(g_)
+    D['smoke'] = [_o(f'{name}_smk{i}', g_sphere(0.09, 10, 8), SMK, parent=G, smooth=True, ink=0.004) for i in range(7)]
+    D['flamel'] = None
     return D
+def set_jeff_fire(D, burn, smoke, t):
+    for i, g_ in enumerate(D['flames']):
+        on = burn > 0.02 and i < 2 + int(5 * burn)
+        for o_ in [g_] + list(g_.children): o_.hide_render = not on
+        k_ = max(0.001, burn) * (0.8 + 0.3 * math.sin(t * 23 + i * 1.7)); g_.scale = (k_ * (0.9 + 0.15 * math.sin(t * 31 + i)), k_ * (1.0 + 0.25 * math.sin(t * 19 + i * 2.3)), k_)
+        g_.rotation_euler = (0.25 * math.sin(t * 13 + i), 0, 0.2 * math.sin(t * 17 + i * 0.7))
+    ch = D['chest'].location
+    for i, o_ in enumerate(D['smoke']):
+        u = (t * 0.9 + i / len(D['smoke'])) % 1.0; o_.hide_render = smoke <= 0.02
+        o_.location = (ch.x + 0.12 * math.sin(i * 2.1 + u * 3), ch.y + 0.3 + 1.1 * u, ch.z - 0.08 + 0.1 * math.cos(i * 1.3))
+        s_ = smoke * (0.6 + 1.6 * u) * (1 - 0.6 * u); o_.scale = (s_, s_, s_)
 def set_jeff_face(D, dead=False):
     D['faces']['live'].hide_render = dead; D['faces']['dead'].hide_render = not dead
 def blood_jeff(D, name):

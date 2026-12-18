@@ -6,7 +6,7 @@ HAZE.inputs['Color'].default_value = (0, 0, 0, 1); HAZE.inputs['Density'].defaul
 try:
     S.eevee.volumetric_start = 1.0; S.eevee.volumetric_end = 80.0; S.eevee.volumetric_tile_size = '16'; S.eevee.volumetric_samples = 16
 except Exception: pass
-SET_HAZE = {'stage': (0.012, '#3a2a6a'), 'house': (0.006, '#7f9cff')}
+SET_HAZE = {'stage': (0.012, '#3a2a6a'), 'house': (0.006, '#7f9cff'), 'lake': (0.012, '#6f8cff')}
 def set_haze(setname):
     d_, col_ = SET_HAZE.get(setname, (0.0, '#ffffff')); c_ = hexc(col_)
     HAZE.inputs['Density'].default_value = d_

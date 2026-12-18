@@ -19,5 +19,5 @@ def render_to(p):
     if GRADE['g']: _sepia(p, GRADE['g'])""")
 drv=drv.replace("    used = set(); place_chars3d(f, st, C)\n", "    used = set(); GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)\n")
 drv=drv.replace("GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)\n", "GRADE['g'] = st.get('grade'); place_chars3d(f, st, C)\n")
-open('scene3d.py','w').write(s[:i]+open('../../blender/char3d.py').read()+'\n'+open('blender/dog.py').read()+'\n'+open('blender/shy.py').read()+'\n'+open('blender/jason.py').read()+'\n'+open('blender/blood.py').read()+'\n'+open('blender3d/drive3d.py').read()+'\n'+drv)
+open('scene3d.py','w').write(s[:i]+open('../../blender/char3d.py').read()+'\n'+open('blender/dog.py').read()+'\n'+open('blender/shy.py').read()+'\n'+open('blender/jason.py').read()+'\n'+open('blender/jeff.py').read()+'\n'+open('blender/halves.py').read()+'\n'+open('blender/blood.py').read()+'\n'+open('blender3d/drive3d.py').read()+'\n'+drv)
 PY

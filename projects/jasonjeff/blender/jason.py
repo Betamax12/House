@@ -63,13 +63,13 @@ def make_jason(name='jason'):
     D['blood'].hide_render = True
     return D
 def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0, head_tilt=0.0, mask=1.0, swing=0.0, hands=None,
-               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0):
+               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     D['blood'].hide_render = True
     if not show: return
     gait = max(walk, run); ph = t * (6.5 if run > walk else 4.2)
-    P = Vector((0, 1.02 - 0.18 * crouch + 0.025 * gait * abs(math.sin(ph)), 0.0))
+    P = Vector((0, 1.02 - 0.18 * crouch - 0.44 * kneel + 0.025 * gait * abs(math.sin(ph)), 0.0))
     hu = hunch + 0.15 * run + lean; sp = Vector((0, math.cos(hu), math.sin(hu)))
     tw = 0.0
     if arms == 'swing': tw = (-0.6 + 1.4 * swing)   # torso twist through the swing
@@ -90,7 +90,11 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         fz = (0.36 if run > walk else 0.26) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
         foot = Vector((sx * 0.17, 0.07 + fy, fz + 0.02))
         if sd == 'R' and kick > 0: foot = foot.lerp(Vector((0.12, 0.62, 0.78)) if kick <= 1 else Vector((0.12, 0.5, 0.95)), min(1.0, kick))
-        K, F = _ik2(hip, foot, 0.5, 0.5, (0, 0, 1))
+        pole_ = (0, 0, 1)
+        if kneel > 0:
+            fk = Vector((0.17, 0.06, -0.44)) if sd == 'R' else Vector((-0.17, 0.07, 0.36))
+            foot = foot.lerp(fk, min(1.0, kneel)); pole_ = (0, -0.6, 1) if sd == 'R' else (0, 0.3, 1)
+        K, F = _ik2(hip, foot, 0.5, 0.5, pole_)
         _place(D['segs']['th' + sd], hip, K); _place(D['segs']['sh' + sd], K, F); D['knobs']['kn' + sd].location = K
         D['foot'][sd].location = F + Vector((0, -0.01, 0.06)); D['foot'][sd].rotation_euler = (0, 0, 0)
     cz, sz = math.cos(tw * 0.5), math.sin(tw * 0.5)
@@ -102,7 +106,7 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         sw = 0.25 * gait * math.sin(ph + (math.pi if sd == 'L' else 0))
         if arms == 'raise':
             tg = (0.38, 2.2, -0.08)
-            if sd == 'L': tg = (-0.42, 1.05, 0.28)
+            if sd == 'L': tg = hands[0] if hands else (-0.42, 1.05, 0.28)
             mach = (0.0, 0.5, -0.9)
         elif arms == 'swing':
             a = math.radians(-120 + 230 * swing)   # right fist sweeps from back-right, across the front, to the left
@@ -114,6 +118,7 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             th = math.radians(125 - 165 * swing)
             tg = (0.38 - 0.55 * min(1.0, max(0.0, swing)), 1.58 + 0.7 * math.sin(th), 0.7 * math.cos(th)) if sd == 'R' else (-0.42, 1.0 + 0.1 * swing, 0.3)
             mach = (-0.35 * swing, math.sin(th), math.cos(th))
+            if sd == 'L' and hands: tg = hands[0]
         elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
         elif arms == 'hands' and hands: tg = hands[i]
         else: tg = (sx * (D.get('shw', 0.3) + 0.1), 0.62, 0.1 + sw)
