@@ -3,7 +3,7 @@
 User's request (2026-12-18): continue the story. Jason slashes "you" and cuts you in half (blood and intestines),
 drags your body outside, hears something, stares: it's Jeff the Killer. They fight brutally, slashing and stabbing, until one wins.
 
-Same wheel format ("NIGHTMARE: what hunts you / FIGHTER: what fights for you"). Cartoon gore in our railroad 3D look.
+No wheel this time (user, 2026-12-18). Cartoon gore in our railroad 3D look.
 Winner: Jason (the user can flip it to Jeff before the voice is made).
 
 ## Cast
@@ -12,9 +12,8 @@ Winner: Jason (the user can flip it to Jeff before the voice is made).
 - **Jeff the Killer**: NEW 3D fighter rig. Flat white face, black messy hair, ringed black eyes that never close,
   carved red grin, white hoodie (bloodied), black jeans, black sneakers, kitchen knife.
 
-## Script (~215 words, ~62 s)
+## Script (~220 words, ~60 s)
 Jason just killed SCP-096... and you're the only one left in the shower block.
-One wheel picks what hunts you. The other picks what fights for you.
 Jason Voorhees... versus... Jeff the Killer.
 You run for the door. Jason swings once. The machete goes straight through your waist.
 Your legs keep running... without you. Blood and guts slide across the tiles.
