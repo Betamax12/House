@@ -10,3 +10,4 @@
 
 Earlier videos were not logged here; check their projects/<name>/audio folders before reusing any style.
 | SlenderJeff (Slender Man vs Jeff the Killer fight) | Original synthesized score (projects/slenderjeff/audio/audio.py): B-minor horror trap (140 bpm half-time, 808 slides, hat rolls, bell lead), detuned music box over drone, C-minor taiko + distorted-bass fight ostinato (150 bpm) with brass stabs, record-scratch stop, sneaky tuba "uh-oh", G-major whistle tag, trap reprise | Original, no licence needed |
+| JasonJeff (Jason vs Jeff the Killer) | Original synthesized score (projects/jasonjeff/audio/audio.py): F#-minor detuned toy-piano dread over drips + tube hum, 190/216 bpm horror-circus galop (tuba oom-pah, pizzicato, chromatic toy piano), glass-harmonica "go to sleep" lullaby in the rain, 174 bpm drum'n'bass with reese bass (heartbeat drop-out, half-time choir at the fire), church-organ ending with bells | Original, no licence needed |
