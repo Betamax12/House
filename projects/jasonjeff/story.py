@@ -65,13 +65,13 @@ YJJ = yaw_to(JSM, JT)                                  # Jason facing the pines
 JW = (-1.5, 0.0, -1.95)                                # Jeff's slow walk in
 JF1 = (JSM[0] + DIRJ[0] * 0.72, 0.0, JSM[2] + DIRJ[1] * 0.72)   # Jeff stabbing range
 YFJ = yaw_to(JF1, JSM)
-JBK = (JSM[0] - DIRJ[0] * 0.62, 0.0, JSM[2] - DIRJ[1] * 0.62)   # behind Jason (knee slice)
+JBK = (JSM[0] - DIRJ[0] * 0.7, 0.0, JSM[2] - DIRJ[1] * 0.7)   # behind Jason (knee slice)
 TOPD = (1.75, 0.17, -0.2); LEGD = (1.15, 0.16, 0.55)   # where Jason drops your halves
 YJF = yaw_to(JSM, FIRE)
 ROLL = (-0.55, 0.0, -1.15)
 LAND = (-1.0, 0.2, -0.75)
-JF2 = (JSM[0] - 0.66, 0.0, JSM[2] - 0.03); YF2 = yaw_to(JF2, JSM); YJ2 = yaw_to(JSM, JF2)
-JDEAD = (0.2, 0.0, -1.15)
+JF2 = (JSM[0] - 0.8, 0.0, JSM[2] - 0.03); YF2 = yaw_to(JF2, JSM); YJ2 = yaw_to(JSM, JF2)
+JDEAD = (0.0, 0.0, -1.15)
 CAM = {
   'h01': [K(0, 'jason', YH0 + 10, -14, 2.3, 48, 0, 'easeout'), K(20, 'jason', YH0 - 4, -10, 1.9, 44), K(38, 'jason', YH0 - 12, -6, 1.75, 42)],
   'h02': [K(39, ['jason', (0.6, 0.35, 0.3)], 30, 16, 3.0, 46, 0, 'easeout'), K(95, ['jason', (0.6, 0.35, 0.3)], 12, 20, 2.7, 44)],
@@ -99,7 +99,7 @@ CAM = {
   'l06': [K(950, 'jeff', 64, 2, 1.25, 40, 0, 'easeout'), K(993, 'jeff', 56, 0, 1.0, 38)],
   'l07': [K(994, 'jeff', 48, 1, 1.0, 36, 0, 'easeout'), K(1049, 'jeff', 40, 0, 0.9, 34)],
   'l08': [K(1050, 'jeff', 96, 8, 2.4, 46, 0, 'easeout'), K(1093, 'jeff', 84, 6, 2.1, 44)],
-  'l09': [K(1094, ['jason', 'jeff'], 64, 12, 2.6, 46, 0, 'easeout'), K(1137, ['jason', 'jeff'], 58, 8, 2.3, 44)],
+  'l09': [K(1094, ['jason', 'jeff'], -14, 10, 2.8, 46, 0, 'easeout'), K(1137, ['jason', 'jeff'], -24, 8, 2.5, 44)],
   'l10': [K(1138, ['jeff', 'jason'], 8, 6, 3.2, 48, 0, 'easeout'), K(1187, ['jeff', 'jason'], -6, 8, 2.6, 46)],
   'l11': [K(1188, ['jason', 'jeff'], -24, 6, 2.3, 46, 0, 'easeout'), K(1236, ['jason', 'jeff'], -34, 8, 2.0, 44)],
   'l12': [K(1237, (0.42, 1.35, -1.25), -2, 4, 2.0, 44, 0, 'easeout'), K(1271, (0.42, 1.35, -1.25), 8, 6, 1.8, 42)],
@@ -107,7 +107,7 @@ CAM = {
   'l13': [K(1307, 'jason', -40, 6, 2.0, 42, 0, 'easeout'), K(1360, 'jason', -50, 8, 1.7, 40)],
   'l14': [K(1361, ['jason', 'jeff'], 12, 12, 3.4, 48, 0, 'easeout'), K(1396, ['jason', 'jeff'], 2, 14, 3.2, 48)],
   'l15': [K(1397, ['jeff', 'jason'], 62, 8, 2.9, 48, 0, 'easeout'), K(1430, ['jeff', 'jason'], 76, 10, 2.8, 48)],
-  'l15b': [K(1431, (1.0, 0.6, -0.95), 140, 6, 1.8, 44, 0, 'easeout'), K(1463, 'jason', 146, 4, 2.6, 46)],
+  'l15b': [K(1431, (1.0, 0.6, -0.95), 205, 8, 2.0, 44, 0, 'easeout'), K(1463, 'jason', 212, 6, 2.6, 46)],
   'l16': [K(1464, 'jason', -74, -4, 2.5, 46, 0, 'easeout'), K(1497, 'jason', -86, -2, 2.1, 44)],
   'l17': [K(1498, 'jason@1.4', 28, 10, 2.8, 48, 0, 'easeout'), K(1535, 'jason@1.4', 16, 12, 2.4, 46)],
   'l17b': [K(1536, 'jason@1.5', 82, 18, 2.3, 46, 0, 'easeout'), K(1578, 'jason@1.5', 94, 16, 2.1, 44)],
@@ -461,7 +461,7 @@ def jeff_lake(f):
         return (-3.55, 0.0, -2.75), o
     if f < 915: return None
     if f < 1138:    # steps out of the pines, tilts his head, creeps in
-        p = path(f, [(915, (-3.9, 0.0, -3.0)), (930, (-3.3, 0.0, -2.8)), (1060, (-3.3, 0.0, -2.8)), (1110, JW)])
+        p = path(f, [(915, (-3.9, 0.0, -3.0)), (930, (-3.3, 0.0, -2.8)), (1060, (-3.3, 0.0, -2.8)), (1085, (-2.1, 0.0, -2.9)), (1110, JW)])
         y = snapy(f, [(915, 70), (1060, yaw_to((-3.3, 0, -2.8), JW)), (1110, yaw_to(JW, JSM))], 8)
         o.update(yaw=y, walk=1 if (916 < f < 929 or 1061 < f < 1109) else 0, arms='hands',
                  hands=snap3(f, [(915, (-0.3, 0.75, 0.2)), (1094, (-0.4, 1.1, 0.35))], 5) and (snap3(f, [(915, (-0.3, 0.75, 0.2)), (1094, (-0.45, 1.15, 0.4))], 5),
@@ -485,32 +485,34 @@ def jeff_lake(f):
                  blood=0.5)
         return JF1, o
     if f < 1498:    # ducks the swing, scuttles round behind, slices the back of the knee
-        pts = [(1361, JF1), (1404, JF1), (1428, JBK)]
+        a0 = math.atan2(DIRJ[1], DIRJ[0]); SIDE = (JSM[0] + DIRJ[1] * 0.8, 0.0, JSM[2] - DIRJ[0] * 0.8)
+        pts = [(1361, JF1), (1400, JF1)] + [(1400 + 5 * i, (JSM[0] + math.cos(a0 - math.pi * i / 6) * (0.8 if i < 6 else 0.7), 0.0, JSM[2] + math.sin(a0 - math.pi * i / 6) * (0.8 if i < 6 else 0.7))) for i in range(1, 7)]
         p = path(f, pts)
-        y = snapy(f, [(1361, YFJ), (1406, yaw_to(JF1, JBK)), (1428, yaw_to(JBK, JSM))], 5)
-        cr = snapv(f, [(1361, 0.3), (1400, 1.0), (1430, 0.9), (1450, 0.6)], 3)
+        y = snapy(f, [(1361, YFJ), (1401, yaw_to(JF1, SIDE)), (1418, yaw_to(SIDE, JBK)), (1431, yaw_to(JBK, JSM))], 4)
+        cr = snapv(f, [(1361, 0.3), (1369, 1.0), (1400, 0.8), (1432, 1.0), (1450, 0.6)], 3)
+        kn = snapv(f, [(1361, 0.0), (1369, 0.85), (1398, 0.0), (1434, 0.6), (1452, 0.0)], 3)
         hr = snap3(f, [(1361, (0.32, 1.4, 0.3)), (1404, (0.35, 0.9, 0.2)), (1432, (0.55, 0.9, -0.1)), (1440, (-0.15, 0.55, 0.65)), (1452, (-0.4, 0.6, 0.2))], 3)
-        o.update(yaw=y, crouch=cr, hunch=0.5, walk=1 if 1405 < f < 1427 else 0, arms='hands', hands=((-0.45, 0.8, 0.3), hr), knife_drip=1,
+        o.update(yaw=y, crouch=cr, kneel=kn, hunch=0.5, walk=1 if 1401 < f < 1429 else 0, arms='hands', hands=((-0.45, 0.8, 0.3), hr), knife_drip=1,
                  head_roll=snapv(f, [(1361, 0), (1404, 15), (1440, -12)], 4))
         return p, o
     if f < 1636:    # leaps on Jason's back, stabbing and stabbing
         if f < 1512:
-            u = ramp(f, 1498, 1512); p0 = JBK; p1 = (JSM[0] - DIRJ[0] * 0.34, 0.0, JSM[2] - DIRJ[1] * 0.34)
+            u = ramp(f, 1498, 1512); p0 = JBK; p1 = (JSM[0] - DIRJ[0] * 0.5, 0.0, JSM[2] - DIRJ[1] * 0.5)
             p = (lerp(p0[0], p1[0], u), 0.9 * math.sin(math.pi * u) * (1 - u) + 0.3 * u, lerp(p0[2], p1[2], u))
-            o.update(yaw=YJJ, crouch=lerp(0.9, 1.0, u), hunch=0.4, arms='hands', hands=((-0.4, 1.4, 0.4), (0.3, 2.0, 0.2)), kick=0.6 * u)
+            o.update(yaw=YJJ, crouch=lerp(0.9, 0.35, u), hunch=0.4, arms='hands', hands=((-0.4, 1.4, 0.5), (0.3, 2.0, 0.2)), kick=0.0)
             return p, o
         hit = 0.0
         for c in BACKSTABS:
             if c - 6 <= f < c + 5: hit = 1.0 - abs(f - c) / 6.0 if f < c else 1.0 - (f - c) / 5.0
         down = any(c - 1 <= f < c + 4 for c in BACKSTABS)
         hr = (0.18, 1.05, 0.42) if down else (0.3, 2.05, 0.05)
-        o.update(yaw=YJJ, onback=1, back_d=0.36, back_h=-0.34, crouch=1.0, hunch=0.45, arms='hands', hands=((-0.35, 1.25, 0.45), hr), kick=0.7,
+        o.update(yaw=YJJ, onback=1, back_d=0.5, back_h=-0.34, crouch=0.35, hunch=0.3, arms='hands', hands=((-0.35, 1.25, 0.55), hr), kick=0.0,
                  head_roll=snapv(f, [(1512, 0), (1540, 14), (1576, -14), (1610, 8)], 3), lean=0.25 if down else 0.0, knife_drip=1, blood=0.7)
         if f >= 1600: o.update(hands=((-0.35, 1.25, 0.45), (0.3, 2.05, 0.05)), lean=0.0)
         return (JSM[0] - DIRJ[0] * 0.34, 0.3, JSM[2] - DIRJ[1] * 0.34), o
     if f < 1700:    # grabbed by the hood, hauled up and over
         o.update(yaw=YJJ if f < 1684 else snapy(f, [(1684, YJJ), (1694, YJF + 180)], 8), crouch=0.5, hunch=0.3, arms='hands', hooded=1 if f >= 1672 else 0,
-                 onback=1 if f < 1672 else 0, back_d=0.36, back_h=-0.34, hands=((-0.6, 1.4, 0.3), (0.6, 1.5, 0.2)), kick=1.0 * (f >= 1672), blood=0.7,
+                 onback=1 if f < 1672 else 0, back_d=0.5, back_h=-0.34, hands=((-0.6, 1.4, 0.3), (0.6, 1.5, 0.2)), kick=1.0 * (f >= 1672), blood=0.7,
                  head_roll=snapv(f, [(1636, 0), (1672, 20)], 3))
         return (JSM[0] - DIRJ[0] * 0.34, 0.3, JSM[2] - DIRJ[1] * 0.34), o
     if f < 1781:    # flies into the campfire; the hoodie goes up
@@ -542,14 +544,14 @@ def jeff_lake(f):
                      smoke=0.5, blood=0.75)
             return p, o
         if f < 2078:
-            pull = smooth(ramp(f, 2000, 2018)) * 0.18
+            pull = smooth(ramp(f, 2000, 2018)) * 0.14
             p = (JF2[0] + pull, 0.0, JF2[2])
             wr = 0.04 * math.sin(f * 1.7) * (f < 2000)
-            o.update(yaw=YF2, crouch=0.15, hunch=0.2, arms='hands', hands=((-0.4, 1.25, 0.35), (0.12 + wr, 1.98, 0.62)), smoke=0.4, blood=0.75, nosep=1,
+            o.update(yaw=YF2, crouch=0.15, hunch=0.2, arms='hands', hands=((-0.4, 1.25, 0.35), (0.12 + wr, 1.98, 0.62)), smoke=0.4, blood=0.75,
                      head_roll=snapv(f, [(1915, 0), (1945, 14), (2000, -6), (2041, 10)], 4), head_tilt=snapv(f, [(1915, 0), (2041, 14)], 5))
             return p, o
         u = ramp(f, 2078, 2092)
-        p = (lerp(JF2[0] + 0.18, JDEAD[0], u), 0.0, lerp(JF2[2], JDEAD[2], u))
+        p = (lerp(JF2[0] + 0.14, JDEAD[0], u), 0.0, lerp(JF2[2], JDEAD[2], u))
         o.update(yaw=YF2, pitch=-90 * easein(u), crouch=0.2, arms='hands', hands=((-0.6, 1.5, 0.2), (0.6, 1.45, 0.25)), dead=1, blood=1.0, smoke=0.25, nosep=1, noknife=1,
                  head_roll=20 * u)
         return p, o
