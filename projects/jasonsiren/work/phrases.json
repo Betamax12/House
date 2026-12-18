@@ -1,0 +1,387 @@
+{
+ "duration": 70.474646,
+ "frames30": 2114,
+ "source": "silence-align (cost 2.05)",
+ "segments": [
+  [
+   0.0,
+   2.18856
+  ],
+  [
+   2.5291,
+   5.12683
+  ],
+  [
+   5.51244,
+   6.7279
+  ],
+  [
+   6.94412,
+   7.56156
+  ],
+  [
+   7.80537,
+   8.58946
+  ],
+  [
+   8.94242,
+   10.2939
+  ],
+  [
+   10.6546,
+   13.0019
+  ],
+  [
+   13.3289,
+   14.789
+  ],
+  [
+   15.1185,
+   16.5862
+  ],
+  [
+   16.9307,
+   18.5524
+  ],
+  [
+   18.8846,
+   21.7556
+  ],
+  [
+   22.1032,
+   22.8313
+  ],
+  [
+   23.1567,
+   24.5178
+  ],
+  [
+   24.8512,
+   25.4493
+  ],
+  [
+   25.8,
+   26.78
+  ],
+  [
+   27.1685,
+   28.0608
+  ],
+  [
+   28.388,
+   32.5224
+  ],
+  [
+   32.8613,
+   33.6484
+  ],
+  [
+   34.0078,
+   36.7848
+  ],
+  [
+   37.0765,
+   38.0222
+  ],
+  [
+   38.3432,
+   39.1605
+  ],
+  [
+   39.5222,
+   40.1142
+  ],
+  [
+   40.4494,
+   41.2811
+  ],
+  [
+   41.6259,
+   43.6049
+  ],
+  [
+   43.8561,
+   44.3714
+  ],
+  [
+   44.5931,
+   45.2347
+  ],
+  [
+   45.563,
+   46.4053
+  ],
+  [
+   46.7789,
+   48.2874
+  ],
+  [
+   48.5996,
+   49.6115
+  ],
+  [
+   49.9485,
+   51.4304
+  ],
+  [
+   51.8005,
+   55.4287
+  ],
+  [
+   55.7511,
+   56.8337
+  ],
+  [
+   57.1111,
+   58.1335
+  ],
+  [
+   58.4594,
+   59.4592
+  ],
+  [
+   59.8264,
+   60.5059
+  ],
+  [
+   60.8352,
+   61.9251
+  ],
+  [
+   62.1966,
+   63.7868
+  ],
+  [
+   64.1148,
+   64.5194
+  ],
+  [
+   64.871,
+   65.3958
+  ],
+  [
+   65.7911,
+   66.9123
+  ],
+  [
+   67.2536,
+   68.878
+  ],
+  [
+   69.251,
+   70.327
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Jason just killed Jeff the Killer...",
+   "s": 0.0,
+   "e": 2.189
+  },
+  {
+   "text": "and something forty feet tall heard the scream.",
+   "s": 2.529,
+   "e": 5.127
+  },
+  {
+   "text": "Jason Voorhees...",
+   "s": 5.512,
+   "e": 6.728
+  },
+  {
+   "text": "versus...",
+   "s": 6.944,
+   "e": 7.562
+  },
+  {
+   "text": "Siren Head.",
+   "s": 7.805,
+   "e": 8.589
+  },
+  {
+   "text": "It's 3: 13 AM.",
+   "s": 8.942,
+   "e": 10.294
+  },
+  {
+   "text": "Jason drags your two halves into the woods.",
+   "s": 10.655,
+   "e": 13.002
+  },
+  {
+   "text": "Then the camp siren goes off.",
+   "s": 13.329,
+   "e": 14.789
+  },
+  {
+   "text": "Except the camp has no power.",
+   "s": 15.118,
+   "e": 16.586
+  },
+  {
+   "text": "The sound is coming from the trees.",
+   "s": 16.931,
+   "e": 18.552
+  },
+  {
+   "text": "Two rusty speakers on a neck as tall as a pine.",
+   "s": 18.885,
+   "e": 21.756
+  },
+  {
+   "text": "And the siren...",
+   "s": 22.103,
+   "e": 22.831
+  },
+  {
+   "text": "is playing your voice.",
+   "s": 23.157,
+   "e": 24.518
+  },
+  {
+   "text": "\"Help me.\"",
+   "s": 24.851,
+   "e": 25.449
+  },
+  {
+   "text": "Jason doesn't run.",
+   "s": 25.8,
+   "e": 26.78
+  },
+  {
+   "text": "He never runs.",
+   "s": 27.169,
+   "e": 28.061
+  },
+  {
+   "text": "Siren Head swings one skinny arm and sends Jason through three trees.",
+   "s": 28.388,
+   "e": 32.522
+  },
+  {
+   "text": "Jason gets up.",
+   "s": 32.861,
+   "e": 33.648
+  },
+  {
+   "text": "Siren Head grabs him by the leg and lifts him into the sky...",
+   "s": 34.008,
+   "e": 36.785
+  },
+  {
+   "text": "toward the speakers.",
+   "s": 37.077,
+   "e": 38.022
+  },
+  {
+   "text": "The speakers open.",
+   "s": 38.343,
+   "e": 39.16
+  },
+  {
+   "text": "Static.",
+   "s": 39.522,
+   "e": 40.114
+  },
+  {
+   "text": "Then teeth.",
+   "s": 40.449,
+   "e": 41.281
+  },
+  {
+   "text": "Jason swings the machete into the wrist.",
+   "s": 41.626,
+   "e": 43.605
+  },
+  {
+   "text": "Again.",
+   "s": 43.856,
+   "e": 44.371
+  },
+  {
+   "text": "And again.",
+   "s": 44.593,
+   "e": 45.235
+  },
+  {
+   "text": "The hand lets go.",
+   "s": 45.563,
+   "e": 46.405
+  },
+  {
+   "text": "Jason falls forty feet...",
+   "s": 46.779,
+   "e": 48.287
+  },
+  {
+   "text": "and lands on his feet.",
+   "s": 48.6,
+   "e": 49.611
+  },
+  {
+   "text": "He climbs the leg like a tree.",
+   "s": 49.949,
+   "e": 51.43
+  },
+  {
+   "text": "Siren Head screams so loud every cabin window explodes.",
+   "s": 51.8,
+   "e": 55.429
+  },
+  {
+   "text": "Jason reaches the neck...",
+   "s": 55.751,
+   "e": 56.834
+  },
+  {
+   "text": "and chops the wire.",
+   "s": 57.111,
+   "e": 58.133
+  },
+  {
+   "text": "The siren cuts out.",
+   "s": 58.459,
+   "e": 59.459
+  },
+  {
+   "text": "Silence.",
+   "s": 59.826,
+   "e": 60.506
+  },
+  {
+   "text": "Siren Head falls...",
+   "s": 60.835,
+   "e": 61.925
+  },
+  {
+   "text": "straight into Crystal Lake.",
+   "s": 62.197,
+   "e": 63.787
+  },
+  {
+   "text": "Winner...",
+   "s": 64.115,
+   "e": 64.519
+  },
+  {
+   "text": "Jason.",
+   "s": 64.871,
+   "e": 65.396
+  },
+  {
+   "text": "And somewhere in the dark...",
+   "s": 65.791,
+   "e": 66.912
+  },
+  {
+   "text": "the camp radio crackles on.",
+   "s": 67.254,
+   "e": 68.878
+  },
+  {
+   "text": "With your voice.",
+   "s": 69.251,
+   "e": 70.327
+  }
+ ]
+}
