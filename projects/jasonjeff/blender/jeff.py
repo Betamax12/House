@@ -1,5 +1,5 @@
 # Jeff the Killer: lanky knife fighter. Builds a dict with the SAME keys as make_jason so pose_jason() drives it
-# (shared IK skeleton; G is scaled to ~1.8 m). Flat white face decal (ringed eyes, carved grin), messy black hair,
+# (shared IK skeleton; G is scaled to ~1.8 m). Flat white face decal (ringed eyes, carved grin), long straight black hair,
 # white hoodie with hood bunched behind the neck, black jeans, black sneakers, kitchen knife in the right fist (D['mach']).
 # make_jeff(name) -> dict ; pose with pose_jason(D, ...) ; set_jeff_face(D, dead) swaps to the X-eyed face.
 JEFF_SC = 0.88
@@ -28,7 +28,7 @@ def make_jeff(name='jeff'):
     _o(name + '_hood2', _ell(1.0, (0.13, 0.12, 0.05)), HOd, loc=(0, 0.2, -0.17), rot=(0.2, 0, 0), parent=D['chest'], smooth=True, ink=0.007)
     D['pelvis'] = _o(name + '_pel', _ell(1.0, (0.19, 0.13, 0.13)), JE, parent=G, smooth=True, ink=0.01)
     D['belt'] = _o(name + '_belt', g_cyl(0.205, 0.205, 0.07, 24), HO, parent=G, smooth=True, ink=0.006)   # hoodie waistband
-    # head: flat white face decal on a white egg + messy black hair tufts
+    # head: flat white face decal on a white egg + long straight black hair
     D['head'] = grp(name + '_head', parent=G); D['head'].scale = (1.25, 1.25, 1.25)
     _o(name + '_skull', _ell(1.0, (0.13, 0.16, 0.14)), SK, parent=D['head'], smooth=True, ink=0.011)
     D['faces'] = {}
@@ -37,21 +37,27 @@ def make_jeff(name='jeff'):
         D['faces'][k] = _o(f'{name}_face_{k}', bm, m, parent=D['head'], ink=0, shadow=False)
     D['face'] = D['faces']['live']; D['faces']['dead'].hide_render = True
     R_ = __import__('random').Random(13)
-    _o(name + '_hcap', _ell(1.0, (0.142, 0.1, 0.15)), HAIR, loc=(0, 0.1, -0.02), parent=D['head'], smooth=True, ink=0.009)
+    from mathutils import Vector as _JV
+    _o(name + '_hcap', _ell(1.0, (0.143, 0.1, 0.148)), HAIR, loc=(0, 0.088, -0.022), parent=D['head'], smooth=True, ink=0.009)
     from mathutils import Vector as _JV
     def spike(nm, base, dirv, r, L):
         o = _o(nm, g_cone(r, L, 8), HAIR, parent=D['head'], smooth=True, ink=0.005)
         d = _JV(dirv).normalized(); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = _JV((0, 1, 0)).rotation_difference(d)
         o.location = _JV(base) + d * (L * 0.5); return o
-    for i in range(18):   # messy spikes falling around the sides and back (none in front of the face)
-        a = math.radians(-100 + 200 * i / 17) + R_.uniform(-0.08, 0.08)   # a=0 straight back (-z)
-        bx, bz = 0.13 * math.sin(a), -0.13 * math.cos(a) - 0.01
-        d = (math.sin(a) * 0.55 + R_.uniform(-0.15, 0.15), -1.0, -math.cos(a) * 0.45)
-        spike(f'{name}_hair{i}', (bx, 0.06 + R_.uniform(-0.02, 0.03), bz), d, 0.042, R_.uniform(0.12, 0.2))
-    for i in range(6):    # top tufts
-        a = R_.uniform(0, 6.28); spike(f'{name}_tuft{i}', (0.05 * math.cos(a), 0.17, -0.03 + 0.05 * math.sin(a)), (math.cos(a) * 0.8, 0.5, math.sin(a) * 0.8 - 0.3), 0.04, 0.1)
-    for i in range(5):    # bangs over the forehead, falling forward-down
-        x = -0.08 + i * 0.04; spike(f'{name}_bang{i}', (x, 0.15, 0.07), (x * 2.5 + R_.uniform(-0.2, 0.2), -0.6, 0.8), 0.032, 0.09)
+    # long straight black hair: centre-parted crown + flat strands hanging to the chest around the sides and back
+    for i in range(26):
+        a = math.radians(-118 + 236 * i / 25) + R_.uniform(-0.04, 0.04)   # a = 0 straight back (-z); |a| ~ 110 deg frames the cheeks
+        L = R_.uniform(0.5, 0.6) if abs(a) > 1.4 else R_.uniform(0.56, 0.68)
+        rr = 0.148 if abs(a) > 1.4 else 0.152
+        o = _o(f'{name}_hair{i}', _ell(1.0, (0.034, L * 0.5, 0.016)), HAIR, parent=D['head'], smooth=True, ink=0.004)
+        out_ = _JV((math.sin(a), 0, -math.cos(a)))
+        top = _JV((0, 0.11, -0.01)) + out_ * rr * 0.92
+        d = (_JV((0, -1, 0)) + out_ * 0.12).normalized()
+        o.rotation_mode = 'QUATERNION'
+        q1 = _JV((0, 1, 0)).rotation_difference(-d)
+        from mathutils import Quaternion as _JQ
+        o.rotation_quaternion = q1 @ _JQ((0, 1, 0), -a)
+        o.location = top + d * (L * 0.5 - 0.03)
     D['mask'] = grp(name + '_maskg', parent=D['head'])   # (no mask; kept so pose_jason works)
     D['strap'] = D['mask']
     D['faceF'] = grp(name + '_faceF', loc=(0, 0.0, 0.18), parent=D['head'])
@@ -63,8 +69,7 @@ def make_jeff(name='jeff'):
         _o(f'{name}_thumb{sd}', _ell(1.0, (0.02, 0.036, 0.02)), SK, loc=(-sx * 0.048, -0.05, 0.025), parent=w, smooth=True, ink=0.004)
     D['foot'] = {}
     for sd in ('L', 'R'):   # black sneakers with white soles
-        f_ = _o(f'{name}_bt{sd}', _ell(1.0, (0.07, 0.05, 0.14)), SHOE, parent=G, smooth=True, ink=0.006); D['foot'][sd] = f_
-        _o(f'{name}_sole{sd}', _ell(1.0, (0.072, 0.02, 0.142)), SOLE, loc=(0, -0.035, 0), parent=f_, smooth=True, ink=0.004)
+        f_ = _o(f'{name}_bt{sd}', _ell(1.0, (0.062, 0.045, 0.13)), JE, parent=G, smooth=True, ink=0.006); D['foot'][sd] = f_
     # kitchen knife: black handle with rivets + broad pointed blade (blade along local +z of the group)
     D['mach'] = grp(name + '_knife', loc=(0, -0.06, 0), parent=D['hand']['R'])
     STEEL = mat_toon('#d0d4d9', 0.2, 0.65, emit='#d0d4d9', emit_s=0.3); BO = mat_toon('#151417', 0.7, 0.1)
@@ -85,4 +90,6 @@ def blood_jeff(D, name):
     add_blood(D, name, [
         ('chest', (0.222, 0.332, 0.152), (0, 0, 0), [(0.4, 0.3, 1, 0.045, 0.25), (-0.4, -0.4, 1, 0.05, 0.5), (0.1, 0.0, 1, 0.06, 0.8), (0.8, 0.2, 0.5, 0.04, 0.6)]),
         ('head', (0.132, 0.162, 0.142), (0, 0, 0), [(0.7, 0.5, 0.6, 0.025, 0.55), (-0.6, -0.3, 0.7, 0.022, 0.75)]),
+        (('hand', 'R'), (0.058, 0.066, 0.055), (0, -0.06, 0), [(1, 0, 0.3, 0.03, 0.0), (-0.5, -0.5, 1, 0.025, 0.0), (0, -1, -0.4, 0.025, 0.2)]),
+        (('hand', 'L'), (0.058, 0.066, 0.055), (0, -0.06, 0), [(-1, 0, 0.3, 0.03, 0.0), (0.4, -0.6, 1, 0.025, 0.1)]),
     ], seed=17)
