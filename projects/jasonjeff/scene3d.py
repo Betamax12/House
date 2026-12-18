@@ -842,8 +842,8 @@ for i, (x_, z_, r_, h_, c_) in enumerate(((0, 0, 0.3, 0.95, '#ff7a1a'), (0.12, 0
     FLAMES.append((g_, h_))
 FIREL = lamp(FP, 0, 0.8, 0, 420, (1.0, 0.55, 0.22), 0.35)
 FSPK = spark_pool(FP, 16, '#ffd27a', 5); FSMK = puff_pool(FP, 6, '#6a6670')
-sign(LG, 'lsfire', 'sign_fire', 0.8, 0.4, (-0.3, 0.85, 0.75), rot=(0, 0.5, 0))
-obj('lsfp', g_cyl(0.04, 0.05, 1.0, 8), POST, (-0.3, 0.5, 0.72), parent=LG, ink=0.003)
+sign(LG, 'lsfire', 'sign_fire', 0.8, 0.4, (-1.2, 0.85, 0.62), rot=(0, 0.5, 0))
+obj('lsfp', g_cyl(0.04, 0.05, 1.0, 8), POST, (-1.2, 0.5, 0.59), parent=LG, ink=0.003)
 for (x_, z_, ry) in ((-2.9, 0.5, 0.9), (-2.6, -1.9, -0.6)):    # log benches
     obj('lbench', g_cyl(0.16, 0.17, 1.6, 10), mat_tex('logs', rep=(1, 1)), (x_, 0.17, z_), (0, ry, P2), LG, ink=0.005)
 obj('lpot', g_cyl(0.14, 0.12, 0.2, 12), mat_toon('#2a2a2e', 0.4, 0.5), (-2.3, 0.1, 1.2), parent=LG, ink=0.003)
@@ -2182,12 +2182,16 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             tg = (0.38, 2.2, -0.08)
             if sd == 'L': tg = hands[0] if hands else (-0.42, 1.05, 0.28)
             mach = (0.0, 0.5, -0.9)
-        elif arms == 'swing':
-            a = math.radians(-120 + 230 * swing)   # right fist sweeps from back-right, across the front, to the left
-            tg = (0.62 * math.cos(a) * -1 if sd == 'R' else -0.42, 1.35 if sd == 'R' else 1.0, 0.55 * math.sin(-a) if sd == 'R' else 0.3)
-            b = math.radians(-30 + 180 * min(swing, 1.1))   # fist rides an arc OUTSIDE the torso: right side -> front -> left side
-            if sd == 'R': tg = (0.6 * math.cos(b), 1.45 - 0.2 * swing, 0.25 + 0.45 * math.sin(b))
-            mach = (math.cos(b), 0.05, math.sin(b) + 0.2)
+        elif arms == 'swing':   # flat backhand-to-forehand slash: fist cocked by the right ear -> out in front -> finishes low left
+            u_ = max(-0.1, min(1.15, swing)); q_ = u_ / 1.15
+            P0, P1, P2 = Vector((0.48, 1.72, -0.12)), Vector((0.5, 1.4, 0.95)), Vector((-0.5, 1.12, 0.42))
+            fist = P0 * (1 - q_) ** 2 + P1 * 2 * q_ * (1 - q_) + P2 * q_ * q_
+            if u_ < 0: fist = P0 + Vector((0.05, 0.05, -0.1)) * (-u_ / 0.1)
+            if sd == 'R': tg = tuple(fist)
+            else: tg = (-0.42, 1.0 + 0.1 * q_, 0.3)
+            tang = (P1 - P0) * 2 * (1 - q_) + (P2 - P1) * 2 * q_
+            rad = Vector((fist.x, 0, fist.z - 0.05)).normalized() if Vector((fist.x, 0, fist.z)).length > 1e-3 else Vector((0, 0, 1))
+            mach = tuple((rad * 0.8 + tang.normalized() * -0.25 + Vector((0, 0.15 - 0.3 * q_, 0))).normalized())
         elif arms == 'chop':      # overhead diagonal chop: fist rides a vertical arc from up-behind to low-front-left, blade radial
             th = math.radians(125 - 165 * swing)
             tg = (0.38 - 0.55 * min(1.0, max(0.0, swing)), 1.58 + 0.7 * math.sin(th), 0.7 * math.cos(th)) if sd == 'R' else (-0.42, 1.0 + 0.1 * swing, 0.3)
@@ -2198,6 +2202,9 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         else: tg = (sx * (D.get('shw', 0.3) + 0.1), 0.62, 0.1 + sw)
         T = Vector(tg) + Vector((0, 0.01 * math.sin(t * 2 + i), 0))
         pole = (sx * D.get('pole_x', 0.5), -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
+        if arms == 'swing' and sd == 'R':   # elbow stays down and out along the slash instead of flipping across the chest
+            q2 = max(0.0, min(1.0, swing / 1.15)); pole = (0.9 - 0.7 * q2, -0.9, -0.5 + 0.6 * q2)
+        if arms == 'hands' and sd == 'L' and hands and hands[0][1] > 1.2: pole = (-0.9, -0.6, 0.1)   # raised hand (catch): elbow out to the side, not back
         E, W_ = _ik2(S_, T, 0.42, 0.42, pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         cf = D['knobs']['cf' + sd]; cf.location = E + (W_ - E).normalized() * 0.05; cf.rotation_mode = 'QUATERNION'
@@ -2772,9 +2779,30 @@ def attach_lamp():
 
 # ---------------- custom rigs: Jason (blender/jason.py) and SCP-096 (blender/shy.py), with blood (blender/blood.py) ----------------
 RIGQ = []; RIGS = {}
+# Stab wounds on Jason's torso ellipsoid (radii 0.27, 0.34, 0.18 in chest space): a dark puncture, a wet red rim and a drip,
+# revealed one by one with opts 'wounds' (front, Jeff's chest stabs) and 'bwounds' (back, while Jeff rides him).
+_WF = [(0.02, 0.02), (-0.05, 0.06), (0.07, 0.09), (-0.02, -0.03), (0.05, -0.05), (-0.08, 0.0), (0.01, 0.12)]
+_WB = [(0.1, 0.2), (-0.06, 0.24), (0.14, 0.12), (-0.12, 0.15), (0.03, 0.27), (0.08, 0.05)]
+def wound_jason(D, name):
+    hole = mat_toon('#2a0306', 0.9, 0.0); rim = mat_toon('#a3101c', 0.35, 0.3); D['wf'] = []; D['wb'] = []
+    for lst, side, key in ((_WF, 1, 'wf'), (_WB, -1, 'wb')):
+        for i, (x, y) in enumerate(lst):
+            zz = 0.18 * math.sqrt(max(0.0, 1 - (x / 0.27) ** 2 - (y / 0.34) ** 2)) * side
+            n = Vector((x / 0.27 ** 2, y / 0.34 ** 2, zz / 0.18 ** 2)).normalized()
+            g = grp(f'{name}_w{key}{i}', parent=D['chest']); g.location = Vector((x, y, zz)) + n * 0.003
+            g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n)
+            _o(f'{name}_w{key}{i}r', _ell(1.0, (0.034, 0.026, 0.006)), rim, parent=g, smooth=True, ink=0)
+            _o(f'{name}_w{key}{i}h', _ell(1.0, (0.02, 0.008, 0.005)), hole, loc=(0, 0, 0.003), rot=(0, 0, 0.3 * (i % 3 - 1)), parent=g, smooth=True, ink=0)
+            _o(f'{name}_w{key}{i}d', _ell(1.0, (0.008, 0.045, 0.004)), rim, loc=(0.004, -0.045, 0.001), parent=g, smooth=True, ink=0)
+            D[key].append(g)
+def set_wounds(D, nf, nb):
+    for key, n in (('wf', nf), ('wb', nb)):
+        for i, g in enumerate(D.get(key, [])):
+            v = i < n
+            for c_ in [g] + list(g.children_recursive): c_.hide_render = not v
 def _rig(k):
     if k not in RIGS:
-        if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR')
+        if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_jason(D, 'jasR')
         elif k == 'jeff': D = make_jeff('jefR'); blood_jeff(D, 'jefR')
         elif k == 'halves': D = make_halves(CAST3D['camper'], 'halvR')
         else: D = make_shy('shyR'); blood_shy(D, 'shyR'); wound_shy(D, 'shyR'); add_mask(D, 'shyR')
@@ -2807,6 +2835,7 @@ def _pose_j(a, t, hands=None):
                hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
                hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0))
     _rot(D, o)
+    set_wounds(D, o.get('wounds', 0), o.get('bwounds', 0))
     return D
 def _pose_s(a, t, hands=None, axes=None):
     o = a.get('opts') or {}; D = _rig('shy')

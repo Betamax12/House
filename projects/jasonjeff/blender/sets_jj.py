@@ -541,8 +541,8 @@ for i, (x_, z_, r_, h_, c_) in enumerate(((0, 0, 0.3, 0.95, '#ff7a1a'), (0.12, 0
     FLAMES.append((g_, h_))
 FIREL = lamp(FP, 0, 0.8, 0, 420, (1.0, 0.55, 0.22), 0.35)
 FSPK = spark_pool(FP, 16, '#ffd27a', 5); FSMK = puff_pool(FP, 6, '#6a6670')
-sign(LG, 'lsfire', 'sign_fire', 0.8, 0.4, (-0.3, 0.85, 0.75), rot=(0, 0.5, 0))
-obj('lsfp', g_cyl(0.04, 0.05, 1.0, 8), POST, (-0.3, 0.5, 0.72), parent=LG, ink=0.003)
+sign(LG, 'lsfire', 'sign_fire', 0.8, 0.4, (-1.2, 0.85, 0.62), rot=(0, 0.5, 0))
+obj('lsfp', g_cyl(0.04, 0.05, 1.0, 8), POST, (-1.2, 0.5, 0.59), parent=LG, ink=0.003)
 for (x_, z_, ry) in ((-2.9, 0.5, 0.9), (-2.6, -1.9, -0.6)):    # log benches
     obj('lbench', g_cyl(0.16, 0.17, 1.6, 10), mat_tex('logs', rep=(1, 1)), (x_, 0.17, z_), (0, ry, P2), LG, ink=0.005)
 obj('lpot', g_cyl(0.14, 0.12, 0.2, 12), mat_toon('#2a2a2e', 0.4, 0.5), (-2.3, 0.1, 1.2), parent=LG, ink=0.003)

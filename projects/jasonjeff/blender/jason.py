@@ -108,12 +108,16 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             tg = (0.38, 2.2, -0.08)
             if sd == 'L': tg = hands[0] if hands else (-0.42, 1.05, 0.28)
             mach = (0.0, 0.5, -0.9)
-        elif arms == 'swing':
-            a = math.radians(-120 + 230 * swing)   # right fist sweeps from back-right, across the front, to the left
-            tg = (0.62 * math.cos(a) * -1 if sd == 'R' else -0.42, 1.35 if sd == 'R' else 1.0, 0.55 * math.sin(-a) if sd == 'R' else 0.3)
-            b = math.radians(-30 + 180 * min(swing, 1.1))   # fist rides an arc OUTSIDE the torso: right side -> front -> left side
-            if sd == 'R': tg = (0.6 * math.cos(b), 1.45 - 0.2 * swing, 0.25 + 0.45 * math.sin(b))
-            mach = (math.cos(b), 0.05, math.sin(b) + 0.2)
+        elif arms == 'swing':   # flat backhand-to-forehand slash: fist cocked by the right ear -> out in front -> finishes low left
+            u_ = max(-0.1, min(1.15, swing)); q_ = u_ / 1.15
+            P0, P1, P2 = Vector((0.48, 1.72, -0.12)), Vector((0.5, 1.4, 0.95)), Vector((-0.5, 1.12, 0.42))
+            fist = P0 * (1 - q_) ** 2 + P1 * 2 * q_ * (1 - q_) + P2 * q_ * q_
+            if u_ < 0: fist = P0 + Vector((0.05, 0.05, -0.1)) * (-u_ / 0.1)
+            if sd == 'R': tg = tuple(fist)
+            else: tg = (-0.42, 1.0 + 0.1 * q_, 0.3)
+            tang = (P1 - P0) * 2 * (1 - q_) + (P2 - P1) * 2 * q_
+            rad = Vector((fist.x, 0, fist.z - 0.05)).normalized() if Vector((fist.x, 0, fist.z)).length > 1e-3 else Vector((0, 0, 1))
+            mach = tuple((rad * 0.8 + tang.normalized() * -0.25 + Vector((0, 0.15 - 0.3 * q_, 0))).normalized())
         elif arms == 'chop':      # overhead diagonal chop: fist rides a vertical arc from up-behind to low-front-left, blade radial
             th = math.radians(125 - 165 * swing)
             tg = (0.38 - 0.55 * min(1.0, max(0.0, swing)), 1.58 + 0.7 * math.sin(th), 0.7 * math.cos(th)) if sd == 'R' else (-0.42, 1.0 + 0.1 * swing, 0.3)
@@ -124,6 +128,9 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         else: tg = (sx * (D.get('shw', 0.3) + 0.1), 0.62, 0.1 + sw)
         T = Vector(tg) + Vector((0, 0.01 * math.sin(t * 2 + i), 0))
         pole = (sx * D.get('pole_x', 0.5), -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
+        if arms == 'swing' and sd == 'R':   # elbow stays down and out along the slash instead of flipping across the chest
+            q2 = max(0.0, min(1.0, swing / 1.15)); pole = (0.9 - 0.7 * q2, -0.9, -0.5 + 0.6 * q2)
+        if arms == 'hands' and sd == 'L' and hands and hands[0][1] > 1.2: pole = (-0.9, -0.6, 0.1)   # raised hand (catch): elbow out to the side, not back
         E, W_ = _ik2(S_, T, 0.42, 0.42, pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         cf = D['knobs']['cf' + sd]; cf.location = E + (W_ - E).normalized() * 0.05; cf.rotation_mode = 'QUATERNION'

@@ -229,9 +229,30 @@ def attach_lamp():
 
 # ---------------- custom rigs: Jason (blender/jason.py) and SCP-096 (blender/shy.py), with blood (blender/blood.py) ----------------
 RIGQ = []; RIGS = {}
+# Stab wounds on Jason's torso ellipsoid (radii 0.27, 0.34, 0.18 in chest space): a dark puncture, a wet red rim and a drip,
+# revealed one by one with opts 'wounds' (front, Jeff's chest stabs) and 'bwounds' (back, while Jeff rides him).
+_WF = [(0.02, 0.02), (-0.05, 0.06), (0.07, 0.09), (-0.02, -0.03), (0.05, -0.05), (-0.08, 0.0), (0.01, 0.12)]
+_WB = [(0.1, 0.2), (-0.06, 0.24), (0.14, 0.12), (-0.12, 0.15), (0.03, 0.27), (0.08, 0.05)]
+def wound_jason(D, name):
+    hole = mat_toon('#2a0306', 0.9, 0.0); rim = mat_toon('#a3101c', 0.35, 0.3); D['wf'] = []; D['wb'] = []
+    for lst, side, key in ((_WF, 1, 'wf'), (_WB, -1, 'wb')):
+        for i, (x, y) in enumerate(lst):
+            zz = 0.18 * math.sqrt(max(0.0, 1 - (x / 0.27) ** 2 - (y / 0.34) ** 2)) * side
+            n = Vector((x / 0.27 ** 2, y / 0.34 ** 2, zz / 0.18 ** 2)).normalized()
+            g = grp(f'{name}_w{key}{i}', parent=D['chest']); g.location = Vector((x, y, zz)) + n * 0.003
+            g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n)
+            _o(f'{name}_w{key}{i}r', _ell(1.0, (0.034, 0.026, 0.006)), rim, parent=g, smooth=True, ink=0)
+            _o(f'{name}_w{key}{i}h', _ell(1.0, (0.02, 0.008, 0.005)), hole, loc=(0, 0, 0.003), rot=(0, 0, 0.3 * (i % 3 - 1)), parent=g, smooth=True, ink=0)
+            _o(f'{name}_w{key}{i}d', _ell(1.0, (0.008, 0.045, 0.004)), rim, loc=(0.004, -0.045, 0.001), parent=g, smooth=True, ink=0)
+            D[key].append(g)
+def set_wounds(D, nf, nb):
+    for key, n in (('wf', nf), ('wb', nb)):
+        for i, g in enumerate(D.get(key, [])):
+            v = i < n
+            for c_ in [g] + list(g.children_recursive): c_.hide_render = not v
 def _rig(k):
     if k not in RIGS:
-        if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR')
+        if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_jason(D, 'jasR')
         elif k == 'jeff': D = make_jeff('jefR'); blood_jeff(D, 'jefR')
         elif k == 'halves': D = make_halves(CAST3D['camper'], 'halvR')
         else: D = make_shy('shyR'); blood_shy(D, 'shyR'); wound_shy(D, 'shyR'); add_mask(D, 'shyR')
@@ -264,6 +285,7 @@ def _pose_j(a, t, hands=None):
                hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
                hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0))
     _rot(D, o)
+    set_wounds(D, o.get('wounds', 0), o.get('bwounds', 0))
     return D
 def _pose_s(a, t, hands=None, axes=None):
     o = a.get('opts') or {}; D = _rig('shy')

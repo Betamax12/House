@@ -47,15 +47,15 @@ S3 = (0.15, 0.0, -0.3); YS5 = -137.0                 # 096, dead on his back (pa
 SCH = (0.49, 0.0, 0.06)                                # 096's chest (where the machete was)
 JH0 = (0.95, 0.0, -0.55); YH0 = yaw_to(JH0, SCH)      # Jason over the body
 YOUP = (-2.12, 0.0, -2.3)                              # you, crouched in stall 1
-JD = (2.0, 0.0, -0.15)                                 # Jason blocking the door
-RUN = [(293, (-2.0, 0.0, -1.6)), (318, (-0.6, 0.0, -1.3)), (345, (0.9, 0.0, -1.05)), (358, (1.45, 0.0, -0.85))]
-YJD = yaw_to(JD, (1.2, 0, -0.95))
-CUT = (1.45, CUTY, -0.85)
-TOPL = (1.9, 0.17, 0.78)                               # your top half after it lands
-LEGS = [(358, (1.45, 0.0, -0.85)), (378, (0.6, 0.0, -1.5)), (402, (-1.0, 0.0, -1.4)), (425, (-1.9, 0.0, -0.2)), (450, (-1.5, 0.0, 1.6)),
+JD = (2.0, 0.0, 0.35)                                 # Jason blocking the door
+RUN = [(293, (-2.0, 0.0, -1.6)), (318, (-0.6, 0.0, -1.3)), (345, (0.95, 0.0, -0.75)), (358, (1.5, 0.0, -0.45))]
+YJD = yaw_to(JD, (1.3, 0, -0.6))
+CUT = (1.5, CUTY, -0.45)
+TOPL = (1.15, 0.17, 0.95)                               # your top half after it lands
+LEGS = [(358, (1.5, 0.0, -0.45)), (378, (0.6, 0.0, -1.5)), (402, (-1.0, 0.0, -1.4)), (425, (-1.9, 0.0, -0.2)), (450, (-1.5, 0.0, 1.6)),
         (472, (0.3, 0.0, 2.2)), (488, (1.6, 0.0, 2.05)), (500, (2.45, 0.0, 1.6))]
 LEGL = (2.25, 0.16, 1.5)
-JT0 = (2.4, 0.0, 0.3); JLG = (2.55, 0.0, 1.0)          # Jason by your top half / by your legs
+JT0 = (1.65, 0.0, 0.5); JLG = (2.55, 0.0, 1.0)          # Jason by your top half / by your legs
 # ---- lake marks (lake-local) ----
 FIRE = (-1.6, 0.0, -0.4)
 JT = (-3.6, 0.0, -2.9)                                 # Jeff in the pines
@@ -349,16 +349,16 @@ def jason_house(f):
                  head_turn=snapv(f, [(96, 0), (125, -15), (179, 0)], 5), head_tilt=snapv(f, [(96, 0), (180, 10), (224, -8), (262, 6)], 5))
         return p, o
     if f < 400:     # the one swing: wind up as you run at the door, sweep through your waist, follow through
-        y = snapy(f, [(293, YJD), (335, yaw_to(JD, (1.3, 0, -0.9)))], 6)
-        if f < 350: arms, sw = 'swing', snapv(f, [(293, 0.45), (333, 0.0)], 6)
-        elif f < 362: arms, sw = 'swing', lerp(0.0, 1.15, easein(ramp(f, 350, 360)))
-        else: arms, sw = 'swing', lerp(1.15, 0.95, ramp(f, 362, 385))
+        y = snapy(f, [(293, YJD), (335, yaw_to(JD, CUT))], 6)
+        if f < 349: arms, sw = 'swing', lerp(0.45, -0.05, smooth(ramp(f, 320, 347)))
+        elif f < 359: arms, sw = 'swing', lerp(-0.05, 1.15, easein(ramp(f, 349, 358)))
+        else: arms, sw = 'swing', lerp(1.15, 0.95, smooth(ramp(f, 359, 385)))
         o.update(yaw=y, arms=arms, swing=sw, crouch=snapv(f, [(293, 0.0), (333, 0.3), (358, 0.15)], 4), mach_drip=1, lean=0.12 if 352 <= f < 370 else 0.0,
                  head_tilt=snapv(f, [(293, 0), (340, 8)], 5))
         return JD, o
     if f < 599:     # watches your legs run off without you
         legp = path(min(f, 500), LEGS, lin) if f < 500 else LEGL
-        y = snapy(f, [(400, yaw_to(JD, (1.3, 0, -0.9))), (440, yaw_to(JD, TOPL)), (470, yaw_to(JD, (0.3, 0, 2.2))), (500, yaw_to(JD, LEGL)), (530, yaw_to(JD, TOPL))], 7)
+        y = snapy(f, [(400, yaw_to(JD, CUT)), (440, yaw_to(JD, TOPL)), (470, yaw_to(JD, (0.3, 0, 2.2))), (500, yaw_to(JD, LEGL)), (530, yaw_to(JD, TOPL))], 7)
         o.update(yaw=y, mach_drip=1, head_turn=snapv(f, [(400, 0), (452, -20), (478, 25), (502, 0)], 6), head_tilt=snapv(f, [(400, 0), (440, 16), (500, 6), (540, 18)], 5))
         return JD, o
     if f < 681:     # grabs your collar, picks up your legs by an ankle, hauls both out of the door
@@ -382,7 +382,7 @@ def jason_house(f):
 # ---- the lakeshore ----
 WALK = [(681, (0.0, 0.0, 5.85)), (712, (0.0, 0.0, 4.7)), (745, (-0.5, 0.0, 2.9)), (782, (-0.2, 0.0, 0.6)), (812, JSM)]
 def jason_lake(f):
-    o = {'mask': 1, 'arms': 'hang', 'hunch': 0.14, 'blood': 0.95, 'mach_drip': 1}
+    o = {'mask': 1, 'arms': 'hang', 'hunch': 0.14, 'blood': 0.95, 'mach_drip': 1, 'wounds': sum(1 for c in STABS if f >= c), 'bwounds': sum(1 for c in BACKSTABS if f >= c)}
     if f < 248: return None
     if f < 681: return None
     if f < 842:     # walks out of the shower block dragging both halves, stops dead
@@ -402,10 +402,10 @@ def jason_lake(f):
                  head_tilt=snapv(f, [(1138, 6), (1190, -2), (1307, 0)], 4), head_turn=snapv(f, [(1138, 0), (1330, 6)], 6), blood=1.0)
         return JSM, o
     if f < 1464:    # swings at Jeff, misses; the knee gets cut
-        if f < 1372: arms, sw = 'swing', snapv(f, [(1361, 0.0)], 4)
-        elif f < 1385: arms, sw = 'swing', lerp(0.0, 1.15, easein(ramp(f, 1372, 1382)))
-        else: arms, sw = 'swing', lerp(1.15, 0.9, ramp(f, 1385, 1410))
-        y = snapy(f, [(1361, YJJ), (1372, YJJ - 30), (1386, YJJ + 25), (1420, YJJ)], 5)
+        if f < 1371: arms, sw = 'swing', lerp(0.35, -0.05, smooth(ramp(f, 1361, 1370)))
+        elif f < 1382: arms, sw = 'swing', lerp(-0.05, 1.15, easein(ramp(f, 1371, 1381)))
+        else: arms, sw = 'swing', lerp(1.15, 0.9, smooth(ramp(f, 1382, 1410)))
+        y = YJJ + L3s([(1361, (0, 0, 0)), (1370, (-30, 0, 0)), (1382, (22, 0, 0)), (1395, (25, 0, 0)), (1420, (0, 0, 0))], f)[0]
         o.update(yaw=y, arms=arms, swing=sw, lean=0.15 if 1376 <= f < 1395 else 0.0, head_tilt=snapv(f, [(1361, 0), (1410, 12)], 5),
                  head_turn=snapv(f, [(1361, 0), (1420, -40), (1440, -20)], 5), crouch=snapv(f, [(1361, 0.0), (1440, 0.25)], 3))
         return JSM, o
@@ -428,14 +428,16 @@ def jason_lake(f):
         return JSM, o
     if f < 2163:    # catches the knife bare-handed, pulls Jeff in, chops
         y = snapy(f, [(1875, yaw_to(JSM, ROLL)), (1900, YJ2)], 5)
-        if f < 2041: arms, sw = 'raise' if f >= 2010 else 'hang', 0.0
-        elif f < 2068: arms, sw = 'chop', snapv(f, [(2041, -0.15)], 4)
-        elif f < 2080: arms, sw = 'chop', lerp(-0.15, 1.05, easein(ramp(f, 2068, 2077)))
-        else: arms, sw = 'chop', lerp(1.05, 0.85, ramp(f, 2080, 2110))
+        pull = smooth(ramp(f, 2000, 2018)) * 0.14
+        cp = (-0.08, 1.5, 0.42 - pull)                       # the knife, caught in front of his throat
+        hl = L3s([(1875, (-0.42, 0.62, 0.1)), (1928, (-0.4, 0.75, 0.15)), (1934, (-0.25, 1.35, 0.42)), (1939, cp)], f) if f < 1940 else cp
+        if f < 2030: arms, sw = 'hands', 0.0
+        elif f < 2066: arms, sw = 'chop', lerp(0.35, -0.2, smooth(ramp(f, 2030, 2058)))      # machete climbs up behind his head
+        elif f < 2077: arms, sw = 'chop', lerp(-0.2, 1.05, easein(ramp(f, 2066, 2076)))
+        else: arms, sw = 'chop', lerp(1.05, 0.85, smooth(ramp(f, 2077, 2100)))
+        o['hands'] = (hl if f < 2078 else L3(cp, (-0.42, 0.7, 0.2), smooth(ramp(f, 2078, 2090))), (0.42, 0.7, 0.2))
         o.update(yaw=y, arms=arms, swing=sw, head_tilt=snapv(f, [(1875, 0), (1940, -6), (2000, 10), (2080, 18), (2140, 8)], 5),
-                 lean=snapv(f, [(1875, 0), (1940, -0.08), (2000, 0.1), (2072, 0.25), (2100, 0.05)], 4), handR=(0.42, 0.7, 0.2))
-        if 1938 <= f < 2041: o['catch'] = 1
-        if 2041 <= f < 2074: o['catch'] = 1
+                 lean=L3s([(1875, (0, 0, 0)), (1940, (-0.08, 0, 0)), (2000, (-0.02, 0, 0)), (2018, (0.1, 0, 0)), (2058, (-0.05, 0, 0)), (2074, (0.25, 0, 0)), (2100, (0.05, 0, 0))], f)[0])
         if f >= 2080: o['mach_drip'] = 1
         return JSM, o
     if f < 2212:    # Winner.
@@ -452,6 +454,17 @@ def jason_lake(f):
              head_tilt=snapv(f, [(2212, 0), (2242, 20), (2262, 0)], 5), head_turn=snapv(f, [(2262, 0), (2280, 4)], 6))
     return p, o
 STABS = [1190, 1237, 1253, 1272, 1278, 1285, 1292]
+def thrust(f, hits, wind=7, back=7):
+    """0 = arm cocked back, 1 = blade fully in. Wind-up eases back, the thrust accelerates in, holds a beat, then pulls out."""
+    v = 0.0
+    for c in hits:
+        if c - wind <= f < c: v = max(v, easein(ramp(f, c - wind, c)))
+        elif c <= f < c + 2: v = 1.0
+        elif c + 2 <= f < c + 2 + back: v = max(v, 1.0 - smooth(ramp(f, c + 2, c + 2 + back)))
+    return v
+def L3s(keys, f):
+    """Smooth (not snapped) interpolation through 3D keys [(frame, (x,y,z))]."""
+    return path(f, keys, smooth)
 BACKSTABS = [1528, 1540, 1552, 1564, 1576, 1588]
 def jeff_lake(f):
     o = {'blood': 0.35, 'crouch': 0.2, 'hunch': 0.18}
@@ -474,13 +487,12 @@ def jeff_lake(f):
         o.update(yaw=yaw_to(JW, JSM), run=1, crouch=0.3, hunch=0.35, arms='hands', hands=((-0.4, 1.0, 0.3), (0.32, 1.75, 0.2)))
         return p, o
     if f < 1361:    # stab, stab, stab... six times
-        rec = 0.0
-        for c in STABS:
-            if f >= c: rec = max(0.0, 1.0 - (f - c) / 7.0) if f - c < 7 else rec
-        last = max([c for c in STABS if c <= f] or [STABS[0]])
-        d_ = 0.0 if f - last < 3 else min(0.32, 0.05 * (f - last - 3))
-        if f >= 1300: d_ = 0.0
-        o.update(yaw=YFJ, crouch=0.3, hunch=0.3, stabto=d_, stab_h=0.0 + 0.04 * (STABS.index(last) % 3), handL=(-0.4, 1.05, 0.35), knife_drip=1,
+        wind = [7, 7, 7, 4, 4, 4, 4]; u = 0.0
+        for c, w in zip(STABS, wind): u = max(u, thrust(f, [c], w, 4 if w == 4 else 8))
+        if f >= 1300: u = 1.0 if f < 1306 else 1.0 - smooth(ramp(f, 1306, 1320)) * 0.6
+        nxt = min([c for c in STABS if c + 6 >= f] or [STABS[-1]])
+        d_ = 0.34 * (1 - u)
+        o.update(yaw=YFJ, crouch=0.3, hunch=0.3 + 0.12 * u, lean=0.12 * u - 0.05 * (1 - u), stabto=d_, stab_h=0.03 * (STABS.index(nxt) % 3), handL=(-0.4, 1.05, 0.35), knife_drip=1,
                  head_roll=snapv(f, [(1188, 0), (1237, 10), (1272, -10), (1307, 20), (1333, -8)], 4), head_tilt=snapv(f, [(1188, 0), (1307, -18)], 5),
                  blood=0.5)
         return JF1, o
@@ -491,7 +503,7 @@ def jeff_lake(f):
         y = snapy(f, [(1361, YFJ), (1401, yaw_to(JF1, SIDE)), (1418, yaw_to(SIDE, JBK)), (1431, yaw_to(JBK, JSM))], 4)
         cr = snapv(f, [(1361, 0.3), (1369, 1.0), (1400, 0.8), (1432, 1.0), (1450, 0.6)], 3)
         kn = snapv(f, [(1361, 0.0), (1369, 0.85), (1398, 0.0), (1434, 0.6), (1452, 0.0)], 3)
-        hr = snap3(f, [(1361, (0.32, 1.4, 0.3)), (1404, (0.35, 0.9, 0.2)), (1432, (0.55, 0.9, -0.1)), (1440, (-0.15, 0.55, 0.65)), (1452, (-0.4, 0.6, 0.2))], 3)
+        hr = L3s([(1361, (0.32, 1.4, 0.3)), (1368, (0.35, 0.95, 0.25)), (1404, (0.35, 0.9, 0.2)), (1430, (0.5, 0.95, -0.05)), (1436, (0.62, 0.85, -0.2)), (1441, (0.05, 0.55, 0.65)), (1446, (-0.4, 0.6, 0.35)), (1460, (-0.35, 0.7, 0.2))], f)
         o.update(yaw=y, crouch=cr, kneel=kn, hunch=0.5, walk=1 if 1401 < f < 1429 else 0, arms='hands', hands=((-0.45, 0.8, 0.3), hr), knife_drip=1,
                  head_roll=snapv(f, [(1361, 0), (1404, 15), (1440, -12)], 4))
         return p, o
@@ -504,11 +516,11 @@ def jeff_lake(f):
         hit = 0.0
         for c in BACKSTABS:
             if c - 6 <= f < c + 5: hit = 1.0 - abs(f - c) / 6.0 if f < c else 1.0 - (f - c) / 5.0
-        down = any(c - 1 <= f < c + 4 for c in BACKSTABS)
-        hr = (0.18, 1.05, 0.42) if down else (0.3, 2.05, 0.05)
+        u = thrust(f, BACKSTABS, 6, 5); down = u > 0.6
+        hr = L3(( 0.3, 2.05, 0.05), (0.18, 1.05, 0.42), u)
         o.update(yaw=YJJ, onback=1, back_d=0.5, back_h=-0.34, crouch=0.35, hunch=0.3, arms='hands', hands=((-0.35, 1.25, 0.55), hr), kick=0.0,
-                 head_roll=snapv(f, [(1512, 0), (1540, 14), (1576, -14), (1610, 8)], 3), lean=0.25 if down else 0.0, knife_drip=1, blood=0.7)
-        if f >= 1600: o.update(hands=((-0.35, 1.25, 0.45), (0.3, 2.05, 0.05)), lean=0.0)
+                 head_roll=snapv(f, [(1512, 0), (1540, 14), (1576, -14), (1610, 8)], 3), lean=0.25 * u, knife_drip=1, blood=0.7)
+        if f >= 1600: o.update(hands=((-0.35, 1.25, 0.45), L3((0.18, 1.05, 0.42), (0.3, 2.05, 0.05), smooth(ramp(f, 1600, 1612)))), lean=0.0)
         return (JSM[0] - DIRJ[0] * 0.34, 0.3, JSM[2] - DIRJ[1] * 0.34), o
     if f < 1700:    # grabbed by the hood, hauled up and over
         o.update(yaw=YJJ if f < 1684 else snapy(f, [(1684, YJJ), (1694, YJF + 180)], 8), crouch=0.5, hunch=0.3, arms='hands', hooded=1 if f >= 1672 else 0,
@@ -537,17 +549,19 @@ def jeff_lake(f):
                  head_roll=snapv(f, [(1830, 0), (1845, -16), (1862, 10)], 5), head_tilt=snapv(f, [(1830, 0), (1851, -8)], 5))
         return ROLL, o
     if f < 2099:    # lunges for the throat; the knife gets caught; pulled in; the chop
-        if f < 1915:
-            p = path(f, [(1875, ROLL), (1905, ROLL), (1915, JF2)], easein)
-            hr = snap3(f, [(1875, (0.35, 1.2, 0.4)), (1880, (0.32, 2.0, 0.1)), (1906, (0.2, 1.95, 0.75))], 4)
-            o.update(yaw=YF2, run=1 if f >= 1905 else 0, crouch=snapv(f, [(1875, 0.6), (1900, 0.8), (1906, 0.2)], 3), hunch=0.35, arms='hands', hands=((-0.45, 1.2, 0.4), hr),
-                     smoke=0.5, blood=0.75)
+        if f < 1940:
+            u = ramp(f, 1894, 1932); e = 1 - (1 - u) ** 2
+            p = (lerp(ROLL[0], JF2[0], e), 0.12 * math.sin(math.pi * u) if 1894 <= f else 0.0, lerp(ROLL[2], JF2[2], e))
+            hr = L3s([(1875, (0.35, 1.2, 0.4)), (1890, (0.4, 1.95, -0.25)), (1898, (0.38, 2.0, -0.15)), (1926, (0.14, 1.78, 0.4)), (1940, (0.1, 1.72, 0.46))], f)
+            cr = L3s([(1875, (0.6, 0, 0)), (1892, (1.0, 0, 0)), (1900, (0.25, 0, 0)), (1930, (0.15, 0, 0))], f)[0]
+            o.update(yaw=YF2, run=1 if 1896 <= f < 1928 else 0, crouch=cr, hunch=0.35 + 0.15 * (f >= 1896), lean=0.25 * u * (1 - u) * 4 if f >= 1894 else 0.0,
+                     arms='hands', hands=((-0.45, 1.2, 0.4), hr), smoke=0.5, blood=0.75, head_roll=snapv(f, [(1875, 0), (1900, -10)], 5))
             return p, o
         if f < 2078:
             pull = smooth(ramp(f, 2000, 2018)) * 0.14
             p = (JF2[0] + pull, 0.0, JF2[2])
             wr = 0.04 * math.sin(f * 1.7) * (f < 2000)
-            o.update(yaw=YF2, crouch=0.15, hunch=0.2, arms='hands', hands=((-0.4, 1.25, 0.35), (0.12 + wr, 1.98, 0.62)), smoke=0.4, blood=0.75,
+            o.update(yaw=YF2, crouch=0.15, hunch=0.2, arms='hands', hands=((-0.4, 1.25, 0.35), (0.1 + wr, 1.72, 0.46 + 0.03 * math.sin(f * 1.3))), smoke=0.4, blood=0.75, lean=0.1 + 0.05 * math.sin(f * 0.9),
                      head_roll=snapv(f, [(1915, 0), (1945, 14), (2000, -6), (2041, 10)], 4), head_tilt=snapv(f, [(1915, 0), (2041, 14)], 5))
             return p, o
         u = ramp(f, 2078, 2092)
@@ -705,7 +719,7 @@ def fx(f, sid, Cm):
         burst(1672, 'fx_grab', ja and [ja[0], ja[1] + 0.3, ja[2]], 0.6, 0.4)
         burst(1712, 'fx_whump', [ox + FIRE[0], 0.9, FIRE[2]], 0.9, 0.3, 14)
         burst(1736, 'fx_fwoosh', [ox + FIRE[0], 1.3, FIRE[2]], 0.9, 0.3, 16)
-        burst(1940, 'fx_catch', [ox + JSM[0] + DIRJ[0] * 0.45, 1.85, JSM[2]], 0.6, 0.4)
+        burst(1940, 'fx_catch', [ox + JSM[0] - 0.35, 2.05, JSM[2]], 0.5, 0.4)
         burst(2075, 'fx_chop', [ox + JF2[0] + 0.15, 1.6, JF2[2]], 1.0, 0.6, 14)
         if 2075 <= f < 2093:
             k = 1.0 - smooth(ramp(f, 2082, 2093))
