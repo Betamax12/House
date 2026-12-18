@@ -24,7 +24,7 @@ def setup(t):
     c = ch['camper']; c.root.scale = (0.66, 0.66, 0.66); c.place(-1.7, 0, 0.3, 15)
     c.pose(card_pose(dict(expr='shock', L='mouth', R='holdUp'), t, 3)); c.set_props([None, 'phone'], 0, 0)
     pose_jason(JS, (-0.55, 0, 0), 12, t, arms=STATE.get('jarms', 'hang'), swing=STATE.get('swing', 0), hands=STATE.get('jhands'))
-    pose_jason(JF, (0.95, 0, 0.05), -22, t, arms=STATE.get('farms', 'hands'), hands=STATE.get('fhands', [[-0.4, 0.8, 0.25], [0.42, 1.12, 0.5]]),
+    pose_jason(JF, (0.95, 0, 0.05), -22, t, arms=STATE.get('farms', 'hands'), hands=STATE.get('fhands', [[-0.3, 0.8, 0.2], [0.3, 0.98, 0.42]]),
                hunch=STATE.get('fhunch', 0.18), crouch=STATE.get('fcrouch', 0.25), head_tilt=STATE.get('ftilt', -8), mach_roll=1.57)
     set_blood(JS, STATE.get('bj', 0.6)); set_blood(JF, STATE.get('bf', 0.3)); set_jeff_face(JF, STATE.get('dead', False))
 JSC = JEFF_SC

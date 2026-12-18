@@ -2489,6 +2489,7 @@ def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=
             from mathutils import Matrix
             h.rotation_quaternion = Matrix((X, Y, Z)).transposed().to_quaternion()
 
+
 # Jason: big slasher built on the shy.py IK skeleton (Y-up under ROOT, faces +z at yaw 0, feet on y = 0, ~2.05 m tall).
 # Needs shy.py (_seg/_place/_ik2) and dog.py (_ell/_decal_shell/_o) helpers.
 # make_jason(name) -> dict
@@ -2588,7 +2589,7 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     rot = lambda v: Vector((v.x * cz + v.z * sz, v.y, -v.x * sz + v.z * cz))
     mach = None
     for i, sd in enumerate('LR'):
-        sx = -1 if sd == 'L' else 1; S_ = C + sp * 0.24 + rot(Vector((sx * 0.3, 0, 0)))
+        sx = -1 if sd == 'L' else 1; S_ = C + sp * 0.24 + rot(Vector((sx * D.get('shw', 0.3), 0, 0)))
         D['shp'][sd].location = S_ + Vector((0, 0.1, 0))
         sw = 0.25 * gait * math.sin(ph + (math.pi if sd == 'L' else 0))
         if arms == 'raise':
@@ -2607,9 +2608,9 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             mach = (-0.35 * swing, math.sin(th), math.cos(th))
         elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
         elif arms == 'hands' and hands: tg = hands[i]
-        else: tg = (sx * 0.4, 0.62, 0.1 + sw)
+        else: tg = (sx * (D.get('shw', 0.3) + 0.1), 0.62, 0.1 + sw)
         T = Vector(tg) + Vector((0, 0.01 * math.sin(t * 2 + i), 0))
-        pole = (sx * 0.5, -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
+        pole = (sx * D.get('pole_x', 0.5), -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
         E, W_ = _ik2(S_, T, 0.42, 0.42, pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         cf = D['knobs']['cf' + sd]; cf.location = E + (W_ - E).normalized() * 0.05; cf.rotation_mode = 'QUATERNION'
@@ -2626,35 +2627,31 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     q_roll = _Q(bd, mach_roll)
     M_.rotation_quaternion = D['hand']['R'].rotation_quaternion.inverted() @ (q_roll @ q_world)
 
-
-
-
-
 # Jeff the Killer: lanky knife fighter. Builds a dict with the SAME keys as make_jason so pose_jason() drives it
 # (shared IK skeleton; G is scaled to ~1.8 m). Flat white face decal (ringed eyes, carved grin), long straight black hair,
 # white hoodie with hood bunched behind the neck, black jeans, black sneakers, kitchen knife in the right fist (D['mach']).
 # make_jeff(name) -> dict ; pose with pose_jason(D, ...) ; set_jeff_face(D, dead) swaps to the X-eyed face.
 JEFF_SC = 0.88
 def make_jeff(name='jeff'):
-    D = {'name': name}; G = grp(name); D['G'] = G; G.scale = (JEFF_SC, JEFF_SC, JEFF_SC)
+    D = {'name': name, 'shw': 0.19, 'pole_x': 0.2}; G = grp(name); D['G'] = G; G.scale = (JEFF_SC, JEFF_SC, JEFF_SC)
     HO = mat_toon('#efeee9', 0.9, 0.04, emit='#efeee9', emit_s=0.2); HOd = mat_toon('#d9d7d0', 0.9, 0.04)
     JE = mat_toon('#23262f', 0.9, 0.05); SK = mat_toon('#f6f5f1', 0.9, 0.02, emit='#f6f5f1', emit_s=0.35)
     HAIR = mat_toon('#121214', 0.6, 0.15); SHOE = mat_toon('#1a1a1f', 0.7, 0.15); SOLE = mat_toon('#e9e7e1', 0.8, 0.05)
     seg = lambda k, r0, r1, M: _seg(f'{name}_{k}', r0, r1, M, G)
-    D['segs'] = {'uaL': seg('uaL', 0.072, 0.066, HO), 'uaR': seg('uaR', 0.072, 0.066, HO),
-                 'faL': seg('faL', 0.064, 0.056, HO), 'faR': seg('faR', 0.064, 0.056, HO),
+    D['segs'] = {'uaL': seg('uaL', 0.056, 0.05, HO), 'uaR': seg('uaR', 0.056, 0.05, HO),
+                 'faL': seg('faL', 0.05, 0.046, HO), 'faR': seg('faR', 0.05, 0.046, HO),
                  'thL': seg('thL', 0.085, 0.072, JE), 'thR': seg('thR', 0.085, 0.072, JE),
                  'shL': seg('shL', 0.07, 0.062, JE), 'shR': seg('shR', 0.07, 0.062, JE),
                  'neck': seg('neck', 0.055, 0.05, SK)}
     D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(r, 12, 8), M, parent=G, smooth=True, ink=0.008)
-                  for k, r, M in (('elL', 0.068, HO), ('elR', 0.068, HO), ('knL', 0.075, JE), ('knR', 0.075, JE))}
+                  for k, r, M in (('elL', 0.05, HO), ('elR', 0.05, HO), ('knL', 0.075, JE), ('knR', 0.075, JE))}
     for sd in 'LR':   # hoodie cuff at the wrist end of the forearm (placed at the elbow by pose_jason; kept slim)
         D['knobs']['cf' + sd] = _o(f'{name}_cf{sd}', g_cyl(0.001, 0.001, 0.001, 6), HOd, parent=G, smooth=True, ink=0)
     D['chest'] = grp(name + '_chest', parent=G)
     _o(name + '_torso', _ell(1.0, (0.22, 0.33, 0.15)), HO, parent=D['chest'], smooth=True, ink=0.01)
     bm, m = _decal_shell(1.0, os.path.join(C3_TEX, 'jeff_hoodie.png'), sc=(0.222, 0.332, 0.152), R0=0.34, zmin=0.05)
     _o(name + '_hoodd', bm, m, parent=D['chest'], ink=0, shadow=False)
-    for sx in (-1, 1): _o(name + '_shoulder', _ell(1.0, (0.07, 0.065, 0.08)), HO, loc=(sx * 0.19, 0.22, 0), parent=D['chest'], smooth=True, ink=0.008)
+    for sx in (-1, 1): _o(name + '_shoulder', _ell(1.0, (0.06, 0.055, 0.065)), HO, loc=(sx * 0.17, 0.2, 0), parent=D['chest'], smooth=True, ink=0.008)
     # hood: thick bunched roll behind the neck + droop down the back
     _o(name + '_hood', _ell(1.0, (0.17, 0.09, 0.1)), HOd, loc=(0, 0.3, -0.12), rot=(0.5, 0, 0), parent=D['chest'], smooth=True, ink=0.009)
     _o(name + '_hood2', _ell(1.0, (0.13, 0.12, 0.05)), HOd, loc=(0, 0.2, -0.17), rot=(0.2, 0, 0), parent=D['chest'], smooth=True, ink=0.007)
@@ -2859,7 +2856,7 @@ def setup(t):
     c = ch['camper']; c.root.scale = (0.66, 0.66, 0.66); c.place(-1.7, 0, 0.3, 15)
     c.pose(card_pose(dict(expr='shock', L='mouth', R='holdUp'), t, 3)); c.set_props([None, 'phone'], 0, 0)
     pose_jason(JS, (-0.55, 0, 0), 12, t, arms=STATE.get('jarms', 'hang'), swing=STATE.get('swing', 0), hands=STATE.get('jhands'))
-    pose_jason(JF, (0.95, 0, 0.05), -22, t, arms=STATE.get('farms', 'hands'), hands=STATE.get('fhands', [[-0.4, 0.8, 0.25], [0.42, 1.12, 0.5]]),
+    pose_jason(JF, (0.95, 0, 0.05), -22, t, arms=STATE.get('farms', 'hands'), hands=STATE.get('fhands', [[-0.3, 0.8, 0.2], [0.3, 0.98, 0.42]]),
                hunch=STATE.get('fhunch', 0.18), crouch=STATE.get('fcrouch', 0.25), head_tilt=STATE.get('ftilt', -8), mach_roll=1.57)
     set_blood(JS, STATE.get('bj', 0.6)); set_blood(JF, STATE.get('bf', 0.3)); set_jeff_face(JF, STATE.get('dead', False))
 JSC = JEFF_SC

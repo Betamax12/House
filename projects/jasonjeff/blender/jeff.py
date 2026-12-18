@@ -4,25 +4,25 @@
 # make_jeff(name) -> dict ; pose with pose_jason(D, ...) ; set_jeff_face(D, dead) swaps to the X-eyed face.
 JEFF_SC = 0.88
 def make_jeff(name='jeff'):
-    D = {'name': name}; G = grp(name); D['G'] = G; G.scale = (JEFF_SC, JEFF_SC, JEFF_SC)
+    D = {'name': name, 'shw': 0.19, 'pole_x': 0.2}; G = grp(name); D['G'] = G; G.scale = (JEFF_SC, JEFF_SC, JEFF_SC)
     HO = mat_toon('#efeee9', 0.9, 0.04, emit='#efeee9', emit_s=0.2); HOd = mat_toon('#d9d7d0', 0.9, 0.04)
     JE = mat_toon('#23262f', 0.9, 0.05); SK = mat_toon('#f6f5f1', 0.9, 0.02, emit='#f6f5f1', emit_s=0.35)
     HAIR = mat_toon('#121214', 0.6, 0.15); SHOE = mat_toon('#1a1a1f', 0.7, 0.15); SOLE = mat_toon('#e9e7e1', 0.8, 0.05)
     seg = lambda k, r0, r1, M: _seg(f'{name}_{k}', r0, r1, M, G)
-    D['segs'] = {'uaL': seg('uaL', 0.072, 0.066, HO), 'uaR': seg('uaR', 0.072, 0.066, HO),
-                 'faL': seg('faL', 0.064, 0.056, HO), 'faR': seg('faR', 0.064, 0.056, HO),
+    D['segs'] = {'uaL': seg('uaL', 0.056, 0.05, HO), 'uaR': seg('uaR', 0.056, 0.05, HO),
+                 'faL': seg('faL', 0.05, 0.046, HO), 'faR': seg('faR', 0.05, 0.046, HO),
                  'thL': seg('thL', 0.085, 0.072, JE), 'thR': seg('thR', 0.085, 0.072, JE),
                  'shL': seg('shL', 0.07, 0.062, JE), 'shR': seg('shR', 0.07, 0.062, JE),
                  'neck': seg('neck', 0.055, 0.05, SK)}
     D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(r, 12, 8), M, parent=G, smooth=True, ink=0.008)
-                  for k, r, M in (('elL', 0.068, HO), ('elR', 0.068, HO), ('knL', 0.075, JE), ('knR', 0.075, JE))}
+                  for k, r, M in (('elL', 0.05, HO), ('elR', 0.05, HO), ('knL', 0.075, JE), ('knR', 0.075, JE))}
     for sd in 'LR':   # hoodie cuff at the wrist end of the forearm (placed at the elbow by pose_jason; kept slim)
         D['knobs']['cf' + sd] = _o(f'{name}_cf{sd}', g_cyl(0.001, 0.001, 0.001, 6), HOd, parent=G, smooth=True, ink=0)
     D['chest'] = grp(name + '_chest', parent=G)
     _o(name + '_torso', _ell(1.0, (0.22, 0.33, 0.15)), HO, parent=D['chest'], smooth=True, ink=0.01)
     bm, m = _decal_shell(1.0, os.path.join(C3_TEX, 'jeff_hoodie.png'), sc=(0.222, 0.332, 0.152), R0=0.34, zmin=0.05)
     _o(name + '_hoodd', bm, m, parent=D['chest'], ink=0, shadow=False)
-    for sx in (-1, 1): _o(name + '_shoulder', _ell(1.0, (0.07, 0.065, 0.08)), HO, loc=(sx * 0.19, 0.22, 0), parent=D['chest'], smooth=True, ink=0.008)
+    for sx in (-1, 1): _o(name + '_shoulder', _ell(1.0, (0.06, 0.055, 0.065)), HO, loc=(sx * 0.17, 0.2, 0), parent=D['chest'], smooth=True, ink=0.008)
     # hood: thick bunched roll behind the neck + droop down the back
     _o(name + '_hood', _ell(1.0, (0.17, 0.09, 0.1)), HOd, loc=(0, 0.3, -0.12), rot=(0.5, 0, 0), parent=D['chest'], smooth=True, ink=0.009)
     _o(name + '_hood2', _ell(1.0, (0.13, 0.12, 0.05)), HOd, loc=(0, 0.2, -0.17), rot=(0.2, 0, 0), parent=D['chest'], smooth=True, ink=0.007)
