@@ -250,10 +250,35 @@ def set_wounds(D, nf, nb):
         for i, g in enumerate(D.get(key, [])):
             v = i < n
             for c_ in [g] + list(g.children_recursive): c_.hide_render = not v
+# Jeff cut in two at the waist by the final chop: rig 'jeff' keeps the top (head, arms, hoodie), a second rig 'jeffb' keeps the legs.
+def cut_jeff(D, name, top=True):
+    red = mat_toon('#b0121e', 0.35, 0.3); dark = mat_toon('#3a0408', 0.9, 0.0); gut = mat_toon('#d9737a', 0.5, 0.2); bone = mat_toon('#efe6d2', 0.6, 0.1)
+    if top:   # wet cap under the hoodie + spine stub + guts spilling out
+        g = grp(name + '_cutT', loc=(0, -0.29, 0), parent=D['chest'])
+        _o(name + '_capT', _ell(1.0, (0.2, 0.03, 0.135)), red, parent=g, smooth=True, ink=0.004)
+        _o(name + '_capTd', _ell(1.0, (0.13, 0.02, 0.08)), dark, loc=(0, -0.012, 0.01), parent=g, smooth=True, ink=0)
+        _o(name + '_spT', g_cyl(0.022, 0.022, 0.06, 8), bone, loc=(0, -0.03, -0.09), parent=g, smooth=True, ink=0.003)
+        for i, (x, z, r, L) in enumerate(((0.06, 0.03, 0.03, 0.22), (-0.05, 0.05, 0.028, 0.3), (0.0, -0.02, 0.026, 0.18), (0.09, -0.04, 0.024, 0.26))):
+            for j in range(4):
+                _o(f'{name}_gut{i}_{j}', _ell(1.0, (r, L / 4 * 0.8, r)), gut, loc=(x + 0.02 * math.sin(j * 2 + i), -0.04 - L / 4 * (j + 0.5), z + 0.03 * math.cos(j * 1.7 + i)),
+                   rot=(0.3 * math.sin(j + i), 0, 0.4 * math.cos(j * 2 + i)), parent=g, smooth=True, ink=0.003)
+        D['cut'] = g
+    else:     # cap on the waistband + spine stub
+        g = grp(name + '_cutB', loc=(0, 0.045, 0), parent=D['belt'])
+        _o(name + '_capB', _ell(1.0, (0.2, 0.025, 0.2)), red, parent=g, smooth=True, ink=0.004)
+        _o(name + '_capBd', _ell(1.0, (0.12, 0.02, 0.1)), dark, loc=(0, 0.01, 0.0), parent=g, smooth=True, ink=0)
+        _o(name + '_spB', g_cyl(0.022, 0.022, 0.07, 8), bone, loc=(0, 0.03, -0.09), parent=g, smooth=True, ink=0.003)
+        D['cut'] = g
+    _hide_g(g)
+def _jeff_lower(D): return [D['pelvis'], D['belt'], D['segs']['thL'], D['segs']['thR'], D['segs']['shL'], D['segs']['shR'], D['knobs']['knL'], D['knobs']['knR'], D['foot']['L'], D['foot']['R']]
+def _jeff_upper(D):
+    return [D['chest'], D['head'], D['segs']['neck'], D['segs']['uaL'], D['segs']['uaR'], D['segs']['faL'], D['segs']['faR'], D['knobs']['elL'], D['knobs']['elR'],
+            D['knobs']['cfL'], D['knobs']['cfR'], D['shp']['L'], D['shp']['R'], D['hand']['L'], D['hand']['R']] + list(D.get('smoke', []))
 def _rig(k):
     if k not in RIGS:
         if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_jason(D, 'jasR')
-        elif k == 'jeff': D = make_jeff('jefR'); blood_jeff(D, 'jefR')
+        elif k == 'jeff': D = make_jeff('jefR'); blood_jeff(D, 'jefR'); cut_jeff(D, 'jefR', top=True)
+        elif k == 'jeffb': D = make_jeff('jefB'); blood_jeff(D, 'jefB'); cut_jeff(D, 'jefB', top=False)
         elif k == 'halves': D = make_halves(CAST3D['camper'], 'halvR')
         else: D = make_shy('shyR'); blood_shy(D, 'shyR'); wound_shy(D, 'shyR'); add_mask(D, 'shyR')
         RIGS[k] = D
@@ -357,6 +382,8 @@ def place_rigs(f, t):
                 pose_jason(RIGS[k], (0, -20, 0), 0, t, show=False)
                 if k == 'jeff': set_jeff_fire(RIGS[k], 0, 0, t)
     if ha is None and 'halves' in RIGS: pose_halves(RIGS['halves'], 1.0, None, None, t)
+    if 'jeffb' in RIGS and not (fa and (fa.get('opts') or {}).get('split')): pose_jason(RIGS['jeffb'], (0, -20, 0), 0, t, show=False)
+    if 'jeff' in RIGS and RIGS['jeff'].get('cut') is not None: _hide_g(RIGS['jeff']['cut'])
     jo = (ja.get('opts') or {}) if ja else {}; so = (sa.get('opts') or {}) if sa else {}; fo = (fa.get('opts') or {}) if fa else {}
     _hide_g(LMASK); J = W = F = None
     if sa: W = _pose_s(sa, t); _finish(W, so, False)
@@ -387,6 +414,17 @@ def place_rigs(f, t):
         set_jeff_fire(F, fo.get('burn', 0.0), fo.get('smoke', 0.0), t)
         if fo.get('noknife'): _hide_g(F['mach'])
         if fo.get('knife_drip'): F['blood'].hide_render = False
+        sp_ = fo.get('split')
+        if sp_:   # top half: legs gone, cut cap + guts; legs: a second rig with everything above the waist gone
+            for o_ in _jeff_lower(F): _hide_g(o_)
+            _show_g(F['cut'], F['cut'].location)
+            B = _rig('jeffb')
+            pose_jason(B, tuple(sp_['pos']), sp_.get('yaw', 0), t, arms='hang', hunch=0.1, crouch=sp_.get('crouch', 0.2), kneel=sp_.get('kneel', 0), kick=sp_.get('kick', 0))
+            _rot(B, {'pitch': sp_.get('pitch', 0), 'yaw': sp_.get('yaw', 0), 'roll': sp_.get('roll', 0)})
+            set_blood(B, 1.0); set_jeff_fire(B, 0, 0, t)
+            for o_ in _jeff_upper(B): _hide_g(o_)
+            _hide_g(B['mach']); B['blood'].hide_render = True
+            _show_g(B['cut'], B['cut'].location)
     if J and F and not fo.get('nosep') and not jo.get('nosep') and not fo.get('onback') and not fo.get('hooded') and fo.get('pitch', 0) == 0 and jo.get('pitch', 0) == 0:
         _sep(J, F, 0.62, 'head', 'head'); _sep(J, F, 0.45, 'chest', 'chest')
     if J and jo.get('mach_drip'): J['blood'].hide_render = False

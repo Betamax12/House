@@ -71,7 +71,7 @@ YJF = yaw_to(JSM, FIRE)
 ROLL = (-0.55, 0.0, -1.15)
 LAND = (-1.0, 0.2, -0.75)
 JF2 = (JSM[0] - 0.8, 0.0, JSM[2] - 0.03); YF2 = yaw_to(JF2, JSM); YJ2 = yaw_to(JSM, JF2)
-JDEAD = (0.0, 0.0, -1.15)
+JDEAD = (0.0, 0.0, -1.5)
 CAM = {
   'h01': [K(0, 'jason', YH0 + 10, -14, 2.3, 48, 0, 'easeout'), K(20, 'jason', YH0 - 4, -10, 1.9, 44), K(38, 'jason', YH0 - 12, -6, 1.75, 42)],
   'h02': [K(39, ['jason', (0.6, 0.35, 0.3)], 30, 16, 3.0, 46, 0, 'easeout'), K(95, ['jason', (0.6, 0.35, 0.3)], 12, 20, 2.7, 44)],
@@ -123,8 +123,8 @@ CAM = {
   'l26': [K(1996, ['jason', 'jeff'], 44, 4, 1.9, 42, 0, 'easeout'), K(2040, ['jason', 'jeff'], 36, 6, 1.8, 42)],
   'l27': [K(2041, 'jason@1.9', -40, -18, 2.6, 46, 0, 'easeout'), K(2069, 'jason@2.0', -46, -20, 2.4, 46)],
   'l27b': [K(2070, (0.15, 1.1, -1.1), 18, 10, 3.0, 48, 0, 'easeout'), K(2098, (-0.2, 0.6, -1.1), 8, 16, 2.8, 48)],
-  'l28': [K(2099, (-0.5, 0.25, -1.15), 20, 62, 2.2, 42, 0, 'easeout'), K(2130, (-0.6, 0.25, -1.15), 30, 68, 1.9, 40)],
-  'l28b': [K(2131, ['jason', (-0.5, 0.3, -1.15)], 150, 22, 3.2, 46, 0, 'easeout'), K(2162, ['jason', (-0.5, 0.3, -1.15)], 140, 18, 3.6, 46)],
+  'l28': [K(2099, (-1.05, 0.2, -1.45), 10, 60, 4.2, 44, 0, 'easeout'), K(2130, (-1.1, 0.2, -1.45), 18, 68, 3.7, 42)],
+  'l28b': [K(2131, ['jason', (-1.0, 0.3, -1.45)], 150, 22, 3.2, 46, 0, 'easeout'), K(2162, ['jason', (-1.0, 0.3, -1.45)], 140, 18, 3.6, 46)],
   'l29': [K(2163, 'jason', -96, -10, 3.4, 48, 0, 'easeout'), K(2211, 'jason', -86, -8, 3.0, 46)],
   'l30': [K(2212, ['jason', 'top'], 40, 12, 3.3, 48, 0, 'easeout'), K(2263, ['jason', 'top'], 54, 10, 3.0, 46)],
   'l31': [K(2264, 'jason', 92, 2, 2.2, 44, 0, 'easeout'), K(2309, 'jason', 88, 0, 1.35, 40)],
@@ -564,13 +564,18 @@ def jeff_lake(f):
             o.update(yaw=YF2, crouch=0.15, hunch=0.2, arms='hands', hands=((-0.4, 1.25, 0.35), (0.1 + wr, 1.72, 0.46 + 0.03 * math.sin(f * 1.3))), smoke=0.4, blood=0.75, lean=0.1 + 0.05 * math.sin(f * 0.9),
                      head_roll=snapv(f, [(1915, 0), (1945, 14), (2000, -6), (2041, 10)], 4), head_tilt=snapv(f, [(1915, 0), (2041, 14)], 5))
             return p, o
-        u = ramp(f, 2078, 2092)
-        p = (lerp(JF2[0] + 0.14, JDEAD[0], u), 0.0, lerp(JF2[2], JDEAD[2], u))
-        o.update(yaw=YF2, pitch=-90 * easein(u), crouch=0.2, arms='hands', hands=((-0.6, 1.5, 0.2), (0.6, 1.45, 0.25)), dead=1, blood=1.0, smoke=0.25, nosep=1, noknife=1,
-                 head_roll=20 * u)
+        # cut clean through: the top half slides off backwards and flops down a step away, the legs buckle where he stood
+        u = ramp(f, 2076, 2094); ut = easeout(u)
+        p = (lerp(JF2[0] + 0.14, JDEAD[0] - 0.5, ut), 0.25 * math.sin(math.pi * u), lerp(JF2[2], JDEAD[2] + 0.08, ut))
+        ub = ramp(f, 2078, 2098)
+        sp = {'pos': (lerp(JF2[0] + 0.14, JDEAD[0], ub), 0.0, lerp(JF2[2], JDEAD[2], ub)), 'yaw': YF2, 'kneel': min(1.0, ub * 2.2), 'crouch': 0.3, 'pitch': -90 * easein(ramp(f, 2086, 2098))}
+        o.update(yaw=YF2 - 30 * ut, pitch=-95 * easein(u), crouch=0.2, arms='hands', hands=((-0.6, 1.5, 0.2), (0.6, 1.45, 0.25)), dead=1, blood=1.0, smoke=0.25, nosep=1, noknife=1,
+                 head_roll=20 * u, split=sp)
         return p, o
-    o.update(yaw=YF2, pitch=-90, crouch=0.2, arms='hands', hands=((-0.65, 1.3, 0.1), (0.6, 1.25, 0.1)), dead=1, blood=1.0, smoke=0.15, nosep=1, noknife=1, head_roll=20)
-    return JDEAD, o
+    tw = 0.5 * math.exp(-max(0, f - 2098) / 18.0) * math.sin(f * 1.4)   # the legs twitch a few times
+    o.update(yaw=YF2 - 30, pitch=-95, crouch=0.2, arms='hands', hands=((-0.65, 1.3, 0.1), (0.6, 1.25, 0.1)), dead=1, blood=1.0, smoke=0.15, nosep=1, noknife=1, head_roll=20,
+             split={'pos': JDEAD, 'yaw': YF2, 'kneel': 1.0, 'crouch': 0.3, 'pitch': -90, 'kick': max(0.0, tw)})
+    return (JDEAD[0] - 0.5, 0.0, JDEAD[2] + 0.08), o
 def halves_lake(f):
     if f < 681: return None
     o = {}
@@ -610,7 +615,11 @@ def actors(f, sid):
     j = jason_lake(f)
     if j: out.append(A('jason', j[1], j[0], 0.65, ox))
     jf = jeff_lake(f)
-    if jf: out.append(A('jeff', jf[1], jf[0], 0.65, ox))
+    if jf:
+        a_ = A('jeff', dict(jf[1]), jf[0], 0.65, ox)
+        if a_['opts'].get('split'):
+            sp = dict(a_['opts']['split']); q = sp['pos']; sp['pos'] = [q[0] + ox, q[1], q[2]]; a_['opts']['split'] = sp
+        out.append(a_)
     h = halves_lake(f)
     if h: h = dict(h); h['x'] += ox; _shift_halves(h, ox); out.append(h)
     return out
@@ -634,7 +643,7 @@ def bill(tex, pos, Cm, size, roll=0.0, toward=0.0):
 def pop(f, c, ln=9): return back(ramp(f, c, c + 3)) * (1 - smooth(ramp(f, c + ln - 3, c + ln))) if c <= f < c + ln else 0.0
 BLOODEV = {'house': [(4, 'chest', 2.2, 0), (358, 'cut', 3.0, 1), (360, 'cut2', 2.4, 2)],
            'lake': [(1190, 'stab', 2.0, 3), (1237, 'stab', 2.0, 4), (1253, 'stab', 2.2, 5), (1272, 'stab', 2.2, 6), (1285, 'stab', 2.4, 7), (1440, 'knee', 2.4, 8),
-                    (1528, 'back', 2.6, 9), (1552, 'back', 2.8, 10), (1576, 'back', 3.0, 11), (1588, 'dock', 3.4, 12), (1940, 'hand', 1.4, 13), (2075, 'chop', 3.4, 14)]}
+                    (1528, 'back', 2.6, 9), (1552, 'back', 2.8, 10), (1576, 'back', 3.0, 11), (1588, 'dock', 3.4, 12), (1940, 'hand', 1.4, 13), (2075, 'chop', 3.4, 14), (2096, 'gap', 2.2, 15)]}
 def fx(f, sid, Cm):
     st = SID[sid][3]; ox = SX[st]; o = {}; cards = []
     acts = actors(f, sid)
@@ -691,7 +700,7 @@ def fx(f, sid, Cm):
         o['dockblood'] = smooth(ramp(f, 1585, 1630)) if f >= 1585 else 0.0
         pools = []
         if f >= 1192: pools.append([ox + JSM[0] + 0.15, 0.0, JSM[2] - 0.1, 0.12 + 0.28 * smooth(ramp(f, 1192, 1640))])
-        if f >= 2080: pools.append([ox + JDEAD[0] - 0.8, 0.0, JDEAD[2], 0.15 + 0.55 * smooth(ramp(f, 2080, 2200))])
+        if f >= 2080: pools.append([ox + JDEAD[0] - 1.05, 0.0, JDEAD[2] + 0.04, 0.2 + 0.6 * smooth(ramp(f, 2080, 2200))]); pools.append([ox + JDEAD[0] - 0.75, 0.0, JDEAD[2], 0.12 + 0.3 * smooth(ramp(f, 2085, 2180))])
         if f >= 842: pools.append([ox + TOPD[0] + 0.25, 0.0, TOPD[2] + 0.1, 0.35])
         o['pool'] = pools
         if ev:
@@ -700,7 +709,8 @@ def fx(f, sid, Cm):
             elif kind == 'knee': p = [ox + JSM[0] - DIRJ[0] * 0.15, 0.55, JSM[2] - DIRJ[1] * 0.15]; out_ = (-DIRJ[0] * 0.6, 0.2, -DIRJ[1] * 0.6)
             elif kind in ('back', 'dock'): p = [ox + JSM[0] - DIRJ[0] * 0.25, 1.25, JSM[2] - DIRJ[1] * 0.25]; out_ = (0.7, 0.45, -0.6)
             elif kind == 'hand': p = [ox + JSM[0] + DIRJ[0] * 0.4, 1.6, JSM[2]]; out_ = (0, 0.1, 0)
-            else: p = [ox + JF2[0] + 0.15, 1.35, JF2[2]]; out_ = (-0.6, 0.6, 0.0)
+            elif kind == 'gap': p = [ox + JDEAD[0] - 1.0, 0.25, JDEAD[2]]; out_ = (0.0, 0.9, 0.2)
+            else: p = [ox + JF2[0] + 0.15, 1.0, JF2[2]]; out_ = (-0.6, 0.6, 0.0)
             o['blood'] = {'pos': p, 't': (f - c) / 30.0, 'seed': sd, 'spd': spd, 'out': out_}
         tag('name_jeff', 254, 290, 0, -0.32, 0.86, 1.6, roll=-3)
         tag('tag_time', 720, 764, 0, 0.3, 0.7, 1.5)
