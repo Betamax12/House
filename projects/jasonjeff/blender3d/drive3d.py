@@ -1,3 +1,4 @@
+import os
 # Side Door (from the Ten Alarms template): story cards -> 3D Ricks-style characters (blender/char3d.py).
 # Each card's rick.js opts (pose, expr, arms, props, talk, blink, look, headTilt) map to a 3D pose; walking is read
 # from the card's motion between frames. One Char3D per (who, n-th appearance in the frame).

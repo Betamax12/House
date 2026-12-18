@@ -70,6 +70,7 @@ TOPD = (1.75, 0.17, -0.2); LEGD = (1.15, 0.16, 0.55)   # where Jason drops your 
 YJF = yaw_to(JSM, FIRE)
 ROLL = (-0.55, 0.0, -1.15)
 LAND = (-1.0, 0.2, -0.75)
+REL = (0.06, 0.63, -1.145)   # Jeff rig root as Jason's fist lets go (measured from the rig)
 JF2 = (JSM[0] - 0.8, 0.0, JSM[2] - 0.03); YF2 = yaw_to(JF2, JSM); YJ2 = yaw_to(JSM, JF2)
 JDEAD = (0.0, 0.0, -1.5)
 CAM = {
@@ -418,8 +419,8 @@ def jason_lake(f):
         return JSM, o
     if f < 1729:    # stands, swings Jeff overhead by the hood, throws him into the fire
         kn = 1.0 - smooth(ramp(f, 1684, 1694)); y = snapy(f, [(1684, YJJ), (1694, YJF)], 8)
-        hl = snap3(f, [(1684, (-0.2, 1.95, -0.35)), (1694, (-0.15, 2.45, 0.05)), (1700, (-0.35, 1.5, 0.95)), (1712, (-0.42, 1.0, 0.4))], 5)
-        o.update(yaw=y, kneel=kn, arms='hands', hands=(hl, (0.42, 0.8, 0.2)), lean=snapv(f, [(1684, -0.1), (1696, 0.25), (1712, 0.05)], 4),
+        hl = L3s([(1684, (-0.2, 1.95, -0.35)), (1690, (-0.2, 2.15, -0.3)), (1695, (-0.15, 2.5, 0.05)), (1699, (-0.25, 2.05, 0.6)), (1706, (-0.4, 1.2, 0.6)), (1718, (-0.42, 1.0, 0.4))], f)
+        o.update(yaw=y, kneel=kn, arms='hands', hands=(hl, (0.42, 0.8, 0.2)), lean=L3s([(1684, (-0.1, 0, 0)), (1693, (-0.15, 0, 0)), (1700, (0.3, 0, 0)), (1716, (0.05, 0, 0))], f)[0],
                  head_tilt=snapv(f, [(1684, -10), (1700, 12)], 4), nosep=1, hoodhand='L')
         return JSM, o
     if f < 1875:    # watches him burn
@@ -522,16 +523,16 @@ def jeff_lake(f):
                  head_roll=snapv(f, [(1512, 0), (1540, 14), (1576, -14), (1610, 8)], 3), lean=0.25 * u, knife_drip=1, blood=0.7)
         if f >= 1600: o.update(hands=((-0.35, 1.25, 0.45), L3((0.18, 1.05, 0.42), (0.3, 2.05, 0.05), smooth(ramp(f, 1600, 1612)))), lean=0.0)
         return (JSM[0] - DIRJ[0] * 0.34, 0.3, JSM[2] - DIRJ[1] * 0.34), o
-    if f < 1700:    # grabbed by the hood, hauled up and over
-        o.update(yaw=YJJ if f < 1684 else snapy(f, [(1684, YJJ), (1694, YJF + 180)], 8), crouch=0.5, hunch=0.3, arms='hands', hooded=1 if f >= 1672 else 0,
+    if f < 1699:    # grabbed by the hood, hauled up and over
+        o.update(yaw=YJJ if f < 1684 else YJJ + (((YJF + 180 - YJJ) + 180) % 360 - 180) * smooth(ramp(f, 1684, 1694)), crouch=0.5, hunch=0.3, arms='hands', hooded=1 if f >= 1672 else 0,
                  onback=1 if f < 1672 else 0, back_d=0.5, back_h=-0.34, hands=((-0.6, 1.4, 0.3), (0.6, 1.5, 0.2)), kick=1.0 * (f >= 1672), blood=0.7,
                  head_roll=snapv(f, [(1636, 0), (1672, 20)], 3))
         return (JSM[0] - DIRJ[0] * 0.34, 0.3, JSM[2] - DIRJ[1] * 0.34), o
-    if f < 1781:    # flies into the campfire; the hoodie goes up
+    if f < 1781:    # flies into the campfire (released from Jason's fist at REL); the hoodie goes up
         if f < 1712:
-            u = ramp(f, 1700, 1712); p0 = (JSM[0] - 0.4, 2.1, JSM[2] + 0.1); p1 = (LAND[0], 0.35, LAND[2])
-            p = (lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u) + 0.8 * math.sin(math.pi * u), lerp(p0[2], p1[2], u))
-            o.update(yaw=YJF, pitch=-200 * u, crouch=0.5, arms='hands', hands=((-0.7, 1.6, 0.0), (0.7, 1.7, 0.1)), kick=1.0, blood=0.7)
+            u = ramp(f, 1698, 1712); p0 = REL; p1 = (LAND[0], 0.35, LAND[2])
+            p = (lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u) + 0.15 * math.sin(math.pi * u), lerp(p0[2], p1[2], u))
+            o.update(yaw=YJF + 180, pitch=-90 * smooth(u), roll=25 * math.sin(math.pi * u), crouch=0.5, arms='hands', hands=((-0.7, 1.6, 0.0), (0.7, 1.7, 0.1)), kick=1.0, blood=0.7)
             return p, o
         fl = math.sin(f * 0.8)
         o.update(yaw=YJF + 180, pitch=-90, crouch=0.6, arms='hands', hands=((-0.6, 1.7 + 0.2 * fl, 0.4), (0.6, 1.7 - 0.2 * fl, 0.4)), kick=0.6 + 0.4 * fl,
