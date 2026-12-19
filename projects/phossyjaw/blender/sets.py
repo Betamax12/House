@@ -241,7 +241,7 @@ def kitchen(f0=0, f1=70):
     sl = light('stoveL', 'POINT', (-1.8, 1.2, 0.4), e=80, col=(1, 0.5, 0.2)); flicker(sl, f0, f1, 80, 0.2, 3, seed=8)
     box('shelf', (1.2, 1.88, 1.6), (1.4, 0.25, 0.04), tb)
     for i in range(5): ob(f'jar{i}', 'cyl', (0.65 + i * 0.27, 1.88, 1.72), (0.06, 0.06, 0.2), m=mat(['#6a8a7a', '#8a6a4a', '#d8d0b8', '#4a5a7a', '#9a5a4a'][i], 0.3), sub=0)
-    light('fill', 'AREA', (0, -2, 2), (math.radians(60), 0, 0), 140, (0.8, 0.8, 1.0), 3)
+    light('fill', 'AREA', (0, -2, 2), (math.radians(60), 0, 0), 90, (0.8, 0.8, 1.0), 3)
     light('kkey', 'AREA', (1.2, -1.2, 1.8), (math.radians(55), 0, math.radians(40)), 90, (1.0, 0.8, 0.6), 1.5)
     dust((0, 0.5, 1.4), (3, 2, 1.4), 40, f0, f1, '#ffe0b0', 2.5, seed=17)
     return dict(table=Vector((0, 0.4, 0.77)))

@@ -90,26 +90,30 @@ def dip_cycle(c, f0, f1, phase=0, tray_y=-0.5, period=26, frame=False):
 def s01a(L):
     S = attic(0, L, night=True, candle_on=False); bpy.data.objects['blanket'].hide_render = True
     a = Char('Ada', C.ADA, state='adaglow'); lying(a, (0.0, 0.6, 0.52))
-    cover('cov', (-0.55, 0.6, 0.5), (0.75, 0.42, 0.15))
+    cover('cov', (-0.3, 0.6, 0.48), (0.6, 0.42, 0.14))
     sc().view_settings.exposure = 0.2
-    a.pose(0, T=1, face='blink', glow=0.4, head=(0, 0, 0)); a.pose(18, T=6, face='happy', glow=0.9); a.pose(40, T=4, glow=1.1, head=(0, -6, 0))
+    a.pose(0, T=1, face='blink', glow=0.8, head=(0, 0, 0)); a.pose(18, T=6, face='happy', glow=1.9); a.pose(40, T=4, glow=2.3, head=(0, -6, 0))
     a.bake()
-    gl = glow_light((-1.33, 0.38, 0.47), [(0, 1), (18, 2), (L + 6, 4)])
+    gl = glow_light((-1.33, 0.25, 0.5), [(0, 0.3), (18, 0.6), (L + 6, 1.0)])
     light('rimf', 'AREA', (-1.0, -0.6, 1.2), (D(50), 0, D(-10)), 6, (0.55, 0.65, 1.0), 1)
     f = Vector((-1.33, 0.5, 0.5))
-    cam(L, [(0, f + Vector((0.08, -0.62, 0.06)), f, 55, -70), (1, f + Vector((0.02, -0.42, 0.03)), f, 60, -62)])
+    light('facek', 'AREA', (-1.15, -0.5, 1.05), (D(55), 0, D(-8)), 14, (0.6, 0.75, 1.0), 0.6)
+    f = Vector((-1.36, 0.52, 0.56))
+    cam(L, [(0, f + Vector((0.22, -1.05, 0.3)), f, 44, 28), (1, f + Vector((0.08, -0.82, 0.16)), f, 48, 20)])
 
 def s01b(L):
     S = attic(0, L, night=True, candle_on=False); bpy.data.objects['blanket'].hide_render = True
     a = Char('Ada', C.ADA, state='adaglow'); lying(a, (0.0, 0.6, 0.52))
-    cover('cov', (-0.55, 0.6, 0.5), (0.75, 0.42, 0.15))
+    cover('cov', (-0.3, 0.6, 0.48), (0.6, 0.42, 0.14))
     sc().view_settings.exposure = 0.2
-    a.pose(0, T=1, face='happy', glow=1.1); a.pose(12, T=4, face='scared', glow=1.6, head=(-8, 10, 0)); a.pose(36, T=5, glow=2.0, head=(-12, 4, 0))
+    a.pose(0, T=1, face='happy', glow=2.3); a.pose(12, T=4, face='scared', glow=2.8, head=(-8, 10, 0)); a.pose(36, T=5, glow=3.2, head=(-12, 4, 0))
     a.bake()
-    glow_light((-1.33, 0.38, 0.47), [(0, 4), (12, 9), (L + 6, 14)])
+    glow_light((-1.33, 0.25, 0.5), [(0, 1.0), (12, 2.0), (L + 6, 3.0)])
     light('rimf', 'AREA', (-1.0, -0.6, 1.2), (D(50), 0, D(-10)), 6, (0.55, 0.65, 1.0), 1)
     f = Vector((-1.2, 0.5, 0.48))
-    cam(L, [(0, f + Vector((0.05, -0.45, 0.05)), f, 55, -55), (0.5, f + Vector((0.2, -1.0, 0.3)), f + Vector((0.1, 0, 0)), 40, -25), (1, f + Vector((0.4, -1.7, 0.6)), f + Vector((0.3, 0, -0.05)), 32, -12)])
+    light('facek', 'AREA', (-1.15, -0.5, 1.05), (D(55), 0, D(-8)), 10, (0.6, 0.75, 1.0), 0.6)
+    f = Vector((-1.36, 0.52, 0.56))
+    cam(L, [(0, f + Vector((0.05, -0.8, 0.12)), f, 48, 22), (0.5, f + Vector((0.25, -1.3, 0.35)), f + Vector((0.15, 0, 0)), 38, 12), (1, f + Vector((0.45, -1.9, 0.65)), f + Vector((0.35, 0, -0.05)), 30, -8)])
 
 TITLE_GOLD = None
 def title(co, f_drop=4, f_sub=16):
@@ -145,7 +149,7 @@ def s03a(L):
     a.pose(14, T=5, L=dict(t=(0.35, -0.35, 1.05), palm=(0.3, -1, 0)), head=(-4, 8, 6), lean=14)
     a.pose(36, T=5, L=dict(t=(0.25, -0.3, 0.75), palm=(0, -1, 0.5)), head=(6, -6, -4), face='neutral'); a.bake(); a.blinks(0, L, phase=9)
     light('fillw', 'AREA', (0, -1.5, 1.4), (D(70), 0, 0), 8, (1, 0.75, 0.5), 2)
-    cam(L, [(0, (1.35, -1.0, 0.42), (0.6, 0.2, 0.45), 30, 3), (1, (1.0, -1.15, 0.55), (0.3, 0.3, 0.55), 30, -3)])
+    cam(L, [(0, (0.95, -2.35, 0.95), (0.72, 0.1, 0.6), 24, 3), (1, (0.55, -2.0, 0.78), (0.62, 0.15, 0.62), 25, -3)])
 
 def s03b(L):
     S = attic(0, L, night=True, candle_on=True, candle_pos=(-0.22, 0.98, 0.62)); bpy.data.objects['tomblanket'].hide_render = True
@@ -178,11 +182,11 @@ def s03b(L):
 
 def s04a(L):
     S = factory(0, L, rows=2, extra_fumes=False)
-    fumes((0, 0.12, 0.84), 50, -20, L + 6, '#e0d080', 0.16, 0.9, seed=51, size=0.022, alpha=0.14)
+    fumes((0, 0.12, 0.84), 50, -20, L + 6, '#e0d080', 0.16, 0.9, seed=51, size=0.008, alpha=0.1)
     a = Char('Ada', C.ADA, (0, 0.62, 0)); a.pose(0, T=1, sit=1, dz=-0.22, lean=22, head=(18, 0, 0), L=dict(t=(0.13, -0.5, 0.84), palm=(0, 0, -1)), R=dict(t=(-0.13, -0.5, 0.84), palm=(0, 0, -1)))
     a.pose(30, T=6, head=(10, 0, 0), face='neutral', lean=18); a.bake(); a.blinks(0, L)
     f = Vector((0, 0.1, 0.85))
-    cam(L, [(0, f + Vector((0.18, -0.4, 0.02)), f + Vector((0, 0.1, 0.05)), 40, 4), (1, f + Vector((0.08, -0.55, 0.5)), f + Vector((0, 0.3, 0.38)), 34, -3)])
+    cam(L, [(0, f + Vector((0.4, -0.8, 0.12)), f + Vector((0, 0.15, 0.12)), 34, 4), (1, f + Vector((0.15, -0.85, 0.5)), f + Vector((0, 0.3, 0.3)), 32, -3)])
 
 def s04b(L):
     S = factory(0, L, rows=2)
@@ -196,8 +200,7 @@ def s04b(L):
     a.pose(44, T=5, lean=22, head=(18, 0, 0), face='neutral', R=dict(t=(-0.13, -0.5, 0.84), palm=(0, 0, -1)))       # back to work
     a.bake()
     for g in girls_at_table(0.0, [-1.2, 1.2], 0, L + 6, 6): g.bake()
-    f = Vector((0, 0.5, 1.05))
-    cam(L, [(0, f + Vector((-0.6, -1.0, 0.05)), f, 38, 5), (1, f + Vector((-0.1, -0.85, 0.12)), f, 44, -2)])
+    cam(L, [(0, (-1.45, -0.15, 1.15), (0, 0.35, 0.92), 34, 5), (1, (-1.2, -0.55, 1.25), (0, 0.35, 0.95), 36, -2)])
 
 def s05a(L):
     S = tooth_lab(0, L)
@@ -250,7 +253,7 @@ def s07a(L):
         bread.location = p; key(bread, 'location', f, None)
     m.pose(26, T=5, head=(0, 22, 0), face='sad'); m.bake(); t.pose(14, T=4, R=dict(t=(-0.05, -0.25, 0.95), palm=(0, 1, 0))); t.pose(30, T=4, R=dict(t=(-0.1, -0.3, 0.62), palm=(0, 0, -1))); t.bake()
     for c in (a, m, t): c.blinks(0, L, phase=hash(c.name) % 20)
-    cam(L, [(0, (0.45, -1.3, 1.2), (0, 0.85, 1.0), 32, 4), (1, (0.1, -1.0, 1.15), (0, 0.9, 1.02), 34, -2)])
+    cam(L, [(0, (-0.75, -0.75, 1.5), (-0.25, 0.85, 0.95), 30, 4), (1, (-0.35, -0.55, 1.42), (-0.1, 0.9, 0.98), 32, -2)])
 
 def s07b(L):
     S = kitchen(0, L)
@@ -262,40 +265,41 @@ def s07b(L):
     m.pose(34, T=5, face='sad', head=(4, 22, 6)); m.bake(); t.bake()
     for c in (a, m): c.blinks(0, L, phase=7)
     hd = Vector((0, 1.0, 1.04))
-    cam(L, [(0, hd + Vector((-0.5, -0.8, -0.02)), hd, 50, 5), (1, hd + Vector((-0.32, -0.62, -0.03)), hd + Vector((-0.06, 0, 0)), 50, -3)])
+    cam(L, [(0, hd + Vector((-0.75, -1.05, 0.08)), hd + Vector((-0.2, 0, -0.08)), 36, 5), (1, hd + Vector((-0.5, -0.9, 0.04)), hd + Vector((-0.15, 0, -0.06)), 38, -3)])
 
 def night_attic_two(L, tom_sit=True):
     S = attic(0, L, night=True, candle_on=False); bpy.data.objects['blanket'].hide_render = True; bpy.data.objects['tomblanket'].hide_render = False
     a = Char('Ada', C.ADA, state='adaglow'); lying(a, (0.0, 0.6, 0.52))
-    cover('cov', (-0.55, 0.6, 0.5), (0.75, 0.42, 0.15))
+    cover('cov', (-0.3, 0.6, 0.48), (0.6, 0.42, 0.14))
     return S, a
 
 def s08a(L):
     S, a = night_attic_two(L)
     a.pose(0, T=1, face='blink', glow=1.6); a.bake()
-    glow_light((-1.33, 0.38, 0.47), [(0, 8), (L + 6, 11)])
+    glow_light((-1.33, 0.25, 0.5), [(0, 1.5), (L + 6, 2.2)])
     t = Char('Tom', C.TOMBED, (0.95, -0.15, 0.12), yaw=-40)
     t.pose(0, T=1, lgL=(88, 6), lgR=(88, 6), knL=20, knR=20, dz=-0.42, lean=-6, face='blink', head=(10, 0, 0), L=dict(t=(0.18, -0.15, 0.35)), R=dict(t=(-0.18, -0.15, 0.35)))
     t.pose(10, T=5, face='neutral', head=(0, 0, 0), R=dict(t=(-0.04, -0.12, 0.78), palm=(0, 1, 0)))      # rubs eye
     t.pose(26, T=4, face='scared', head=(-4, -50, 6), lean=4, R=dict(t=(-0.18, -0.15, 0.35)))                    # sees the glow
     t.bake()
-    glow_light((0.2, 0.0, 0.7), [(0, 0), (24, 0), (28, 18), (L + 6, 22)])
+    glow_light((0.2, 0.0, 0.7), [(0, 0), (24, 0), (28, 6), (L + 6, 8)])
     cam(L, [(0, (0.6, -1.25, 0.55), (0.8, 0.0, 0.6), 30, 3), (1, (0.35, -1.2, 0.6), (0.6, 0.1, 0.6), 30, -2)])
 
 def s08b(L):
     S, a = night_attic_two(L)
     a.pose(0, T=1, face='blink', glow=1.8); a.bake()
-    glow_light((0.45, 0.05, 0.75), [(0, 25), (L + 6, 45)])
+    glow_light((0.45, 0.05, 0.75), [(0, 8), (L + 6, 12)])
     t = Char('Tom', C.TOMBED, (0.95, -0.15, 0.12), yaw=-110)
     t.pose(0, T=1, lgL=(88, 6), lgR=(88, 6), knL=20, knR=20, dz=-0.42, lean=4, face='scared', head=(-4, 0, 0), L=dict(t=(0.18, -0.15, 0.35)), R=dict(t=(-0.18, -0.15, 0.35)))
     t.pose(24, T=4, head=(-8, 6, 8)); t.pose(40, T=4, head=(-2, -4, 0), face='neutral'); t.bake()
     hd = t.wpos((0, 0, 0.56)); fw = facing(t)
-    cam(L, [(0, hd + fw * 0.6 + Vector((0.12, -0.15, 0.02)), hd, 60, 4), (1, hd + fw * 0.48 + Vector((0.08, -0.12, 0.0)), hd, 66, -4)])
+    cam(L, [(0, hd + fw * 1.0 + Vector((0.12, -0.15, 0.06)), hd + Vector((0, 0, -0.06)), 38, 4), (1, hd + fw * 0.85 + Vector((0.08, -0.12, 0.04)), hd + Vector((0, 0, -0.06)), 40, -4)])
 
 def s09a(L):
     S, a = night_attic_two(L)
     a.pose(0, T=1, face='blink', glow=1.8); a.bake()
-    glow_light((-1.33, 0.38, 0.47), [(0, 30), (L + 6, 36)])
+    glow_light((-1.33, 0.25, 0.5), [(0, 4), (L + 6, 6)])
+    light('nf9', 'AREA', (-0.6, -1.4, 1.6), (D(50), 0, D(-15)), 30, (0.6, 0.7, 1.0), 1.5)
     t = Char('Tom', C.TOMBED, (-1.1, 0.0, 0.0), yaw=-15)
     t.pose(0, T=1, lgL=(85, 4), lgR=(85, 4), knL=95, knR=95, dz=-0.38, lean=20, face='happy', L=dict(t=(0.2, -0.2, 0.45)), R=dict(t=(-0.2, -0.2, 0.45)), head=(10, 0, 0))
     t.pose(14, T=5, lean=30, L=dict(t=(-0.08, 0.35, 0.52), palm=(-1, 0, 0)), R=dict(t=(-0.3, 0.35, 0.52), palm=(1, 0, 0)), head=(20, -10, 0))   # cup the glow
@@ -306,9 +310,10 @@ def s09b(L):
     S, a = night_attic_two(L)
     sc().view_settings.exposure = 0.3
     a.pose(0, T=1, face='blink', glow=1.2); a.pose(8, T=4, face='happy', head=(0, -6, 0)); a.pose(34, T=4, face='pain', head=(0, 4, 0)); a.pose(44, T=4, face='sad'); a.bake()
-    glow_light((-1.33, 0.38, 0.47), [(0, 8), (L + 6, 9)])
-    f = Vector((-1.33, 0.48, 0.5))
-    cam(L, [(0, f + Vector((0.05, -0.55, 0.12)), f, 50, -68), (1, f + Vector((0.12, -0.42, 0.08)), f, 55, -60)])
+    glow_light((-1.33, 0.25, 0.5), [(0, 1.5), (L + 6, 1.8)])
+    light('facek', 'AREA', (-1.15, -0.5, 1.05), (D(55), 0, D(-8)), 12, (0.6, 0.75, 1.0), 0.6)
+    f = Vector((-1.36, 0.52, 0.56))
+    cam(L, [(0, f + Vector((0.22, -1.05, 0.3)), f, 44, 28), (1, f + Vector((0.08, -0.82, 0.16)), f, 48, 20)])
 
 def foreman_scene(L, slam=True):
     S = factory(0, L, rows=2)
@@ -332,7 +337,7 @@ def s10a(L):
         p = ob(f'dpuff{i}', 'sph', (0.35, -0.05, 0.8), (0.01,) * 3, m=mat('#c8b890', 1.0, alpha=0.3), sub=0, seg=8)
         key(p, 'location', 16, None); key(p, 'scale', 16, None)
         p.location = (0.35 + math.cos(i) * 0.25, -0.05 + math.sin(i) * 0.15, 0.85 + 0.05 * (i % 3)); p.scale = (0.04,) * 3; key(p, 'location', 30, None); key(p, 'scale', 30, None)
-    cam(L, [(0, (-0.5, -1.0, 0.85), (0.3, -0.3, 1.3), 28, 6), (1, (-0.35, -0.75, 0.8), (0.35, -0.35, 1.35), 30, -4)])
+    cam(L, [(0, (-1.55, -1.25, 1.35), (0.25, -0.1, 1.1), 26, 6), (1, (-1.3, -0.95, 1.22), (0.25, -0.05, 1.12), 28, -4)])
 
 def s10b(L):
     S, paper, fm = foreman_scene(L)
@@ -352,36 +357,37 @@ def s10b(L):
 def m1(L):   # bloody handkerchief
     S = factory(0, L, rows=1, extra_fumes=False)
     h = prop_hand('mh', 1, (0.05, -0.3, 0.95), (D(-60), 0, D(10)))
-    cl = ob('hank', 'cube', (0, -0.36, 0.9), (0.16, 0.14, 0.01), (D(-30), D(10), 0), m=mat('#f2eee6', 0.95), sub=2)
-    for i, (x, z, r) in enumerate(((0.01, 0.91, 0.025), (-0.03, 0.89, 0.014), (0.04, 0.88, 0.01))):
-        sp = ob(f'blood{i}', 'sph', (x, -0.37, z), (r, 0.004, r * 0.8), (D(-30), 0, 0), m=mat('#8a0a0a', 0.3), sub=1)
-        sp.scale = (0.001,) * 3; key(sp, 'scale', 0); sp.scale = (r, 0.004, r * 0.8); key(sp, 'scale', 5 + i * 2)
+    cl = ob('hank', 'cube', (0, -0.36, 0.9), (0.16, 0.14, 0.01), (D(-75), D(8), 0), m=mat('#f2eee6', 0.95), sub=2)
+    cl.scale = (0.2, 0.18, 0.006)
+    for i, (x, y, r) in enumerate(((0.18, 0.05, 0.034), (0.05, 0.14, 0.02), (-0.08, 0.22, 0.01), (0.28, -0.12, 0.012))):
+        sp = ob(f'blood{i}', 'sph', (x, y, -0.6), (1, 1, 1), m=mat('#8a0a0a', 0.3), sub=1, parent=cl)
+        sp.scale = (0.001,) * 3; key(sp, 'scale', 0); sp.scale = (r / 0.2 * 1.3, r / 0.18 * 0.7, 0.9); sp.rotation_euler = (0, 0, D(35 * i)); key(sp, 'scale', 4 + i * 2)
     f = Vector((0, -0.36, 0.9))
-    cam(L, [(0, f + Vector((0.05, -0.4, 0.06)), f, 50, 8), (1, f + Vector((0.0, -0.24, 0.03)), f, 55, -4)], H=4)
+    cam(L, [(0, f + Vector((0.12, -0.62, 0.14)), f + Vector((0, 0, 0.03)), 38, 8), (1, f + Vector((0.04, -0.5, 0.1)), f + Vector((0, 0, 0.03)), 40, -4)], H=4)
 
 def m2(L):   # tooth falls on the table
     S = factory(0, L, rows=1, extra_fumes=False)
-    tooth = ob('tooth', 'cube', (0.0, -0.1, 1.2), (0.012, 0.01, 0.016), m=mat('#f0e8d8', 0.3), sub=2)
+    tooth = ob('tooth', 'cube', (0.0, -0.1, 1.2), (0.022, 0.018, 0.03), m=mat('#f0e8d8', 0.3), sub=2)
     key(tooth, 'location', 0, None, 'LINEAR'); tooth.location = (0.0, -0.1, 0.785); key(tooth, 'location', 6, None, 'BEZIER')
     tooth.location = (0.02, -0.12, 0.81); key(tooth, 'location', 9, None); tooth.location = (0.03, -0.13, 0.785); key(tooth, 'location', 12, None)
     key(tooth, 'rotation_euler', 0, None); tooth.rotation_euler = (2, 1, 3); key(tooth, 'rotation_euler', 14, None)
     f = Vector((0.02, -0.12, 0.79))
-    cam(L, [(0, f + Vector((0.12, -0.3, 0.05)), f, 60, 6), (1, f + Vector((0.05, -0.22, 0.03)), f, 60, -3)], H=4)
+    cam(L, [(0, f + Vector((0.12, -0.22, 0.3)), f + Vector((0, 0.06, 0)), 40, 6), (1, f + Vector((0.05, -0.18, 0.26)), f + Vector((0, 0.06, 0)), 42, -3)], H=4)
 
 def m3(L):   # Tom's eyes
     S, a = night_attic_two(L); a.bake()
     t = Char('Tom', C.TOMBED, (0.95, -0.15, 0.12), yaw=-110)
     t.pose(0, T=1, lgL=(88, 6), lgR=(88, 6), knL=20, knR=20, dz=-0.42, face='scared'); t.bake()
-    glow_light((0.45, 0.05, 0.75), [(0, 40)])
+    glow_light((0.45, 0.05, 0.75), [(0, 12)])
     hd = t.wpos((0, -0.06, 0.6)); fw = facing(t)
-    cam(L, [(0, hd + fw * 0.4, hd, 85, 6), (1, hd + fw * 0.32, hd, 90, -4)], H=4)
+    cam(L, [(0, hd + fw * 0.85 + Vector((0, 0, 0.04)), hd, 44, 6), (1, hd + fw * 0.7 + Vector((0, 0, 0.03)), hd, 46, -4)], H=4)
 
 def m4(L):   # mother praying
     S = kitchen(0, L)
     m = Char('Mother', C.MOTHER, (-1.25, 0.4, 0), yaw=-60)
     m.pose(0, T=1, sit=1, dz=-0.26, lean=16, face='sad', head=(14, 0, 0), L=dict(t=(0.015, -0.25, 1.0), palm=(-1, 0, 0)), R=dict(t=(-0.015, -0.25, 1.0), palm=(1, 0, 0))); m.bake()
     hd = m.wpos((0, -0.15, 1.08)); fw = facing(m)
-    cam(L, [(0, hd + fw * 0.6 + Vector((0, 0, 0.05)), hd, 60, 5), (1, hd + fw * 0.48 + Vector((0, 0, 0.03)), hd, 65, -4)], H=4)
+    cam(L, [(0, hd + fw * 0.95 + Vector((0, 0, 0.08)), hd + Vector((0, 0, -0.08)), 40, 5), (1, hd + fw * 0.8 + Vector((0, 0, 0.05)), hd + Vector((0, 0, -0.08)), 42, -4)], H=4)
 
 def m5(L):   # clock
     world('#100c08', 0.3); box('cw', (0, 0.3, 1.5), (4, 0.1, 3), wood_mat('#4e3a2a', '#35261a', 3))
@@ -403,14 +409,15 @@ def m6(L):   # Ada tearful
     a = Char('Ada', C.ADA, (0, 1.1, 0), state='adasick')
     a.pose(0, T=1, sit=1, dz=-0.24, face='sad', head=(6, -8, 4)); a.pose(6, T=3, face='happy', head=(4, -4, 0)); a.bake()
     hd = Vector((0, 1.02, 1.06))
-    cam(L, [(0, hd + Vector((0.1, -0.75, 0.0)), hd, 60, 4), (1, hd + Vector((0.06, -0.62, 0.0)), hd, 62, -4)], H=4)
+    cam(L, [(0, hd + Vector((0.12, -0.95, 0.04)), hd + Vector((0, 0, -0.05)), 40, 4), (1, hd + Vector((0.06, -0.82, 0.03)), hd + Vector((0, 0, -0.05)), 42, -4)], H=4)
 
 def m7(L):   # candle snuffed
     S = attic(0, L, night=True, candle_on=True)
-    fl = bpy.data.objects['candflame']; lt = bpy.data.objects['candL']
+    fl = bpy.data.objects['candflame']; lt = bpy.data.objects['candL']; fl.animation_data_clear(); lt.data.animation_data_clear()
     fl.scale = (0.012, 0.012, 0.028); key(fl, 'scale', 4, None); fl.scale = (0.001, 0.001, 0.001); key(fl, 'scale', 8, None)
     lt.data.energy = 60; lt.data.keyframe_insert('energy', frame=4); lt.data.energy = 0; lt.data.keyframe_insert('energy', frame=8)
-    fumes((0.25, 0.75, 0.6), 14, 6, L + 6, '#b0b0b0', 0.015, 0.35, seed=71, size=0.008, alpha=0.25)
+    fumes((0.25, 0.75, 0.6), 14, 6, L + 6, '#b0b0b0', 0.015, 0.35, seed=71, size=0.004, alpha=0.3)
+    light('m7f', 'AREA', (0.9, -0.6, 1.4), (D(55), 0, D(40)), 2.5, (0.6, 0.7, 1.0), 1.0)
     c = Vector((0.25, 0.75, 0.6))
     cam(L, [(0, c + Vector((0.1, -0.45, 0.02)), c, 55, 5), (1, c + Vector((0.05, -0.35, 0.05)), c, 55, -3)], H=4)
 
@@ -421,7 +428,7 @@ def m8(L):   # coughing, doubled over
     a.pose(6, T=3, lean=46, head=(34, 6, 12)); a.bake()
     gs = girls_at_table(0.0, [-1.0, 1.0], 0, L + 6, 9)
     for g in gs: g.poses = g.poses[:1]; g.pose(3, T=4, head=(0, 35 if g.root.location.x < 0 else -35, 0), face='scared'); g.bake()
-    cam(L, [(0, (1.6, -1.3, 1.1), (0, 0.5, 0.95), 30, 5), (1, (1.3, -1.2, 1.05), (0, 0.5, 0.95), 32, -3)], H=4)
+    cam(L, [(0, (0.4, -0.55, 1.28), (0, 0.4, 0.92), 32, 5), (1, (0.3, -0.45, 1.24), (0, 0.4, 0.92), 34, -3)], H=4)
 
 # ---------------- second half ----------------
 def tram_cast(L, ada_state='adasick'):
@@ -454,7 +461,7 @@ def s12b(L):
     a.bake()
     shawl = bpy.data.objects['Ada_shawl']
     hd = Vector((0, 0.5, 0.98))
-    cam(L, [(0, hd + Vector((0.3, -0.85, -0.16)), hd, 45, 4), (1, hd + Vector((0.15, -0.68, -0.18)), hd, 50, -4)])
+    cam(L, [(0, hd + Vector((0.6, -1.32, 0.2)), hd + Vector((0.1, 0, -0.14)), 20, 4), (1, hd + Vector((0.3, -1.25, 0.12)), hd + Vector((0.05, 0, -0.14)), 22, -4)])
 
 def s13a(L):
     S = doctor_room(0, L)
@@ -474,7 +481,8 @@ def s13b(L):
     m.pose(18, T=4, R=dict(t=(-0.42, -0.25, 0.6), palm=(0, 0, -1)), head=(6, -25, 0), face='sad'); m.bake()
     a.pose(0, T=1, sit=1, dz=-0.24, face='scared', L=dict(t=(0.17, -0.25, 0.57), palm=(0, 0, 1)), R=dict(t=(-0.1, -0.3, 0.58), palm=(0, 0, -1)))
     a.pose(26, T=5, face='sad', head=(10, 18, 0)); a.bake()
-    cam(L, [(0, (0.7, 0.9, 1.4), (0.0, -0.45, 0.95), 30, -4), (1, (0.35, 0.7, 1.3), (0.0, -0.45, 0.95), 34, 3)])
+    light('pk', 'AREA', (-0.2, 0.3, 2.1), (D(-25), 0, 0), 35, (1.0, 0.9, 0.8), 1.2)
+    cam(L, [(0, (0.6, 1.95, 1.6), (0.0, -0.45, 0.95), 28, -4), (1, (0.35, 1.75, 1.5), (0.0, -0.45, 0.95), 31, 3)])
 
 def crowd_walk(c, f0, f1, start, end, cheer=False, phase=0):
     c.root.location = start; c.move(f0, f1, loc=end, interp='LINEAR')
@@ -600,12 +608,13 @@ def s18a(L):
 def s18b(L):
     S = attic(0, L, night=True, candle_on=False); bpy.data.objects['blanket'].hide_render = True
     a = Char('Ada', C.ADA, state='adaglow'); lying(a, (0.0, 0.6, 0.52))
-    cover('cov', (-0.55, 0.6, 0.5), (0.75, 0.42, 0.15))
+    cover('cov', (-0.3, 0.6, 0.48), (0.6, 0.42, 0.14))
     sc().view_settings.exposure = 0.2
-    a.pose(0, T=1, face='happy', glow=1.0); a.pose(22, T=8, face='blink', glow=0.8); a.pose(40, T=30, glow=0.2); a.pose(75, T=20, glow=0.0); a.bake()
-    glow_light((-1.33, 0.38, 0.47), [(0, 6), (22, 4), (70, 1), (95, 0)])
+    a.pose(0, T=1, face='happy', glow=2.2); a.pose(22, T=8, face='blink', glow=1.7); a.pose(40, T=30, glow=0.5); a.pose(75, T=20, glow=0.0); a.bake()
+    glow_light((-1.33, 0.25, 0.5), [(0, 1.0), (22, 0.7), (70, 0.2), (95, 0)])
+    light('facek', 'AREA', (-1.15, -0.5, 1.05), (D(55), 0, D(-8)), 10, (0.6, 0.75, 1.0), 0.6)
     m = bpy.data.objects['moon']; m.data.energy = 40; m.data.keyframe_insert('energy', frame=30); m.data.energy = 0; m.data.keyframe_insert('energy', frame=90)
-    f = Vector((-1.33, 0.5, 0.5))
-    cam(L, [(0, f + Vector((0.04, -0.6, 0.05)), f, 55, -66), (1, f + Vector((0.01, -0.38, 0.02)), f, 62, -60)], H=0)
+    f = Vector((-1.36, 0.52, 0.56))
+    cam(L, [(0, f + Vector((0.08, -0.82, 0.16)), f, 48, 20), (0.5, f + Vector((0.25, -1.2, 0.35)), f + Vector((0.1, 0, 0)), 42, 14), (1, f + Vector((0.5, -1.7, 0.6)), f + Vector((0.3, 0, -0.05)), 34, 8)], H=0)
 
 SHOT_FUNCS = {k: v for k, v in globals().items() if callable(v) and (k.startswith('s') and k[1:3].isdigit() or (k[0] == 'm' and k[1:].isdigit()))}
