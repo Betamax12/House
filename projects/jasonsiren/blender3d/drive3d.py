@@ -383,7 +383,7 @@ def _pose_sr(a, t):
     v = o.get('vib', 0.0)
     if v: D['head'].rotation_euler.z += 0.04 * v * math.sin(tv * 71); D['head'].rotation_euler.x += 0.03 * v * math.sin(tv * 53)
     if o.get('head_roll'): D['head'].rotation_euler.z += math.radians(o['head_roll'])
-    set_siren_mouth(D, o.get('mouth', 0.0), tv); set_siren_wire(D, o.get('wirecut', 0.0), tv)
+    set_siren_mouth(D, o.get('mouth', 0.0), tv); set_siren_wire(D, o.get('wirecut', 0.0), tv); set_siren_cuts(D, o.get('cuts', 0))
     D['blade'].hide_render = True; D['blood'].hide_render = True
     return D
 def _siren_path(SR, u):   # ROOT-space point on the front of Siren Head's left leg / torso / neck: u 0 = shin .. 1 = top of the neck

@@ -409,7 +409,7 @@ def siren(f):
         return SR1, o
     if f < 1752:     # screams: head back, arms out, every window bursts
         o.update(yaw=YS1, arms='hands', hands=((-0.95, 1.35 + 0.05 * math.sin(f * 0.4), 0.25), (0.95, 1.35 - 0.05 * math.sin(f * 0.4), 0.25)) if f < 1680 else ((-0.6, 0.9, 0.3), (0.6, 0.9, 0.35)),
-                 hunch=V(f, [(1554, 0.35), (1568, 0.05), (1680, 0.25)]), head_tilt=snapv(f, [(1554, 30), (1568, -26), (1680, 12), (1712, 20)], 6), mouth=1.0 if f < 1690 else V(f, [(1690, 1.0), (1720, 0.4)]),
+                 hunch=V(f, [(1554, 0.35), (1568, 0.05), (1680, 0.05)]), head_tilt=snapv(f, [(1554, 30), (1568, -26), (1680, -12), (1712, -16)], 6), mouth=1.0 if f < 1690 else V(f, [(1690, 1.0), (1720, 0.4)]),
                  vib=1.0 if f < 1690 else 0.4, wirecut=0.0)
         return SR1, o
     if f < 1832:     # the siren cuts out: horns droop, sways
@@ -421,12 +421,13 @@ def siren(f):
     o.update(yaw=YS1, pitch=-88 * easein(u) if f < 1898 else -88 + 3 * math.exp(-(f - 1898) / 8.0) * math.sin((f - 1898) * 0.9), hunch=0.4, head_tilt=45, wirecut=1.0,
              arms='hands', hands=((-0.8, 1.4, 0.2), (0.8, 1.5, 0.2)))
     return SR1, o
+def _cuts(f): return sum(1 for c in CHOPS if f >= c)
 def actors(f, sid):
     out = []; ox = SX['camp']
     j = jason(f)
     if j: out.append(A('jason', j[1], j[0], 0.65, ox))
     s = siren(f)
-    if s: out.append(A('siren', s[1], s[0], 0.65, ox))
+    if s: s[1]['cuts'] = _cuts(f); out.append(A('siren', s[1], s[0], 0.65, ox))
     jc = jeff_corpse(f)
     if jc:
         a_ = A('jeff', dict(jc[1]), jc[0], 0.65, ox); sp = dict(a_['opts']['split']); q = sp['pos']; sp['pos'] = [q[0] + ox, q[1], q[2]]; a_['opts']['split'] = sp

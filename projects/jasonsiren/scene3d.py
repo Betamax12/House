@@ -2714,7 +2714,19 @@ def make_siren(name='siren'):
     D['blood'] = _o(name + '_nobld', g_sphere(0.001, 4, 3), DARK, parent=D['mach'], ink=0)
     D['blade'].hide_render = True; D['blood'].hide_render = True
     set_siren_mouth(D, 0.0)
+    # machete cuts on the right wrist (hidden until Jason chops): dark slanted gashes with a wet red core and a white bone nick
+    GSH = mat_toon('#4a0606', 0.9, 0.05, emit='#5a0808', emit_s=0.25); GSC = mat_toon('#c01818', 0.4, 0.2, emit='#d01a1a', emit_s=0.6)
+    D['cuts'] = []
+    for k, (y_, rx, rz) in enumerate(((0.035, 0.45, 0.1), (0.062, -0.35, -0.15), (0.09, 0.3, 0.2))):
+        cg = grp(f'{name}_cut{k}', (0, y_, 0), parent=D['hand']['R']); cg.rotation_euler = (rx, 0, rz)
+        _o(f'{name}_cutd{k}', _ell(1.0, (0.031, 0.008, 0.031)), GSH, parent=cg, smooth=True, ink=0.002)
+        _o(f'{name}_cutr{k}', _ell(1.0, (0.033, 0.004, 0.026)), GSC, loc=(0, 0, 0.006), parent=cg, smooth=True, ink=0)
+        _o(f'{name}_cutb{k}', _ell(1.0, (0.008, 0.003, 0.012)), BONE, loc=(0.0, 0.0, 0.03), parent=cg, smooth=True, ink=0)
+        D['cuts'].append(cg)
     return D
+def set_siren_cuts(D, n=0):
+    for k, cg in enumerate(D.get('cuts', [])):
+        for o_ in cg.children: o_.hide_render = k >= n
 def set_siren_wire(D, cut=0.0, t=0.0):
     D['wire_up'].scale = (1, 1.0 if cut <= 0 else 0.55, 1); D['wire_up'].location.y = 0.56 if cut <= 0 else 0.6
     D['wire_lo'].rotation_euler = (0.0, 0.0, 0.0) if cut <= 0 else (min(1.0, cut) * 0.9 + 0.15 * math.sin(t * 7) * min(1.0, cut), 0, 0.3 * min(1.0, cut))
@@ -3217,7 +3229,7 @@ def _pose_sr(a, t):
     v = o.get('vib', 0.0)
     if v: D['head'].rotation_euler.z += 0.04 * v * math.sin(tv * 71); D['head'].rotation_euler.x += 0.03 * v * math.sin(tv * 53)
     if o.get('head_roll'): D['head'].rotation_euler.z += math.radians(o['head_roll'])
-    set_siren_mouth(D, o.get('mouth', 0.0), tv); set_siren_wire(D, o.get('wirecut', 0.0), tv)
+    set_siren_mouth(D, o.get('mouth', 0.0), tv); set_siren_wire(D, o.get('wirecut', 0.0), tv); set_siren_cuts(D, o.get('cuts', 0))
     D['blade'].hide_render = True; D['blood'].hide_render = True
     return D
 def _siren_path(SR, u):   # ROOT-space point on the front of Siren Head's left leg / torso / neck: u 0 = shin .. 1 = top of the neck
