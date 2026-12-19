@@ -33,11 +33,11 @@ Cast is fictional: Ada (14, matchgirl), Tom (her little brother, 7), their mothe
 | 12 | 38.9-42.5 | The smell made people **step away**. | Crowded tram: passengers shift away from her | Ada pulls her shawl over her face |
 | 13 | 42.5-46.0 | The only cure was **cutting out** her jaw. | Doctor's room: tray of surgical tools, lamp | Doctor sets down his glasses; mother grips Ada's hand |
 | 14 | 46.0-49.6 | In 1888, the matchgirls **walked out**. | Factory gates: hundreds of girls stream out | Ada among them, arm in arm, chin up |
-| 15 | 49.6-53.1 | It took **twenty years** to ban the poison. | Calendar pages fly 1888 → 1910 over the factory | A crate stamped BANNED |
+| 15 | 49.6-53.1 | It took **over twenty years** to ban the poison. | Calendar pages fly 1888 → 1910 over the factory | A crate stamped BANNED |
 | 16 | 53.1-56.6 | **Today**, matches use safe red phosphorus. | Bright "TODAY" sign; a modern hand strikes a safety match | Close: red striker on the box, clean flame |
 | 17 | 56.6-60.2 | Toxic fumes at work are **never** normal. | Modern worker puts on a respirator | Safety officer gives a thumbs-up |
 | 18 | 60.2-65.0 | The glow was never **magic**. | Empty 1888 attic, Tom alone with a matchbox (flashback: shadow puppets, laughing) | Return to the opening ECU: the green glow fades to black |
 
 ## Voiceover (one paragraph, for ElevenLabs)
 
-Her smile glowed in the dark. 1888. Ada, fourteen, made matches in London. Her little brother Tom loved her stories. Every day, she breathed white phosphorus. The fumes seeped through a bad tooth. Phosphorus kills the jawbone from inside. First a toothache. Then her face swelled. One night, Tom saw her jaw glowing. He thought his sister was magic. The foreman said: work, or starve. Her jawbone was dying, piece by piece. The smell made people step away. The only cure was cutting out her jaw. In 1888, the matchgirls walked out. It took twenty years to ban the poison. Today, matches use safe red phosphorus. Toxic fumes at work are never normal. The glow was never magic.
+Her smile glowed in the dark. 1888. Ada, fourteen, made matches in London. Her little brother Tom loved her stories. Every day, she breathed white phosphorus. The fumes seeped through a bad tooth. Phosphorus kills the jawbone from inside. First a toothache. Then her face swelled. One night, Tom saw her jaw glowing. He thought his sister was magic. The foreman said: work, or starve. Her jawbone was dying, piece by piece. The smell made people step away. The only cure was cutting out her jaw. In 1888, the matchgirls walked out. It took over twenty years to ban the poison. Today, matches use safe red phosphorus. Toxic fumes at work are never normal. The glow was never magic.
