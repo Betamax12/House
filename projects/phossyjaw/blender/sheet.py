@@ -1,7 +1,7 @@
 """Phossy Jaw design sheet: semi-realistic stylised cast (reference look: big heads with painted faces, soft shading,
 tailored Victorian clothes, warm key + cool rim). blender -b -P blender/sheet.py -- out.png [closeup]"""
 import bpy, math, os, sys
-from mathutils import Vector
+from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TEX = os.path.join(H, 'data', 'tex')
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = argv[0] if argv else '/tmp/sheet.png'; MODE = argv[1] if len(argv) > 1 else 'lineup'
@@ -53,12 +53,24 @@ def limb(name, a, b, r0, r1, m, parent=None):
     o.scale = (1, 1, d.length); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d)
     for p in (a, b): ob(name + 'j', 'sph', p, (r0 * 0.995,) * 3 if p == a else (r1 * 0.995,) * 3, m=m, parent=parent, sub=0, seg=28)
     return o
-def hand(name, w, side, skin_m, parent, s=1.0):
-    ob(name + 'palm', 'sph', w, (0.03 * s, 0.018 * s, 0.038 * s), m=skin_m, parent=parent, sub=1)
-    for k in range(4):
-        x = w[0] + side * (-0.012 + k * 0.009) * s
-        limb(name + f'f{k}', (x, w[1], w[2] - 0.03 * s), (x + side * 0.003 * k, w[1] - 0.004, w[2] - (0.075 - 0.006 * abs(k - 1.5)) * s), 0.0065 * s, 0.0055 * s, skin_m, parent)
-    limb(name + 'th', (w[0] - side * 0.022 * s, w[1] - 0.01, w[2] - 0.01), (w[0] - side * 0.035 * s, w[1] - 0.03, w[2] - 0.045 * s), 0.008 * s, 0.006 * s, skin_m, parent)
+def cap(name, a, b, r, m, parent):
+    a, b = Vector(a), Vector(b); d = b - a
+    o = ob(name, 'sph', (a + b) / 2, (r, r, d.length / 2 + r * 0.55), m=m, parent=parent, sub=2, seg=20)
+    o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); return o
+def hand(name, W, E, side, n, skin_m, parent, s=1.0, fdir=None):
+    """Hand at wrist W, fingers continue the forearm (E->W); n = world palm normal."""
+    f = (Vector(fdir) if fdir else Vector(W) - Vector(E)).normalized(); Z = -f; n = Vector(n)
+    no = (n - n.dot(Z) * Z).normalized(); X = -side * no; Y = Z.cross(X)
+    M = Matrix((X, Y, Z)).transposed().to_4x4(); M.translation = Vector(W) + f * 0.012 * s
+    e = bpy.data.objects.new(name, None); sc.collection.objects.link(e); e.parent = parent; e.matrix_basis = M
+    P = -side                      # local +X*P is the palm side
+    ob(name + 'palm', 'sph', (0, 0, -0.042 * s), (0.018 * s, 0.036 * s, 0.042 * s), m=skin_m, parent=e, sub=2)
+    for i, (y, L, r) in enumerate([(-0.024, 1.0, 0.0085), (-0.008, 1.08, 0.0088), (0.008, 1.02, 0.0085), (0.023, 0.84, 0.0075)]):
+        k0 = Vector((0, y * s, -0.078 * s)); k1 = k0 + Vector((P * 0.006, y * 0.08, -0.032 * L)) * s
+        k2 = k1 + Vector((P * 0.016, y * 0.05, -0.024 * L)) * s
+        cap(name + f'f{i}a', k0, k1, r * s, skin_m, e); cap(name + f'f{i}b', k1, k2, r * 0.9 * s, skin_m, e)
+    t0 = Vector((P * 0.006, -0.026, -0.018)) * s; t1 = t0 + Vector((P * 0.012, -0.016, -0.028)) * s; t2 = t1 + Vector((P * 0.014, -0.004, -0.024)) * s
+    cap(name + 'th0', t0, t1, 0.0115 * s, skin_m, e); cap(name + 'th1', t1, t2, 0.0095 * s, skin_m, e)
 def person(name, x, P):
     """P: height h, head r, skin, face, outfit colours, hair style, hat, skirt."""
     root = bpy.data.objects.new(name, None); sc.collection.objects.link(root); root.location = (x, 0, 0)
@@ -93,14 +105,17 @@ def person(name, x, P):
     arm = mat(P.get('sleeve', P['top'])); pose = P.get('pose', 'hang')
     for sx in (-1, 1):
         S = (sx * shw, 0.0, sz - 0.02 * k)
-        if pose == 'hips': E = (sx * (shw + 0.12 * k), -0.02, sz - 0.2 * k); W = (sx * (shw * 0.75), -0.03, wz + 0.02)
-        elif pose == 'clasp': E = (sx * (shw + 0.03 * k), -0.03, sz - 0.25 * k); W = (sx * 0.03 * k, -0.15 * k, wz + 0.06 * k)
+        if pose == 'hips': E = (sx * (shw + 0.12 * k), -0.02, sz - 0.2 * k); W = (sx * (shw * 0.98), -0.02, wz + 0.05)
+        elif pose == 'clasp': E = (sx * (shw + 0.03 * k), -0.03, sz - 0.25 * k); W = (sx * 0.035 * k, -0.15 * k + (0.012 * k if sx == 1 else 0), wz + 0.06 * k + (0.022 * k if sx == 1 else 0))
         elif pose == 'wave' and sx == 1: E = (sx * (shw + 0.16 * k), -0.02, sz - 0.08 * k); W = (sx * (shw + 0.2 * k), -0.04, sz + 0.2 * k)
         else: E = (sx * (shw + 0.03 * k), 0.0, sz - 0.25 * k); W = (sx * (shw + 0.04 * k), -0.03, sz - 0.5 * k)
         limb(name + '_ua', S, E, 0.045 * k, 0.038 * k, arm, root); limb(name + '_fa', E, W, 0.037 * k, 0.03 * k, arm, root)
         ob(name + '_cuff', 'sph', W, (0.032 * k,) * 3, m=arm, parent=root, sub=1)
-        hw = (W[0], W[1], W[2] - 0.03 * k) if not (pose == 'wave' and sx == 1) else (W[0], W[1], W[2] + 0.04 * k)
-        hand(name + f'_h{sx}', hw, sx, skp, root, k * 1.25)
+        if pose == 'wave' and sx == 1: nn = (0, -1, 0)
+        elif pose == 'clasp': nn = (0, 0.2, -1) if sx == 1 else (0, 0.2, 1)
+        elif pose == 'hips': nn = (-sx, 0.0, 0)
+        else: nn = (-sx, 0, 0)
+        hand(name + f'_h{sx}', W, E, sx, nn, skp, root, k * 0.95, (sx * -0.25, -0.55, -1) if pose == 'hips' else None)
     # hair / hats
     hc = mat(P['hair'], 0.55, 0.4)
     st = P['hairstyle']
@@ -162,6 +177,7 @@ light('AREA', (2.6, 0.8, 2.2), (math.radians(70), 0, math.radians(110)), 200, (0
 light('AREA', (0.5, -3.5, 1.0), (math.radians(85), 0, 0), 90, (1.0, 0.95, 0.9), 3.0)                      # soft fill
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('cam', cam); sc.collection.objects.link(co); sc.camera = co
 if MODE == 'lineup': co.location = (0.05, -4.6, 1.05); co.rotation_euler = (math.radians(88), 0, 0); cam.lens = 40
+elif MODE == 'hands': co.location = (0.05, -2.4, 1.0); co.rotation_euler = (math.radians(90), 0, 0); cam.lens = 42
 else: co.location = (0.0, -3.0, 1.2); co.rotation_euler = (math.radians(90), 0, 0); cam.lens = 75
 sc.render.engine = 'BLENDER_EEVEE'; sc.eevee.taa_render_samples = 48
 try: sc.eevee.use_gtao = True; sc.eevee.use_soft_shadows = True
