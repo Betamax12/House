@@ -5,7 +5,7 @@
 # make_siren(name) -> dict ; pose with pose_jason(D, ...) ; set_siren_mouth(D, 0..1) opens the horns (teeth + red glow).
 SIREN_SC = (3.4, 5.4, 3.4)
 def make_siren(name='siren'):
-    D = {'name': name, 'shw': 0.15, 'pole_x': 0.2}; G = grp(name); D['G'] = G; G.scale = SIREN_SC
+    D = {'name': name, 'shw': 0.15, 'pole_x': 0.2, 'arm': 0.6, 'hang_y': 0.42}; G = grp(name); D['G'] = G; G.scale = SIREN_SC
     SKN = mat_toon('#a08b72', 0.95, 0.02, emit='#a08b72', emit_s=0.12); SKd = mat_toon('#5e5143', 0.95, 0.02)
     BONE = mat_toon('#b9a88e', 0.9, 0.02); MET = mat_toon('#a3a8ab', 0.5, 0.45, emit='#a3a8ab', emit_s=0.12); RUST = mat_toon('#8a4a2a', 0.9, 0.1)
     DARK = mat_toon('#0d0b0c', 0.9, 0.0); TEETH = mat_toon('#e9e2cf', 0.6, 0.05, emit='#e9e2cf', emit_s=0.2)
@@ -43,7 +43,7 @@ def make_siren(name='siren'):
         h_ = grp(f'{name}_horn{sx}', (sx * 0.17, 0.66 * K_, 0.02), parent=HR); h_.rotation_euler = (0, sx * 0.12, 0)
         _o(f'{name}_hbody{sx}', g_cone(0.1, 0.3, 18, open_end=True), MET, loc=(0, 0, 0.0), rot=(-math.pi / 2, 0, 0), parent=h_, smooth=True, ink=0.005)
         for k in range(10): _o(f'{name}_hriv{sx}_{k}', g_sphere(0.014, 6, 5), RUST, loc=(0.1 * math.cos(k * 0.628), 0.1 * math.sin(k * 0.628), 0.145), parent=h_, ink=0)
-        _o(f'{name}_hmouth{sx}', g_cyl(0.09, 0.09, 0.005, 18), DARK, loc=(0, 0, 0.14), rot=(math.pi / 2, 0, 0), parent=h_, ink=0)
+        _o(f'{name}_hmouth{sx}', g_cyl(0.075, 0.075, 0.005, 18), DARK, loc=(0, 0, 0.075), rot=(math.pi / 2, 0, 0), parent=h_, ink=0)
         _o(f'{name}_hback{sx}', g_cyl(0.035, 0.035, 0.09, 12), MET, loc=(0, 0, -0.17), rot=(math.pi / 2, 0, 0), parent=h_, smooth=True, ink=0.003)
         _o(f'{name}_hclamp{sx}', g_cyl(0.022, 0.022, 0.06, 8), RUST, loc=(0, 0, -0.06), parent=h_, smooth=True, ink=0.002)
         D['horns'].append(h_)
@@ -53,8 +53,14 @@ def make_siren(name='siren'):
             o = _o(f'{name}_tooth{sx}_{i}', g_cone(0.016, 0.05, 6), TEETH, parent=tg, smooth=True, ink=0.002)
             o.rotation_euler = (0, 0, a + math.pi / 2); o.location = (0.078 * math.cos(a), 0.078 * math.sin(a), 0)
         D['teeth'].append(tg)
-        gl = _o(f'{name}_glow{sx}', g_cyl(0.06, 0.06, 0.004, 14), mat_emit('#ff2a1a', 3.0), loc=(0, 0, 0.12), rot=(math.pi / 2, 0, 0), parent=h_, ink=0)
+        gl = _o(f'{name}_glow{sx}', g_cyl(0.05, 0.05, 0.004, 14), mat_emit('#ff2a1a', 3.0), loc=(0, 0, 0.082), rot=(math.pi / 2, 0, 0), parent=h_, ink=0)
         D['glow'].append(gl)
+    # the signal cable: runs from the crossbar down the front of the pole into the neck (Jason chops it)
+    CAB = mat_toon('#151515', 0.6, 0.2)
+    D['wire_up'] = _o(name + '_wireu', g_cyl(0.007, 0.007, 0.2, 6), CAB, loc=(0.0, 0.56, 0.04), parent=D['head'], ink=0.002)
+    WL = grp(name + '_wirelg', (0.0, 0.46, 0.04), parent=D['head']); D['wire_lo'] = WL
+    _o(name + '_wirel', g_cyl(0.007, 0.007, 0.22, 6), CAB, loc=(0, -0.11, 0), parent=WL, ink=0.002)
+    for y in (0.6, 0.5, 0.36, 0.26): _o(name + '_clip', g_cyl(0.01, 0.01, 0.012, 6), CAB, loc=(0, y, 0.035), parent=D['head'], ink=0)
     D['face'] = grp(name + '_facenone', parent=D['head'])
     D['mask'] = grp(name + '_maskg', parent=D['head']); D['strap'] = D['mask']; D['maskd'] = D['mask']
     D['faceF'] = grp(name + '_faceF', loc=(0, 0.66, 0.2), parent=D['head'])
@@ -76,6 +82,9 @@ def make_siren(name='siren'):
     D['blade'].hide_render = True; D['blood'].hide_render = True
     set_siren_mouth(D, 0.0)
     return D
+def set_siren_wire(D, cut=0.0, t=0.0):
+    D['wire_up'].scale = (1, 1.0 if cut <= 0 else 0.55, 1); D['wire_up'].location.y = 0.56 if cut <= 0 else 0.6
+    D['wire_lo'].rotation_euler = (0.0, 0.0, 0.0) if cut <= 0 else (min(1.0, cut) * 0.9 + 0.15 * math.sin(t * 7) * min(1.0, cut), 0, 0.3 * min(1.0, cut))
 def set_siren_mouth(D, open_=0.0, t=0.0):
     for tg in D['teeth']:
         on = open_ > 0.05

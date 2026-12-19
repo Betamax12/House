@@ -125,13 +125,13 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             if sd == 'L' and hands: tg = hands[0]
         elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
         elif arms == 'hands' and hands: tg = hands[i]
-        else: tg = (sx * (D.get('shw', 0.3) + 0.1), 0.62, 0.1 + sw)
+        else: tg = (sx * (D.get('shw', 0.3) + 0.1), D.get('hang_y', 0.62), 0.1 + sw)
         T = Vector(tg) + Vector((0, 0.01 * math.sin(t * 2 + i), 0))
         pole = (sx * D.get('pole_x', 0.5), -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
         if arms == 'swing' and sd == 'R':   # elbow points down and away from the body all through the slash
             q2 = max(0.0, min(1.0, swing / 1.15)); pole = (0.7 - 0.9 * q2, -1.0, -0.35 + 0.2 * q2)
         if arms == 'hands' and sd == 'L' and hands and hands[0][1] > 1.2: pole = (-0.9, -0.6, 0.1)   # raised hand (catch): elbow out to the side, not back
-        E, W_ = _ik2(S_, T, 0.42, 0.42, pole)
+        E, W_ = _ik2(S_, T, D.get('arm', 0.42), D.get('arm', 0.42), pole)
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         cf = D['knobs']['cf' + sd]; cf.location = E + (W_ - E).normalized() * 0.05; cf.rotation_mode = 'QUATERNION'
         cf.rotation_quaternion = Vector((0, 1, 0)).rotation_difference((W_ - E).normalized())

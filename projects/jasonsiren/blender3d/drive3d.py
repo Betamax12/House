@@ -130,7 +130,7 @@ def place_chars3d(f, st, C):
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
-        if who in ('jason', 'shy', 'jeff', 'halves'): RIGQ.append(a); continue
+        if who in ('jason', 'shy', 'jeff', 'halves', 'siren'): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -281,6 +281,7 @@ def _rig(k):
         elif k == 'jeff': D = make_jeff('jefR'); blood_jeff(D, 'jefR'); cut_jeff(D, 'jefR', top=True)
         elif k == 'jeffb': D = make_jeff('jefB'); blood_jeff(D, 'jefB'); cut_jeff(D, 'jefB', top=False)
         elif k == 'halves': D = make_halves(CAST3D['camper'], 'halvR')
+        elif k == 'siren': D = make_siren('sirR')
         else: D = make_shy('shyR'); blood_shy(D, 'shyR'); wound_shy(D, 'shyR'); add_mask(D, 'shyR')
         RIGS[k] = D
     return RIGS[k]
@@ -373,9 +374,30 @@ def _back_pt(J, d=0.3, h=-0.1):
     bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ J['chest'].matrix_world; return M @ Vector((0, h, -d))
 def _blade_pt(F, u=0.7):
     bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ F['mach'].matrix_world; return M @ Vector((0, 0.01, 0.07 + 0.27 * u))
+def _pose_sr(a, t):
+    o = a.get('opts') or {}; D = _rig('siren'); tv = t; t = t * o.get('tsc', 1.0)
+    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms=o.get('arms', 'hang'), walk=o.get('walk', 0), run=0,
+               hunch=o.get('hunch', 0.35), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), swing=o.get('swing', 0),
+               hands=o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0.0), kick=o.get('kick', 0), kneel=o.get('kneel', 0))
+    _rot(D, o)
+    v = o.get('vib', 0.0)
+    if v: D['head'].rotation_euler.z += 0.04 * v * math.sin(tv * 71); D['head'].rotation_euler.x += 0.03 * v * math.sin(tv * 53)
+    if o.get('head_roll'): D['head'].rotation_euler.z += math.radians(o['head_roll'])
+    set_siren_mouth(D, o.get('mouth', 0.0), tv); set_siren_wire(D, o.get('wirecut', 0.0), tv)
+    D['blade'].hide_render = True; D['blood'].hide_render = True
+    return D
+def _siren_path(SR, u):   # ROOT-space point on the front of Siren Head's left leg / torso / neck: u 0 = shin .. 1 = top of the neck
+    bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ SR['G'].matrix_world
+    pts = [_w(SR['foot']['L']), _w(SR['knobs']['knL']), _w(SR['pelvis']), _w(SR['chest']), M @ Vector((0, 2.05, 0.0))]
+    pts[0] = pts[0] * 0.6 + pts[1] * 0.4
+    n = len(pts) - 1; x = max(0.0, min(0.9999, u)) * n; i = int(x); w = x - i
+    return pts[i].lerp(pts[i + 1], w)
 def place_rigs(f, t):
     ja = next((a for a in RIGQ if a['who'] == 'jason'), None); sa = next((a for a in RIGQ if a['who'] == 'shy'), None)
     fa = next((a for a in RIGQ if a['who'] == 'jeff'), None); ha = next((a for a in RIGQ if a['who'] == 'halves'), None)
+    sra = next((a for a in RIGQ if a['who'] == 'siren'), None); SR = None
+    if sra is None and 'siren' in RIGS: pose_jason(RIGS['siren'], (0, -40, 0), 0, t, show=False)
+    if sra is not None: SR = _pose_sr(sra, t)
     for k, a in (('jason', ja), ('shy', sa), ('jeff', fa)):
         if a is None and k in RIGS:
             if k == 'shy': pose_shy(RIGS[k], (0, -20, 0), 0, t, show=False)
@@ -399,6 +421,11 @@ def place_rigs(f, t):
             bp = _blade_pt(F, 0.65); hands = (_to_local(bp, ja), jo.get('handR', (0.42, 1.2, 0.2)))
         J = _pose_j(ja, t, hands=hands)
         _finish(J, jo, True)
+        if SR is not None and jo.get('held'):     # dangling upside down: his right ankle in Siren Head's fist
+            hw = _w(SR['hand'][jo['held']]) + Vector((0, -0.18, 0)); _snap(J, J['foot']['R'], hw)
+        if SR is not None and jo.get('climb') is not None:   # clinging to the front of Siren Head's leg / body
+            cp = _siren_path(SR, jo['climb']); fw = Vector((math.sin(math.radians(sra['opts'].get('yaw', 0))), 0, math.cos(math.radians(sra['opts'].get('yaw', 0)))))
+            _snap(J, J['chest'], cp + fw * jo.get('climb_out', 0.32) + Vector((0, jo.get('climb_dy', 0.0), 0)))
     if fa and not jeff_first:
         F = _pose_f(fa, t)
         if J and fo.get('onback'):        # riding Jason's back: Jeff's pelvis just behind Jason's shoulders
