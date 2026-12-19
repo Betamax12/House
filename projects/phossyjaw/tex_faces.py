@@ -7,7 +7,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'tex'); o
 W = 1024; SS = 2
 def _blur(layer, r): return layer.filter(ImageFilter.GaussianBlur(r))
 def face(name, skin=(232, 196, 170), iris=(86, 126, 170), brow=(92, 62, 40), lip=(184, 96, 92), age=0, male=False,
-         freckles=0, blush=0.35, smile=0.0, swell=0.0, glow=0.0, tears=0.0, sweat=0.0, mustache=False, sick=0.0, eyes_open=1.0, frown=0.0):
+         freckles=0, blush=0.35, smile=0.0, swell=0.0, glow=0.0, tears=0.0, sweat=0.0, mustache=False, sick=0.0, eyes_open=1.0, frown=0.0, raise_=0.0, oh=0.0):
     S = W * SS; s = lambda v: int(v * SS)
     im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     def layer(): return Image.new('RGBA', (S, S), (0, 0, 0, 0))
@@ -84,7 +84,7 @@ def face(name, skin=(232, 196, 170), iris=(86, 126, 170), brow=(92, 62, 40), lip
     L = layer(); g = ImageDraw.Draw(L)
     for i, cx in enumerate(ex):
         d = -1 if i == 0 else 1
-        inner = (cx - d * 70, 380 + 18 * frown - 10 * sick); outer = (cx + d * 88, 382 - 8 * frown); top = (cx + d * 20, 352)
+        inner = (cx - d * 70, 380 + 18 * frown - 10 * sick - 34 * raise_); outer = (cx + d * 88, 382 - 8 * frown - 18 * raise_); top = (cx + d * 20, 352 - 34 * raise_)
         th = 22 if male else 14
         g.polygon([(s(inner[0]), s(inner[1])), (s(top[0]), s(top[1])), (s(outer[0]), s(outer[1])), (s(top[0]), s(top[1] + th)), (s(inner[0]), s(inner[1] + th))], fill=brow + (255,))
     comp(L, 1.5)
@@ -104,7 +104,10 @@ def face(name, skin=(232, 196, 170), iris=(86, 126, 170), brow=(92, 62, 40), lip
     # mouth
     my = 790; mw = 92 + 30 * smile
     L = layer(); g = ImageDraw.Draw(L)
-    if smile > 0.5:   # open grin with teeth
+    if oh > 0:        # open 'oh' mouth (fear / shock)
+        g.ellipse([s(512 - 40 - 10 * oh), s(my - 30), s(512 + 40 + 10 * oh), s(my + 30 + 40 * oh)], fill=lip + (255,))
+        g.ellipse([s(512 - 28 - 8 * oh), s(my - 18), s(512 + 28 + 8 * oh), s(my + 20 + 36 * oh)], fill=(70, 24, 30, 255))
+    elif smile > 0.5:   # open grin with teeth
         g.chord([s(512 - mw), s(my - 30), s(512 + mw), s(my + 70)], 0, 180, fill=(120, 40, 44, 255))
         g.chord([s(512 - mw + 12), s(my - 26), s(512 + mw - 12), s(my + 34)], 0, 180, fill=(246, 240, 228, 255))
         g.arc([s(512 - mw), s(my - 70), s(512 + mw), s(my + 30)], 10, 170, fill=lip + (255,), width=s(10))
@@ -121,6 +124,16 @@ def face(name, skin=(232, 196, 170), iris=(86, 126, 170), brow=(92, 62, 40), lip
         comp(L, 1)
     im = im.resize((W, W), Image.LANCZOS)
     im.save(os.path.join(OUT, f'face_{name}.png'))
+EXPR = ['neutral', 'happy', 'sad', 'scared', 'pain', 'blink']
+def expr_set(base, **kw):
+    """Six expression decals per character state: face_<base>_<expr>.png (index = EXPR order)."""
+    sm = kw.pop('smile', 0.1); fr = kw.pop('frown', 0.0)
+    face(f'{base}_neutral', smile=sm, frown=fr, **kw)
+    face(f'{base}_happy', smile=0.75, frown=0.0, **kw)
+    face(f'{base}_sad', smile=0.0, frown=max(fr, 0.6), **{**kw, 'tears': max(kw.get('tears', 0), 0.0)})
+    face(f'{base}_scared', smile=0.0, frown=0.0, raise_=1.0, oh=0.6, **{**kw, 'eyes_open': 1.25})
+    face(f'{base}_pain', smile=0.0, frown=1.0, **{**kw, 'eyes_open': 0.45})
+    face(f'{base}_blink', smile=sm, frown=fr, **{**kw, 'eyes_open': 0.0})
 if __name__ == '__main__':
     face('ada', skin=(238, 204, 180), iris=(96, 140, 110), brow=(120, 82, 50), lip=(196, 110, 104), freckles=0.6, blush=0.35, smile=0.3)
     face('ada_sick', skin=(238, 204, 180), iris=(96, 140, 110), brow=(120, 82, 50), lip=(170, 110, 110), freckles=0.6, blush=0.1, swell=1.0, sick=0.7, frown=0.4, sweat=1.0, tears=0.6)
@@ -128,4 +141,16 @@ if __name__ == '__main__':
     face('tom', skin=(240, 208, 184), iris=(80, 120, 170), brow=(150, 104, 62), lip=(200, 116, 108), freckles=1.0, blush=0.45, smile=0.7)
     face('mother', skin=(226, 190, 164), iris=(110, 90, 70), brow=(90, 60, 42), lip=(176, 98, 94), age=1, blush=0.15, frown=0.3)
     face('foreman', skin=(214, 168, 140), iris=(70, 70, 70), brow=(50, 40, 34), lip=(150, 90, 84), age=1, male=True, mustache=True, frown=1.0, blush=0.25)
+    A = dict(skin=(238, 204, 180), iris=(96, 140, 110), brow=(120, 82, 50), freckles=0.6)
+    expr_set('ada', lip=(196, 110, 104), blush=0.35, smile=0.3, **A)
+    expr_set('adasick', lip=(170, 110, 110), blush=0.1, swell=1.0, sick=0.7, frown=0.4, sweat=0.6, **A)
+    expr_set('adaglow', lip=(170, 120, 115), blush=0.0, swell=0.6, sick=0.5, glow=1.0, smile=0.25, **A)
+    expr_set('tom', skin=(240, 208, 184), iris=(80, 120, 170), brow=(150, 104, 62), lip=(200, 116, 108), freckles=1.0, blush=0.45, smile=0.4)
+    expr_set('mother', skin=(226, 190, 164), iris=(110, 90, 70), brow=(90, 60, 42), lip=(176, 98, 94), age=1, blush=0.15, frown=0.3)
+    expr_set('foreman', skin=(214, 168, 140), iris=(70, 70, 70), brow=(50, 40, 34), lip=(150, 90, 84), age=1, male=True, mustache=True, frown=1.0, blush=0.25)
+    expr_set('doctor', skin=(222, 186, 160), iris=(90, 100, 110), brow=(170, 170, 170), lip=(160, 100, 96), age=1, male=True, mustache=True, frown=0.2, blush=0.1)
+    expr_set('girl1', skin=(236, 200, 176), iris=(100, 80, 60), brow=(70, 50, 36), lip=(190, 106, 100), blush=0.3)
+    expr_set('girl2', skin=(214, 176, 150), iris=(80, 60, 50), brow=(40, 30, 26), lip=(170, 96, 90), blush=0.25)
+    expr_set('man1', skin=(220, 180, 150), iris=(80, 90, 100), brow=(80, 60, 40), lip=(160, 96, 90), male=True, frown=0.3)
+    expr_set('worker', skin=(200, 160, 130), iris=(60, 50, 40), brow=(40, 30, 26), lip=(150, 90, 84), male=True, blush=0.1)
     print('faces ok')

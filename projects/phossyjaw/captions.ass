@@ -1,0 +1,30 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: S,Inter,64,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,1,0,0,0,100,100,0,0,3,18,0,2,110,110,560,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.51,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}Her smile {\c&H0080FF90&}glowed{\c&H00FFFFFF&} in the dark.
+Dialogue: 0,0:00:03.54,0:00:07.05,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}1888. {\c&H0040C8FF&}Ada{\c&H00FFFFFF&}, fourteen, made matches in London.
+Dialogue: 0,0:00:07.08,0:00:10.59,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}Her little brother {\c&H0040C8FF&}Tom{\c&H00FFFFFF&} loved her stories.
+Dialogue: 0,0:00:10.62,0:00:14.13,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}Every day, she breathed {\c&H003A3AFF&}white phosphorus{\c&H00FFFFFF&}.
+Dialogue: 0,0:00:14.16,0:00:17.67,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}The {\c&H003A3AFF&}fumes{\c&H00FFFFFF&} seeped through a bad tooth.
+Dialogue: 0,0:00:17.70,0:00:21.21,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}Phosphorus {\c&H003A3AFF&}kills{\c&H00FFFFFF&} the jawbone from inside.
+Dialogue: 0,0:00:21.24,0:00:24.75,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}First a {\c&H003A3AFF&}toothache{\c&H00FFFFFF&}. Then her face swelled.
+Dialogue: 0,0:00:24.78,0:00:28.29,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}One night, Tom saw her jaw {\c&H0080FF90&}glowing{\c&H00FFFFFF&}.
+Dialogue: 0,0:00:28.32,0:00:31.83,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}He thought his sister was {\c&H0040C8FF&}magic{\c&H00FFFFFF&}.
+Dialogue: 0,0:00:31.86,0:00:35.37,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}The foreman said: work, or {\c&H003A3AFF&}starve{\c&H00FFFFFF&}.
+Dialogue: 0,0:00:35.40,0:00:38.91,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}Her jawbone was {\c&H003A3AFF&}dying{\c&H00FFFFFF&}, piece by piece.
+Dialogue: 0,0:00:38.94,0:00:42.45,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}The smell made people {\c&H003A3AFF&}step away{\c&H00FFFFFF&}.
+Dialogue: 0,0:00:42.48,0:00:45.99,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}The only cure was {\c&H003A3AFF&}cutting out{\c&H00FFFFFF&} her jaw.
+Dialogue: 0,0:00:46.02,0:00:49.53,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}In 1888, the matchgirls {\c&H0040C8FF&}walked out{\c&H00FFFFFF&}.
+Dialogue: 0,0:00:49.56,0:00:53.07,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}It took {\c&H0040C8FF&}over twenty years{\c&H00FFFFFF&} to ban the poison.
+Dialogue: 0,0:00:53.10,0:00:56.61,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}{\c&H00D0D020&}Today{\c&H00FFFFFF&}, matches use safe red phosphorus.
+Dialogue: 0,0:00:56.64,0:01:00.15,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}Toxic fumes at work are {\c&H003A3AFF&}never{\c&H00FFFFFF&} normal.
+Dialogue: 0,0:01:00.18,0:01:04.97,S,,0,0,0,,{\fad(60,60)\fscx92\fscy92\t(0,80,\fscx100\fscy100)}The glow was {\c&H0080FF90&}never magic{\c&H00FFFFFF&}.

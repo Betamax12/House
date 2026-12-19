@@ -1,5 +1,9 @@
 """One-word-at-a-time captions (Ricks look) as an .ass file.
 
+Sentence mode (disease-story format, e.g. Phossy Jaw): python3 tools/captions.py --lines lines.json captions.ass
+  lines.json = [[start_s, end_s, "Whole sentence.", "keyword", "red|gold|green|teal"], ...]; whole sentence on a dark band
+  at ~70% height, max 2 lines, the keyword coloured, the band pops in over 80 ms.
+
 Usage: python3 tools/captions.py work/words_aligned.json (from tools/align_words.py) captions.ass [--fix "boughs=bows,trapped door=trapdoor"]
 
 Look: Lilita One 104 px, white, 9 px black outline + soft shadow, centred at y=1250 on 1080x1920
@@ -8,6 +12,29 @@ Each word stays until the next one starts (gaps under 0.4 s are bridged so capti
 Always read the words back and fix whisper mishearings with --fix (e.g. "boughs" -> "bows").
 """
 import json, sys
+
+if sys.argv[1] == "--lines":
+    src, dst = sys.argv[2], sys.argv[3]
+    COL = {"red": "&H003A3AFF&", "gold": "&H0040C8FF&", "green": "&H0080FF90&", "teal": "&H00D0D020&"}
+    ts = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
+    head = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: S,Inter,64,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,1,0,0,0,100,100,0,0,3,18,0,2,110,110,560,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    out = []
+    for st, en, text, kw, col in json.load(open(src)):
+        t = text.replace(kw, "{\\c" + COL[col] + "}" + kw + "{\\c&H00FFFFFF&}", 1)
+        out.append(f"Dialogue: 0,{ts(st)},{ts(en - 0.03)},S,,0,0,0,,{{\\fad(60,60)\\fscx92\\fscy92\\t(0,80,\\fscx100\\fscy100)}}{t}")
+    open(dst, "w", encoding="utf-8").write(head + "\n".join(out) + "\n"); print(len(out), "lines ->", dst); sys.exit(0)
 
 src, dst = sys.argv[1], sys.argv[2]
 fixes = {}
