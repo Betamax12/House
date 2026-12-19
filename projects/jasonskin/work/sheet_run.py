@@ -2647,7 +2647,7 @@ def make_skin(name='skin'):
     SK = mat_toon('#5a524b', 0.95, 0.02, emit='#5a524b', emit_s=0.06); SKd = mat_toon('#3a332e', 0.95, 0.02)
     FUR = mat_toon('#4e3826', 0.98, 0.02); FURd = mat_toon('#2c1f15', 0.98, 0.02); FURl = mat_toon('#7a5c3c', 0.98, 0.02)
     BONE = mat_toon('#e6dcc4', 0.7, 0.05, emit='#e6dcc4', emit_s=0.25); DARK = mat_toon('#0b0909', 0.9, 0.0)
-    GUM = mat_toon('#5a0a10', 0.6, 0.1, emit='#4a0608', emit_s=0.3); TEETH = mat_toon('#efe9d8', 0.5, 0.05, emit='#efe9d8', emit_s=0.35)
+    GUM = mat_toon('#2a0507', 0.5, 0.15, emit='#3a0508', emit_s=0.2); TEETH = mat_toon('#e8dfc4', 0.45, 0.05, emit='#e8dfc4', emit_s=0.3)
     CLAW = mat_toon('#1c1816', 0.5, 0.25); EYE = mat_emit('#f2f0e0', 2.5)
     seg = lambda k, r0, r1, M: _seg(f'{name}_{k}', r0, r1, M, G)
     D['segs'] = {'uaL': seg('uaL', 0.04, 0.032, SK), 'uaR': seg('uaR', 0.04, 0.032, SK),
@@ -2688,12 +2688,22 @@ def make_skin(name='skin'):
         _o(f'{name}_eye{sx}', g_sphere(0.007, 8, 6), EYE, loc=(ex, ey, ez + 0.004), parent=D['fsmile'], ink=0)
         _o(f'{name}_brow{sx}', _ell(1.0, (0.03, 0.009, 0.014)), SKd, loc=(ex, ey + 0.024, ez - 0.002), rot=(0, 0, -sx * 0.25), parent=D['fsmile'], smooth=True, ink=0.002)
     _o(name + '_nose', _ell(1.0, (0.012, 0.022, 0.012)), SKd, loc=(0, 0.0, surf(0, 0) + 0.004), parent=D['fsmile'], smooth=True, ink=0.002)
-    for k in range(15):   # the grin: ear-to-ear dark gum crescent with a row of square teeth on top
-        u = -1 + 2 * k / 14; x = u * 0.088; y = -0.052 + 0.03 * u * u; z = surf(x, y) - 0.003
-        a = math.atan2(x, max(z, 0.01))
-        _o(f'{name}_gum{k}', _ell(1.0, (0.009, 0.013, 0.006)), GUM, loc=(x, y - 0.004, z), rot=(0, a, 0), parent=D['fsmile'], smooth=True, ink=0)
-        _o(f'{name}_tooth{k}', _ell(1.0, (0.0055, 0.008, 0.004)), TEETH, loc=(x * 1.01, y + 0.004, z + 0.002), rot=(0, a, 0), parent=D['fsmile'], smooth=True, ink=0)
-        if k % 2 == 0: _o(f'{name}_toothb{k}', _ell(1.0, (0.005, 0.007, 0.004)), TEETH, loc=(x * 1.01, y - 0.012, z + 0.001), rot=(0, a, 0), parent=D['fsmile'], smooth=True, ink=0)
+    # the grin: one continuous crescent mouth hugging the face, thick in the middle and pinched to points at the cheeks,
+    # dark wet inside, with a row of narrow pointed teeth hanging from the top lip and a shorter row rising from the bottom lip
+    N = 28; top = []; bot = []
+    for k in range(N + 1):
+        u = -1 + 2 * k / N; x = u * 0.086; yt = -0.044 + 0.026 * u * u; yb = yt - 0.003 - 0.03 * (1 - u * u) ** 0.7
+        top.append((x, yt)); bot.append((x, yb))
+    bm_ = bmesh.new(); vt = [bm_.verts.new((x, y, surf(x, y) + 0.0015)) for x, y in top]; vb = [bm_.verts.new((x, y, surf(x, y) + 0.0015)) for x, y in bot]
+    for k in range(N): bm_.faces.new((vt[k], vt[k + 1], vb[k + 1], vb[k]))
+    _o(name + '_mouth', bm_, GUM, parent=D['fsmile'], ink=0.0025)
+    for k in range(1, N):
+        u = -1 + 2 * k / N; (x, yt), (_, yb) = top[k], bot[k]; gap = yt - yb
+        if gap < 0.008: continue
+        a = math.atan2(x, max(surf(x, yt), 0.01))
+        h = min(0.013, gap * 0.48); _o(f'{name}_tu{k}', g_cone(0.0042, h, 5), TEETH, loc=(x, yt - h / 2, surf(x, yt) + 0.0008), rot=(math.pi, -a, 0), parent=D['fsmile'], smooth=True, ink=0)
+        if k % 2 == 0:
+            h2 = min(0.009, gap * 0.34); _o(f'{name}_tl{k}', g_cone(0.0038, h2, 5), TEETH, loc=(x, yb + h2 / 2, surf(x, yb) + 0.0008), rot=(0, a, 0), parent=D['fsmile'], smooth=True, ink=0)
     # coyote-pelt hood: the dead animal's head sits on top of the skull like a hat (snout forward, pointed ears, dull glass eyes)
     _o(name + '_hood', _ell(1.0, (0.11, 0.07, 0.12)), FUR, loc=(0, 0.13, -0.01), parent=D['fsmile'], smooth=True, ink=0.005)
     _o(name + '_hsnout', _ell(1.0, (0.035, 0.032, 0.085)), FUR, loc=(0, 0.13, 0.12), rot=(0.25, 0, 0), parent=D['fsmile'], smooth=True, ink=0.004)
