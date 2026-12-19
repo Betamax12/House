@@ -969,6 +969,7 @@ obj('cshore', g_plane(90, 2.6), mat_tex('mud', rep=(36, 1)), (0, 0.003, -5.9), (
 CWAT = mat_toon('#1a3466', 0.06, 0.85, emit='#14295a', emit_s=0.7)
 obj('cwater', g_plane(120, 70), CWAT, (0, -0.12, -42.0), (-P2, 0, 0), CG, ink=0)
 obj('csky', g_plane(700, 260), mat_tex('nightsky', unlit=True), (0, 80, -80), parent=CG, ink=0)
+for nm_, lc_, rt_ in (('cskyw', (-110, 80, 0), (0, P2, 0)), ('cskye', (110, 80, 0), (0, -P2, 0)), ('cskyn', (0, 80, 110), (0, math.pi, 0))): obj(nm_, g_plane(700, 260), mat_tex('skyfill', unlit=True), lc_, rt_, CG, ink=0)
 obj('cmoon', g_sphere(4.2, 24, 16), mat_emit('#f2f4ff', 4.0), (-7, 24, -74), parent=CG, ink=0, shadow=False, smooth=True)
 obj('cmoonr', g_plane(4.4, 34), mat_toon('#c9d6ff', 0.1, 0.5, emit='#a8b8ff', emit_s=1.6), (-6, -0.1, -40), (-P2, 0, 0), CG, ink=0, shadow=False)
 for k in range(40):   # rocks along the waterline
