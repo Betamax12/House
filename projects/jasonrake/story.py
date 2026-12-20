@@ -61,11 +61,11 @@ YJB = yaw_to(JC, RB)                         # Jason facing the bed
 RWALL = (-3.15, 0.85, 1.05)                  # hanging on the west wall
 CEILR = (-0.2, 3.0, -1.0)                    # upside down on the ceiling
 RBEH = add(JC, fwd(YJB), -0.6)               # right behind him
-JB = (0.6, 0.0, 0.75)                        # under the beam, facing -z
-GRIP = (0.36, 1.85, 0.16)                     # the machete grip when the blade is stuck in the beam bottom
+JB = (-0.3, 0.0, 0.75)                        # under the beam, facing -z
+GRIP = (-0.54, 1.85, 0.16)                     # the machete grip when the blade is stuck in the beam bottom
 GDIR = (0.0, 1.0, -0.17)
-RHANG = (0.35, 2.55, -0.35)                   # hanging from the beam like a bat
-RDROP = (-0.2, 0.0, -0.45)
+RHANG = (-0.55, 2.55, -0.35)                   # hanging from the beam like a bat
+RDROP = (-1.1, 0.0, -0.45)
 JL = (0.3, 0.0, 0.6)                         # blind, listening (facing +z)
 RL = (JL[0] - 0.8, 0.0, JL[2] + 0.15); RR = (JL[0] + 0.8, 0.0, JL[2] + 0.15); RF = (JL[0], 0.0, JL[2] + 0.62)
 RPIN = (0.75, 0.15, 1.15)                    # pinned to the floor (prone, head toward the back wall)
@@ -99,8 +99,8 @@ CAM = {
   's17': [K(1002, ['jason', 'rake'], YJB + 30, 4, 2.6, 46, 0, 'easeout'), K(1037, ['jason', 'rake'], YJB + 5, 2, 2.1, 44)],
   's18': [K(1038, ['jason', 'rake'], YJB + 250, 6, 3.0, 48, 0, 'easeout'), K(1075, ['jason', 'rake'], YJB + 235, 4, 2.4, 46), K(1118, 'jason', YJB + 215, 2, 2.4, 44)],
   's19': [K(1119, 'jason', 230, 4, 2.6, 46, 0, 'easeout'), K(1160, ['jason', 'rake'], 290, -14, 3.0, 52), K(1200, (GRIP[0], 2.3, GRIP[2]), 300, -10, 1.8, 46), K(1227, ['jason', (GRIP[0], 2.5, GRIP[2])], 230, -8, 2.4, 46)],
-  's20': [K(1228, ['jason', 'rake'], 110, 14, 3.0, 48, 0, 'easeout'), K(1265, ['jason', 'rake'], 125, 18, 2.6, 46), K(1300, 'jason', 135, 12, 2.1, 44), K(1338, 'jason', 145, 10, 1.9, 42), K(1363, 'jason', 155, 6, 1.9, 42)],
-  's21': [K(1364, 'jason', 195, 0, 1.6, 40, 0, 'easeout'), K(1390, 'jason', 185, -2, 1.4, 40), K(1408, 'jason', 172, 2, 2.0, 44), K(1449, 'jason', 160, 4, 2.4, 46)],
+  's20': [K(1228, ['jason', 'rake'], 80, 14, 3.0, 48, 0, 'easeout'), K(1265, ['jason', 'rake'], 50, 18, 2.6, 46), K(1300, ['jason', 'rake'], 62, 14, 2.3, 46), K(1338, 'jason', 110, 8, 2.0, 44), K(1363, 'jason', 150, 6, 1.9, 42)],
+  's21': [K(1364, 'jason', 158, 0, 1.6, 40, 0, 'easeout'), K(1390, 'jason', 150, -2, 1.45, 40), K(1408, 'jason', 140, 2, 2.0, 44), K(1449, 'jason', 130, 4, 2.4, 46)],
   's22': [K(1450, 'jason', 20, 4, 2.0, 44, 0, 'easeout'), K(1487, 'jason', -10, 2, 1.8, 42)],
   's23': [K(1488, ['jason', 'rake'], -30, 6, 2.6, 46, 0, 'easeout'), K(1519, ['jason', 'rake'], -15, 4, 2.4, 46), K(1545, 'jason', -40, 2, 1.6, 42)],
   's24': [K(1546, ['jason', 'rake'], 30, 6, 2.6, 46, 0, 'easeout'), K(1575, ['jason', 'rake'], 15, 4, 2.4, 46), K(1603, 'jason', 40, 2, 1.6, 42)],
@@ -286,7 +286,7 @@ def jason(f):
             o['hunch'] = 0.2 + (0.08 * math.sin((f - 1200) * 0.9) if f >= 1200 else 0)
         return p, o
     if f < 1450:     # it lands on his chest, stabs at the eye holes; he staggers back; the mask cracks; blind
-        p = path(f, [(1253, JB), (1300, (0.55, 0.0, 1.0)), (1363, (0.45, 0.0, 1.15)), (1420, JL)])
+        p = path(f, [(1253, JB), (1300, (-0.35, 0.0, 1.0)), (1363, (-0.4, 0.0, 1.15)), (1420, JL)])
         y = snapy(f, [(1228, 180), (1253, 175), (1300, 185), (1363, 180), (1450, 0)], 5)
         stag = 1 if (1265 < f < 1299 or 1330 < f < 1362 or 1409 < f < 1419) else 0
         o.update(yaw=y, walk=stag, nomach=1, arms='hands', head_tilt=snapv(f, [(1228, -20), (1253, -6), (1281, -18), (1309, -10), (1338, -22), (1364, -8), (1380, -30), (1408, 14)], 3),

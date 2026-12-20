@@ -28,7 +28,7 @@ def jason(f):
             o['hunch'] = 0.2 + (0.08 * math.sin((f - 1200) * 0.9) if f >= 1200 else 0)
         return p, o
     if f < 1450:     # it lands on his chest, stabs at the eye holes; he staggers back; the mask cracks; blind
-        p = path(f, [(1253, JB), (1300, (0.55, 0.0, 1.0)), (1363, (0.45, 0.0, 1.15)), (1420, JL)])
+        p = path(f, [(1253, JB), (1300, (-0.35, 0.0, 1.0)), (1363, (-0.4, 0.0, 1.15)), (1420, JL)])
         y = snapy(f, [(1228, 180), (1253, 175), (1300, 185), (1363, 180), (1450, 0)], 5)
         stag = 1 if (1265 < f < 1299 or 1330 < f < 1362 or 1409 < f < 1419) else 0
         o.update(yaw=y, walk=stag, nomach=1, arms='hands', head_tilt=snapv(f, [(1228, -20), (1253, -6), (1281, -18), (1309, -10), (1338, -22), (1364, -8), (1380, -30), (1408, 14)], 3),

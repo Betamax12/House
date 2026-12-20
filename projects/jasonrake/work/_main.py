@@ -35,11 +35,11 @@ YJB = yaw_to(JC, RB)                         # Jason facing the bed
 RWALL = (-3.15, 0.85, 1.05)                  # hanging on the west wall
 CEILR = (-0.2, 3.0, -1.0)                    # upside down on the ceiling
 RBEH = add(JC, fwd(YJB), -0.6)               # right behind him
-JB = (0.6, 0.0, 0.75)                        # under the beam, facing -z
-GRIP = (0.36, 1.85, 0.16)                     # the machete grip when the blade is stuck in the beam bottom
+JB = (-0.3, 0.0, 0.75)                        # under the beam, facing -z
+GRIP = (-0.54, 1.85, 0.16)                     # the machete grip when the blade is stuck in the beam bottom
 GDIR = (0.0, 1.0, -0.17)
-RHANG = (0.35, 2.55, -0.35)                   # hanging from the beam like a bat
-RDROP = (-0.2, 0.0, -0.45)
+RHANG = (-0.55, 2.55, -0.35)                   # hanging from the beam like a bat
+RDROP = (-1.1, 0.0, -0.45)
 JL = (0.3, 0.0, 0.6)                         # blind, listening (facing +z)
 RL = (JL[0] - 0.8, 0.0, JL[2] + 0.15); RR = (JL[0] + 0.8, 0.0, JL[2] + 0.15); RF = (JL[0], 0.0, JL[2] + 0.62)
 RPIN = (0.75, 0.15, 1.15)                    # pinned to the floor (prone, head toward the back wall)
@@ -74,7 +74,7 @@ CAM = {
   's18': [K(1038, ['jason', 'rake'], YJB + 150, 6, 3.0, 48, 0, 'easeout'), K(1075, 'jason', YJB + 175, 4, 2.2, 44), K(1118, 'jason', YJB + 200, 2, 2.4, 44)],
   's19': [K(1119, 'jason', 230, 4, 2.6, 46, 0, 'easeout'), K(1160, ['jason', 'rake'], 250, -14, 3.0, 52), K(1200, (GRIP[0], 2.45, GRIP[2]), 260, -20, 1.6, 46), K(1227, ['jason', (GRIP[0], 2.5, GRIP[2])], 230, -8, 2.4, 46)],
   's20': [K(1228, ['jason', 'rake'], 150, 6, 3.0, 48, 0, 'easeout'), K(1265, ['jason', 'rake'], 120, 4, 2.4, 46), K(1300, 'jason', 160, 2, 1.7, 42), K(1338, 'jason', 175, 0, 1.4, 40), K(1363, 'jason', 185, 0, 1.5, 40)],
-  's21': [K(1364, 'jason', 195, 0, 1.6, 40, 0, 'easeout'), K(1390, 'jason', 185, -2, 1.4, 40), K(1408, 'jason', 172, 2, 2.0, 44), K(1449, 'jason', 160, 4, 2.4, 46)],
+  's21': [K(1364, 'jason', 158, 0, 1.6, 40, 0, 'easeout'), K(1390, 'jason', 150, -2, 1.45, 40), K(1408, 'jason', 140, 2, 2.0, 44), K(1449, 'jason', 130, 4, 2.4, 46)],
   's22': [K(1450, 'jason', 20, 4, 2.0, 44, 0, 'easeout'), K(1487, 'jason', -10, 2, 1.8, 42)],
   's23': [K(1488, ['jason', 'rake'], -30, 6, 2.6, 46, 0, 'easeout'), K(1519, ['jason', 'rake'], -15, 4, 2.4, 46), K(1545, 'jason', -40, 2, 1.6, 42)],
   's24': [K(1546, ['jason', 'rake'], 30, 6, 2.6, 46, 0, 'easeout'), K(1575, ['jason', 'rake'], 15, 4, 2.4, 46), K(1603, 'jason', 40, 2, 1.6, 42)],
