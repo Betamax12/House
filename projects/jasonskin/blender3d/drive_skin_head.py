@@ -162,6 +162,17 @@ def place_chars3d(f, st, C):
             age += 1
         oo['_age'] = age / 30.0 if age < 30 else 9.0
         pz_ = card_pose(oo, t, _seed(who, n), sp, k)
+        for i_, k_ in enumerate(('L', 'R')):      # in-betweens: ease an arm from its old card pose into the new one
+            m0 = o.get(k_, 'hang'); ag_ = 0; pa_ = None
+            while ag_ < 10:
+                pa_ = _actor_at(f - ag_ - 1, st['sid'], who, n)
+                if not pa_ or (pa_.get('opts') or {}).get(k_, 'hang') != m0: break
+                ag_ += 1
+            if ag_ < 10 and pa_ and not lie:
+                o2 = dict(oo); o2[k_] = (pa_.get('opts') or {}).get(k_, 'hang'); pz0 = card_pose(o2, t, _seed(who, n), sp, k)
+                u_ = (ag_ + 1) / 11.0; u_ = u_ * u_ * (3 - 2 * u_); hs = list(pz_['hands'])
+                hs[i_] = tuple(a0 + (a1 - a0) * u_ for a0, a1 in zip(pz0['hands'][i_], pz_['hands'][i_])); pz_['hands'] = hs
+        if o.get('handR'): hs = list(pz_['hands']); hs[1] = tuple(o['handR']); pz_['hands'] = hs
         h_ = list(pz_.get('head', (0, 0, 0)))
         if lie:     # flat in bed: no weight shift / toe taps, legs straight, arms by the sides
             pz_['hipx'] = 0; pz_['roll'] = 0; pz_['hip'] = C3['LEG']; pz_['pitch'] = 1.0 * math.sin(t * 2.6)
@@ -180,6 +191,7 @@ def place_chars3d(f, st, C):
         if o.get('bknees'):   # the stolen body: knees snap backwards
             kb = o['bknees']; pz_['knees'] = [(0, 0, 1 - 2 * kb), (0, 0, 1 - 2 * kb)]; pz_['hip'] = pz_.get('hip', C3['LEG']) - 0.1 * kb
         if o.get('headroll'): h_[2] += o['headroll']
+        if o.get('headpitch'): h_[0] += o['headpitch']
         pz_['head'] = h_
         ch.pose(pz_)
         char_extras(ch, o)

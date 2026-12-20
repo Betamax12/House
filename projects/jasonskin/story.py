@@ -44,7 +44,7 @@ ROOF = (0.0, 5.05, 0.8)                     # the Skinwalker crouched on the roo
 CEIL = (0.35, 3.0, 0.75)                    # upside down on the ceiling over Jason
 WALLH = (-3.35, 1.35, 0.6)                  # where it hits the west wall
 FLOORW = (-2.85, 0.0, 0.6)                  # where it falls
-MOMS = (-2.55, 0.0, 0.7); MOMW = (-1.45, 0.0, 1.0)
+MOMS = (-2.55, 0.0, 0.7); MOMW = (-1.45, 0.0, 1.0); SWIPEM = (-0.47, 0.0, 1.61)
 SWIPE = (-0.75, 0.0, 1.25)                  # the Skinwalker's claw swipe mark
 JHIT = (0.45, 0.0, 2.25)                    # Jason staggers back to here
 LAUGH = (-0.45, 0.0, -0.15)                 # it backs off toward the hole to laugh
@@ -65,42 +65,42 @@ def face_at(f):
         if f >= k: v = x
     return v
 CAM = {
-  's01': [K(0, ['jason', HORN], 100, 6, 7.0, 46, 0, 'easeout'), K(40, ['jason', HORN], 92, 4, 6.0, 46), K(72, 'jason', 80, 6, 3.6, 44)],
-  's02': [K(73, RADIO, 205, 6, 1.4, 42, 0, 'easeout'), K(105, RADIO, 225, 8, 1.6, 42), K(140, ['jason', RADIO], 245, 8, 3.0, 44)],
+  's01': [K(0, ['jason', HORN], 30, 14, 7.0, 46, 0, 'easeout'), K(40, ['jason', HORN], 45, 10, 6.0, 46), K(72, 'jason', 80, 6, 3.6, 44)],
+  's02': [K(73, RADIO, 205, 6, 1.4, 42, 0, 'easeout'), K(105, RADIO, 240, 8, 1.6, 42), K(140, ['jason', RADIO], 275, 8, 3.0, 44)],
   's03': [K(141, ['jason', RADIO], 290, 10, 3.6, 46, 0, 'easeout'), K(187, ['jason', RADIO], 302, 6, 3.0, 44)],
   's04': [K(188, 'jason', 125, -6, 3.4, 44, 0, 'easeout'), K(230, 'jason', 138, -12, 2.5, 44)],
   's05': [K(231, ['jason', (0.0, 2.4, 3.0)], 12, 10, 9.0, 50, 0, 'easeout'), K(255, ['jason', (0.0, 2.6, 3.0)], -6, 14, 7.5, 50)],
   's06': [K(256, 'skin', 8, -14, 5.2, 46, 0, 'easeout'), K(296, 'skin', -4, -10, 4.0, 44)],
   's07': [K(297, (0.0, 2.0, 6.0), 62, 12, 19.0, 50, 0, 'easeout'), K(352, (0.0, 2.0, 6.0), 46, 9, 15.0, 50)],
-  's08': [K(353, RADIO, 172, 6, 1.3, 40, 0, 'easeout'), K(390, RADIO, 160, 8, 1.6, 42), K(424, ['jason', RADIO], 145, 8, 2.8, 44)],
+  's08': [K(353, RADIO, 172, 6, 1.3, 40, 0, 'easeout'), K(390, RADIO, 140, 8, 1.6, 42), K(424, ['jason', RADIO], 70, 10, 2.6, 44)],
   's09': [K(425, ['jason', (0.0, 1.6, 3.1)], 16, 10, 3.4, 46, 0, 'easeout'), K(485, ['jason', (0.0, 1.6, 3.1)], 4, 7, 2.7, 46)],
   's10': [K(486, (0.0, 1.3, 3.0), 186, 4, 2.9, 50, 0, 'easeout'), K(515, (0.0, 1.3, 3.0), 180, 2, 2.6, 50), K(537, 'jason', 172, 2, 2.7, 48)],
   's11': [K(538, 'you', 28, 4, 3.4, 46, 0, 'easeout'), K(570, 'you', 18, 4, 2.6, 44), K(599, 'you', 6, 4, 1.7, 42)],
   's12': [K(600, (YC[0], 1.0, YC[2]), 30, 4, 1.7, 40, 0, 'easeout'), K(630, (YC[0], 0.8, YC[2]), 8, 2, 1.25, 38), K(662, (YC[0], 0.78, YC[2]), -14, 0, 1.15, 38)],
   's13': [K(663, 'you', -18, 4, 1.35, 40, 0, 'easeout'), K(700, 'you', -4, 2, 1.0, 38), K(726, 'you', 10, 0, 0.92, 36)],
-  's14': [K(727, (YC[0], 0.45, YC[2]), 38, 4, 1.9, 46, 0, 'easeout'), K(790, (YC[0], 0.45, YC[2]), 70, 2, 1.6, 46), K(828, ['you', 'jason'], 92, 6, 4.2, 48)],
-  's15': [K(829, (YC[0], 0.9, YC[2]), 96, 4, 3.0, 50, 0, 'easeout'), K(872, (YC[0], 0.8, YC[2]), 88, 2, 3.2, 50), K(919, ['skin@0.8', 'jason'], 76, 2, 4.4, 50)],
-  's16': [K(920, ['jason', 'skin@1.0'], 140, 6, 4.0, 48, 0, 'easeout'), K(957, 'jason', 152, 4, 3.0, 46)],
+  's14': [K(727, (YC[0], 0.75, YC[2]), 38, 4, 2.4, 48, 0, 'easeout'), K(790, (YC[0], 0.7, YC[2]), 70, 2, 2.2, 48), K(828, ['you', 'jason'], 92, 6, 4.2, 48)],
+  's15': [K(829, (YC[0], 0.9, YC[2]), 60, 12, 3.0, 54, 0, 'easeout'), K(872, (YC[0], 0.8, YC[2]), 70, 8, 2.8, 54), K(919, ['skin@0.8', 'jason'], 140, 4, 3.4, 54)],
+  's16': [K(920, ['jason', 'skin@1.0'], 145, 6, 3.6, 50, 0, 'easeout'), K(957, 'jason', 152, 4, 3.0, 46)],
   's17': [K(958, 'jason', 192, 4, 2.6, 46, 0, 'easeout'), K(995, 'jason', 168, 2, 2.1, 44)],
-  's18': [K(996, 'jason', 205, -18, 2.2, 50, 0, 'easeout'), K(1032, ['skin', 'jason@1.9'], 215, -30, 2.4, 60)],
-  's19': [K(1033, ['jason', 'skin'], 140, 8, 3.8, 50, 0, 'easeout'), K(1080, 'jason@1.7', 118, 10, 2.5, 44), K(1134, 'jason', 98, 6, 2.9, 46)],
-  's20': [K(1135, 'jason', 70, 6, 3.0, 46, 0, 'easeout'), K(1170, WALLH, 100, 6, 4.4, 50), K(1230, (-3.0, 0.8, 0.6), 92, 10, 3.0, 46)],
+  's18': [K(996, ['jason', 'skin'], 230, -12, 2.4, 54, 0, 'easeout'), K(1032, ['skin', 'jason@1.9'], 250, -28, 2.4, 60)],
+  's19': [K(1033, ['jason', 'skin'], 160, 8, 3.6, 50, 0, 'easeout'), K(1080, 'jason@1.7', 205, 10, 2.3, 44), K(1134, 'jason', 222, 6, 2.7, 46)],
+  's20': [K(1135, 'jason', 70, 6, 3.0, 46, 0, 'easeout'), K(1170, (-1.9, 1.4, 0.8), 110, 4, 3.6, 50), K(1230, (-3.0, 0.8, 0.6), 92, 10, 3.0, 46)],
   's21': [K(1231, 'skin@0.5', 100, 10, 2.8, 46, 0, 'easeout'), K(1265, (MOMS[0], 0.8, MOMS[2]), 92, 8, 2.6, 46), K(1300, 'mom', 86, 4, 2.4, 44)],
-  's22': [K(1301, ['mom', 'jason'], 62, 8, 3.8, 48, 0, 'easeout'), K(1360, 'mom', 56, 4, 1.9, 42), K(1424, 'mom', 46, 2, 1.5, 40)],
+  's22': [K(1301, ['mom', 'jason'], 155, 8, 2.6, 48, 0, 'easeout'), K(1360, 'mom', 95, 4, 1.9, 42), K(1424, 'mom', 46, 2, 1.5, 40)],
   's23': [K(1425, 'jason', -118, 4, 2.3, 44, 0, 'easeout'), K(1470, 'jason', -110, 2, 1.8, 40), K(1525, 'jason', -104, 2, 1.4, 38)],
-  's24': [K(1526, 'skin@2.0', 40, -10, 2.8, 46, 0, 'easeout'), K(1568, ['skin', 'jason'], 135, 6, 3.6, 48), K(1610, ['skin', 'jason'], 145, 8, 3.8, 48), K(1665, 'jason', -150, 4, 2.6, 44)],
-  's25': [K(1666, 'jason@1.5', -135, 12, 1.8, 42, 0, 'easeout'), K(1711, 'jason', -122, 2, 2.2, 44)],
-  's26': [K(1712, 'skin', 52, -6, 2.8, 46, 0, 'easeout'), K(1750, 'skin', 40, -4, 2.3, 44), K(1789, 'skin', 30, -2, 2.0, 42)],
-  's27': [K(1790, 'jason', -150, -4, 2.2, 42, 0, 'easeout'), K(1830, 'jason', -140, -6, 1.9, 40), K(1876, 'jason', -130, -8, 1.7, 38)],
+  's24': [K(1526, 'mom', 100, -4, 2.0, 44, 0, 'easeout'), K(1560, 'mom@1.0', 115, 0, 1.7, 44), K(1590, ['mom', 'jason'], 150, 8, 3.4, 48), K(1625, ['mom', 'jason'], 150, 10, 3.6, 48), K(1665, 'jason', 120, 4, 2.6, 44)],
+  's25': [K(1666, 'jason@1.5', 225, 12, 1.8, 42, 0, 'easeout'), K(1711, 'jason', 238, 2, 2.2, 44)],
+  's26': [K(1712, 'mom', 52, -6, 2.0, 44, 0, 'easeout'), K(1750, 'mom', 38, -4, 1.6, 42), K(1789, 'mom', 26, -2, 1.4, 40)],
+  's27': [K(1790, 'jason', 225, -4, 2.2, 42, 0, 'easeout'), K(1830, 'jason', 232, -6, 1.9, 40), K(1876, 'jason', 238, -8, 1.7, 38)],
   's28': [K(1877, ['jason', 'skin'], 96, 8, 4.6, 50, 0, 'easeout'), K(1920, ['jason', 'skin'], 80, 10, 4.2, 50), K(1963, (HOLE[0], 0.4, HOLE[2]), 62, 28, 3.0, 48)],
-  's29': [K(1964, 'jason', -150, -6, 2.8, 44, 0, 'easeout'), K(2000, ['jason', (HOLE[0], 0.2, HOLE[2])], 118, 14, 3.4, 46), K(2039, ['jason', (HOLE[0], 0.2, HOLE[2])], 100, 10, 3.0, 46)],
+  's29': [K(1964, 'jason', 210, -6, 2.8, 44, 0, 'easeout'), K(2000, ['jason', (HOLE[0], 0.2, HOLE[2])], 160, 16, 3.0, 46), K(2039, ['jason', (HOLE[0], 0.2, HOLE[2])], 140, 12, 2.8, 46)],
   's30': [K(2040, (HOLE[0], 0.1, HOLE[2]), 150, 58, 2.3, 46, 0, 'easeout'), K(2070, (HOLE[0], 0.1, HOLE[2]), 172, 62, 2.0, 46), K(2102, (HOLE[0], 0.1, HOLE[2]), 190, 64, 1.9, 44)],
   's31': [K(2103, (HOLE[0], 0.1, HOLE[2] + 0.1), 168, 70, 1.55, 42, 0, 'easeout'), K(2145, (HOLE[0], 0.1, HOLE[2] + 0.1), 188, 66, 1.45, 42), K(2186, (HOLE[0], 0.1, HOLE[2]), 204, 60, 1.7, 44)],
   's32': [K(2187, ['jason', (HOLE[0], 0.2, HOLE[2])], -62, 8, 3.6, 46, 0, 'easeout'), K(2225, ['jason', (HOLE[0], 0.2, HOLE[2])], -48, 6, 3.0, 46), K(2264, 'jason', -38, 4, 2.4, 44)],
-  's33': [K(2265, 'jason', 118, 10, 5.0, 48, 0, 'easeout'), K(2300, ['jason', SPLASH], 104, 12, 5.6, 50), K(2332, ['jason', SPLASH], 96, 12, 5.8, 50)],
+  's33': [K(2265, 'jason', 60, 12, 5.0, 48, 0, 'easeout'), K(2300, ['jason', SPLASH], 70, 14, 5.6, 50), K(2332, ['jason', SPLASH], 62, 14, 5.8, 50)],
   's34': [K(2333, 'jason', 150, -10, 3.3, 46, 0, 'easeout'), K(2370, 'jason', 160, -12, 2.9, 44), K(2405, 'jason', 170, -14, 2.6, 44)],
   's35': [K(2406, (0.0, 2.0, -2.0), 30, 8, 17.0, 50, 0, 'easeout'), K(2452, (0.0, 1.5, 0.0), 10, 6, 13.0, 50)],
-  's36': [K(2453, (0.9, 0.2, 5.0), 60, 32, 3.2, 46, 0, 'easeout'), K(2475, (0.6, 0.2, 7.5), 40, 28, 3.0, 46), K(2496, (0.5, 0.4, 11.5), 20, 20, 3.6, 48)],
+  's36': [K(2453, (0.4, 0.1, 5.0), -30, 50, 3.0, 46, 0, 'easeout'), K(2475, (0.4, 0.1, 7.5), -20, 45, 3.0, 46), K(2496, (0.4, 0.3, 11.5), -10, 30, 3.6, 48)],
   's37': [K(2497, ['skin', 'jason'], 206, 8, 8.5, 46, 0, 'easeout'), K(2530, ['skin', 'jason'], 198, 9, 8.0, 46), K(2555, ['skin', 'jason'], 190, 8, 7.6, 46)],
   's38': [K(2556, 'skin', 175, 0, 2.4, 42, 0, 'easeout'), K(2600, 'skin', 186, -2, 1.9, 40), K(2630, 'skin', 194, -4, 1.7, 40), K(2660, ['skin', 'jason'], 168, 8, 6.0, 48)],
   's39': [K(2661, ['skin', 'jason'], 110, 10, 9.0, 50, 0, 'easeout'), K(2695, ['skin', 'jason'], 95, 18, 11.0, 52)],
@@ -108,7 +108,7 @@ CAM = {
 EASE = {'smooth': smooth, 'easeout': easeout, 'easein': easein, 'linear': lambda t: t}
 def BX(x, z, w, d, h, m=0.25): return (x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m, h)
 OBST_OUT = [BX(0.0, 0.0, 7.4, 6.2, 5.6, 0.3)]
-BOUND_OUT = (-40.0, 40.0, -40.0, 40.0, 30.0); BOUND_IN = (-3.3, 3.3, -2.8, 2.8, 2.75)
+BOUND_OUT = (-40.0, 40.0, -40.0, 40.0, 30.0); BOUND_IN = (-3.0, 3.0, -2.6, 2.6, 2.7)
 def _rot(v, pitch, yaw, roll=0.0):
     x, y, z = v
     r = math.radians(roll); x, y = x * math.cos(r) - y * math.sin(r), x * math.sin(r) + y * math.cos(r)
@@ -209,18 +209,20 @@ def pick(f, keys):
     for k, x in keys:
         if f >= k: v = x
     return v
+def pose_c(u):
+    """In-between curve: a small anticipation dip, an eased move, a slight overshoot, a settle."""
+    u = clamp(u); return smooth(u) - 0.1 * math.sin(2 * math.pi * u)
+def _ndur(keys, i, n): k1 = keys[i][0]; gap = (keys[i + 1][0] - k1) if i + 1 < len(keys) else 99; return int(max(2, min(max(n * 2.5, 10), gap)))
 def snapv(f, keys, n=4):
-    """Pose-to-pose: hold each value, snap to the next one over n frames (back-eased)."""
-    v = keys[0][1]
-    for (k0, a), (k1, b) in zip(keys, keys[1:]):
-        if f >= k1: v = b
-        elif f >= k0: v = a
-    for (k0, a), (k1, b) in zip(keys, keys[1:]):
-        if k1 <= f < k1 + n: return lerp(a, b, back(ramp(f, k1, k1 + n)))
-    return v
+    """Pose-to-pose with real in-betweens: hold each value, then move to the next over ~10-15 frames (anticipate, ease, overshoot, settle)."""
+    for i, ((k0, a), (k1, b)) in enumerate(zip(keys, keys[1:])):
+        d = _ndur(keys, i + 1, n)
+        if k1 <= f < k1 + d: return lerp(a, b, pose_c((f - k1) / float(d)))
+    return pick(f, keys)
 def snapy(f, keys, n=4):
-    for (k0, a), (k1, b) in zip(keys, keys[1:]):
-        if k1 <= f < k1 + n: return ylerp(a, b, back(ramp(f, k1, k1 + n), 1.2))
+    for i, ((k0, a), (k1, b)) in enumerate(zip(keys, keys[1:])):
+        d = _ndur(keys, i + 1, n)
+        if k1 <= f < k1 + d: return ylerp(a, b, pose_c((f - k1) / float(d)))
     return pick(f, keys)
 def heading(f, pts, d=3):
     p = path(f, pts, lin); q = path(f + d, pts, lin)
@@ -338,35 +340,24 @@ def skin(f):
         o.update(yaw=180, pitch=180 * (1 - smooth(u)), hunch=0.9, crouch=0.6, hands=((-0.5, 1.5, 0.5), (0.5, 1.5, 0.5)))
         return (lerp(CEIL[0], JIN[0], u), lerp(CEIL[1] - 1.2, 1.0, u), lerp(CEIL[2], JIN[2] - 0.2, u)), o
     if 1047 <= f < 1160:   # riding Jason's back, biting his shoulder
-        o.update(yaw=180, onback=1, hunch=0.95, crouch=0.6, hands=((-0.45, 1.25, 0.6), (0.45, 1.3, 0.62)), head_tilt=snapv(f, [(1047, 10), (1068, 45)], 3),
+        o.update(yaw=180, onback=1, hunch=0.55, crouch=0.6, hands=((-0.45, 1.25, 0.6), (0.45, 1.3, 0.62)), head_tilt=snapv(f, [(1047, 10), (1068, 45)], 3),
                  head_turn=snapv(f, [(1047, 0), (1068, 25)], 3), bite=1 if f >= 1064 else 0)
         if f >= 1068: o['head_roll'] = 8 * math.sin(f * 0.9)
         return JIN, o
     if 1160 <= f < 1258:   # thrown into the wall; drops; twitches
         if f < 1180:
             u = ramp(f, 1160, 1180); p = (lerp(JIN[0] - 0.3, WALLH[0], u), lerp(1.9, WALLH[1], u) + 0.6 * math.sin(math.pi * u), lerp(JIN[2], WALLH[2], u))
-            o.update(yaw=90, pitch=-60 * u, roll=-200 * u, hunch=0.4, crouch=0.2, hands=((-0.6, 1.6, 0.3), (0.6, 1.5, 0.3)))
+            o.update(yaw=90 + 90 * u, pitch=60 * u, roll=-200 * u, hunch=0.4, crouch=0.2, hands=((-0.6, 1.6, 0.3), (0.6, 1.5, 0.3)))
             return (p[0], p[1] - 1.0, p[2]), o
         if f < 1195:
-            u = ramp(f, 1180, 1195); o.update(yaw=90, pitch=-80, roll=0, hunch=0.4, crouch=0.2, hands=((-0.6, 1.4, 0.3), (0.6, 1.5, 0.3)))
+            u = ramp(f, 1180, 1195); o.update(yaw=180, pitch=80, roll=0, hunch=0.4, crouch=0.2, hands=((-0.6, 1.4, 0.3), (0.6, 1.5, 0.3)))
             return (lerp(WALLH[0] + 0.3, FLOORW[0], u), lerp(WALLH[1] - 0.6, 0.15, easein(u)), FLOORW[2]), o
-        o.update(yaw=90 + 8 * math.sin(f * 0.8) * (f > 1235), pitch=-88, hunch=0.5, crouch=0.3, hands=((-0.6, 1.3, 0.3), (0.6, 1.2 + 0.1 * math.sin(f * 1.1), 0.3)),
+        o.update(yaw=180 + 8 * math.sin(f * 0.8) * (f > 1235), pitch=88, hunch=0.5, crouch=0.3, hands=((-0.6, 1.3, 0.3), (0.6, 1.2 + 0.1 * math.sin(f * 1.1), 0.3)),
                  head_tilt=snapv(f, [(1195, 0), (1240, 30), (1250, -10)], 3))
         return (FLOORW[0], 0.15, FLOORW[2]), o
-    if 1526 <= f < 1887:   # back from his mother: claws up, the swipe, backs off, laughs
-        yj = yaw_to(SWIPE, JIN)
-        if f < 1580: p = path(f, [(1526, MOMW), (1572, MOMW), (1580, SWIPE)])
-        elif f < 1712: p = path(f, [(1600, SWIPE), (1640, LAUGH)])
-        else: p = LAUGH
-        sw = V(f, [(1560, 0.0), (1572, 0.0), (1584, 1.0), (1600, 1.0)])
-        hr = (lerp(0.75, -0.55, sw), lerp(1.95, 1.0, sw), lerp(0.2, 0.75, sw))
-        o.update(yaw=snapy(f, [(1526, yaw_to(MOMW, JIN)), (1640, yaw_to(LAUGH, JHIT))], 5), hunch=snapv(f, [(1526, 0.35), (1572, 0.8), (1640, 0.6)], 4), crouch=0.4,
-                 hands=((-0.6, 1.85 if f < 1600 else 1.3, 0.3), hr), head_tilt=snapv(f, [(1526, -10), (1572, 10), (1640, -10)], 4))
-        if f >= 1712:      # laughs: head thrown back, shoulders bob
-            lb = 0.08 * abs(math.sin(f * 0.55)) if f < 1789 else 0.0
-            o.update(head_tilt=snapv(f, [(1712, -10), (1719, -55), (1789, -30)], 4), hunch=0.35 - lb * 2, hands=((-0.5, 1.0 + lb, 0.45), (0.5, 1.0 + lb, 0.45)), laugh=1)
-        if f >= 1860: o.update(head_tilt=snapv(f, [(1860, -30), (1870, 10)], 3), hunch=0.6)
-        return p, o
+    if 1877 <= f < 1887:   # his mother's face splits back into the Skinwalker, still grinning
+        o.update(yaw=yaw_to(LAUGH, JHIT), hunch=snapv(f, [(1877, 0.35), (1879, 0.6)], 3), crouch=0.4, hands=((-0.5, 1.2, 0.45), (0.55, 1.5, 0.4)), head_tilt=snapv(f, [(1877, -30), (1879, 10)], 3))
+        return LAUGH, o
     if 1887 <= f < 2265:   # held by the throat, slammed through the floor, chopped in the hole
         if f < 1937:
             o.update(heldby='L', hunch=0.2, crouch=0.0, hands=((-0.35, 1.9, 0.45), (0.35, 1.95, 0.4)), pitch=snapv(f, [(1887, 0), (1925, -70)], 6), yaw=yaw_to(LAUGH, JGRAB))
@@ -389,7 +380,7 @@ def skin(f):
 # ---- you (the stolen face) and his mother ----
 def you(f):
     if 538 <= f < 833:
-        o = {'yaw': 0, 'expr': pick(f, [(538, 'grin'), (675, 'beam'), (790, 'grin')]), 'stitch': 1, 'wide': 1 if f >= 675 else 0, 'L': 'hang', 'R': 'hang',
+        o = {'yaw': 0, 'expr': pick(f, [(538, 'grin'), (675, 'neutral')]), 'stitch': 1, 'wide': 1 if f >= 675 else 0, 'L': 'hang', 'R': 'hang',
              'headTilt': snapv(f, [(538, 0), (600, 6), (705, 14), (790, 40), (812, 70)], 4), 'look': 0}
         if f >= 749: o['bknees'] = snapv(f, [(749, 0.0), (755, 1.0)], 4)
         return A('camper', o, YC, YOU)
@@ -407,18 +398,58 @@ def mom(f):
         o = {'yaw': yaw_to(MOMS, JIN), 'expr': pick(f, [(1300, 'beam'), (1376, 'grin'), (1500, 'beam')]), 'talk': 1 if (1316 <= f < 1410) else 0, 'walk': w,
              'L': pick(f, [(1300, 'hang'), (1344, 'wave'), (1376, 'point'), (1410, 'hang')]), 'R': 'hang', 'headTilt': snapv(f, [(1300, 0), (1344, 12), (1376, -6), (1440, 8)], 5)}
         return A('mom', o, p, MOM)
+    if 1526 <= f < 1877:   # still his mother, but her right arm turns into the Skinwalker's: the swipe, backs off, laughs with its smile
+        if f < 1580: p = path(f, [(1526, MOMW), (1566, MOMW), (1580, SWIPEM)])
+        elif f < 1712: p = path(f, [(1600, SWIPEM), (1640, LAUGH)])
+        else: p = LAUGH
+        hr = path(f, [(1552, (0.24, 0.3, 0.08)), (1562, (0.36, 0.95, 0.05)), (1570, (0.36, 0.98, 0.0)), (1575, (0.42, 1.02, -0.18)), (1582, (-0.3, 0.3, 0.48)),
+                      (1604, (-0.28, 0.32, 0.45)), (1622, (0.32, 0.4, 0.22))], lambda u: smooth(u) if u > 0 else 0)
+        y0 = yaw_to(MOMW, JIN)
+        o = {'yaw': snapy(f, [(1526, y0), (1580, yaw_to(SWIPEM, JIN)), (1640, yaw_to(LAUGH, JHIT))], 5), 'claw': 1 if f >= 1556 else 0,
+             'expr': pick(f, [(1526, 'grin'), (1712, 'neutral')]), 'walk': 1 if (1567 < f < 1579 or 1601 < f < 1639) else 0,
+             'L': pick(f, [(1526, 'hang'), (1562, 'point'), (1600, 'hang')]), 'headTilt': snapv(f, [(1526, 0), (1562, -10), (1582, 8), (1640, 0)], 5)}
+        if f >= 1552: o['handR'] = hr
+        if f >= 1712:      # laughs with the Skinwalker's ear-to-ear smile: head thrown back, shoulders bobbing
+            o['wide'] = 1; lb = abs(math.sin(f * 0.55)) if f < 1789 else 0.0
+            o['headpitch'] = snapv(f, [(1712, 0), (1719, -38), (1789, -18), (1858, 12)], 4) - 6 * lb; o['squash'] = 0.05 * lb
+        return A('mom', o, p, MOM)
     fc = face_at(f)
     if 2040 <= f < 2265 and fc == 'mom':
         return A('mom', {'pose': 'lie', 'expr': 'shock'}, (HOLE[0], -0.2, HOLE[2] + 1.95), MOM)
     return None
+_RAW = {}
+def raw_actors(f):
+    if f not in _RAW:
+        out = []; ox = SX['boat']
+        for fn, who, sc in ((jason, 'jason', 0.65), (skin, 'skin', 0.65)):
+            r = fn(f)
+            if r: out.append(A(who, r[1], r[0], sc, ox))
+        for fn in (you, mom):
+            r = fn(f)
+            if r: r = dict(r); r['x'] += ox; out.append(r)
+        _RAW[f] = out
+    return _RAW[f]
+INB = 10      # in-between frames for any arm pose that would otherwise pop
+def _jump(o0, o1):
+    if o0.get('arms', 'hands') != o1.get('arms', 'hands'): return True
+    h0, h1 = o0.get('hands'), o1.get('hands')
+    if bool(h0) != bool(h1): return bool(h1)
+    if not h0: return False
+    return any(math.dist(p, q) > 0.1 for p, q in zip(h0, h1))
 def actors(f, sid):
-    out = []; ox = SX['boat']
-    for fn, who, sc in ((jason, 'jason', 0.65), (skin, 'skin', 0.65)):
-        r = fn(f)
-        if r: out.append(A(who, r[1], r[0], sc, ox))
-    for fn in (you, mom):
-        r = fn(f)
-        if r: r = dict(r); r['x'] += ox; out.append(r)
+    out = []
+    for a in raw_actors(f):
+        if a['who'] in ('jason', 'skin'):
+            for j in range(f, f - INB, -1):
+                pa = next((b for b in raw_actors(j - 1) if b['who'] == a['who']), None) if j >= 1 else None
+                ca = next((b for b in raw_actors(j) if b['who'] == a['who']), None)
+                if not pa or not ca: break
+                if _jump(pa['opts'], ca['opts']):
+                    a = dict(a); o = dict(a['opts']); po = pa['opts']
+                    o['arms_prev'] = po.get('arms', 'hands' if a['who'] == 'skin' else 'hang'); o['hands_prev'] = po.get('hands')
+                    o['arms_u'] = pose_c((f - j + 1) / float(INB + 1)); a['opts'] = o
+                    break
+        out.append(a)
     return out
 # ---------- FX / cards ----------
 def hud(tex, Cm, u, v, frac, w, dist=None, roll=0.0):
@@ -494,7 +525,9 @@ def fx(f, sid, Cm):
     burst(1180, 'fx_crash', W((WALLH[0] + 0.4, WALLH[1] + 0.9, WALLH[2] - 0.6)), 0.6, 0.4, 12)
     burst(1258, 'fx_crack', W((MOMS[0], 1.0, MOMS[2])), 0.9, 0.3, 10)
     burst(1580, 'fx_shred', ja and [ja[0], ja[1] - 0.5, ja[2]], 0.9, 0.5, 14)
-    if sa: burst(1719, 'fx_haha', [sa[0], sa[1] + 0.3, sa[2]], 1.0, 0.4, 24)
+    ma = at('mom')
+    if ma: burst(1719, 'fx_haha', [ma[0] + 0.35, ma[1] + 0.45, ma[2]], 0.5, 0.4, 24)
+    burst(1877, 'fx_crack', W((LAUGH[0], 1.3, LAUGH[2])), 0.9, 0.3, 10)
     burst(1898, 'fx_grab', ja and [ja[0] - 0.3, ja[1], ja[2] - 0.3], 0.7, 0.4, 10)
     burst(1937, 'fx_smash', W((HOLE[0], 0.4, HOLE[2])), 1.2, 0.3, 14)
     for c in CHOPS[:3]: burst(c, 'fx_hack', W((HOLE[0] + 0.2, 0.5, HOLE[2] + 0.2)), 0.7, 0.4, 10)

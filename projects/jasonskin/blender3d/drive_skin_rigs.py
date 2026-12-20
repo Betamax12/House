@@ -19,19 +19,49 @@ def _wide(ch):
     def surf(x, y): return 0.9 * r * math.sqrt(max(0.0, 1 - (x / r) ** 2 - (y / (0.94 * r)) ** 2)) + 0.004
     bm = bmesh.new(); N = 24; top = []; bot = []
     for i in range(N + 1):
-        u = -1 + 2 * i / N; x = u * 0.19; yt = -0.085 + 0.05 * u * u; yb = yt - 0.008 - 0.055 * (1 - u * u) ** 0.7
+        u = -1 + 2 * i / N; x = u * 0.19; yt = -0.055 + 0.05 * u * u; yb = yt - 0.008 - 0.075 * (1 - u * u) ** 0.7
         top.append(bm.verts.new((x, yt, surf(x, yt)))); bot.append(bm.verts.new((x, yb, surf(x, yb))))
     for i in range(N): bm.faces.new((bot[i], bot[i + 1], top[i + 1], top[i]))
     obj('wgum_' + ch.label, bm, GUMC, parent=g, ink=0.003, shadow=False)
     for i in range(1, 16):
-        u = -1 + 2 * i / 16; x = u * 0.18; y = -0.085 + 0.05 * u * u - 0.012
+        u = -1 + 2 * i / 16; x = u * 0.18; y = -0.055 + 0.05 * u * u - 0.012
         obj('wtooth_' + ch.label, g_box(0.014, 0.02, 0.006), TTH, loc=(x, y, surf(x, y) + 0.002), rot=(-math.asin(min(0.9, y / r)) * 0.6, math.asin(max(-0.9, min(0.9, x / r))) * 0.9, 0), parent=g, ink=0, shadow=False)
         if i % 2 == 0:
-            yb = -0.085 + 0.05 * u * u - 0.008 - 0.055 * (1 - u * u) ** 0.7 + 0.01
+            yb = -0.055 + 0.05 * u * u - 0.008 - 0.075 * (1 - u * u) ** 0.7 + 0.01
             obj('wtoothb_' + ch.label, g_box(0.012, 0.016, 0.006), TTH, loc=(x, yb, surf(x, yb) + 0.002), rot=(0, math.asin(max(-0.9, min(0.9, x / r))) * 0.9, 0), parent=g, ink=0, shadow=False)
     return g
+CLAWARM = mat_toon('#4e3826', 0.98, 0.02); CLAWSK = mat_toon('#5a524b', 0.95, 0.02, emit='#5a524b', emit_s=0.06); CLAWC = mat_toon('#1c1816', 0.5, 0.25)
+def _claw_arm(ch, on):
+    """Her right arm only turns into the Skinwalker's: a long furred arm with a grey knuckled paw and four hooked black claws."""
+    e = EXTRAS.setdefault(ch.label, {})
+    if 'clawobjs' not in e:
+        e['clawobjs'] = [obj(f'clawc{k}_' + ch.label, g_cone(0.022, 0.24, 8), CLAWC, parent=ch.root, ink=0.003, smooth=True) for k in range(4)]
+        e['clawpaw'] = obj('clawpaw_' + ch.label, _ell(1.0, (0.075, 0.06, 0.09)), CLAWSK, parent=ch.root, ink=0.006, smooth=True)
+        e['clawtube'] = None
+    if e['clawtube']: bpy.data.objects.remove(e['clawtube'], do_unlink=True); e['clawtube'] = None
+    vis = on and not ch.root.hide_render
+    for o_ in e['clawobjs'] + [e['clawpaw']]: o_.hide_render = not vis
+    if not vis: return
+    ch.hands[1].hide_render = True
+    b = ch.body; Mb = Matrix.Translation(Vector(b.location)) @ Euler(b.rotation_euler, 'XYZ').to_matrix().to_4x4() @ Matrix.Diagonal((*b.scale, 1))
+    ys = C3['BH'] - 0.12; S = Mb @ Vector((_body_half(ys)[0] - 0.006, ys, -0.01)); T = Vector(ch.hands[1].location)
+    d = (T - S); L = d.length; dn = d.normalized()
+    E = S + d * 0.5 + Vector((0.07, -0.05, -0.06)) * min(1.0, 0.6 / max(L, 0.1))
+    pts = [S + (E - S) * u for u in (0, 0.33, 0.66)] + [E + (T - E) * u for u in (0, 0.33, 0.66, 1.0)]
+    bm = bmesh.new()
+    for k_ in range(len(pts) - 1):   # tapering fur: thick at the shoulder, ropey at the wrist
+        r_ = 0.06 - 0.025 * k_ / (len(pts) - 1)
+        t_ = g_tube([tuple(pts[k_]), tuple(pts[k_ + 1])], r_, 8); me = bpy.data.meshes.new('tmp'); t_.to_mesh(me); t_.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    e['clawtube'] = obj('clawtube_' + ch.label, bm, CLAWARM, parent=ch.root, ink=0.006, smooth=True)
+    fd = (T - E).normalized(); up = Vector((0, 1, 0)) if abs(fd.y) < 0.9 else Vector((1, 0, 0)); sd_ = fd.cross(up).normalized(); nd = fd.cross(sd_).normalized()
+    pw = e['clawpaw']; pw.location = tuple(T + fd * 0.03); pw.rotation_mode = 'QUATERNION'; pw.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(fd)
+    for k_, c_ in enumerate(e['clawobjs']):
+        off = (k_ - 1.5) * 0.035; cd = (fd + nd * 0.35 + sd_ * off * 1.5).normalized()
+        base = T + fd * 0.08 + sd_ * off
+        c_.location = tuple(base + cd * 0.12); c_.rotation_mode = 'QUATERNION'; c_.rotation_quaternion = Vector((0, 1, 0)).rotation_difference(cd)
 def char_extras(ch, o):
     e = EXTRAS.setdefault(ch.label, {})
+    if o.get('claw') or 'clawobjs' in e: _claw_arm(ch, bool(o.get('claw')))
     for key, fn in (('stitch', _stitches), ('wide', _wide)):
         on = bool(o.get(key))
         if on and key not in e: e[key] = fn(ch)
@@ -90,7 +120,8 @@ def _pose_j(a, t, hands=None):
     if hands and arms not in ('chop', 'raise'): arms = 'hands'
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms=arms, walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
-               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0))
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0),
+               arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
     _rot(D, o)
     if o.get('tremble'): D['hand']['R'].location = D['hand']['R'].location + Vector((0.006 * math.sin(t * 47), 0.005 * math.sin(t * 39), 0))
     set_blood(D, o.get('blood', 0.0))
@@ -101,7 +132,8 @@ def _pose_k(a, t, hands=None):
     o = a.get('opts') or {}; D = _rig('skin')
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.5), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=hands or o.get('hands'),
-               lean=o.get('lean', 0), crouch=o.get('crouch', 0.3), kick=o.get('kick', 0), kneel=o.get('kneel', 0))
+               lean=o.get('lean', 0), crouch=o.get('crouch', 0.3), kick=o.get('kick', 0), kneel=o.get('kneel', 0),
+               arms_prev=('hands' if o.get('arms_prev') else None), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
     _rot(D, o)
     if o.get('head_roll'): D['head'].rotation_euler.z += math.radians(o['head_roll'])
     set_skin_face(D, 'skull' if o.get('face') == 'skull' else 'smile'); set_skin_cuts(D, o.get('cuts', 0))
@@ -123,7 +155,9 @@ def place_rigs(f, t):
         K_ = _pose_k(ka, t)
         if ko.get('snaphead'): _snap(K_, K_['head'], Vector(ko['snaphead']))
         if J is not None and ko.get('onback'):        # riding his back: pelvis behind his shoulder blades, head down at his right shoulder
-            _snap(K_, K_['pelvis'], _back_pt(J, 0.42, -0.05))
+            bpy.context.view_layer.update(); Mc = ROOT.matrix_world.inverted() @ J['chest'].matrix_world
+            bk = (Mc.to_3x3() @ Vector((0, 0, -1))).normalized(); up = (Mc.to_3x3() @ Vector((0, 1, 0))).normalized()
+            _snap(K_, K_['head'], _w(J['shp']['R']) + up * 0.13 + bk * 0.07)   # its jaws right on top of his right shoulder
         if J is not None and ko.get('heldby'):        # held up by the throat in his fist
             _snap(K_, K_['head'], _w(J['hand'][ko['heldby']]) + Vector((0, 0.22, 0)))
         if J is not None and ko.get('dragged'):       # dragged by an ankle

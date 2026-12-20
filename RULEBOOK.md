@@ -64,7 +64,7 @@ Every video must pass the **PRE-DELIVERY CHECKLIST** at the bottom before anythi
     - **G. Parallax**: foreground objects close to the lens while the camera glides.
 25. Something new starts about every 1 s (a gesture, an entrance, an FX pop, a prop move).
 26. **No procedural wiggle as a substitute for acting.** No beat-pulsed nods or hops on syllables (his motion is measured flat around words).
-26b. **Pose-to-pose acting (2026-12-11 railroad reference).** A character SNAPS into a new pose in ≤ 0.25 s on a stressed word, overshoots slightly,
+26b. **Pose-to-pose acting (2026-12-11 railroad reference).** A character moves into a new pose in 0.33–0.5 s with real in-betweens (anticipation, ease, slight overshoot; never a 2-frame pop — user correction 2026-12-20) on a stressed word, overshoots slightly,
     then HOLDS. Between poses only small held things move: a weight shift, a glance, a blink, breathing. No constant jiggle, tremble or wobble
     (`tremble`/`wobble` only for literal shaking: cold, fear spasm, an earthquake). The frame keeps moving through the camera, the face and the world.
 26c. **The face carries the acting**: a new expression on (almost) every phrase, eyebrows doing the work. Big emotions get a visual gag:

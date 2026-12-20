@@ -62,8 +62,9 @@ def make_jason(name='jason'):
     D['blood'] = _o(name + '_bld', _ell(1.0, (0.008, 0.03, 0.12)), mat_toon('#8a1820', 0.6, 0.1), loc=(0, 0.035, 0.6), parent=D['mach'], smooth=True, ink=0)
     D['blood'].hide_render = True
     return D
+MACH_PREV = [None]
 def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0, head_tilt=0.0, mask=1.0, swing=0.0, hands=None,
-               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0):
+               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0, arms_prev=None, arms_u=1.0, hands_prev=None):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     D['blood'].hide_render = True
@@ -104,28 +105,36 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         sx = -1 if sd == 'L' else 1; S_ = C + sp * 0.24 + rot(Vector((sx * D.get('shw', 0.3), 0, 0)))
         D['shp'][sd].location = S_ + Vector((0, 0.1, 0))
         sw = 0.25 * gait * math.sin(ph + (math.pi if sd == 'L' else 0))
-        if arms == 'raise':
-            tg = (0.38, 2.2, -0.08)
-            if sd == 'L': tg = hands[0] if hands else (-0.42, 1.05, 0.28)
-            mach = (0.0, 0.5, -0.9)
-        elif arms == 'swing':   # wide flat slash with the arm at full length, measured from the (twisting) right shoulder
-            u_ = max(-0.1, min(1.15, swing)); q_ = max(0.0, u_) / 1.15
-            KD = [(0.0, (0.25, 0.75, -0.6)), (0.3, (0.85, 0.2, 0.2)), (0.55, (0.45, -0.05, 0.9)), (0.8, (-0.45, -0.15, 0.88)), (1.0, (-0.85, -0.3, 0.45))]
-            for (q0, a0), (q1, a1) in zip(KD, KD[1:]):
-                if q0 <= q_ <= q1:
-                    w_ = (q_ - q0) / (q1 - q0); w_ = w_ * w_ * (3 - 2 * w_); dv = Vector(a0).normalized().lerp(Vector(a1).normalized(), w_).normalized(); break
-            if sd == 'R':
-                tg = tuple(S_ + dv * 0.8)
-                mach = tuple((dv + Vector((0, 0.15, 0))).normalized())
-            else: tg = (-0.4, 1.0 + 0.1 * q_, 0.32 - 0.1 * q_)
-        elif arms == 'chop':      # overhead diagonal chop: fist rides a vertical arc from up-behind to low-front-left, blade radial
-            th = math.radians(125 - 165 * swing)
-            tg = (0.38 - 0.55 * min(1.0, max(0.0, swing)), 1.58 + 0.7 * math.sin(th), 0.7 * math.cos(th)) if sd == 'R' else (-0.42, 1.0 + 0.1 * swing, 0.3)
-            mach = (-0.35 * swing, math.sin(th), math.cos(th))
-            if sd == 'L' and hands: tg = hands[0]
-        elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
-        elif arms == 'hands' and hands: tg = hands[i]
-        else: tg = (sx * (D.get('shw', 0.3) + 0.1), D.get('hang_y', 0.62), 0.1 + sw)
+        def _tg(arms, hands, mach=None):
+            if arms == 'raise':
+                tg = (0.38, 2.2, -0.08)
+                if sd == 'L': tg = hands[0] if hands else (-0.42, 1.05, 0.28)
+                mach = (0.0, 0.5, -0.9)
+            elif arms == 'swing':   # wide flat slash with the arm at full length, measured from the (twisting) right shoulder
+                u_ = max(-0.1, min(1.15, swing)); q_ = max(0.0, u_) / 1.15
+                KD = [(0.0, (0.25, 0.75, -0.6)), (0.3, (0.85, 0.2, 0.2)), (0.55, (0.45, -0.05, 0.9)), (0.8, (-0.45, -0.15, 0.88)), (1.0, (-0.85, -0.3, 0.45))]
+                for (q0, a0), (q1, a1) in zip(KD, KD[1:]):
+                    if q0 <= q_ <= q1:
+                        w_ = (q_ - q0) / (q1 - q0); w_ = w_ * w_ * (3 - 2 * w_); dv = Vector(a0).normalized().lerp(Vector(a1).normalized(), w_).normalized(); break
+                if sd == 'R':
+                    tg = tuple(S_ + dv * 0.8)
+                    mach = tuple((dv + Vector((0, 0.15, 0))).normalized())
+                else: tg = (-0.4, 1.0 + 0.1 * q_, 0.32 - 0.1 * q_)
+            elif arms == 'chop':      # overhead diagonal chop: fist rides a vertical arc from up-behind to low-front-left, blade radial
+                th = math.radians(125 - 165 * swing)
+                tg = (0.38 - 0.55 * min(1.0, max(0.0, swing)), 1.58 + 0.7 * math.sin(th), 0.7 * math.cos(th)) if sd == 'R' else (-0.42, 1.0 + 0.1 * swing, 0.3)
+                mach = (-0.35 * swing, math.sin(th), math.cos(th))
+                if sd == 'L' and hands: tg = hands[0]
+            elif arms == 'grab': tg = (sx * 0.22, 1.42, 0.62)
+            elif arms == 'hands' and hands: tg = hands[i]
+            else: tg = (sx * (D.get('shw', 0.3) + 0.1), D.get('hang_y', 0.62), 0.1 + sw)
+            return tg, mach
+        tg, mach = _tg(arms, hands)
+        if arms_prev is not None and arms_u < 1.0:   # in-between: ease from the old arm pose to the new one along an outward arc
+            tg0, m0 = _tg(arms_prev, hands_prev if hands_prev else hands)
+            u_ = arms_u; arc = math.sin(math.pi * u_)
+            tg = tuple(a0 + (a1 - a0) * u_ for a0, a1 in zip(tg0, tg)); tg = (tg[0] + sx * 0.12 * arc, tg[1] + 0.08 * arc, tg[2] + 0.18 * arc)
+            if sd == 'R': MACH_PREV[0] = m0
         T = Vector(tg) + Vector((0, 0.01 * math.sin(t * 2 + i), 0))
         pole = (sx * D.get('pole_x', 0.5), -0.4, -0.6) if arms == 'hang' else (sx * 0.8, -0.5, -0.3)
         if arms == 'swing' and sd == 'R':   # elbow points down and away from the body all through the slash
@@ -141,6 +150,9 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     # machete: blade direction in G space (default: hanging down-forward from the fist)
     fa = (D['hand']['R'].location - D['knobs']['elR'].location).normalized()
     bd = Vector(mach).normalized() if mach else (fa * 0.55 + Vector((0, 0, 1))).normalized()
+    if arms_prev is not None and arms_u < 1.0:
+        m0 = MACH_PREV[0]; b0 = Vector(m0).normalized() if m0 else (fa * 0.55 + Vector((0, 0, 1))).normalized()
+        bd = b0.lerp(bd, arms_u).normalized()
     M_ = D['mach']; M_.rotation_mode = 'QUATERNION'
     q_world = Vector((0, 0, 1)).rotation_difference(bd)
     from mathutils import Quaternion as _Q

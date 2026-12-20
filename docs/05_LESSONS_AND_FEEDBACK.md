@@ -117,3 +117,10 @@ Every mistake that has already happened once, so it never happens twice.
 - Crowds converging on one spot need fixed end slots (≥ 0.5 m apart), and they leave in front-to-back order so nobody walks through anybody.
 - Anything that sweeps (wings, doors) must never sweep through a character: choose the sweep direction, or move the people first.
 - Check crowd positions against furniture footprints (the reception desk swallowed one row of the turnstile crowd).
+
+## Jason vs the Skinwalker corrections (2026-12-20)
+- **No 2-frame moves.** The user saw "only 2 frames every movement" (stop motion). Every pose change now gets 10–15 real in-between frames: a small anticipation dip, an eased move, a slight overshoot, a settle (`pose_c` in story.py, used by snapv/snapy). Arm-mode switches ('hang'→'raise', hand targets jumping) blend over 10 frames along an outward arc (`arms_prev`/`arms_u` in pose_jason; Char3D L/R card arms ease in the driver). Never let a limb pop from one pose to the next.
+- **Nothing between the lens and the subject.** Check every key for walls, posts, props and other actors on the line from camera to target, especially two-target framings, which push the camera back into walls. Azimuth interpolation is linear: write 240, not -120, or the camera orbits the long way through the set.
+- A shapeshifter mid-transformation changes only what the script says: "her arm transformed" means mom stays mom and only the arm becomes the monster's. "He laughs with its smile" means her face with the monster's grin.
+- A face decal (the wide grin) must replace the face's own mouth: switch the base expression to one with a tiny mouth ('neutral'), or the two mouths overlap.
+- A biter riding a back needs its head on the shoulder it bites. Snap the head, not the pelvis.
