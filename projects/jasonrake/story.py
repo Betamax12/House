@@ -68,8 +68,8 @@ RHANG = (0.35, 2.55, -0.35)                   # hanging from the beam like a bat
 RDROP = (-0.2, 0.0, -0.45)
 JL = (0.3, 0.0, 0.6)                         # blind, listening (facing +z)
 RL = (JL[0] - 0.8, 0.0, JL[2] + 0.15); RR = (JL[0] + 0.8, 0.0, JL[2] + 0.15); RF = (JL[0], 0.0, JL[2] + 0.62)
-RPIN = (0.75, 0.15, 1.15)                    # pinned to the floor (prone, head toward the door)
-YPIN = 10.0
+RPIN = (0.75, 0.15, 1.15)                    # pinned to the floor (prone, head toward the back wall)
+YPIN = 180.0
 JT = (2.05, 0.0, -0.8)                       # by the table, kicking the lantern
 DOORP = (1.1, 0.0, 2.55); OUTP = (1.05, 0.0, 4.2)
 TORCH = (-5.5, 1.4, 15.0)
@@ -94,28 +94,28 @@ CAM = {
   's12': [K(693, 'rake', 20, 4, 1.4, 42, 0, 'easeout'), K(730, 'rake', 35, 2, 1.25, 40), K(769, 'rake', 50, 0, 1.15, 40)],
   's13': [K(770, ['jason', 'rake'], 95, 6, 3.4, 48, 0, 'easeout'), K(811, 'rake', 75, 2, 1.3, 40), K(850, ['jason', 'rake'], 60, 4, 3.0, 46)],
   's14': [K(851, ['jason', 'rake'], 20, 8, 3.2, 48, 0, 'easeout'), K(880, 'jason', 40, 6, 2.6, 46), K(923, ['jason', (RB[0], 0.9, RB[2])], 60, 10, 3.2, 48)],
-  's15': [K(924, 'rake', 165, -10, 2.0, 46, 0, 'easeout'), K(950, 'rake', 178, -12, 1.8, 44), K(969, 'rake', 188, -14, 1.6, 44)],
-  's16': [K(970, 'rake', 120, -50, 1.8, 50, 0, 'easeout'), K(1001, 'rake', 150, -58, 1.55, 48)],
+  's15': [K(924, 'rake', 32, -8, 1.9, 46, 0, 'easeout'), K(950, 'rake', 22, -10, 1.7, 44), K(969, 'rake', 14, -12, 1.6, 44)],
+  's16': [K(970, ['jason', 'rake'], 200, -22, 2.8, 50, 0, 'easeout'), K(1001, ['jason', 'rake'], 222, -28, 2.5, 48)],
   's17': [K(1002, ['jason', 'rake'], YJB + 30, 4, 2.6, 46, 0, 'easeout'), K(1037, ['jason', 'rake'], YJB + 5, 2, 2.1, 44)],
   's18': [K(1038, ['jason', 'rake'], YJB + 250, 6, 3.0, 48, 0, 'easeout'), K(1075, ['jason', 'rake'], YJB + 235, 4, 2.4, 46), K(1118, 'jason', YJB + 215, 2, 2.4, 44)],
   's19': [K(1119, 'jason', 230, 4, 2.6, 46, 0, 'easeout'), K(1160, ['jason', 'rake'], 290, -14, 3.0, 52), K(1200, (GRIP[0], 2.3, GRIP[2]), 300, -10, 1.8, 46), K(1227, ['jason', (GRIP[0], 2.5, GRIP[2])], 230, -8, 2.4, 46)],
-  's20': [K(1228, ['jason', 'rake'], 80, 6, 3.0, 48, 0, 'easeout'), K(1265, ['jason', 'rake'], 95, 4, 2.5, 46), K(1300, 'jason', 110, 2, 1.9, 42), K(1338, 'jason', 122, 0, 1.7, 40), K(1363, 'jason', 132, 0, 1.7, 40)],
-  's21': [K(1364, 'jason', 200, 0, 1.1, 36, 0, 'easeout'), K(1390, 'jason', 190, -2, 0.95, 34), K(1408, 'jason', 170, 2, 2.0, 44), K(1449, 'jason', 150, 4, 2.4, 46)],
+  's20': [K(1228, ['jason', 'rake'], 110, 14, 3.0, 48, 0, 'easeout'), K(1265, ['jason', 'rake'], 125, 18, 2.6, 46), K(1300, 'jason', 135, 12, 2.1, 44), K(1338, 'jason', 145, 10, 1.9, 42), K(1363, 'jason', 155, 6, 1.9, 42)],
+  's21': [K(1364, 'jason', 195, 0, 1.6, 40, 0, 'easeout'), K(1390, 'jason', 185, -2, 1.4, 40), K(1408, 'jason', 172, 2, 2.0, 44), K(1449, 'jason', 160, 4, 2.4, 46)],
   's22': [K(1450, 'jason', 20, 4, 2.0, 44, 0, 'easeout'), K(1487, 'jason', -10, 2, 1.8, 42)],
   's23': [K(1488, ['jason', 'rake'], -30, 6, 2.6, 46, 0, 'easeout'), K(1519, ['jason', 'rake'], -15, 4, 2.4, 46), K(1545, 'jason', -40, 2, 1.6, 42)],
   's24': [K(1546, ['jason', 'rake'], 30, 6, 2.6, 46, 0, 'easeout'), K(1575, ['jason', 'rake'], 15, 4, 2.4, 46), K(1603, 'jason', 40, 2, 1.6, 42)],
   's25': [K(1604, ['jason', 'rake'], 90, 4, 2.8, 46, 0, 'easeout'), K(1648, ['jason', 'rake'], 80, 2, 2.2, 44), K(1689, ['jason', 'rake'], 70, 0, 1.8, 42)],
-  's26': [K(1690, ['jason', 'rake'], 100, 6, 2.6, 46, 0, 'easeout'), K(1725, ('rakeR', 0.0), 120, 8, 1.4, 42), K(1766, ('rakeR', 0.0), 140, 6, 1.1, 40), K(1790, ['jason', 'rake'], 60, 4, 2.6, 46)],
-  's27': [K(1791, ('rakeR', 0.0), 30, 10, 1.0, 40, 0, 'easeout'), K(1822, ('rakeR', 0.0), 60, 8, 0.85, 38), K(1854, 'rake', 80, 4, 1.4, 42)],
-  's28': [K(1855, ['jason', (GRIP[0], 2.35, GRIP[2])], 220, 0, 2.6, 46, 0, 'easeout'), K(1890, 'jason', 240, -6, 2.3, 46), K(1917, ['jason', 'rake'], 300, 14, 3.0, 48), K(1973, ['jason', 'rake'], 320, 22, 2.8, 48)],
-  's29': [K(1974, 'rake', 60, 12, 1.6, 44, 0, 'easeout'), K(2000, 'rake', 40, 10, 1.4, 42), K(2021, 'rake', 20, 14, 1.5, 42)],
+  's26': [K(1690, ['jason', 'rake'], 100, 6, 2.6, 46, 0, 'easeout'), K(1725, ('rakeR', 0.0), 120, 8, 1.7, 42), K(1766, ['rake', ('rakeR', 0.0)], 140, 6, 1.7, 42), K(1790, ['jason', 'rake'], 60, 4, 2.6, 46)],
+  's27': [K(1791, ['rake', ('rakeR', 0.0)], 40, 10, 1.7, 42, 0, 'easeout'), K(1822, ('rakeR', 0.0), 65, 8, 1.4, 40), K(1854, ['jason', 'rake'], 90, 6, 2.6, 46)],
+  's28': [K(1855, ['jason', (GRIP[0], 2.35, GRIP[2])], 220, 0, 2.6, 46, 0, 'easeout'), K(1890, 'jason', 240, -6, 2.3, 46), K(1917, ['jason', 'rake'], 120, 26, 2.8, 48), K(1973, ['jason', 'rake'], 100, 30, 2.7, 48)],
+  's29': [K(1974, 'rake', 205, 26, 2.1, 46, 0, 'easeout'), K(2000, 'rake', 185, 20, 1.9, 44), K(2021, 'rake', 168, 22, 2.0, 44)],
   's30': [K(2022, 'jason', 300, 6, 2.6, 46, 0, 'easeout'), K(2045, ['jason', (2.6, 0.9, -1.6)], 270, 8, 2.4, 46), K(2062, (2.2, 0.3, -1.1), 250, 24, 1.8, 46), K(2082, ['jason', (2.2, 0.4, -1.1)], 230, 10, 2.6, 48)],
   's31': [K(2083, (1.1, 1.4, 2.4), 20, 6, 5.0, 48, 0, 'easeout'), K(2115, 'jason', 10, 4, 3.6, 46), K(2152, 'jason', 0, 6, 3.2, 46)],
   's32': [K(2153, 'jason', 10, -10, 2.8, 46, 0, 'easeout'), K(2185, 'jason', 0, -12, 2.4, 44), K(2214, 'jason', -10, -10, 2.2, 44)],
-  's33': [K(2215, 'jason', 20, 0, 1.2, 36, 0, 'easeout'), K(2240, 'jason', 8, 0, 0.95, 34), K(2280, 'jason', -6, 0, 1.0, 34)],
-  's34': [K(2281, ['jason', TORCH], 120, 8, 6.0, 50, 0, 'easeout'), K(2335, ['jason', TORCH], 110, 6, 5.0, 50), K(2385, 'jason', 70, 2, 2.2, 44), K(2430, 'jason', 50, 0, 1.6, 40)],
-  's35': [K(2431, (0.0, 1.6, 0.0), 25, 10, 11.0, 50, 0, 'easeout'), K(2470, (0.0, 1.8, 0.0), 15, 14, 9.5, 50), K(2498, (0.0, 1.8, 0.5), 5, 12, 8.0, 48)],
-  's36': [K(2499, 'rake', 60, 20, 1.6, 44, 0, 'easeout'), K(2535, 'rake', 40, 16, 1.3, 42), K(2569, ('rakeR', 0.0), 25, 14, 1.0, 40)],
+  's33': [K(2215, 'jason', 20, 0, 1.7, 40, 0, 'easeout'), K(2240, 'jason', 8, 0, 1.45, 40), K(2280, 'jason', -6, 0, 1.5, 40)],
+  's34': [K(2281, 'jason', 25, 6, 3.6, 48, 0, 'easeout'), K(2335, 'jason', 0, 4, 3.0, 46), K(2385, 'jason', -25, 2, 2.4, 44), K(2430, 'jason', -38, 0, 1.9, 42)],
+  's35': [K(2431, (0.0, 2.0, 0.0), 28, 12, 15.5, 50, 0, 'easeout'), K(2470, (0.0, 2.0, 0.0), 16, 14, 14.0, 50), K(2498, (0.0, 1.9, 0.5), 6, 12, 12.5, 48)],
+  's36': [K(2499, 'rake', 212, 28, 2.2, 46, 0, 'easeout'), K(2535, 'rake', 192, 22, 1.9, 44), K(2569, 'rake', 172, 20, 1.8, 44)],
   's37': [K(2570, (0.5, 2.0, 4.0), 20, 18, 12.0, 52, 0, 'easeout'), K(2605, (0.5, 2.5, 4.0), 10, 28, 17.0, 54)],
 }
 OBST_OUT = {'shack': [BX(0.0, 0.0, 7.0, 6.0, 4.6, 0.3)], 'boat': [BX(0.0, 0.0, 7.4, 6.2, 5.6, 0.3)]}
@@ -128,6 +128,7 @@ def head(a):
     if a['who'] == 'rake':
         hu = o.get('hunch', 0.3); hy = (1.02 - 0.18 * o.get('crouch', 0)) + 0.86 * math.cos(hu); hz = 0.86 * math.sin(hu)
         d = _rot((0, RKS * hy, RKS * hz), o.get('pitch', 0), o.get('yaw', 0))
+        if 60 < abs(o.get('pitch', 0)) < 120: return (a['x'] + d[0], a['y'] + 0.3, a['z'] + d[2])
         return (a['x'] + d[0], a['y'] + d[1], a['z'] + d[2])
     return (a['x'], a['y'] + 1.5, a['z'])
 def target(t, acts, ox, want_pts=None):
@@ -286,7 +287,7 @@ def jason(f):
         return p, o
     if f < 1450:     # it lands on his chest, stabs at the eye holes; he staggers back; the mask cracks; blind
         p = path(f, [(1253, JB), (1300, (0.55, 0.0, 1.0)), (1363, (0.45, 0.0, 1.15)), (1420, JL)])
-        y = snapy(f, [(1228, 180), (1253, 175), (1300, 185), (1363, 180), (1408, 0)], 5)
+        y = snapy(f, [(1228, 180), (1253, 175), (1300, 185), (1363, 180), (1450, 0)], 5)
         stag = 1 if (1265 < f < 1299 or 1330 < f < 1362 or 1409 < f < 1419) else 0
         o.update(yaw=y, walk=stag, nomach=1, arms='hands', head_tilt=snapv(f, [(1228, -20), (1253, -6), (1281, -18), (1309, -10), (1338, -22), (1364, -8), (1380, -30), (1408, 14)], 3),
                  head_turn=snapv(f, [(1228, 0), (1281, 14), (1294, -14), (1309, 16), (1323, -12), (1338, 10), (1364, 0), (1420, 18), (1435, -18)], 3),
@@ -309,7 +310,7 @@ def jason(f):
                      hands=((-0.42, 1.0, 0.28), to_local(JB, 180, (GRIP[0], GRIP[1] - (0.12 * smooth(ramp(f, 1874, 1886))), GRIP[2])) if f >= 1866 else (0.42, 1.2, 0.3)),
                      head_tilt=snapv(f, [(1855, 0), (1872, -25)], 4), hunch=snapv(f, [(1855, 0.2), (1880, 0.4)], 4))
             return p, o
-        jp = add(RPIN, fwd(YPIN), 0.15); jp = (jp[0] - 0.55, 0.0, jp[2] + 0.05)
+        jp = add(add(RPIN, fwd(YPIN), 0.9), fwd(YPIN + 90), -0.6); jp = (jp[0], 0.0, jp[2])
         p = path(f, [(1889, JB), (1912, jp)]); hd = heading(f, [(1889, JB), (1912, jp)])
         y = snapy(f, [(1889, 180), (1892, hd if hd is not None else 0), (1912, yaw_to(jp, add(RPIN, fwd(YPIN), 1.4)))], 4)
         o.update(yaw=y, walk=1 if 1891 < f < 1911 else 0, arms='chop' if f < 1934 else 'hands', swing=chopv(f, [1930], 14, 6),
@@ -318,7 +319,7 @@ def jason(f):
         if f >= 1950: o.update(arms='hang', hunch=snapv(f, [(1950, 0.9), (1962, 0.3)], 4), crouch=snapv(f, [(1950, 0.3), (1962, 0.0)], 4))
         return p, o
     if f < 2083:     # stands over it; walks to the table; kicks the lantern over
-        jp = add(RPIN, fwd(YPIN), 0.15); jp = (jp[0] - 0.55, 0.0, jp[2] + 0.05)
+        jp = add(add(RPIN, fwd(YPIN), 0.9), fwd(YPIN + 90), -0.6); jp = (jp[0], 0.0, jp[2])
         if f < 2022: o.update(yaw=yaw_to(jp, RPIN) + 40, nomach=1, head_tilt=22, hunch=0.3); return jp, o
         p = path(f, [(2022, jp), (2040, JT)]); hd = heading(f, [(2022, jp), (2040, JT)])
         ty = yaw_to(JT, (2.6, 0, -1.6))
@@ -425,7 +426,7 @@ def rake(f):
     if 1930 <= f < 2083 or f >= 2499:   # pinned: still crawling, claws scraping the boards
         sc = 1 if (1974 <= f < 2022 or f >= 2499) else 0.4
         a1 = math.sin(f * 0.35) * sc; a2 = math.sin(f * 0.35 + 2.0) * sc
-        o.update(yaw=YPIN, pitch=90, hunch=0.3, crouch=0.0, hands=((-0.5, 1.75 + 0.2 * a1, 0.12), (0.5, 1.75 + 0.2 * a2, 0.12)), head_tilt=snapv(f, [(1930, -40), (1974, -55)], 4),
+        o.update(yaw=YPIN, pitch=90, hunch=-0.55, crouch=0.0, hands=((-0.5, 1.75 + 0.2 * a1, 0.12), (0.5, 1.75 + 0.2 * a2, 0.12)), head_tilt=snapv(f, [(1930, -65), (1974, -75)], 4),
                  head_turn=8 * math.sin(f * 0.2), broken=1.0, mouth=1 if (f // 12) % 3 else 0, cuts=1)
         if f >= 2499: o['mouth'] = 0; o['hands'] = ((-0.5, 1.8, 0.12), (0.5, 1.8 + 0.08 * math.sin(f * 0.9), 0.12)); o['twitch'] = 1
         return RPIN, o

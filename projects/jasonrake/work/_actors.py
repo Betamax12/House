@@ -29,7 +29,7 @@ def jason(f):
         return p, o
     if f < 1450:     # it lands on his chest, stabs at the eye holes; he staggers back; the mask cracks; blind
         p = path(f, [(1253, JB), (1300, (0.55, 0.0, 1.0)), (1363, (0.45, 0.0, 1.15)), (1420, JL)])
-        y = snapy(f, [(1228, 180), (1253, 175), (1300, 185), (1363, 180), (1408, 0)], 5)
+        y = snapy(f, [(1228, 180), (1253, 175), (1300, 185), (1363, 180), (1450, 0)], 5)
         stag = 1 if (1265 < f < 1299 or 1330 < f < 1362 or 1409 < f < 1419) else 0
         o.update(yaw=y, walk=stag, nomach=1, arms='hands', head_tilt=snapv(f, [(1228, -20), (1253, -6), (1281, -18), (1309, -10), (1338, -22), (1364, -8), (1380, -30), (1408, 14)], 3),
                  head_turn=snapv(f, [(1228, 0), (1281, 14), (1294, -14), (1309, 16), (1323, -12), (1338, 10), (1364, 0), (1420, 18), (1435, -18)], 3),
@@ -52,7 +52,7 @@ def jason(f):
                      hands=((-0.42, 1.0, 0.28), to_local(JB, 180, (GRIP[0], GRIP[1] - (0.12 * smooth(ramp(f, 1874, 1886))), GRIP[2])) if f >= 1866 else (0.42, 1.2, 0.3)),
                      head_tilt=snapv(f, [(1855, 0), (1872, -25)], 4), hunch=snapv(f, [(1855, 0.2), (1880, 0.4)], 4))
             return p, o
-        jp = add(RPIN, fwd(YPIN), 0.15); jp = (jp[0] - 0.55, 0.0, jp[2] + 0.05)
+        jp = add(add(RPIN, fwd(YPIN), 0.9), fwd(YPIN + 90), -0.6); jp = (jp[0], 0.0, jp[2])
         p = path(f, [(1889, JB), (1912, jp)]); hd = heading(f, [(1889, JB), (1912, jp)])
         y = snapy(f, [(1889, 180), (1892, hd if hd is not None else 0), (1912, yaw_to(jp, add(RPIN, fwd(YPIN), 1.4)))], 4)
         o.update(yaw=y, walk=1 if 1891 < f < 1911 else 0, arms='chop' if f < 1934 else 'hands', swing=chopv(f, [1930], 14, 6),
@@ -61,7 +61,7 @@ def jason(f):
         if f >= 1950: o.update(arms='hang', hunch=snapv(f, [(1950, 0.9), (1962, 0.3)], 4), crouch=snapv(f, [(1950, 0.3), (1962, 0.0)], 4))
         return p, o
     if f < 2083:     # stands over it; walks to the table; kicks the lantern over
-        jp = add(RPIN, fwd(YPIN), 0.15); jp = (jp[0] - 0.55, 0.0, jp[2] + 0.05)
+        jp = add(add(RPIN, fwd(YPIN), 0.9), fwd(YPIN + 90), -0.6); jp = (jp[0], 0.0, jp[2])
         if f < 2022: o.update(yaw=yaw_to(jp, RPIN) + 40, nomach=1, head_tilt=22, hunch=0.3); return jp, o
         p = path(f, [(2022, jp), (2040, JT)]); hd = heading(f, [(2022, jp), (2040, JT)])
         ty = yaw_to(JT, (2.6, 0, -1.6))
@@ -168,7 +168,7 @@ def rake(f):
     if 1930 <= f < 2083 or f >= 2499:   # pinned: still crawling, claws scraping the boards
         sc = 1 if (1974 <= f < 2022 or f >= 2499) else 0.4
         a1 = math.sin(f * 0.35) * sc; a2 = math.sin(f * 0.35 + 2.0) * sc
-        o.update(yaw=YPIN, pitch=90, hunch=0.3, crouch=0.0, hands=((-0.5, 1.75 + 0.2 * a1, 0.12), (0.5, 1.75 + 0.2 * a2, 0.12)), head_tilt=snapv(f, [(1930, -40), (1974, -55)], 4),
+        o.update(yaw=YPIN, pitch=90, hunch=-0.55, crouch=0.0, hands=((-0.5, 1.75 + 0.2 * a1, 0.12), (0.5, 1.75 + 0.2 * a2, 0.12)), head_tilt=snapv(f, [(1930, -65), (1974, -75)], 4),
                  head_turn=8 * math.sin(f * 0.2), broken=1.0, mouth=1 if (f // 12) % 3 else 0, cuts=1)
         if f >= 2499: o['mouth'] = 0; o['hands'] = ((-0.5, 1.8, 0.12), (0.5, 1.8 + 0.08 * math.sin(f * 0.9), 0.12)); o['twitch'] = 1
         return RPIN, o
