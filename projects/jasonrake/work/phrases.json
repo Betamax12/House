@@ -1,0 +1,458 @@
+{
+ "duration": 86.88675,
+ "frames30": 2607,
+ "source": "silence-align (cost 4.29)",
+ "segments": [
+  [
+   0.0,
+   3.13669
+  ],
+  [
+   3.48752,
+   6.77181
+  ],
+  [
+   7.11346,
+   8.46129
+  ],
+  [
+   8.75758,
+   9.43398
+  ],
+  [
+   9.71442,
+   10.4263
+  ],
+  [
+   10.7657,
+   12.2871
+  ],
+  [
+   12.653,
+   14.0306
+  ],
+  [
+   14.3609,
+   14.9571
+  ],
+  [
+   15.3005,
+   17.4355
+  ],
+  [
+   17.7907,
+   18.3159
+  ],
+  [
+   18.6865,
+   19.3531
+  ],
+  [
+   19.6755,
+   20.657
+  ],
+  [
+   21.0004,
+   21.8278
+  ],
+  [
+   21.9682,
+   22.7788
+  ],
+  [
+   23.121,
+   25.3932
+  ],
+  [
+   25.8139,
+   26.7369
+  ],
+  [
+   27.0889,
+   28.0345
+  ],
+  [
+   28.3821,
+   29.4906
+  ],
+  [
+   29.7908,
+   30.471
+  ],
+  [
+   30.8661,
+   32.0747
+  ],
+  [
+   32.3762,
+   33.1916
+  ],
+  [
+   33.4704,
+   34.2847
+  ],
+  [
+   34.6504,
+   36.86
+  ],
+  [
+   37.2037,
+   38.5269
+  ],
+  [
+   38.6503,
+   40.4871
+  ],
+  [
+   40.806,
+   45.0733
+  ],
+  [
+   45.3769,
+   46.64
+  ],
+  [
+   46.879,
+   48.0243
+  ],
+  [
+   48.3473,
+   49.1998
+  ],
+  [
+   49.6453,
+   50.2917
+  ],
+  [
+   50.6362,
+   51.1525
+  ],
+  [
+   51.5141,
+   52.2257
+  ],
+  [
+   52.5135,
+   52.9934
+  ],
+  [
+   53.5248,
+   54.5269
+  ],
+  [
+   54.7954,
+   55.8133
+  ],
+  [
+   56.1449,
+   58.1391
+  ],
+  [
+   58.2605,
+   59.5084
+  ],
+  [
+   59.8021,
+   60.3132
+  ],
+  [
+   60.5985,
+   61.3729
+  ],
+  [
+   61.7229,
+   65.3669
+  ],
+  [
+   65.7098,
+   67.0842
+  ],
+  [
+   67.3051,
+   71.5866
+  ],
+  [
+   71.9146,
+   72.3875
+  ],
+  [
+   72.6899,
+   73.3655
+  ],
+  [
+   73.906,
+   75.6833
+  ],
+  [
+   76.0086,
+   78.3333
+  ],
+  [
+   78.6148,
+   80.7441
+  ],
+  [
+   81.071,
+   81.5759
+  ],
+  [
+   81.8179,
+   82.988
+  ],
+  [
+   83.3191,
+   85.3478
+  ],
+  [
+   85.7206,
+   86.7339
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "The Skinwalker's skin vanished from Crystal Lake...",
+   "s": 0.0,
+   "e": 3.137
+  },
+  {
+   "text": "and something dragged it all the way to Jason's shack.",
+   "s": 3.488,
+   "e": 6.772
+  },
+  {
+   "text": "Jason Voorhees...",
+   "s": 7.113,
+   "e": 8.461
+  },
+  {
+   "text": "versus...",
+   "s": 8.758,
+   "e": 9.434
+  },
+  {
+   "text": "the Rake.",
+   "s": 9.714,
+   "e": 10.426
+  },
+  {
+   "text": "It's 2: 22 AM.",
+   "s": 10.766,
+   "e": 12.287
+  },
+  {
+   "text": "Jason never sleeps.",
+   "s": 12.653,
+   "e": 14.031
+  },
+  {
+   "text": "But tonight...",
+   "s": 14.361,
+   "e": 14.957
+  },
+  {
+   "text": "something is sitting at the foot of his bed.",
+   "s": 15.3,
+   "e": 17.436
+  },
+  {
+   "text": "Pale.",
+   "s": 17.791,
+   "e": 18.316
+  },
+  {
+   "text": "Hairless.",
+   "s": 18.686,
+   "e": 19.353
+  },
+  {
+   "text": "Black eyes.",
+   "s": 19.675,
+   "e": 20.657
+  },
+  {
+   "text": "Fingers like garden rakes.",
+   "s": 21.0,
+   "e": 22.779
+  },
+  {
+   "text": "It's chewing on the Skinwalker's skin.",
+   "s": 23.121,
+   "e": 25.393
+  },
+  {
+   "text": "And it whispers...",
+   "s": 25.814,
+   "e": 26.737
+  },
+  {
+   "text": "\"Jason.\"",
+   "s": 27.089,
+   "e": 28.035
+  },
+  {
+   "text": "Jason swings.",
+   "s": 28.382,
+   "e": 29.491
+  },
+  {
+   "text": "Too slow.",
+   "s": 29.791,
+   "e": 30.471
+  },
+  {
+   "text": "The Rake is on the wall.",
+   "s": 30.866,
+   "e": 32.075
+  },
+  {
+   "text": "Then the ceiling.",
+   "s": 32.376,
+   "e": 33.192
+  },
+  {
+   "text": "Then behind him.",
+   "s": 33.47,
+   "e": 34.285
+  },
+  {
+   "text": "Four claws rake down his back.",
+   "s": 34.65,
+   "e": 36.86
+  },
+  {
+   "text": "Jason swings again...",
+   "s": 37.204,
+   "e": 38.527
+  },
+  {
+   "text": "and the machete sticks in a beam.",
+   "s": 38.65,
+   "e": 40.487
+  },
+  {
+   "text": "The Rake jumps on his chest and stabs straight through the eye holes of his mask.",
+   "s": 40.806,
+   "e": 45.073
+  },
+  {
+   "text": "The mask cracks.",
+   "s": 45.377,
+   "e": 46.64
+  },
+  {
+   "text": "Jason can't see.",
+   "s": 46.879,
+   "e": 48.024
+  },
+  {
+   "text": "So he listens.",
+   "s": 48.347,
+   "e": 49.2
+  },
+  {
+   "text": "A whisper...",
+   "s": 49.645,
+   "e": 50.292
+  },
+  {
+   "text": "left.",
+   "s": 50.636,
+   "e": 51.153
+  },
+  {
+   "text": "A whisper...",
+   "s": 51.514,
+   "e": 52.226
+  },
+  {
+   "text": "right.",
+   "s": 52.514,
+   "e": 52.993
+  },
+  {
+   "text": "Then silence...",
+   "s": 53.525,
+   "e": 54.527
+  },
+  {
+   "text": "right in front of him.",
+   "s": 54.795,
+   "e": 55.813
+  },
+  {
+   "text": "Jason grabs the hand and snaps every finger backwards.",
+   "s": 56.145,
+   "e": 59.508
+  },
+  {
+   "text": "One.",
+   "s": 59.802,
+   "e": 60.313
+  },
+  {
+   "text": "By one.",
+   "s": 60.599,
+   "e": 61.373
+  },
+  {
+   "text": "He rips the machete out of the beam and pins the Rake to the floor.",
+   "s": 61.723,
+   "e": 65.367
+  },
+  {
+   "text": "It's still crawling.",
+   "s": 65.71,
+   "e": 67.084
+  },
+  {
+   "text": "So Jason kicks over the lantern... and walks out while the shack burns.",
+   "s": 67.305,
+   "e": 71.587
+  },
+  {
+   "text": "Winner...",
+   "s": 71.915,
+   "e": 72.388
+  },
+  {
+   "text": "Jason.",
+   "s": 72.69,
+   "e": 73.365
+  },
+  {
+   "text": "But his mask is split in half...",
+   "s": 73.906,
+   "e": 75.683
+  },
+  {
+   "text": "and for the first time in forty years...",
+   "s": 76.009,
+   "e": 78.333
+  },
+  {
+   "text": "someone is going to see his face.",
+   "s": 78.615,
+   "e": 80.744
+  },
+  {
+   "text": "So...",
+   "s": 81.071,
+   "e": 81.576
+  },
+  {
+   "text": "was that a fair win?",
+   "s": 81.818,
+   "e": 82.988
+  },
+  {
+   "text": "Or would the Rake win if Jason could see?",
+   "s": 83.319,
+   "e": 85.348
+  },
+  {
+   "text": "Tell me in the comments.",
+   "s": 85.721,
+   "e": 86.734
+  }
+ ]
+}
