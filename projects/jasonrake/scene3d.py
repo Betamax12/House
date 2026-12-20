@@ -2569,9 +2569,11 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     D['belt'].rotation_mode = 'XYZ'; D['belt'].rotation_euler = (hu, 0, 0)
     D['chest'].location = C + sp * 0.06; D['chest'].rotation_mode = 'XYZ'; D['chest'].rotation_euler = (hu, tw * 0.5, 0)
     D['chest'].scale = (1 + br, 1 + br, 1 + br)
-    _place(D['segs']['neck'], C + sp * 0.33, Hd + Vector((0, -0.12, -0.02)))
     D['head'].location = Hd; D['head'].rotation_mode = 'XYZ'
     D['head'].rotation_euler = (math.radians(head_tilt) + 0.6 * hu, math.radians(head_turn) + tw * 0.3, 0.03 * math.sin(t * 0.9))
+    from mathutils import Euler as _E
+    ne = Vector(D.get('neck_end', (0, -0.12, -0.02)))   # the neck always ends inside the (rotated) head, so the head stays attached
+    _place(D['segs']['neck'], C + sp * 0.33, Hd + _E(D['head'].rotation_euler, 'XYZ').to_matrix() @ ne)
     D['mask'].hide_render = mask < 0.5
     for o_ in D['mask'].children: o_.hide_render = mask < 0.5
     for i, sd in enumerate('LR'):
@@ -2762,7 +2764,7 @@ def wound_shy(D, name):
 # set_rake_cuts(D, n) shows machete gashes ; set_rake_fingers(D, broken) bends the fingers backwards (snapped).
 RAKE_SC = (1.12, 1.14, 1.12)
 def make_rake(name='rake'):
-    D = {'name': name, 'shw': 0.16, 'pole_x': 0.3, 'arm': 0.5, 'hang_y': 0.42}; G = grp(name); D['G'] = G; G.scale = RAKE_SC
+    D = {'name': name, 'shw': 0.16, 'pole_x': 0.3, 'arm': 0.5, 'hang_y': 0.42, 'neck_end': (0, -0.085, -0.02)}; G = grp(name); D['G'] = G; G.scale = RAKE_SC
     SK = mat_toon('#d8d6cc', 0.85, 0.06, emit='#d8d6cc', emit_s=0.12); SKd = mat_toon('#a8a397', 0.9, 0.04); SKs = mat_toon('#8c8779', 0.9, 0.03)
     EYE = mat_toon('#040405', 0.15, 0.6); GLINT = mat_emit('#ffffff', 3.0); DARK = mat_toon('#0b0909', 0.9, 0.0)
     GUM = mat_toon('#3a0a0c', 0.5, 0.15, emit='#3a0508', emit_s=0.15); TEETH = mat_toon('#e6e0c8', 0.45, 0.05, emit='#e6e0c8', emit_s=0.3)
@@ -2772,7 +2774,7 @@ def make_rake(name='rake'):
                  'faL': seg('faL', 0.027, 0.02, SK), 'faR': seg('faR', 0.027, 0.02, SK),
                  'thL': seg('thL', 0.05, 0.034, SK), 'thR': seg('thR', 0.05, 0.034, SK),
                  'shL': seg('shL', 0.034, 0.024, SK), 'shR': seg('shR', 0.034, 0.024, SK),
-                 'neck': seg('neck', 0.032, 0.028, SK)}
+                 'neck': seg('neck', 0.04, 0.034, SK)}
     D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(r, 12, 8), M, parent=G, smooth=True, ink=0.004)
                   for k, r, M in (('elL', 0.034, SK), ('elR', 0.034, SK), ('knL', 0.045, SK), ('knR', 0.045, SK))}
     for sd in 'LR': D['knobs']['cf' + sd] = _o(f'{name}_cf{sd}', g_cyl(0.001, 0.001, 0.001, 6), SKd, parent=G, ink=0)
@@ -3386,9 +3388,54 @@ def _mask_tex(D, which):
     for n_ in D['_maskm'].node_tree.nodes:
         if n_.type == 'TEX_IMAGE': n_.image = MASK_IMG[fn]
     D['_maskt'] = which
+def _crack_x(y): return 0.006 * math.sin(y * 95) + 0.004 * math.sin(y * 230 + 1.0) + 0.003
+def _cut_copy(ob, keep_pos, name, parent, loc=None, mat=None):
+    """Copy a mask object and keep only one side of a jagged vertical crack (keep_pos: keep x > crack)."""
+    me = ob.data.copy(); bm_ = bmesh.new(); bm_.from_mesh(me)
+    kill = [v_ for v_ in bm_.verts if (v_.co.x < _crack_x(v_.co.y)) == keep_pos]
+    bmesh.ops.delete(bm_, geom=kill, context='VERTS'); bm_.to_mesh(me); bm_.free()
+    o_ = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o_)
+    o_.parent = parent; o_.rotation_mode = ob.rotation_mode; o_.location = loc if loc is not None else ob.location; o_.rotation_euler = ob.rotation_euler; o_.scale = ob.scale
+    if mat is not None: o_.data.materials[0] = mat
+    for md in ob.modifiers:   # keep the ink outline
+        if md.type == 'SOLIDIFY':
+            m2 = o_.modifiers.new('ink', 'SOLIDIFY'); m2.thickness = md.thickness; m2.offset = md.offset; m2.use_flip_normals = md.use_flip_normals
+            m2.use_rim = md.use_rim; m2.material_offset = md.material_offset
+    return o_
+def mask_half(D, name):
+    """The mask breaks: the right half (x < crack) drops away; the left half stays on. Gore under it: one eye gone (bloody socket),
+    the other eye ruined, seen through the remaining eye hole. Also a loose half-mask prop for the floor."""
+    mb = next(c_ for c_ in D['mask'].children if c_.name.startswith(name + '_maskb')); md = D['maskd']
+    cm = md.active_material.copy()
+    for n_ in cm.node_tree.nodes:
+        if n_.type == 'TEX_IMAGE': n_.image = bpy.data.images.load(os.path.join(C3_TEX, 'jason_mask_crack.png'), check_existing=True)
+    D['mhalf'] = grp(name + '_mhalf', parent=D['head'])
+    _cut_copy(mb, True, name + '_mhb', D['mhalf']); _cut_copy(md, True, name + '_mhd', D['mhalf'], mat=cm)
+    BL = mat_toon('#7a0610', 0.5, 0.3, emit='#5a0006', emit_s=0.3); BLD = mat_toon('#2a0204', 0.9, 0.0); BLW = mat_toon('#b3121e', 0.35, 0.35, emit='#a00c16', emit_s=0.45)
+    EYEW = mat_toon('#e9c9c3', 0.6, 0.1, emit='#e9c9c3', emit_s=0.2)
+    D['gore'] = grp(name + '_gore', parent=D['head'])
+    _o(name + '_sock', _ell(1.0, (0.03, 0.024, 0.012)), BLD, loc=(-0.047, 0.02, 0.131), parent=D['gore'], smooth=True, ink=0.002)
+    _o(name + '_sockr', _ell(1.0, (0.036, 0.03, 0.01)), BLW, loc=(-0.047, 0.02, 0.127), parent=D['gore'], smooth=True, ink=0)
+    for k, (dx, ln) in enumerate(((-0.06, 0.07), (-0.045, 0.1), (-0.032, 0.06))):
+        _o(f'{name}_drip{k}', _ell(1.0, (0.006, ln / 2, 0.006)), BLW, loc=(dx, 0.0 - ln / 2, 0.137 - 0.01 * k), parent=D['gore'], smooth=True, ink=0)
+    # the other eye, through the remaining eye hole: swollen, blood-red, with blood running out of the hole
+    _o(name + '_reye', _ell(1.0, (0.019, 0.016, 0.01)), EYEW, loc=(0.047, 0.007, 0.178), parent=D['gore'], smooth=True, ink=0.002)
+    _o(name + '_rblot', _ell(1.0, (0.012, 0.011, 0.006)), BLW, loc=(0.05, 0.004, 0.186), parent=D['gore'], smooth=True, ink=0)
+    _o(name + '_rcut', _ell(1.0, (0.017, 0.0025, 0.004)), BLD, loc=(0.046, 0.009, 0.188), rot=(0, 0, 0.6), parent=D['gore'], smooth=True, ink=0)
+    _o(name + '_rdrip', _ell(1.0, (0.006, 0.045, 0.006)), BLW, loc=(0.05, -0.04, 0.178), rot=(-0.25, 0, 0), parent=D['gore'], smooth=True, ink=0)
+    # blood running out of both eye holes while the mask is still whole (the stabs)
+    D['eyebl'] = grp(name + '_eyebl', parent=D['mask'])
+    for sx in (-1, 1):
+        _o(f'{name}_ehb{sx}', _ell(1.0, (0.02, 0.016, 0.006)), BLW, loc=(sx * 0.047, 0.006, 0.183), parent=D['eyebl'], smooth=True, ink=0)
+        _o(f'{name}_ehd{sx}', _ell(1.0, (0.006, 0.05, 0.006)), BLW, loc=(sx * 0.05, -0.045, 0.176), rot=(-0.3, 0, 0), parent=D['eyebl'], smooth=True, ink=0)
+    # the half that falls off: a world prop (ROOT child), pivot at the mask centre
+    P_ = grp(name + '_mfall', parent=ROOT); D['mfall'] = P_; P_.scale = (1.22, 1.22, 1.22)
+    for o_ in (mb, md):
+        c_ = _cut_copy(o_, False, name + '_mf' + o_.name[-1], P_, loc=(0, 0, 0), mat=cm if o_ is md else None)
+    for g_ in (D['mhalf'], D['gore'], D['eyebl'], P_): _hide_g(g_)
 def _rig(k):
     if k not in RIGS:
-        if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_back(D, 'jasR')
+        if k == 'jason': D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_back(D, 'jasR'); mask_half(D, 'jasR')
         else: D = make_rake('rakeR')
         RIGS[k] = D
     return RIGS[k]
@@ -3414,7 +3461,12 @@ def _pose_j(a, t):
     if o.get('nomach'): _hide_g(D['mach'])
     else:
         _show_g(D['mach']); D['blood'].hide_render = not o.get('mach_drip')
-    _mask_tex(D, o.get('maskt', 'mask'))
+    mt = o.get('maskt', 'mask'); half = mt in ('half', 'split')
+    _mask_tex(D, 'crack' if half else mt)
+    for c_ in D['mask'].children:
+        if c_ is not D['eyebl']: c_.hide_render = half or c_.hide_render
+    (_show_g if half else _hide_g)(D['mhalf']); (_show_g if half else _hide_g)(D['gore'])
+    (_show_g if (o.get('eyes') and not half) else _hide_g)(D['eyebl'])
     return D
 def _pose_r(a, t):
     o = a.get('opts') or {}; D = _rig('rake')
@@ -3423,6 +3475,11 @@ def _pose_r(a, t):
                lean=o.get('lean', 0), crouch=o.get('crouch', 0.3), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.6,
                arms_prev=('hands' if o.get('arms_prev') else None), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
     _rot(D, o)
+    for i_, sd in enumerate('LR'):   # claws aimed at a point (e.g. the eye holes) instead of along the forearm
+        am = (o.get('aim') or [None, None])[i_]
+        if am:
+            h = D['hand'][sd]; h.rotation_mode = 'QUATERNION'; dv = Vector(am) - h.location
+            if dv.length > 1e-4: h.rotation_quaternion = Vector((0, -1, 0)).rotation_difference(dv.normalized())
     set_rake_mouth(D, o.get('mouth', 0)); set_rake_cuts(D, o.get('cuts', 0)); set_rake_fingers(D, o.get('broken', 0.0), o.get('curl', 0.4))
     if o.get('twitch'):
         for fg in D['fingers']['R']: fg.rotation_euler.x += 0.25 * math.sin(t * 9 + fg.location.x * 40)
@@ -3435,8 +3492,56 @@ def place_rigs(f, t):
     if ja: _pose_j(ja, t)
     if ka:
         K_ = _pose_r(ka, t)
-        if (ka.get('opts') or {}).get('pelt') and 'shack' in SETS:   # the pelt hangs from its right claws
-            hw = _w(K_['hand']['R']); SPELT.location = (hw.x - SET_X['shack'], hw.y - 0.15, hw.z)
+        pm = (ka.get('opts') or {}).get('pelt')
+        if pm and 'shack' in SETS:   # the pelt: 1 hangs from its right claws, 2 hangs from its teeth (chewing), 3 dragged flat behind it
+            ky = math.radians((ka.get('opts') or {}).get('yaw', 0)); fw_ = Vector((math.sin(ky), 0, math.cos(ky)))
+            for c_ in [SPELT] + list(SPELT.children_recursive): c_.hide_render = False
+            SPELT.rotation_mode = 'XYZ'
+            if pm == 3:
+                hw = _w(K_['hand']['R']); SPELT.scale = (0.8, 0.8, 0.8); SPELT.rotation_euler = (0, ky, 0)
+                SPELT.location = (hw.x - SET_X['shack'] - fw_.x * 0.36, 0.05, hw.z - fw_.z * 0.36)
+            else:
+                if pm == 2: bpy.context.view_layer.update(); hw = ROOT.matrix_world.inverted() @ (K_['head'].matrix_world @ Vector((0, -0.075, 0.1)))
+                else: hw = _w(K_['hand']['R']) + Vector((0, -0.08, 0))
+                sc_ = 0.6; tl = 0.75 if pm == 2 else 0.35   # hangs forward-down, away from the body
+                SPELT.scale = (sc_, sc_, sc_); SPELT.rotation_euler = (-math.pi / 2 + tl, ky, 0.12 * math.sin(t * 3))
+                L_ = 0.45 * sc_; dn = L_ * math.cos(tl); fo = L_ * math.sin(tl)   # pelt centre below/in front of its top (the snout in the teeth)
+                SPELT.location = (hw.x - SET_X['shack'] + fw_.x * (fo + 0.05), hw.y - dn, hw.z + fw_.z * (fo + 0.05))
+        elif 'shack' in SETS: SPELT.scale = (1, 1, 1)
+    mf = FXS.get('mhalf'); R_ = RIGS.get('jason')
+    if R_ is not None and 'mfall' in R_:
+        (_show_g if mf else _hide_g)(R_['mfall'])
+        if mf:
+            R_['mfall'].location = tuple(mf['pos']); R_['mfall'].rotation_mode = 'XYZ'; R_['mfall'].rotation_euler = tuple(math.radians(v) for v in mf['rot'])
+    hide_occluders()
+OCC = []
+def hide_occluders():
+    """Set pieces between the camera and a character's head/chest are hidden for this frame (never the floor, walls or door)."""
+    for o_ in OCC: o_.hide_render = False
+    OCC.clear()
+    if 'shack' not in SETS: return
+    setobjs = set(SETS['shack'].children_recursive)
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()
+    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'sflame', 'sfire', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg')
+    tg = []
+    for k, D in RIGS.items():
+        if D['G'].hide_render or D['G'].location.z < -20 or all(c_.hide_render for c_ in D['G'].children): continue
+        for part in ('head', 'chest'): tg.append(D[part].matrix_world.translation.copy())
+        for sd in 'LR': tg.append(D['hand'][sd].matrix_world.translation.copy())
+    for p_ in tg:
+        d_ = p_ - co; L_ = d_.length
+        if L_ < 1e-3: continue
+        d_.normalize(); org = co.copy(); left = L_ - 0.15
+        for _ in range(8):
+            hit, loc, nrm, idx, ob, mw = bpy.context.scene.ray_cast(dg, org, d_, distance=max(0.0, left))
+            if not hit: break
+            src = ob.original if hasattr(ob, 'original') else ob
+            if src in setobjs and not src.name.startswith(keep) and not src.hide_render:
+                src.hide_render = True; OCC.append(src)
+                for c_ in src.children_recursive:
+                    if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
+            step = (loc - org).length + 1e-3; org = loc + d_ * 1e-3; left -= step
+            if left <= 0: break
 
 # Blender stage, part 6: the per-frame driver. Reads data/frames.json (exported from your story.js in the browser),
 # shows the right set, moves the camera, places the character cards, renders, and mixes dissolves. Resumable.

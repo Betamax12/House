@@ -80,9 +80,11 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     D['belt'].rotation_mode = 'XYZ'; D['belt'].rotation_euler = (hu, 0, 0)
     D['chest'].location = C + sp * 0.06; D['chest'].rotation_mode = 'XYZ'; D['chest'].rotation_euler = (hu, tw * 0.5, 0)
     D['chest'].scale = (1 + br, 1 + br, 1 + br)
-    _place(D['segs']['neck'], C + sp * 0.33, Hd + Vector((0, -0.12, -0.02)))
     D['head'].location = Hd; D['head'].rotation_mode = 'XYZ'
     D['head'].rotation_euler = (math.radians(head_tilt) + 0.6 * hu, math.radians(head_turn) + tw * 0.3, 0.03 * math.sin(t * 0.9))
+    from mathutils import Euler as _E
+    ne = Vector(D.get('neck_end', (0, -0.12, -0.02)))   # the neck always ends inside the (rotated) head, so the head stays attached
+    _place(D['segs']['neck'], C + sp * 0.33, Hd + _E(D['head'].rotation_euler, 'XYZ').to_matrix() @ ne)
     D['mask'].hide_render = mask < 0.5
     for o_ in D['mask'].children: o_.hide_render = mask < 0.5
     for i, sd in enumerate('LR'):

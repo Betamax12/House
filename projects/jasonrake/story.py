@@ -58,7 +58,7 @@ JC = (0.3, 0.0, 0.9)                         # Jason stands in the dark, facing 
 RB = (-2.65, 0.55, -1.15)                    # the Rake crouched on the foot of the bed
 YB = yaw_to(RB, JC)
 YJB = yaw_to(JC, RB)                         # Jason facing the bed
-RWALL = (-3.15, 0.85, 1.05)                  # hanging on the west wall
+RWALL = (-2.98, 0.85, 1.05)                  # hanging on the west wall
 CEILR = (-0.2, 3.0, -1.0)                    # upside down on the ceiling
 RBEH = add(JC, fwd(YJB), -0.6)               # right behind him
 JB = (-0.3, 0.0, 0.75)                        # under the beam, facing -z
@@ -99,7 +99,7 @@ CAM = {
   's17': [K(1002, ['jason', 'rake'], YJB + 30, 4, 2.6, 46, 0, 'easeout'), K(1037, ['jason', 'rake'], YJB + 5, 2, 2.1, 44)],
   's18': [K(1038, ['jason', 'rake'], YJB + 250, 6, 3.0, 48, 0, 'easeout'), K(1075, ['jason', 'rake'], YJB + 235, 4, 2.4, 46), K(1118, 'jason', YJB + 215, 2, 2.4, 44)],
   's19': [K(1119, 'jason', 230, 4, 2.6, 46, 0, 'easeout'), K(1160, ['jason', 'rake'], 290, -14, 3.0, 52), K(1200, (GRIP[0], 2.3, GRIP[2]), 300, -10, 1.8, 46), K(1227, ['jason', (GRIP[0], 2.5, GRIP[2])], 230, -8, 2.4, 46)],
-  's20': [K(1228, ['jason', 'rake'], 80, 14, 3.0, 48, 0, 'easeout'), K(1265, ['jason', 'rake'], 50, 18, 2.6, 46), K(1300, ['jason', 'rake'], 62, 14, 2.3, 46), K(1338, 'jason', 110, 8, 2.0, 44), K(1363, 'jason', 150, 6, 1.9, 42)],
+  's20': [K(1228, ['jason', 'rake'], 80, 14, 3.0, 48, 0, 'easeout'), K(1265, ['jason', 'rake'], 92, 10, 2.4, 46), K(1300, ['jason', 'rake'], 100, 6, 2.1, 44), K(1338, ['jason', 'rake'], 112, 6, 2.0, 44), K(1363, 'jason', 150, 6, 1.9, 42)],
   's21': [K(1364, 'jason', 158, 0, 1.6, 40, 0, 'easeout'), K(1390, 'jason', 150, -2, 1.45, 40), K(1408, 'jason', 140, 2, 2.0, 44), K(1449, 'jason', 130, 4, 2.4, 46)],
   's22': [K(1450, 'jason', 20, 4, 2.0, 44, 0, 'easeout'), K(1487, 'jason', -10, 2, 1.8, 42)],
   's23': [K(1488, ['jason', 'rake'], -30, 6, 2.6, 46, 0, 'easeout'), K(1519, ['jason', 'rake'], -15, 4, 2.4, 46), K(1545, 'jason', -40, 2, 1.6, 42)],
@@ -260,8 +260,8 @@ def chopv(f, hits, wind=8, back_=8):
 def jason(f):
     o = {'mask': 1, 'arms': 'hang', 'hunch': 0.14, 'blood': 0.6, 'mach_drip': 1}
     if f >= 1072: o['back'] = 1; o['blood'] = 0.8
-    if f >= 1380: o['maskt'] = 'crack'
-    if f >= 2240: o['maskt'] = 'split'
+    if f >= STABS[0]: o['eyes'] = 1
+    if f >= 1366: o['maskt'] = 'half'
     if f < 213: return None
     if f < 851:      # standing in the dark, facing the window; never sleeps; the whisper turns his head
         o.update(yaw=snapy(f, [(213, 0), (811, 0), (830, -40)], 6), head_tilt=snapv(f, [(213, 6), (262, 0), (378, -4), (429, 2), (533, 0)], 6),
@@ -337,72 +337,145 @@ def jason(f):
     if f >= 2570: o.update(yaw=yaw_to((0.88, 0, 9.6), TORCH) * 0.6, nomach=1, blood=0.9); return (0.88, 0.0, 9.6), o
     return None
 # ---- the Rake ----
+def _arc(f, f0, f1, p0, p1, h, ease=None):
+    """Leap from p0 to p1 between f0 and f1 with an arc of height h."""
+    u = clamp((f - f0) / float(f1 - f0)); e = (ease or smooth)(u)
+    return (lerp(p0[0], p1[0], e), lerp(p0[1], p1[1], e) + h * math.sin(math.pi * u), lerp(p0[2], p1[2], e))
+def _chest_cap(o):
+    hu = o.get('hunch', 0.3) + o.get('lean', 0); P = (0.0, 1.02 - 0.18 * o.get('crouch', 0), 0.0); sp = (0.0, math.cos(hu), math.sin(hu))
+    return add(P, sp, 0.16), add(P, sp, 0.7)
+def keep_hands_out(o, r=0.24):
+    """Push the Rake's hand targets out of its own torso (a capsule along the spine), so arms never pass through the body."""
+    if not o.get('hands'): return o
+    a, b = _chest_cap(o); ab = [b[k] - a[k] for k in range(3)]; L2 = sum(c * c for c in ab)
+    out = []
+    for i, h in enumerate(o['hands']):
+        t_ = clamp(sum((h[k] - a[k]) * ab[k] for k in range(3)) / L2); c = [a[k] + ab[k] * t_ for k in range(3)]
+        d = [h[k] - c[k] for k in range(3)]; n = math.sqrt(sum(x * x for x in d))
+        if n < r:
+            if n < 1e-3: d = [(-1 if i == 0 else 1) * 0.5, 0.0, 0.85]; n = math.sqrt(sum(x * x for x in d))
+            h = tuple(c[k] + d[k] / n * r for k in range(3))
+        out.append(tuple(h))
+    o['hands'] = tuple(out); return o
 def rake(f):
+    r = _rake(f)
+    if r: keep_hands_out(r[1])
+    return r
+CORNER = (-1.9, 0.0, -1.7)
+RBACK = (JL[0], 0.0, JL[2] - 0.75)
+def _rake(f):
     o = {'hunch': 0.75, 'crouch': 0.55, 'hands': ((-0.1, 1.3, 0.4), (0.12, 1.25, 0.42)), 'head_tilt': 18, 'yaw': YB, 'mouth': 0, 'curl': 0.4}
     if f < 104: return None
     if f < 213:      # the opening: something hunched drags the pelt up the trail to the shack door
         u = smooth(ramp(f, 104, 212)); p = (lerp(0.95, 1.05, u), 0.0, lerp(11.5, 3.6, u))
         o.update(yaw=180 + 6 * math.sin(f * 0.21), walk=1, hunch=0.85, crouch=0.35, head_tilt=8, head_turn=snapv(f, [(104, 0), (150, -25), (175, 15), (200, 0)], 5),
-                 hands=((-0.35, 0.75, 0.25), (0.3, 0.45, -0.35)), pelt=1, curl=0.6)
+                 hands=((-0.35, 0.75, 0.3), (0.32, 0.5, -0.3)), pelt=3, curl=0.6)
         return p, o
     if f < 262: return None
-    if f < 866:      # crouched on the foot of the bed, chewing the pelt; the hand; whispers
+    if f < 862:      # crouched on the foot of the bed, the pelt in its teeth; the hand; chewing; whispers
         chew = 693 <= f < 790
         o.update(head_tilt=snapv(f, [(262, 22), (533, 10), (559, -6), (589, -2), (628, 14), (693, 26), (790, 4), (800, -4)], 5),
                  head_turn=snapv(f, [(262, -20), (533, 0), (790, -10), (800, 12), (811, 22)], 6),
-                 mouth=(1 if (chew and (f // 9) % 2 == 0) or (811 <= f < 840) else 0), pelt=1 if f < 790 else 0)
-        if 628 <= f < 693:   # holds the hand up to the light, fingers flexing
-            o['hands'] = ((-0.1, 1.3, 0.4), (0.32, 1.55, 0.5)); o['curl'] = 0.3 + 0.5 * abs(math.sin((f - 628) * 0.12)); o['pelt'] = 0
-        if chew: o['head_tilt'] += 6 * math.sin(f * 0.7)
-        if f >= 790: o['hands'] = ((-0.35, 0.95, 0.45), (0.38, 0.92, 0.48))
+                 mouth=(1 if (chew and (f // 6) % 2 == 0) or (811 <= f < 840) else 0), pelt=(1 if f < 628 else 2) if f < 790 else 0,
+                 hands=((-0.24, 1.05, 0.82), (0.24, 1.02, 0.84)) if f >= 628 else ((-0.36, 1.0, 0.55), (0.42, 0.98, 0.62)), curl=0.75)
+        if 628 <= f < 693:   # lets go with one hand and holds it up to the light, fingers flexing (the pelt still hangs from its teeth)
+            o['hands'] = ((-0.24, 1.05, 0.82), (0.36, 1.6, 0.58)); o['curl'] = 0.3 + 0.5 * abs(math.sin((f - 628) * 0.12))
+        if chew: o['head_tilt'] += 7 * math.sin(f * 1.05); o['hands'] = ((-0.24, 1.08 + 0.05 * math.sin(f * 1.05), 0.84), (0.24, 1.06 + 0.05 * math.sin(f * 1.05), 0.86))
+        if f >= 790: o['hands'] = ((-0.38, 0.95, 0.5), (0.4, 0.92, 0.52)); o['curl'] = 0.5
         return RB, o
-    if 924 <= f < 970:     # on the west wall, head twisted back over its shoulder
-        o.update(yaw=-90, hunch=0.25, crouch=0.45, hands=((-0.35, 1.95, 0.3), (0.38, 2.05, 0.28)), head_turn=snapv(f, [(924, 120), (940, 160)], 4), head_tilt=-10, mouth=1 if f >= 948 else 0)
+    if f < 924:      # as he swings, it springs off the bed and up onto the west wall (a long low leap), then clings there
+        if f < 880:
+            u = ramp(f, 862, 880)
+            o.update(yaw=ylerp(YB, -90, smooth(u)), hunch=lerp(0.75, 0.35, u), crouch=lerp(0.55, 0.2, u), hands=((-0.4, 1.6, 0.6), (0.4, 1.65, 0.6)), mouth=1, curl=0.8)
+            return _arc(f, 862, 880, RB, RWALL, 0.45), o
+        o.update(yaw=-90, hunch=0.25, crouch=0.45, hands=((-0.35, 1.95, 0.32), (0.38, 2.05, 0.3)), head_turn=snapv(f, [(880, 40), (905, 90)], 6), head_tilt=-10, mouth=0)
         return RWALL, o
-    if 970 <= f < 1002:    # upside down on the ceiling
-        o.update(yaw=YB, pitch=180, hunch=1.1, crouch=0.75, hands=((-0.35, 0.05, 0.62), (0.38, 0.05, 0.66)), head_tilt=snapv(f, [(970, -80), (985, -100)], 4), head_turn=170)
+    if f < 956:      # on the west wall, head twisted back over its shoulder
+        o.update(yaw=-90, hunch=0.25, crouch=0.45, hands=((-0.35, 1.95 + 0.08 * math.sin(f * 0.4), 0.32), (0.38, 2.05 - 0.08 * math.sin(f * 0.4), 0.3)),
+                 head_turn=snapv(f, [(924, 120), (940, 160)], 4), head_tilt=-10, mouth=1 if f >= 948 else 0)
+        return RWALL, o
+    if f < 978:      # climbs up the wall and rolls over onto the ceiling
+        u = ramp(f, 956, 978); p = path(f, [(956, RWALL), (964, (-2.98, 2.3, 0.5)), (978, CEILR)], smooth)
+        o.update(yaw=ylerp(-90, YB, smooth(ramp(f, 964, 978))), pitch=180 * smooth(ramp(f, 962, 978)), hunch=lerp(0.25, 1.1, u), crouch=lerp(0.45, 0.75, u),
+                 hands=((-0.35, 2.1 - 2.0 * smooth(ramp(f, 962, 978)), 0.35 + 0.27 * u), (0.38, 2.2 - 2.1 * smooth(ramp(f, 962, 978)), 0.32 + 0.3 * u)),
+                 head_turn=lerp(160, 170, u), head_tilt=lerp(-10, -80, u), mouth=1)
+        return p, o
+    if f < 992:      # upside down on the ceiling
+        o.update(yaw=YB, pitch=180, hunch=1.1, crouch=0.75, hands=((-0.35, 0.05, 0.62), (0.38, 0.05, 0.66)), head_tilt=snapv(f, [(978, -80), (985, -100)], 4), head_turn=170)
         return CEILR, o
-    if 1002 <= f < 1119:   # rises up behind him; claws down his back
-        rise = snapv(f, [(1002, 0.7), (1015, 0.15)], 5)
-        hr = path(f, [(1050, (0.35, 1.1, 0.4)), (1062, (0.35, 2.0, 0.3)), (1069, (0.3, 2.05, 0.45)), (1080, (0.05, 0.95, 0.55)), (1095, (0.25, 0.9, 0.4))], lambda u: smooth(u) if u > 0 else 0)
-        o.update(yaw=YJB, hunch=snapv(f, [(1002, 0.9), (1015, 0.35)], 5), crouch=rise, hands=((-0.35, 1.05, 0.45), hr), head_tilt=snapv(f, [(1002, 10), (1015, -10), (1069, 6)], 4),
+    if f < 1006:     # lets go and drops behind him, flipping over in the air, landing in a crouch
+        u = ramp(f, 992, 1006)
+        o.update(yaw=ylerp(YB, YJB, smooth(u)), pitch=180 * (1 - smooth(ramp(f, 992, 1003))), hunch=lerp(1.1, 0.9, u), crouch=lerp(0.75, 0.7, u),
+                 hands=((-0.45, lerp(0.05, 1.3, u), 0.6), (0.45, lerp(0.05, 1.3, u), 0.6)), head_tilt=lerp(-100, 10, smooth(u)), head_turn=lerp(170, 10, smooth(u)), mouth=1)
+        return (lerp(CEILR[0], RBEH[0], smooth(u)), lerp(CEILR[1], 0.0, easein(u)), lerp(CEILR[2], RBEH[2], smooth(u))), o
+    if f < 1119:     # rises up behind him; claws down his back
+        rise = snapv(f, [(1006, 0.7), (1015, 0.15)], 5)
+        hr = path(f, [(1050, (0.35, 1.1, 0.45)), (1062, (0.38, 2.05, 0.35)), (1069, (0.3, 2.0, 0.55)), (1078, (0.05, 0.95, 0.6)), (1095, (0.28, 0.95, 0.45))], smooth)
+        o.update(yaw=YJB, hunch=snapv(f, [(1006, 0.9), (1015, 0.35)], 5), crouch=rise, hands=((-0.38, 1.05, 0.5), hr), head_tilt=snapv(f, [(1006, 10), (1015, -10), (1069, 6)], 4),
                  head_turn=10, mouth=1 if 1062 <= f < 1100 else 0, curl=0.8)
+        if f >= 1100: u = ramp(f, 1100, 1119); o['crouch'] = lerp(0.15, 0.6, u); o['hunch'] = lerp(0.35, 0.9, u)
         return RBEH, o
+    if f < 1150:     # leaps up from behind him and catches the beam, swinging under it upside down
+        u = ramp(f, 1119, 1140)
+        if f < 1140:
+            o.update(yaw=ylerp(YJB, 0, smooth(u)), pitch=180 * smooth(ramp(f, 1128, 1140)), hunch=0.7, crouch=0.5, hands=((-0.3, lerp(1.6, 0.05, u), 0.3), (0.3, lerp(1.6, 0.05, u), 0.3)), mouth=1)
+            return _arc(f, 1119, 1140, RBEH, RHANG, 0.25), o
+        o.update(yaw=0, pitch=180, hunch=0.6, crouch=0.6, hands=((-0.3, 0.02, 0.1), (0.3, 0.02, 0.12)), head_tilt=-60, head_turn=180, mouth=1)
+        return (RHANG[0] + 0.12 * math.sin((f - 1140) * 0.3) * math.exp(-(f - 1140) * 0.05), RHANG[1], RHANG[2]), o
     if 1150 <= f < 1181:   # hangs from the beam, swinging slightly
         o.update(yaw=0, pitch=180, hunch=0.6, crouch=0.6, hands=((-0.3, 0.02, 0.1), (0.3, 0.02, 0.12)), head_tilt=-60, head_turn=180, mouth=1)
         return (RHANG[0] + 0.05 * math.sin(f * 0.3), RHANG[1], RHANG[2]), o
     if 1181 <= f < 1253:   # drops away to the floor, then leaps
-        if f < 1190:
-            u = ramp(f, 1181, 1190); o.update(yaw=0, pitch=180 * (1 - smooth(u)), hunch=0.8, crouch=0.6, hands=((-0.4, 1.4, 0.5), (0.4, 1.4, 0.5)))
-            return (lerp(RHANG[0], RDROP[0], u), lerp(1.4, 0.0, easein(u)), lerp(RHANG[2], RDROP[2], u)), o
+        if f < 1192:
+            u = ramp(f, 1181, 1192); o.update(yaw=ylerp(0, yaw_to(RDROP, JB), smooth(u)), pitch=180 * (1 - smooth(u)), hunch=0.8, crouch=0.6, hands=((-0.4, 1.4, 0.5), (0.4, 1.4, 0.5)))
+            return (lerp(RHANG[0], RDROP[0], u), lerp(RHANG[1] - 1.1, 0.0, easein(u)), lerp(RHANG[2], RDROP[2], u)), o
         if f < 1241:
             o.update(yaw=yaw_to(RDROP, JB), hunch=1.1, crouch=0.7, hands=((-0.32, 0.06, 0.6), (0.34, 0.06, 0.62)), head_tilt=-40, mouth=1 if f > 1228 else 0)
             return RDROP, o
-        u = ramp(f, 1241, 1253); tp = add(JB, fwd(180), 0.42); tp = (tp[0], 0.55, tp[2])
-        o.update(yaw=yaw_to(RDROP, JB), hunch=0.6, crouch=0.6, hands=((-0.5, 1.6, 0.5), (0.5, 1.6, 0.5)), mouth=1)
+        u = ramp(f, 1241, 1253); tp = add(JB, fwd(180), 0.45); tp = (tp[0], 0.25, tp[2])
+        o.update(yaw=yaw_to(RDROP, JB), hunch=lerp(1.1, 0.6, u), crouch=0.6, hands=((-0.5, 1.6, 0.5), (0.5, 1.6, 0.5)), mouth=1)
         return (lerp(RDROP[0], tp[0], u), lerp(0.0, tp[1], u) + 0.6 * math.sin(math.pi * u), lerp(RDROP[2], tp[2], u)), o
-    if 1253 <= f < 1366:   # on his chest, stabbing at the eye holes
-        jp = jason(f)[0]; jy = jason(f)[1]['yaw']; me = add(jp, fwd(jy), 0.42); me = (me[0], 0.55, me[2])
-        my = jy + 180; eye = add((jp[0], 1.86, jp[2]), fwd(jy), 0.2)
+    if 1253 <= f < 1366:   # on his chest, driving its claws straight into the eye holes: cock back, thrust, hold in, rip out
+        jp = jason(f)[0]; jy = jason(f)[1]['yaw']; me = add(jp, fwd(jy), 0.3); me = (me[0], 0.25, me[2])
+        my = jy + 180; eye = add((jp[0], 1.99, jp[2]), fwd(jy), 0.15)
         def eyel(dx): return to_local(me, my, add(eye, (math.cos(math.radians(jy)) * dx, 0, -math.sin(math.radians(jy)) * dx)), RKS)
         hs = []
         for side, sgn in ((0, -1), (1, 1)):
-            tgt = eyel(sgn * 0.055); back_ = (tgt[0] + sgn * 0.15, tgt[1] + 0.18, tgt[2] - 0.3)
+            tgt = eyel(-sgn * 0.055)
+            hit = (tgt[0], tgt[1] + 0.02, tgt[2] - 0.21); cock = (tgt[0] + sgn * 0.12, tgt[1] + 0.15, tgt[2] - 0.66)
             u = 0.0
-            for c in STABS[side::2] + [x + 7 for x in STABS[1 - side::2]]:
-                if c - 7 <= f < c: u = max(u, smooth(ramp(f, c - 7, c - 1)))
-                elif c <= f < c + 5: u = max(u, 1 - smooth(ramp(f, c, c + 5)))
-            hs.append(tuple(lerp(b_, t_, u) for b_, t_ in zip(back_, tgt)))
-        o.update(yaw=my, hunch=0.35, crouch=0.6, hands=tuple(hs), head_tilt=-15, mouth=1, curl=0.2)
+            for c in STABS[side::2]:
+                if c - 7 <= f < c - 2: u = max(u, -0.15 * math.sin(math.pi * ramp(f, c - 7, c - 2)))
+                elif c - 2 <= f < c: u = max(u, easein(ramp(f, c - 2, c)))
+                elif c <= f < c + 3: u = 1.0
+                elif c + 3 <= f < c + 9: u = max(u, 1 - smooth(ramp(f, c + 3, c + 9)))
+            hs.append(tuple(lerp(b_, t_, u) for b_, t_ in zip(cock, hit)))
+        o.update(yaw=my, hunch=-0.15, crouch=0.6, hands=tuple(hs), head_tilt=20, mouth=1, curl=0.0, aim=[eyel(0.055), eyel(-0.055)])
         return me, o
-    if 1366 <= f < 1488:   # drops off and slinks into the dark
+    if 1366 <= f < 1488:   # drops off, slinks away into the dark corner, waits, then creeps up on his left
+        jp = jason(min(f, 1366))[0]
         if f < 1380:
-            u = ramp(f, 1366, 1380); jp = jason(f)[0]; o.update(yaw=200, hunch=1.0, crouch=0.6, hands=((-0.32, 0.06, 0.6), (0.34, 0.06, 0.62)), mouth=1)
-            return (jp[0] - 0.2 - 0.7 * u, 0.55 * (1 - easein(u)), jp[2] - 0.45 - 0.5 * u), o
-        return None
-    if 1488 <= f < 1604:   # whispering at his left ear, then his right
-        p = RL if f < 1546 else RR; o.update(yaw=yaw_to(p, JL), hunch=0.55, crouch=0.15, hands=((-0.35, 1.25, 0.45), (0.38, 1.3, 0.48)), head_tilt=-8,
-                                               mouth=1 if (1491 <= f < 1515 or 1549 <= f < 1572) else 0, head_turn=snapv(f, [(1488, 20), (1546, -20)], 4))
+            u = ramp(f, 1366, 1380); o.update(yaw=200, hunch=1.0, crouch=0.6, hands=((-0.32, 0.06, 0.6), (0.34, 0.06, 0.62)), mouth=1)
+            return (jp[0] - 0.2 - 0.7 * u, 0.25 * (1 - easein(u)), jp[2] - 0.45 - 0.5 * u), o
+        p0 = (jp[0] - 0.9, 0.0, jp[2] - 0.95)
+        p = path(f, [(1380, p0), (1420, CORNER), (1455, CORNER), (1488, RL)], smooth)
+        mv = (1380 <= f < 1420) or (1455 <= f < 1488); q = path(f + 3, [(1380, p0), (1420, CORNER), (1455, CORNER), (1488, RL)], smooth)
+        y = yaw_to(p, q) if mv and math.dist(p, q) > 1e-3 else yaw_to(CORNER, JL)
+        ph = f * 0.6
+        o.update(yaw=y, hunch=1.2, crouch=0.6, run=1 if mv else 0, mouth=0, head_tilt=-30,
+                 hands=((-0.3, 0.06 + (0.1 * max(0, math.sin(ph)) if mv else 0), 0.72 + (0.14 * math.sin(ph) if mv else 0)), (0.32, 0.06 + (0.1 * max(0, math.sin(ph + 1.2)) if mv else 0), 0.75 + (0.14 * math.sin(ph + 1.2) if mv else 0))))
+        if f >= 1478: u = ramp(f, 1478, 1488); o.update(hunch=lerp(1.2, 0.55, u), crouch=lerp(0.6, 0.15, u), hands=((-0.35, lerp(0.06, 1.25, u), 0.45), (0.38, lerp(0.06, 1.3, u), 0.48)), run=0)
+        return p, o
+    if 1488 <= f < 1604:   # whispering at his left ear, slips round behind him, whispers at his right
+        if f < 1525: p = RL
+        elif f < 1546: p = path(f, [(1525, RL), (1535, RBACK), (1546, RR)], smooth)
+        else: p = RR
+        y = yaw_to(p, JL)
+        o.update(yaw=y, hunch=0.55, crouch=0.15, hands=((-0.35, 1.25, 0.45), (0.38, 1.3, 0.48)), head_tilt=-8,
+                 mouth=1 if (1491 <= f < 1515 or 1549 <= f < 1572) else 0, head_turn=snapv(f, [(1488, 20), (1525, 0), (1546, -20)], 4))
+        if 1525 <= f < 1546: o.update(hunch=0.9, crouch=0.45, head_turn=0)
+        if f >= 1580:   # creeps round to stand right in front of him
+            p = path(f, [(1580, RR), (1592, (RR[0], 0.0, RF[2])), (1604, RF)], smooth); o['yaw'] = yaw_to(p, JL); o.update(hunch=0.8, crouch=0.4)
         return p, o
     if 1604 <= f < 1855:   # silence: right in front of him; claws up slowly; grabbed; the fingers snap
         rise = snapv(f, [(1604, 0.55), (1648, 0.25)], 8)
@@ -413,17 +486,18 @@ def rake(f):
             br = snapv(f, [(1690, 0.0)] + [(c, (k + 1) / 3.0) for k, c in enumerate(SNAPS)], 2)
             o.update(broken=br, hands=((-0.45, 1.0, 0.4), (0.3, 1.75, 0.55)), head_tilt=snapv(f, [(1690, -5), (1766, -30), (1791, -20), (1822, -35)], 3),
                      hunch=snapv(f, [(1690, 0.45), (1766, 0.7)], 4), head_turn=snapv(f, [(1766, 0), (1791, 20), (1822, -20)], 3))
-        if f >= 1830: u = ramp(f, 1830, 1855); o['hunch'] = 0.9; o['crouch'] = 0.5
+        if f >= 1830: u = ramp(f, 1830, 1855); o['hunch'] = lerp(0.7, 1.2, u); o['crouch'] = lerp(0.25, 0.6, u)
         return RF, o
     if 1855 <= f < 1930:   # flees on all fours toward the door
         pts = [(1855, RF), (1880, RF), (1917, RPIN[:1] + (0.0,) + RPIN[2:])]
         p = path(f, pts, lin); ph = f * 0.75; gal = 1880 <= f < 1917
         hl = (-0.3, 0.05 + (0.12 * max(0, math.sin(ph)) if gal else 0), 0.72 + (0.18 * math.sin(ph) if gal else 0))
         hr_ = (0.32, 0.05 + (0.12 * max(0, math.sin(ph + 1.2)) if gal else 0), 0.75 + (0.18 * math.sin(ph + 1.2) if gal else 0))
-        o.update(yaw=YPIN, hunch=1.3, crouch=0.6, hands=(hl, hr_), run=1 if gal else 0, head_tilt=-50, broken=1.0, mouth=1)
-        if f >= 1917: u = ramp(f, 1917, 1930); o.update(pitch=90 * smooth(u), hunch=1.3 - 1.0 * u); p = (p[0], 0.15 * u, p[2])
+        y = snapy(f, [(1855, 180), (1876, YPIN)], 6)
+        o.update(yaw=y, hunch=1.3, crouch=0.6, hands=(hl, hr_), run=1 if gal else 0, head_tilt=-50, broken=1.0, mouth=1)
+        if f >= 1917: u = ramp(f, 1917, 1930); o.update(pitch=90 * smooth(u), hunch=1.3 - 1.85 * smooth(u), head_tilt=lerp(-50, -65, u)); p = (p[0], 0.15 * u, p[2])
         return p, o
-    if 1930 <= f < 2083 or f >= 2499:   # pinned: still crawling, claws scraping the boards
+    if f >= 1930:   # pinned: still crawling, claws scraping the boards
         sc = 1 if (1974 <= f < 2022 or f >= 2499) else 0.4
         a1 = math.sin(f * 0.35) * sc; a2 = math.sin(f * 0.35 + 2.0) * sc
         o.update(yaw=YPIN, pitch=90, hunch=-0.55, crouch=0.0, hands=((-0.5, 1.75 + 0.2 * a1, 0.12), (0.5, 1.75 + 0.2 * a2, 0.12)), head_tilt=snapv(f, [(1930, -65), (1974, -75)], 4),
@@ -447,10 +521,37 @@ def _jump(o0, o1):
     h0, h1 = o0.get('hands'), o1.get('hands')
     if bool(h0) != bool(h1): return bool(h1)
     if not h0: return False
-    return any(math.dist(p, q) > 0.12 for p, q in zip(h0, h1))
+    return any(math.dist(p, q) > 0.3 for p, q in zip(h0, h1))
+SMK = {'hunch': 0.1, 'crouch': 0.1, 'head_tilt': 10.0, 'head_turn': 10.0, 'lean': 0.05, 'pitch': 15.0, 'kneel': 0.1, 'yaw': 20.0}
+SMN = 12
+def _get(a, k):
+    if k in ('x', 'y', 'z'): return a[k]
+    return a['opts'].get(k, {'hunch': 0.12, 'crouch': 0.0, 'head_tilt': 0.0, 'head_turn': 0.0, 'lean': 0.0, 'pitch': 0.0, 'kneel': 0.0, 'yaw': 0.0}[k])
+def _who(f, who): return next((b for b in raw_actors(f) if b['who'] == who), None) if f >= 0 else None
+def smooth_jumps(a, f):
+    """No 2-frame pops: when a pose value (or the position) jumps between two frames, ease from the old value over ~12 frames."""
+    o = dict(a['opts']); a = dict(a)
+    for k in list(SMK) + ['pos']:
+        for j in range(f, f - SMN, -1):
+            pa, ca = _who(j - 1, a['who']), _who(j, a['who'])
+            if not pa or not ca: break
+            if k == 'pos':
+                if math.dist((pa['x'], pa['y'], pa['z']), (ca['x'], ca['y'], ca['z'])) > 0.3:
+                    u = pose_c((f - j + 1) / float(SMN + 1))
+                    for c in ('x', 'y', 'z'): a[c] = lerp(pa[c], a[c], u)
+                    break
+                continue
+            v0, v1 = _get(pa, k), _get(ca, k)
+            d = ((v1 - v0 + 180) % 360 - 180) if k in ('yaw', 'head_turn') else (v1 - v0)
+            if abs(d) > SMK[k]:
+                u = pose_c((f - j + 1) / float(SMN + 1)); cur = _get({'opts': o, 'x': 0, 'y': 0, 'z': 0}, k)
+                o[k] = ylerp(v0, cur, u) if k in ('yaw', 'head_turn') else lerp(v0, cur, u)
+                break
+    a['opts'] = o; return a
 def actors(f, sid):
     out = []
     for a in raw_actors(f):
+        a = smooth_jumps(a, f)
         for j in range(f, f - INB, -1):
             pa = next((b for b in raw_actors(j - 1) if b['who'] == a['who']), None) if j >= 1 else None
             ca = next((b for b in raw_actors(j) if b['who'] == a['who']), None)
@@ -518,6 +619,15 @@ def fx(f, sid, Cm):
             hw = rake_hand_w(rk[0], rk[1]['yaw'], rk[1]['hands'][1]); o['pelt'] = {'pos': [hw[0] - 0.05, hw[1] - 0.12, hw[2]], 'rot': (0.6, math.radians(rk[1]['yaw']), 0.3)}
         else: o['pelt'] = {'pos': [RB[0] + 0.1, 0.6, RB[2] - 0.2], 'rot': (0, 0.4, 0)}
     elif f >= 866: o['pelt'] = {'pos': [RB[0] + 0.1, 0.6, RB[2] - 0.2], 'rot': (0, 0.4, 0)}
+    if f >= 1366 and st == 'shack':   # the broken half of the mask: knocked off, tumbles, lands face up on the floor and stays there
+        jp = jason(1366)[0]; jy = jason(1366)[1]['yaw']; w_ = math.radians(jy)
+        p0 = add(add((jp[0], 1.88, jp[2]), fwd(jy), 0.24), (-math.cos(w_), 0.0, math.sin(w_)), 0.07)
+        vy0 = 0.9; tl = (vy0 + math.sqrt(vy0 * vy0 + 2 * 9.8 * (p0[1] - 0.05))) / 9.8; t = (f - 1366) / 30.0; tt = min(t, tl)
+        vx, vz = add(fwd(jy), (-math.cos(w_), 0.0, math.sin(w_)), 0.8)[0] * 0.6, add(fwd(jy), (-math.cos(w_), 0.0, math.sin(w_)), 0.8)[2] * 0.6
+        sl = 0.15 * (1 - math.exp(-max(0.0, t - tl) * 6))
+        y = p0[1] + vy0 * tt - 4.9 * tt * tt if t < tl else 0.05 + 0.06 * abs(math.sin(min(1.0, (t - tl) / 0.3) * math.pi)) * (1 - min(1.0, (t - tl) / 0.3))
+        q = clamp(t / tl)
+        o['mhalf'] = {'pos': [p0[0] + vx * tt + vx * sl + ox, max(0.05, y), p0[2] + vz * tt + vz * sl], 'rot': [-90 * smooth(q) - 25 * math.sin(math.pi * q), jy + 140 * q, 70 * math.sin(math.pi * q)]}
     if f >= 2300: o['torch'] = smooth(ramp(f, 2300, 2320))
     o['trail'] = 1
     # blood
@@ -546,7 +656,7 @@ def fx(f, sid, Cm):
     burst(892, 'fx_whiff', W((RB[0] + 0.3, 1.0, RB[2] + 0.3)), 0.9, 0.3, 12)
     burst(1069, 'fx_rake', ja and [ja[0], ja[1] - 0.4, ja[2]], 0.9, 0.5, 14)
     burst(1181, 'fx_thunk', W((GRIP[0], 2.6, GRIP[2])), 0.8, 0.3, 14)
-    for c in STABS[::2]: burst(c, 'fx_stab', ja and [ja[0], ja[1] + 0.1, ja[2]], 0.6, 0.5, 10)
+    for c in STABS[::2]: burst(c, 'fx_stab', ja and [ja[0], ja[1] + 0.55, ja[2]], 0.45, 0.5, 8)
     burst(1380, 'fx_crack', ja and [ja[0], ja[1] + 0.25, ja[2]], 0.6, 0.4, 14)
     for c in SNAPS: burst(c, 'fx_snap', ra and [ra[0] + 0.3, ra[1] + 0.3, ra[2]], 0.6, 0.5, 12)
     burst(1930, 'fx_pin', W((pin_pts()[0][0], 0.8, pin_pts()[0][2])), 0.9, 0.4, 14)
