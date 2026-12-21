@@ -58,7 +58,7 @@ JC = (0.3, 0.0, 0.9)                         # Jason stands in the dark, facing 
 RB = (-2.65, 0.55, -1.15)                    # the Rake crouched on the foot of the bed
 YB = yaw_to(RB, JC)
 YJB = yaw_to(JC, RB)
-_pb = (-2.38, 0.0, -1.05); RSIT = add(_pb, fwd(YB), 0.136)   # sitting on the corner of the bed (pelvis on the mattress, feet on the floor)                         # Jason facing the bed
+YSIT = 75.0; _pb = (-2.42, 0.0, -1.55); RSIT = add(_pb, fwd(YSIT), 0.136)   # middle of the long side, clear of the corner posts   # sitting on the corner of the bed (pelvis on the mattress, feet on the floor)                         # Jason facing the bed
 RWALL = (-2.98, 0.85, 1.05)                  # hanging on the west wall
 CEILR = (-0.2, 3.0, -1.0)                    # upside down on the ceiling
 RBEH = add(JC, fwd(YJB), -0.6)               # right behind him
@@ -127,7 +127,7 @@ def head(a):
         d = _rot((0, 1.85 - 0.18 * o.get('crouch', 0) - 0.44 * o.get('kneel', 0), 0.05), o.get('pitch', 0), o.get('yaw', 0))
         return (a['x'] + d[0], a['y'] + d[1], a['z'] + d[2])
     if a['who'] == 'rake':
-        hu = o.get('hunch', 0.3); st = min(1.0, o.get('sit', 0)); py = lerp(1.02 - 0.18 * o.get('crouch', 0), 0.52, st)
+        hu = o.get('hunch', 0.3); st = min(1.0, o.get('sit', 0)); py = lerp(1.02 - 0.18 * o.get('crouch', 0), 0.56, st)
         hy = py + 0.86 * math.cos(hu); hz = 0.86 * math.sin(hu) - 0.12 * st
         d = _rot((0, RKS * hy, RKS * hz), o.get('pitch', 0), o.get('yaw', 0))
         if 60 < abs(o.get('pitch', 0)) < 120: return (a['x'] + d[0], a['y'] + 0.3, a['z'] + d[2])
@@ -388,7 +388,7 @@ def _rake(f):
             o['hands'] = ((-0.24, 1.05, 0.82), (0.36, 1.6, 0.58)); o['curl'] = 0.3 + 0.5 * abs(math.sin((f - 628) * 0.12))
         if chew: o['head_tilt'] += 7 * math.sin(f * 1.05); o['hands'] = ((-0.24, 1.08 + 0.05 * math.sin(f * 1.05), 0.84), (0.24, 1.06 + 0.05 * math.sin(f * 1.05), 0.86))
         if f >= 790: o['hands'] = ((-0.38, 0.95, 0.5), (0.4, 0.92, 0.52)); o['curl'] = 0.5
-        o['sit'] = 1.0; o['crouch'] = 0.0
+        o['sit'] = 1.0; o['crouch'] = 0.0; o['yaw'] = YSIT
         o['hands'] = tuple((h[0], h[1] - 0.42, h[2]) for h in o['hands'])   # seated: everything the hands do happens 0.42 lower
         return RSIT, o
     if f < 924:      # as he swings, it springs off the bed and up onto the west wall (a long low leap), then clings there

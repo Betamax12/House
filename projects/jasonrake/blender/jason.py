@@ -71,7 +71,7 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     if not show: return
     gait = max(walk, run); ph = t * (6.5 if run > walk else 4.2)
     P = Vector((0, 1.02 - 0.18 * crouch - 0.44 * kneel + 0.025 * gait * abs(math.sin(ph)), 0.0))
-    if sit > 0: P = P.lerp(Vector((0, 0.52, -0.12)), min(1.0, sit))   # sitting: pelvis down and back onto the seat
+    if sit > 0: P = P.lerp(Vector((0, 0.56, -0.12)), min(1.0, sit))   # sitting: pelvis down and back onto the seat
     hu = hunch + 0.15 * run + lean; sp = Vector((0, math.cos(hu), math.sin(hu)))
     tw = 0.0
     if arms == 'swing': tw = (0.55 - 1.25 * max(-0.1, min(1.15, swing)))   # shoulders wind back for the wind-up, drive through on the slash
