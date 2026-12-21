@@ -141,13 +141,24 @@ def place_rigs(f, t):
             if pm == 3:
                 hw = _w(K_['hand']['R']); SPELT.scale = (0.8, 0.8, 0.8); SPELT.rotation_euler = (0, ky, 0)
                 SPELT.location = (hw.x - SET_X['shack'] - fw_.x * 0.36, 0.05, hw.z - fw_.z * 0.36)
-            else:
-                if pm == 2: bpy.context.view_layer.update(); hw = ROOT.matrix_world.inverted() @ (K_['head'].matrix_world @ Vector((0, -0.075, 0.1)))
-                else: hw = _w(K_['hand']['R']) + Vector((0, -0.08, 0))
-                sc_ = 0.6; tl = 0.75 if pm == 2 else 0.35   # hangs forward-down, away from the body
-                SPELT.scale = (sc_, sc_, sc_); SPELT.rotation_euler = (-math.pi / 2 + tl, ky, 0.12 * math.sin(t * 3))
-                L_ = 0.45 * sc_; dn = L_ * math.cos(tl); fo = L_ * math.sin(tl)   # pelt centre below/in front of its top (the snout in the teeth)
-                SPELT.location = (hw.x - SET_X['shack'] + fw_.x * (fo + 0.05), hw.y - dn, hw.z + fw_.z * (fo + 0.05))
+            else:   # pinned to the rig in world space: a point on the pelt sits exactly in the claws / between the teeth
+                bpy.context.view_layer.update()
+                fwW = (ROOT.matrix_world.to_3x3() @ fw_).normalized(); upW = Vector((0, 0, 1))
+                if pm == 2:   # snout between the teeth, the body runs down into both hands (eating it)
+                    P = K_['mouthg'].matrix_world.translation + fwW * 0.02
+                    hm = sum((K_['fingers'][sd][1].matrix_world @ Vector((0, -0.1, 0)) for sd in 'LR'), Vector()) / 2
+                    Dv = hm - P
+                    if Dv.length < 0.12: Dv = -upW + fwW * 0.4
+                    sc_ = max(0.36, min(0.5, (Dv.length + 0.1) / 0.9)); anc = Vector((0, 0.03, 0.5))
+                else:         # its top edge closed inside the curled claws of the right hand, hanging, swaying a little
+                    P = K_['fingers']['R'][1].matrix_world @ Vector((0, -0.13, 0))
+                    Dv = -upW + fwW * (0.12 + 0.06 * math.sin(t * 3)); sc_ = 0.6; anc = Vector((0, 0, 0.4))
+                zA = (-Dv).normalized(); yA = fwW - zA * fwW.dot(zA)
+                if yA.length < 1e-3: yA = Vector((1, 0, 0)).cross(zA)
+                yA.normalize(); xA = yA.cross(zA)
+                R3 = Matrix((xA, yA, zA)).transposed() * sc_
+                M4 = R3.to_4x4(); M4.translation = P - R3 @ anc
+                SPELT.matrix_world = M4
         elif 'shack' in SETS: SPELT.scale = (1, 1, 1)
     mf = FXS.get('mhalf'); R_ = RIGS.get('jason')
     if R_ is not None and 'mfall' in R_:

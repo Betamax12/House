@@ -381,7 +381,7 @@ def _rake(f):
         o.update(head_tilt=snapv(f, [(262, 22), (533, 10), (559, -6), (589, -2), (628, 14), (693, 26), (790, 4), (800, -4)], 5),
                  head_turn=snapv(f, [(262, -20), (533, 0), (790, -10), (800, 12), (811, 22)], 6),
                  mouth=(1 if (chew and (f // 6) % 2 == 0) or (811 <= f < 840) else 0), pelt=(1 if f < 628 else 2) if f < 790 else 0,
-                 hands=((-0.24, 1.05, 0.82), (0.24, 1.02, 0.84)) if f >= 628 else ((-0.36, 1.0, 0.55), (0.42, 0.98, 0.62)), curl=0.75)
+                 hands=((-0.24, 1.05, 0.82), (0.24, 1.02, 0.84)) if f >= 628 else ((-0.36, 1.0, 0.55), (0.36, 1.42, 0.66)), curl=0.75)
         if 628 <= f < 693:   # lets go with one hand and holds it up to the light, fingers flexing (the pelt still hangs from its teeth)
             o['hands'] = ((-0.24, 1.05, 0.82), (0.36, 1.6, 0.58)); o['curl'] = 0.3 + 0.5 * abs(math.sin((f - 628) * 0.12))
         if chew: o['head_tilt'] += 7 * math.sin(f * 1.05); o['hands'] = ((-0.24, 1.08 + 0.05 * math.sin(f * 1.05), 0.84), (0.24, 1.06 + 0.05 * math.sin(f * 1.05), 0.86))
