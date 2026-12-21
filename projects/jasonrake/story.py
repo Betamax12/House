@@ -484,13 +484,13 @@ def _rake(f):
     if 1604 <= f < 1855:   # silence: right in front of him; claws up slowly; grabbed; the fingers snap
         rise = snapv(f, [(1604, 0.55), (1648, 0.25)], 8)
         hr = path(f, [(1648, (0.38, 1.3, 0.48)), (1668, (0.3, 1.75, 0.55))], smooth)
-        o.update(yaw=180, hunch=snapv(f, [(1604, 0.9), (1648, 0.45)], 8), crouch=rise, hands=((-0.35, 1.2, 0.45), hr), head_tilt=snapv(f, [(1604, -20), (1648, -5)], 6), curl=0.6,
+        o.update(yaw=180, hunch=snapv(f, [(1604, 0.6), (1648, 0.25)], 8), crouch=rise, hands=((-0.35, 1.2, 0.45), hr), head_tilt=snapv(f, [(1604, -20), (1648, -5)], 6), curl=0.6,
                  mouth=1 if f >= 1766 else 0, broken=0.0)
         if f >= 1690:
             br = snapv(f, [(1690, 0.0)] + [(c, (k + 1) / 3.0) for k, c in enumerate(SNAPS)], 2)
             o.update(broken=br, hands=((-0.45, 1.0, 0.4), (0.3, 1.75, 0.55)), head_tilt=snapv(f, [(1690, -5), (1766, -30), (1791, -20), (1822, -35)], 3),
-                     hunch=snapv(f, [(1690, 0.45), (1766, 0.7)], 4), head_turn=snapv(f, [(1766, 0), (1791, 20), (1822, -20)], 3))
-        if f >= 1830: u = ramp(f, 1830, 1855); o['hunch'] = lerp(0.7, 1.2, u); o['crouch'] = lerp(0.25, 0.6, u)
+                     hunch=snapv(f, [(1690, 0.25), (1766, 0.42)], 4), head_turn=snapv(f, [(1766, 0), (1791, 20), (1822, -20)], 3))
+        if f >= 1830: u = ramp(f, 1830, 1855); o['hunch'] = lerp(0.42, 1.2, u); o['crouch'] = lerp(0.25, 0.6, u)
         return RF, o
     if 1855 <= f < 1930:   # flees on all fours toward the door
         pts = [(1855, RF), (1880, RF), (1917, RPIN[:1] + (0.0,) + RPIN[2:])]
