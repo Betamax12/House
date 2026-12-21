@@ -357,9 +357,13 @@ def keep_hands_out(o, r=0.24):
             h = tuple(c[k] + d[k] / n * r for k in range(3))
         out.append(tuple(h))
     o['hands'] = tuple(out); return o
+SEP = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sep.json'))).items()} if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sep.json')) else {}
 def rake(f):
     r = _rake(f)
-    if r: keep_hands_out(r[1])
+    if r:
+        keep_hands_out(r[1])
+        if f in SEP and f < 1930:     # measured body-vs-body overlap (work/probe): ease the Rake clear of Jason
+            p = r[0]; r = ((p[0] + SEP[f][0], p[1], p[2] + SEP[f][1]),) + tuple(r[1:])
     return r
 CORNER = (-1.9, 0.0, -1.7)
 RBACK = (JL[0], 0.0, JL[2] - 0.75)
@@ -432,17 +436,17 @@ def _rake(f):
         if f < 1241:
             o.update(yaw=yaw_to(RDROP, JB), hunch=1.1, crouch=0.7, hands=((-0.32, 0.06, 0.6), (0.34, 0.06, 0.62)), head_tilt=-40, mouth=1 if f > 1228 else 0)
             return RDROP, o
-        u = ramp(f, 1241, 1253); tp = add(JB, fwd(180), 0.45); tp = (tp[0], 0.25, tp[2])
+        u = ramp(f, 1241, 1253); tp = add(JB, fwd(180), 0.74); tp = (tp[0], 0.0, tp[2])
         o.update(yaw=yaw_to(RDROP, JB), hunch=lerp(1.1, 0.6, u), crouch=0.6, hands=((-0.5, 1.6, 0.5), (0.5, 1.6, 0.5)), mouth=1)
         return (lerp(RDROP[0], tp[0], u), lerp(0.0, tp[1], u) + 0.6 * math.sin(math.pi * u), lerp(RDROP[2], tp[2], u)), o
     if 1253 <= f < 1366:   # on his chest, driving its claws straight into the eye holes: cock back, thrust, hold in, rip out
-        jp = jason(f)[0]; jy = jason(f)[1]['yaw']; me = add(jp, fwd(jy), 0.3); me = (me[0], 0.25, me[2])
+        jp = jason(f)[0]; jy = jason(f)[1]['yaw']; me = add(jp, fwd(jy), 0.74); me = (me[0], 0.0, me[2])
         my = jy + 180; eye = add((jp[0], 1.99, jp[2]), fwd(jy), 0.15)
         def eyel(dx): return to_local(me, my, add(eye, (math.cos(math.radians(jy)) * dx, 0, -math.sin(math.radians(jy)) * dx)), RKS)
         hs = []
         for side, sgn in ((0, -1), (1, 1)):
             tgt = eyel(-sgn * 0.055)
-            hit = (tgt[0], tgt[1] + 0.02, tgt[2] - 0.21); cock = (tgt[0] + sgn * 0.12, tgt[1] + 0.15, tgt[2] - 0.66)
+            hit = (tgt[0], tgt[1] + 0.02, tgt[2] - 0.15); cock = (tgt[0] + sgn * 0.12, tgt[1] + 0.15, tgt[2] - 0.66)
             u = 0.0
             for c in STABS[side::2]:
                 if c - 7 <= f < c - 2: u = max(u, -0.15 * math.sin(math.pi * ramp(f, c - 7, c - 2)))
@@ -450,13 +454,13 @@ def _rake(f):
                 elif c <= f < c + 3: u = 1.0
                 elif c + 3 <= f < c + 9: u = max(u, 1 - smooth(ramp(f, c + 3, c + 9)))
             hs.append(tuple(lerp(b_, t_, u) for b_, t_ in zip(cock, hit)))
-        o.update(yaw=my, hunch=-0.15, crouch=0.6, hands=tuple(hs), head_tilt=20, mouth=1, curl=0.0, aim=[eyel(0.055), eyel(-0.055)])
+        o.update(yaw=my, hunch=0.22, crouch=0.25, hands=tuple(hs), head_tilt=-8, mouth=1, curl=0.0, aim=[eyel(0.055), eyel(-0.055)])
         return me, o
     if 1366 <= f < 1488:   # drops off, slinks away into the dark corner, waits, then creeps up on his left
         jp = jason(min(f, 1366))[0]
         if f < 1380:
             u = ramp(f, 1366, 1380); o.update(yaw=200, hunch=1.0, crouch=0.6, hands=((-0.32, 0.06, 0.6), (0.34, 0.06, 0.62)), mouth=1)
-            return (jp[0] - 0.2 - 0.7 * u, 0.25 * (1 - easein(u)), jp[2] - 0.45 - 0.5 * u), o
+            return (jp[0] + 0.06 - 0.96 * u, 0.0, jp[2] - 0.74 - 0.21 * u), o
         p0 = (jp[0] - 0.9, 0.0, jp[2] - 0.95)
         p = path(f, [(1380, p0), (1420, CORNER), (1455, CORNER), (1488, RL)], smooth)
         mv = (1380 <= f < 1420) or (1455 <= f < 1488); q = path(f + 3, [(1380, p0), (1420, CORNER), (1455, CORNER), (1488, RL)], smooth)
@@ -556,7 +560,7 @@ def actors(f, sid):
             pa = next((b for b in raw_actors(j - 1) if b['who'] == a['who']), None) if j >= 1 else None
             ca = next((b for b in raw_actors(j) if b['who'] == a['who']), None)
             if not pa or not ca: break
-            if _jump(pa['opts'], ca['opts']):
+            if _jump(pa['opts'], ca['opts']) and not (a['who'] == 'rake' and 1258 <= j < 1366):   # the stabs are authored frame by frame
                 a = dict(a); o = dict(a['opts']); po = pa['opts']
                 o['arms_prev'] = po.get('arms', 'hands' if a['who'] == 'rake' else 'hang'); o['hands_prev'] = po.get('hands')
                 o['arms_u'] = pose_c((f - j + 1) / float(INB + 1)); a['opts'] = o
