@@ -2,7 +2,7 @@
 import json, sys, math, os
 pr = {int(k): v for k, v in json.load(open(sys.argv[1])).items()}
 old = {int(k): v for k, v in json.load(open('data/sep.json')).items()} if os.path.exists('data/sep.json') else {}
-need = {f: (v['d'] + 0.06, v['push']) for f, v in pr.items() if v['d'] > 0.02}
+need = {f: (v['d'] * 1.3 + 0.06, v['push']) for f, v in pr.items() if v['d'] > 0.02}
 out = dict(old)
 W = 10
 for f in range(0, 2606):

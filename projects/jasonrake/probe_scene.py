@@ -3641,6 +3641,9 @@ for f in FR:
             break
     if hits:
         from collections import Counter
-        res[f] = {'d': round(worst, 3), 'n': len(hits), 'push': [round(push.x / max(push.length, 1e-6), 3), round(push.z / max(push.length, 1e-6), 3)], 'top': Counter(hits).most_common(3)}
+        rr = inv @ K_['G'].matrix_world.translation; pv = Vector((rr.x - jr.x, 0, rr.z - jr.z))
+        if pv.length < 0.05: pv = Vector((push.x, 0, push.z))
+        pv.normalize()
+        res[f] = {'d': round(worst, 3), 'n': len(hits), 'push': [round(pv.x, 3), round(pv.z, 3)], 'top': Counter(hits).most_common(3)}
         print('HIT', f, res[f], flush=True)
 _pj.dump(res, open(OUT + '/probe.json', 'w')); print('PROBEDONE', len(res))
