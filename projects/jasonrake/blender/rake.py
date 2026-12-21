@@ -5,7 +5,7 @@
 # set_rake_cuts(D, n) shows machete gashes ; set_rake_fingers(D, broken) bends the fingers backwards (snapped).
 RAKE_SC = (1.12, 1.14, 1.12)
 def make_rake(name='rake'):
-    D = {'name': name, 'shw': 0.16, 'pole_x': 0.3, 'arm': 0.5, 'hang_y': 0.42, 'neck_end': (0, -0.085, -0.02)}; G = grp(name); D['G'] = G; G.scale = RAKE_SC
+    D = {'name': name, 'shw': 0.16, 'pole_x': 0.3, 'arm': 0.5, 'hang_y': 0.42, 'hipw': 0.075, 'neck_end': (0, -0.085, -0.02)}; G = grp(name); D['G'] = G; G.scale = RAKE_SC
     SK = mat_toon('#d8d6cc', 0.85, 0.06, emit='#d8d6cc', emit_s=0.12); SKd = mat_toon('#a8a397', 0.9, 0.04); SKs = mat_toon('#8c8779', 0.9, 0.03)
     EYE = mat_toon('#040405', 0.15, 0.6); GLINT = mat_emit('#ffffff', 3.0); DARK = mat_toon('#0b0909', 0.9, 0.0)
     GUM = mat_toon('#3a0a0c', 0.5, 0.15, emit='#3a0508', emit_s=0.15); TEETH = mat_toon('#e6e0c8', 0.45, 0.05, emit='#e6e0c8', emit_s=0.3)
@@ -18,6 +18,10 @@ def make_rake(name='rake'):
                  'neck': seg('neck', 0.04, 0.034, SK)}
     D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(r, 12, 8), M, parent=G, smooth=True, ink=0.004)
                   for k, r, M in (('elL', 0.034, SK), ('elR', 0.034, SK), ('knL', 0.045, SK), ('knR', 0.045, SK))}
+    for sd in 'LR':   # ball joints so the limbs always meet the body: shoulder, hip, wrist
+        D['knobs']['so' + sd] = _o(f'{name}_so{sd}', g_sphere(0.04, 12, 8), SK, parent=G, smooth=True, ink=0.004)
+        D['knobs']['hp' + sd] = _o(f'{name}_hp{sd}', g_sphere(0.055, 12, 8), SK, parent=G, smooth=True, ink=0.004)
+        D['knobs']['wr' + sd] = _o(f'{name}_wj{sd}', g_sphere(0.026, 10, 8), SK, parent=G, smooth=True, ink=0.003)
     for sd in 'LR': D['knobs']['cf' + sd] = _o(f'{name}_cf{sd}', g_cyl(0.001, 0.001, 0.001, 6), SKd, parent=G, ink=0)
     # torso: narrow, starved; ribs in rows, a sunken belly and knobbly spine
     D['chest'] = grp(name + '_chest', parent=G)

@@ -64,13 +64,14 @@ def make_jason(name='jason'):
     return D
 MACH_PREV = [None]
 def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0, head_tilt=0.0, mask=1.0, swing=0.0, hands=None,
-               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0, arms_prev=None, arms_u=1.0, hands_prev=None):
+               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0, arms_prev=None, arms_u=1.0, hands_prev=None, sit=0.0):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     D['blood'].hide_render = True
     if not show: return
     gait = max(walk, run); ph = t * (6.5 if run > walk else 4.2)
     P = Vector((0, 1.02 - 0.18 * crouch - 0.44 * kneel + 0.025 * gait * abs(math.sin(ph)), 0.0))
+    if sit > 0: P = P.lerp(Vector((0, 0.52, -0.12)), min(1.0, sit))   # sitting: pelvis down and back onto the seat
     hu = hunch + 0.15 * run + lean; sp = Vector((0, math.cos(hu), math.sin(hu)))
     tw = 0.0
     if arms == 'swing': tw = (0.55 - 1.25 * max(-0.1, min(1.15, swing)))   # shoulders wind back for the wind-up, drive through on the slash
@@ -89,9 +90,11 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     for o_ in D['mask'].children: o_.hide_render = mask < 0.5
     for i, sd in enumerate('LR'):
         sx = -1 if sd == 'L' else 1; ph2 = ph + (0 if sd == 'L' else math.pi)
-        hip = P + Vector((sx * 0.13, -0.06, 0))
+        hip = P + Vector((sx * D.get('hipw', 0.13), -0.06, 0))
+        if 'hp' + sd in D['knobs']: D['knobs']['hp' + sd].location = hip
         fz = (0.36 if run > walk else 0.26) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
         foot = Vector((sx * 0.17, 0.07 + fy, fz + 0.02))
+        if sit > 0: foot = foot.lerp(Vector((sx * 0.15, 0.07, 0.34)), min(1.0, sit))
         if sd == 'R' and kick > 0: foot = foot.lerp(Vector((0.12, 0.62, 0.78)) if kick <= 1 else Vector((0.12, 0.5, 0.95)), min(1.0, kick))
         pole_ = D.get('kpole', (0, 0, 1))
         if kneel > 0:
@@ -143,6 +146,8 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             q2 = max(0.0, min(1.0, swing / 1.15)); pole = (0.7 - 0.9 * q2, -1.0, -0.35 + 0.2 * q2)
         if arms == 'hands' and sd == 'L' and hands and hands[0][1] > 1.2: pole = (-0.9, -0.6, 0.1)   # raised hand (catch): elbow out to the side, not back
         E, W_ = _ik2(S_, T, D.get('arm', 0.42), D.get('arm', 0.42), pole)
+        if 'so' + sd in D['knobs']: D['knobs']['so' + sd].location = S_
+        if 'wr' + sd in D['knobs']: D['knobs']['wr' + sd].location = W_
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         cf = D['knobs']['cf' + sd]; cf.location = E + (W_ - E).normalized() * 0.05; cf.rotation_mode = 'QUATERNION'
         cf.rotation_quaternion = Vector((0, 1, 0)).rotation_difference((W_ - E).normalized())

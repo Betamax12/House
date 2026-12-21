@@ -2553,13 +2553,14 @@ def make_jason(name='jason'):
     return D
 MACH_PREV = [None]
 def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0, head_tilt=0.0, mask=1.0, swing=0.0, hands=None,
-               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0, arms_prev=None, arms_u=1.0, hands_prev=None):
+               lean=0.0, crouch=0.0, show=True, breathe=1.0, run=0.0, mach_roll=1.57, kick=0.0, kneel=0.0, arms_prev=None, arms_u=1.0, hands_prev=None, sit=0.0):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     D['blood'].hide_render = True
     if not show: return
     gait = max(walk, run); ph = t * (6.5 if run > walk else 4.2)
     P = Vector((0, 1.02 - 0.18 * crouch - 0.44 * kneel + 0.025 * gait * abs(math.sin(ph)), 0.0))
+    if sit > 0: P = P.lerp(Vector((0, 0.52, -0.12)), min(1.0, sit))   # sitting: pelvis down and back onto the seat
     hu = hunch + 0.15 * run + lean; sp = Vector((0, math.cos(hu), math.sin(hu)))
     tw = 0.0
     if arms == 'swing': tw = (0.55 - 1.25 * max(-0.1, min(1.15, swing)))   # shoulders wind back for the wind-up, drive through on the slash
@@ -2578,9 +2579,11 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     for o_ in D['mask'].children: o_.hide_render = mask < 0.5
     for i, sd in enumerate('LR'):
         sx = -1 if sd == 'L' else 1; ph2 = ph + (0 if sd == 'L' else math.pi)
-        hip = P + Vector((sx * 0.13, -0.06, 0))
+        hip = P + Vector((sx * D.get('hipw', 0.13), -0.06, 0))
+        if 'hp' + sd in D['knobs']: D['knobs']['hp' + sd].location = hip
         fz = (0.36 if run > walk else 0.26) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
         foot = Vector((sx * 0.17, 0.07 + fy, fz + 0.02))
+        if sit > 0: foot = foot.lerp(Vector((sx * 0.15, 0.07, 0.34)), min(1.0, sit))
         if sd == 'R' and kick > 0: foot = foot.lerp(Vector((0.12, 0.62, 0.78)) if kick <= 1 else Vector((0.12, 0.5, 0.95)), min(1.0, kick))
         pole_ = D.get('kpole', (0, 0, 1))
         if kneel > 0:
@@ -2632,6 +2635,8 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
             q2 = max(0.0, min(1.0, swing / 1.15)); pole = (0.7 - 0.9 * q2, -1.0, -0.35 + 0.2 * q2)
         if arms == 'hands' and sd == 'L' and hands and hands[0][1] > 1.2: pole = (-0.9, -0.6, 0.1)   # raised hand (catch): elbow out to the side, not back
         E, W_ = _ik2(S_, T, D.get('arm', 0.42), D.get('arm', 0.42), pole)
+        if 'so' + sd in D['knobs']: D['knobs']['so' + sd].location = S_
+        if 'wr' + sd in D['knobs']: D['knobs']['wr' + sd].location = W_
         _place(D['segs']['ua' + sd], S_, E); _place(D['segs']['fa' + sd], E, W_); D['knobs']['el' + sd].location = E
         cf = D['knobs']['cf' + sd]; cf.location = E + (W_ - E).normalized() * 0.05; cf.rotation_mode = 'QUATERNION'
         cf.rotation_quaternion = Vector((0, 1, 0)).rotation_difference((W_ - E).normalized())
@@ -2764,7 +2769,7 @@ def wound_shy(D, name):
 # set_rake_cuts(D, n) shows machete gashes ; set_rake_fingers(D, broken) bends the fingers backwards (snapped).
 RAKE_SC = (1.12, 1.14, 1.12)
 def make_rake(name='rake'):
-    D = {'name': name, 'shw': 0.16, 'pole_x': 0.3, 'arm': 0.5, 'hang_y': 0.42, 'neck_end': (0, -0.085, -0.02)}; G = grp(name); D['G'] = G; G.scale = RAKE_SC
+    D = {'name': name, 'shw': 0.16, 'pole_x': 0.3, 'arm': 0.5, 'hang_y': 0.42, 'hipw': 0.075, 'neck_end': (0, -0.085, -0.02)}; G = grp(name); D['G'] = G; G.scale = RAKE_SC
     SK = mat_toon('#d8d6cc', 0.85, 0.06, emit='#d8d6cc', emit_s=0.12); SKd = mat_toon('#a8a397', 0.9, 0.04); SKs = mat_toon('#8c8779', 0.9, 0.03)
     EYE = mat_toon('#040405', 0.15, 0.6); GLINT = mat_emit('#ffffff', 3.0); DARK = mat_toon('#0b0909', 0.9, 0.0)
     GUM = mat_toon('#3a0a0c', 0.5, 0.15, emit='#3a0508', emit_s=0.15); TEETH = mat_toon('#e6e0c8', 0.45, 0.05, emit='#e6e0c8', emit_s=0.3)
@@ -2777,6 +2782,10 @@ def make_rake(name='rake'):
                  'neck': seg('neck', 0.04, 0.034, SK)}
     D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(r, 12, 8), M, parent=G, smooth=True, ink=0.004)
                   for k, r, M in (('elL', 0.034, SK), ('elR', 0.034, SK), ('knL', 0.045, SK), ('knR', 0.045, SK))}
+    for sd in 'LR':   # ball joints so the limbs always meet the body: shoulder, hip, wrist
+        D['knobs']['so' + sd] = _o(f'{name}_so{sd}', g_sphere(0.04, 12, 8), SK, parent=G, smooth=True, ink=0.004)
+        D['knobs']['hp' + sd] = _o(f'{name}_hp{sd}', g_sphere(0.055, 12, 8), SK, parent=G, smooth=True, ink=0.004)
+        D['knobs']['wr' + sd] = _o(f'{name}_wj{sd}', g_sphere(0.026, 10, 8), SK, parent=G, smooth=True, ink=0.003)
     for sd in 'LR': D['knobs']['cf' + sd] = _o(f'{name}_cf{sd}', g_cyl(0.001, 0.001, 0.001, 6), SKd, parent=G, ink=0)
     # torso: narrow, starved; ribs in rows, a sunken belly and knobbly spine
     D['chest'] = grp(name + '_chest', parent=G)
@@ -3472,7 +3481,7 @@ def _pose_r(a, t):
     o = a.get('opts') or {}; D = _rig('rake')
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.5), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
-               lean=o.get('lean', 0), crouch=o.get('crouch', 0.3), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.6,
+               lean=o.get('lean', 0), crouch=o.get('crouch', 0.3), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.6, sit=o.get('sit', 0),
                arms_prev=('hands' if o.get('arms_prev') else None), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
     _rot(D, o)
     for i_, sd in enumerate('LR'):   # claws aimed at a point (e.g. the eye holes) instead of along the forearm

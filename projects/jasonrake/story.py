@@ -57,7 +57,8 @@ def add(a, b, k=1.0): return (a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k)
 JC = (0.3, 0.0, 0.9)                         # Jason stands in the dark, facing the front window
 RB = (-2.65, 0.55, -1.15)                    # the Rake crouched on the foot of the bed
 YB = yaw_to(RB, JC)
-YJB = yaw_to(JC, RB)                         # Jason facing the bed
+YJB = yaw_to(JC, RB)
+_pb = (-2.38, 0.0, -1.05); RSIT = add(_pb, fwd(YB), 0.136)   # sitting on the corner of the bed (pelvis on the mattress, feet on the floor)                         # Jason facing the bed
 RWALL = (-2.98, 0.85, 1.05)                  # hanging on the west wall
 CEILR = (-0.2, 3.0, -1.0)                    # upside down on the ceiling
 RBEH = add(JC, fwd(YJB), -0.6)               # right behind him
@@ -84,13 +85,13 @@ CAM = {
   's02': [K(104, (0.9, 0.3, 11.0), 170, 8, 3.0, 50, 0, 'easeout'), K(130, (0.9, 0.4, 7.5), 175, 10, 3.4, 50), K(160, (0.9, 0.8, 4.5), 178, 12, 4.6, 50)],
   's03': [K(161, (0.9, 1.3, 3.2), 25, 8, 6.5, 48, 0, 'easeout'), K(190, (0.6, 1.4, 3.1), 8, 6, 5.2, 48), K(212, (-1.8, 1.4, 3.0), -8, 4, 3.2, 46)],
   's04': [K(213, 'jason', 30, -12, 2.6, 46, 0, 'easeout'), K(240, 'jason', 15, -8, 2.2, 44), K(261, 'jason', 0, -6, 1.9, 42)],
-  's05': [K(262, ['jason', 'rake'], 40, 8, 4.0, 50, 0, 'easeout'), K(290, 'rake', 60, 2, 2.0, 44), K(321, 'rake', 50, 0, 1.5, 42)],
+  's05': [K(262, 'rake', 130, 10, 2.6, 48, 0, 'easeout'), K(290, 'rake', 20, 2, 2.0, 44), K(321, 'rake', 8, 0, 1.5, 42)],
   's06': [K(322, (0.0, 1.5, 0.0), 30, 14, 12.0, 50, 0, 'easeout'), K(350, (0.0, 1.5, 0.0), 20, 12, 10.5, 50), K(377, (0.0, 1.4, 1.0), 12, 10, 8.5, 48)],
   's07': [K(378, 'jason', -20, 2, 1.8, 42, 0, 'easeout'), K(405, 'jason', -5, 0, 1.6, 40), K(428, 'jason', 8, -2, 1.5, 40)],
   's08': [K(429, 'jason', 20, 2, 1.6, 42, 0, 'easeout'), K(470, ['jason', 'rake'], 60, 6, 3.2, 48), K(500, 'rake', 70, 4, 2.4, 46), K(532, 'rake', 60, 2, 1.8, 44)],
   's09': [K(533, ('rake', 0.9), 45, -8, 2.2, 46, 0, 'easeout'), K(559, ('rake', 1.5), 55, -4, 1.9, 44), K(588, 'rake', 62, -2, 1.3, 40)],
   's10': [K(589, 'rake', 48, 0, 0.95, 38, 0, 'easeout'), K(610, 'rake', 40, 0, 0.75, 36), K(627, 'rake', 34, 0, 0.62, 34)],
-  's11': [K(628, ('rakeR', 0.1), 70, 8, 1.5, 42, 0, 'easeout'), K(660, ['rake', ('rakeR', 0.1)], 50, 4, 1.6, 42), K(692, ['rake', ('rakeR', 0.0)], 38, 2, 1.5, 42)],
+  's11': [K(628, ('rakeR', 0.1), 18, 8, 1.5, 42, 0, 'easeout'), K(660, ['rake', ('rakeR', 0.1)], 5, 4, 1.6, 42), K(692, ['rake', ('rakeR', 0.0)], -8, 2, 1.5, 42)],
   's12': [K(693, 'rake', 20, 4, 1.4, 42, 0, 'easeout'), K(730, 'rake', 35, 2, 1.25, 40), K(769, 'rake', 50, 0, 1.15, 40)],
   's13': [K(770, ['jason', 'rake'], 95, 6, 3.4, 48, 0, 'easeout'), K(811, 'rake', 75, 2, 1.3, 40), K(850, ['jason', 'rake'], 60, 4, 3.0, 46)],
   's14': [K(851, ['jason', 'rake'], 20, 8, 3.2, 48, 0, 'easeout'), K(880, 'jason', 40, 6, 2.6, 46), K(923, ['jason', (RB[0], 0.9, RB[2])], 60, 10, 3.2, 48)],
@@ -126,7 +127,8 @@ def head(a):
         d = _rot((0, 1.85 - 0.18 * o.get('crouch', 0) - 0.44 * o.get('kneel', 0), 0.05), o.get('pitch', 0), o.get('yaw', 0))
         return (a['x'] + d[0], a['y'] + d[1], a['z'] + d[2])
     if a['who'] == 'rake':
-        hu = o.get('hunch', 0.3); hy = (1.02 - 0.18 * o.get('crouch', 0)) + 0.86 * math.cos(hu); hz = 0.86 * math.sin(hu)
+        hu = o.get('hunch', 0.3); st = min(1.0, o.get('sit', 0)); py = lerp(1.02 - 0.18 * o.get('crouch', 0), 0.52, st)
+        hy = py + 0.86 * math.cos(hu); hz = 0.86 * math.sin(hu) - 0.12 * st
         d = _rot((0, RKS * hy, RKS * hz), o.get('pitch', 0), o.get('yaw', 0))
         if 60 < abs(o.get('pitch', 0)) < 120: return (a['x'] + d[0], a['y'] + 0.3, a['z'] + d[2])
         return (a['x'] + d[0], a['y'] + d[1], a['z'] + d[2])
@@ -386,12 +388,14 @@ def _rake(f):
             o['hands'] = ((-0.24, 1.05, 0.82), (0.36, 1.6, 0.58)); o['curl'] = 0.3 + 0.5 * abs(math.sin((f - 628) * 0.12))
         if chew: o['head_tilt'] += 7 * math.sin(f * 1.05); o['hands'] = ((-0.24, 1.08 + 0.05 * math.sin(f * 1.05), 0.84), (0.24, 1.06 + 0.05 * math.sin(f * 1.05), 0.86))
         if f >= 790: o['hands'] = ((-0.38, 0.95, 0.5), (0.4, 0.92, 0.52)); o['curl'] = 0.5
-        return RB, o
+        o['sit'] = 1.0; o['crouch'] = 0.0
+        o['hands'] = tuple((h[0], h[1] - 0.42, h[2]) for h in o['hands'])   # seated: everything the hands do happens 0.42 lower
+        return RSIT, o
     if f < 924:      # as he swings, it springs off the bed and up onto the west wall (a long low leap), then clings there
         if f < 880:
             u = ramp(f, 862, 880)
             o.update(yaw=ylerp(YB, -90, smooth(u)), hunch=lerp(0.75, 0.35, u), crouch=lerp(0.55, 0.2, u), hands=((-0.4, 1.6, 0.6), (0.4, 1.65, 0.6)), mouth=1, curl=0.8)
-            return _arc(f, 862, 880, RB, RWALL, 0.45), o
+            return _arc(f, 862, 880, (RSIT[0], 0.0, RSIT[2]), RWALL, 0.45), o
         o.update(yaw=-90, hunch=0.25, crouch=0.45, hands=((-0.35, 1.95, 0.32), (0.38, 2.05, 0.3)), head_turn=snapv(f, [(880, 40), (905, 90)], 6), head_tilt=-10, mouth=0)
         return RWALL, o
     if f < 956:      # on the west wall, head twisted back over its shoulder
@@ -526,11 +530,11 @@ def _jump(o0, o1):
     if bool(h0) != bool(h1): return bool(h1)
     if not h0: return False
     return any(math.dist(p, q) > 0.3 for p, q in zip(h0, h1))
-SMK = {'hunch': 0.1, 'crouch': 0.1, 'head_tilt': 10.0, 'head_turn': 10.0, 'lean': 0.05, 'pitch': 15.0, 'kneel': 0.1, 'yaw': 20.0}
+SMK = {'hunch': 0.1, 'crouch': 0.1, 'head_tilt': 10.0, 'head_turn': 10.0, 'lean': 0.05, 'pitch': 15.0, 'kneel': 0.1, 'yaw': 20.0, 'sit': 0.1}
 SMN = 12
 def _get(a, k):
     if k in ('x', 'y', 'z'): return a[k]
-    return a['opts'].get(k, {'hunch': 0.12, 'crouch': 0.0, 'head_tilt': 0.0, 'head_turn': 0.0, 'lean': 0.0, 'pitch': 0.0, 'kneel': 0.0, 'yaw': 0.0}[k])
+    return a['opts'].get(k, {'hunch': 0.12, 'crouch': 0.0, 'head_tilt': 0.0, 'head_turn': 0.0, 'lean': 0.0, 'pitch': 0.0, 'kneel': 0.0, 'yaw': 0.0, 'sit': 0.0}[k])
 def _who(f, who): return next((b for b in raw_actors(f) if b['who'] == who), None) if f >= 0 else None
 def smooth_jumps(a, f):
     """No 2-frame pops: when a pose value (or the position) jumps between two frames, ease from the old value over ~12 frames."""
