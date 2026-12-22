@@ -777,10 +777,22 @@ def fix_cam_keys():
         for k in ks:
             acts = actors(k[0], sid); fx_points(k[0]); pts = []
             T = target(k[1], acts, ox, pts); az = k[2]
-            for off in (0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100):
-                p = campos((0, 0, k[2] + off, k[3], k[4]), T)
-                if not _blocked(p, T, pts, acts): az = k[2] + off; break
-            new.append((k[0], k[1], az) + tuple(k[3:]))
+            who = k[1][0] if isinstance(k[1], tuple) and isinstance(k[1][0], str) and k[1][0] in ('jason', 'toby') else None
+            ta = next((a for a in acts if a['who'] == who), None) if who else None
+            dist = k[4]
+            if ta is not None:     # a person shot: never closer than a head-and-shoulders, and never from behind them
+                dist = max(dist, 1.35 if k[1][1] > 1.3 else 1.8)
+            el = clamp(k[3], -12, 28) if ta is not None else k[3]
+            best = None
+            for off in (0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 130, -130, 160, -160, 180):
+                p = campos((0, 0, k[2] + off, el, dist), T)
+                if ta is not None:
+                    yw = ta['opts'].get('yaw', 0); dd = (k[2] + off - yw + 180) % 360 - 180
+                    if abs(dd) > 75: continue
+                if not _blocked(p, T, pts, acts): best = k[2] + off; break
+            if best is None and ta is not None: best = ta['opts'].get('yaw', 0) + 25
+            az = best if best is not None else k[2]
+            new.append((k[0], k[1], az, el, dist) + tuple(k[5:]))
         CAM[sid] = new
 def state(f, sid):
     s = SID[sid]; Cm = cam_at(f, sid); d = math.dist(Cm['pos'], Cm['look'])
