@@ -11,3 +11,4 @@ frames_all/
 work/sheet*/
 work/*.jpg
 work/sheet_run.py
+work/*.log
