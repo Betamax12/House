@@ -3814,7 +3814,7 @@ def hide_occluders():
         al = v_.x * fw.x + v_.y * fw.y; pp = math.hypot(v_.x - fw.x * al, v_.y - fw.y * al) if True else 0
         subj = min([math.hypot(r_.matrix_world.translation.x - co0.x, r_.matrix_world.translation.y - co0.y) for r_ in [D_['chest'] for D_ in RIGS.values() if not D_['chest'].hide_render and D_['chest'].matrix_world.translation.z > -5]] or [8.0])
         inview = 0 < al < subj - 0.3 and pp < 0.55 + 0.3 * al
-        if (math.hypot(wp.x - co0.x, wp.y - co0.y) < 3.0 or inview) and not g_.hide_render:
+        if (math.hypot(wp.x - co0.x, wp.y - co0.y) < 4.0 or inview) and not g_.hide_render:
             for c_ in [g_] + list(g_.children_recursive):
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()

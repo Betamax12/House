@@ -780,8 +780,21 @@ def fix_cam_keys():
             who = k[1][0] if isinstance(k[1], tuple) and isinstance(k[1][0], str) and k[1][0] in ('jason', 'toby') else None
             ta = next((a for a in acts if a['who'] == who), None) if who else None
             dist = k[4]
-            if ta is not None:     # a person shot: never closer than a head-and-shoulders, and never from behind them
-                dist = max(dist, 1.35 if k[1][1] > 1.3 else 1.8)
+            fov = k[5] if len(k) > 5 else 40
+            vis = lambda d_: 2 * d_ * math.tan(math.radians(fov) / 2)
+            if ta is not None:     # a person shot: at least head-and-shoulders in frame, never from behind them
+                need = 0.95 if k[1][1] > 1.3 else 1.9
+                dist = max(dist, need / (2 * math.tan(math.radians(fov) / 2)))
+                ot = next((a for a in acts if a['who'] != who and a['who'] in ('jason', 'toby')), None)
+                if ot is not None and math.hypot(ot['x'] - ta['x'], ot['z'] - ta['z']) < 1.6:
+                    # melee: frame both fighters from the side of the line between them
+                    mx, mz = (ot['x'] + ta['x']) / 2, (ot['z'] + ta['z']) / 2
+                    ln = math.degrees(math.atan2(ot['x'] - ta['x'], ot['z'] - ta['z']))
+                    c1, c2 = ln + 90, ln - 90
+                    base = min((c1, c2), key=lambda c_: abs((c_ - k[2] + 180) % 360 - 180))
+                    dist = max(dist, 2.3 / (2 * math.tan(math.radians(fov) / 2)))
+                    hy = max(1.0, min(k[1][1], 1.45))
+                    new.append((k[0], [(who, hy), (ot['who'], hy)], base, clamp(k[3], -6, 18), dist) + tuple(k[5:])); continue
             el = clamp(k[3], -12, 28) if ta is not None else k[3]
             best = None
             for off in (0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 130, -130, 160, -160, 180):
