@@ -105,6 +105,8 @@ def _rig(k):
         if k == 'jason':
             D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_back(D, 'jasR'); mask_half(D, 'jasR'); wounds_toby(D, 'jasR')
             D['hj'], D['hjb'] = _hatchet('jasR_hj', D['mach'], WOODM, STEELM, GRIPM, BLOODM_)
+            D['hg2'] = grp('jasR_hg2', parent=D['hand']['L'])          # the second hatchet (taken from Toby's severed fist)
+            D['hj2'], D['hj2b'] = _hatchet('jasR_hj2', D['hg2'], WOODM, STEELM, GRIPM, BLOODM_); _hide_g(D['hg2'])
         elif k == 'toby': D = make_toby('tobyR')
         else: D = make_rake('rakeR')
         RIGS[k] = D
@@ -120,12 +122,19 @@ def _pose_j(a, t):
     (_show_g if o.get('back') else _hide_g)(D['backw'])
     (_show_g if o.get('wsh') else _hide_g)(D['wsh']); (_show_g if o.get('wlg') else _hide_g)(D['wlg'])
     for i_, g_ in enumerate(D['wbk']): (_show_g if o.get('wbk', 0) > i_ else _hide_g)(g_)
-    if o.get('hat'):     # the hatchet he caught, in the machete's grip group (same aiming)
+    if o.get('hat'):     # the hatchet he caught, in the machete's grip group; handle direction from pose_jason, edge leading
         _show_g(D['mach'])
         for c_ in D['mach'].children:
             if c_ is not D['hj']: c_.hide_render = True
         D['hjb'].hide_render = not o.get('hat_bloody', True)
+        hR = D['hand']['R']; D['mach'].rotation_mode = 'QUATERNION'
+        bd = (hR.rotation_quaternion @ D['mach'].rotation_quaternion) @ Vector((0, 0, 1))
+        _aim(D, D['mach'], hR, tuple(bd))
     else: _hide_g(D['mach'])
+    if o.get('hat2'):
+        _show_g(D['hg2']); hL = D['hand']['L']; fa = (hL.location - D['knobs']['elL'].location).normalized()
+        _aim(D, D['hg2'], hL, o.get('mdirL2') or tuple(fa * 0.55 + Vector((0, 0, 1))))
+    else: _hide_g(D['hg2'])
     mt = o.get('maskt', 'mask'); half = mt in ('half', 'split')
     _mask_tex(D, 'crack' if half else mt)
     for c_ in D['mask'].children:
@@ -133,16 +142,24 @@ def _pose_j(a, t):
     (_show_g if half else _hide_g)(D['mhalf']); (_show_g if half else _hide_g)(D['gore'])
     (_show_g if (o.get('eyes') and not half) else _hide_g)(D['eyebl'])
     return D
-def _aim(D, grpo, hand, d_local, roll=1.57):
-    """Point a held hatchet (its local +z) along d_local (rig G space)."""
-    from mathutils import Quaternion as _Q
-    bd = Vector(d_local).normalized(); grpo.rotation_mode = 'QUATERNION'
-    grpo.rotation_quaternion = hand.rotation_quaternion.inverted() @ (_Q(bd, roll) @ Vector((0, 0, 1)).rotation_difference(bd))
+def _aim(D, grpo, hand, d_local, roll=None):
+    """Point a held hatchet: handle (local +z) along d_local, blade edge (local +y) leading: forward when the
+    handle stands up, down when it points forward, forward when it hangs (rig G space)."""
+    from mathutils import Matrix as _M
+    bd = Vector(d_local).normalized()
+    hint = Vector((0, 0, 1)) if bd.y < -0.35 else Vector((bd.x * 0.0, -bd.z, bd.y))
+    if hint.length < 1e-4: hint = Vector((0, 0, 1))
+    e = hint - bd * hint.dot(bd)
+    if e.length < 1e-4: e = Vector((0, -1, 0)) - bd * bd.y
+    e.normalize(); xa = e.cross(bd).normalized()
+    q = _M((xa, e, bd)).transposed().to_quaternion()
+    grpo.rotation_mode = 'QUATERNION'; grpo.rotation_quaternion = hand.rotation_quaternion.inverted() @ q
 def _pose_t(a, t):
     o = a.get('opts') or {}; D = _rig('toby')
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.2), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
-               lean=o.get('lean', 0), crouch=o.get('crouch', 0.15), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.7)
+               lean=o.get('lean', 0), crouch=o.get('crouch', 0.15), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.7,
+               arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
     _rot(D, o)
     D['head'].rotation_euler.z += math.radians(o.get('head_roll', 0.0))
     for sd, grpo, key in (('R', D['mach'], 'mdirR'), ('L', D['hatLg'], 'mdirL')):
@@ -214,6 +231,9 @@ def place_props():
         for c_ in g.children_recursive:
             if c_.name.endswith('_bld'): c_.hide_render = True
         g.location = tuple(v['pos'])
+        if k == 'armL':
+            for c_ in g.children:
+                if c_.name.endswith('hg'): (_hide_g if v.get('nohat') else _show_g)(c_)
         if k == 'flyhat':
             from mathutils import Quaternion as _Q
             d_ = Vector(v['dir']).normalized(); ax = d_.cross(Vector((0, 1, 0)))
@@ -245,7 +265,9 @@ def hide_occluders():
         al = v_.x * fw.x + v_.y * fw.y; pp = math.hypot(v_.x - fw.x * al, v_.y - fw.y * al) if True else 0
         subj = min([math.hypot(r_.matrix_world.translation.x - co0.x, r_.matrix_world.translation.y - co0.y) for r_ in [D_['chest'] for D_ in RIGS.values() if not D_['chest'].hide_render and D_['chest'].matrix_world.translation.z > -5]] or [8.0])
         inview = 0 < al < subj - 0.3 and pp < 0.55 + 0.3 * al
-        if (math.hypot(wp.x - co0.x, wp.y - co0.y) < 4.0 or inview) and not g_.hide_render:
+        story_tree = g_.name.startswith(('ftslam', 'fthide'))
+        if story_tree: inview = False
+        if (math.hypot(wp.x - co0.x, wp.y - co0.y) < (1.0 if story_tree else 4.0) or inview) and not g_.hide_render:
             for c_ in [g_] + list(g_.children_recursive):
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()

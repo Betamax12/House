@@ -62,15 +62,15 @@ JW1 = (0.97, 0.0, 7.0)                      # stops on the trail to look at his 
 JF = (0.95, 0.0, 9.5)                       # where he stops and fights (faces +z)
 TREE_HIDE = (2.35, 0.0, 15.0); TH = (2.62, 0.0, 15.55)   # Toby hides behind this pine
 TO = (1.0, 0.0, 14.4)                       # Toby steps out onto the trail
-TA = (0.95, 0.0, 10.3)                      # Toby's attack mark in front of Jason (faces -z)
-TS = (1.6, 0.0, 9.55)                       # at Jason's side for the back chops (faces -x)
-YSL = -70.0; TREE_SLAM = add(JF, fwd(YSL), 0.95)          # the pine he gets slammed into, beside the trail
-TI = add(JF, fwd(YSL), 0.62)                # Toby's back against the trunk
-TK = add(add(JF, fwd(YSL), 0.55), fwd(YSL + 90), 0.12)   # kneeling at the foot of the tree (the backbend)
+TA = (0.95, 0.0, 10.55)                     # Toby's attack mark in front of Jason (faces -z)
+TS = (1.75, 0.0, 9.3)                       # at Jason's side for the back chops (faces -x)
+YSL = -70.0; TREE_SLAM = add(JF, fwd(YSL), 1.4)          # the pine he gets slammed into, beside the trail
+TI = add(JF, fwd(YSL), 1.02)                # Toby's back against the trunk
+TK = add(add(JF, fwd(YSL), 0.98), fwd(YSL + 90), 0.12)   # kneeling at the foot of the tree (the backbend)
 BLIND = (-math.cos(math.radians(YSL)), 0.0, math.sin(math.radians(YSL)))   # Jason's blind side (-x) while he faces the tree
 TT = add(JF, BLIND, 3.1)                    # where Toby throws from
 YT = yaw_to(JF, TT)                         # Jason turns to face the throw
-TA3 = add(JF, fwd(YT), 0.88)                # Toby's last attack mark
+TA3 = add(JF, fwd(YT), 1.12)                # Toby's last attack mark
 RPIN = (0.75, 0.15, 1.15); YPIN = 180.0     # the Rake, still pinned in the burning shack
 def pin_pts():
     back = to_world(RPIN, YPIN, (0.0, 0.0, 1.32 * RKS), 1.0); back = (back[0], 0.3, back[2])
@@ -277,8 +277,8 @@ def spike(f, c, amp, ln=8):
     return 0.0
 def strike(f, c, wind=8, hold=5, back_=9):
     """0 guard -> -0.15 anticipation -> 1 at contact (c) -> hold -> back to 0."""
-    if c - wind <= f < c - 3: return -0.15 * math.sin(math.pi * ramp(f, c - wind, c - 3))
-    if c - 3 <= f < c: return easein(ramp(f, c - 3, c))
+    if c - wind <= f < c - 5: return -0.15 * math.sin(math.pi * ramp(f, c - wind, c - 5))
+    if c - 5 <= f < c: return easein(ramp(f, c - 5, c))
     if c <= f < c + hold: return 1.0
     if c + hold <= f < c + hold + back_: return 1 - smooth(ramp(f, c + hold, c + hold + back_))
     return 0.0
@@ -289,6 +289,15 @@ def grip_world(f):
     tug = 0.0
     if fs(23) <= f < fs(24) + 10: tug = 0.05 * max(0.0, math.sin((f - fs(23)) * 0.55))
     return add(TH_HAND, NDIR, -tug)
+def arcl(a, b, u, up=0.22, fw=0.12):
+    """Hand path from a to b that bows up and out (a swing, not a straight jab)."""
+    k = math.sin(math.pi * u); return tuple(lerp(x, y, u) + d * k for x, y, d in zip(a, b, (0.0, up, fw)))
+def run_hands(f, raiseL=False):
+    """Running with a hatchet in each fist: fists pump forward and back, opposite to the legs."""
+    s_ = math.sin(f * 0.62)
+    hl = (-0.28, 1.08 - 0.05 * s_, 0.2 + 0.2 * s_) if not raiseL else (-0.28, 2.0, 0.1)
+    hr = (0.3, 1.08 + 0.05 * s_, 0.2 - 0.2 * s_)
+    return hl, hr
 def jgrip_world(f): return add(grip_world(f), NDIR, 0.13)
 LIFT0 = jgrip_world(UP); LIFT1 = (1.0, 2.2, 10.0)
 def lift_world(f):
@@ -305,6 +314,29 @@ def toby_hand_w(f, sd='R'):
     r = toby(f)
     if not r: return None
     return to_world(r[0], r[1]['yaw'], r[1]['hands'][1 if sd == 'R' else 0], TSC)
+def chop_val(f, c, recock=True):
+    """arms='chop' value: 0 up over the head; -0.15 wind-up; 1.05 through at contact c; holds; back up (or stays down)."""
+    if f < c - 14: return 0.0
+    if f < c - 5: return -0.15 * math.sin(math.pi * ramp(f, c - 14, c - 5))
+    if f < c: return 1.05 * easein(ramp(f, c - 5, c))
+    if f < c + 6: return 1.05
+    if recock: return lerp(1.05, 0.0, smooth(ramp(f, c + 6, c + 20)))
+    return 1.05
+PICKF = 2468
+_PK = []
+def _rot_xyz(v, r):
+    x, y, z = v; a, b, c = (math.radians(t) for t in r)
+    y, z = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
+    x, z = x * math.cos(b) + z * math.sin(b), -x * math.sin(b) + z * math.cos(b)
+    x, y = x * math.cos(c) - y * math.sin(c), x * math.sin(c) + y * math.cos(c)
+    return (x, y, z)
+def pickup_mark():
+    """Where Jason stands to pick up the hatchet in Toby's severed left fist, his yaw, and the fist (shack-local)."""
+    if not _PK:
+        pa = parts(2440)['armL']; fist = add(pa['pos'], _rot_xyz((0.0, -0.74 * TSC, 0.1 * TSC), pa['rot']))
+        d = unit(sub((fist[0], 0, fist[2]), (JF[0], 0, JF[2]))); pk = (fist[0] - d[0] * 0.55, 0.0, fist[2] - d[2] * 0.55)
+        _PK.extend([pk, yaw_to(pk, fist), fist])
+    return _PK
 # ---- Jason ----
 def jason(f):
     o = {'mask': 1, 'maskt': 'half', 'arms': 'hang', 'hunch': 0.16, 'blood': 0.9, 'back': 1, 'nomach': 1}
@@ -358,6 +390,9 @@ def jason(f):
         return JF, o
     if f < CATCHF:   # blind side: he can't see Toby circle round; hears the hatchet spinning; turns; catches it (slow motion)
         hd = snapv(f, [(1628, 0), (1722, -28), (1740, -48)], 6)
+        if f < 1712:
+            tq = toby(f)[0]; dd = (yaw_to(JF, tq) - YSL + 180) % 360 - 180
+            hd = max(-80.0, min(80.0, dd)) * (1 - smooth(ramp(f, 1690, 1712)))
         y = snapy(f, [(1628, YSL), (1766, YT)], 8) if f < 1786 else YT
         o.update(yaw=y, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.98, 0.32)), head_turn=hd if f < 1766 else lerp(hd, 0, smooth(ramp(f, 1766, 1782))), head_tilt=snapv(f, [(1628, 2), (1722, -6)], 6))
         if f >= 1784: o['hands'] = ((-0.42, 0.95, 0.3), tuple(lerp(a, b, smooth(ramp(f, 1784, CATCHF))) for a, b in zip((0.42, 0.98, 0.32), to_local(JF, YT, CP))))
@@ -366,45 +401,57 @@ def jason(f):
     if f < 1824:     # the catch: holds it up in front of his face
         o.update(yaw=y, arms='hands', hands=((-0.42, 0.95, 0.3), to_local(JF, y, CP)), head_tilt=snapv(f, [(CATCHF, -4), (1810, 6)], 4), mach_roll=1.57, hunch=0.18)
         return JF, o
-    if f < SW1 - 8:  # now he has a weapon: up behind his head
-        o.update(yaw=y, arms='raise', hands=((-0.42, 1.05, 0.3),), head_tilt=snapv(f, [(1824, 0), (1880, -6)], 6), hunch=0.18, crouch=snapv(f, [(1824, 0.0), (1890, 0.12)], 6))
+    if f < SW1 - 14:  # now he has a weapon: up over his head
+        o.update(yaw=y, arms='chop', swing=0.0, hands=((-0.42, 1.05, 0.3),), head_tilt=snapv(f, [(1824, 0), (1880, -6)], 6), hunch=0.18, crouch=snapv(f, [(1824, 0.0), (1890, 0.12)], 6))
         return JF, o
     if f < fs(50):   # two swings: forehand (left arm), backhand (right arm); then hatchet down, watching him twitch
-        if f < SW2 - 8:
-            sv = lerp(-0.1, 1.15, smooth(ramp(f, SW1 - 8, SW1 + 6)))
-        elif f < SW2 + 10: sv = lerp(1.15, -0.1, smooth(ramp(f, SW2 - 8, SW2 + 6)))
-        else: sv = None
-        if sv is not None: o.update(yaw=y, arms='swing', swing=sv, hunch=0.2, crouch=0.12, head_tilt=snapv(f, [(SW1 - 8, -4), (SW1 + 6, 8), (fs(44), 0)], 4))
+        sv = chop_val(f, SW1) if f < SW2 - 14 else (chop_val(f, SW2, recock=False) if f < SW2 + 12 else None)
+        if sv is not None: o.update(yaw=y, arms='chop', swing=sv, hands=((-0.42, 1.0, 0.3),), hunch=0.2 + 0.15 * max(0.0, sv - 0.5), crouch=0.12 + 0.1 * max(0.0, sv - 0.5),
+                                    head_tilt=snapv(f, [(SW1 - 8, -6), (SW1, 10), (SW1 + 12, -4), (SW2, 10)], 4))
         else: o.update(yaw=y, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.85, 0.3)), head_tilt=snapv(f, [(SW2 + 10, 4), (2170, 10)], 6), hunch=0.2)
         return JF, o
     if f < fs(52):   # raises it; the last swing takes the head
-        if f < SW3 - 8: o.update(yaw=y, arms='raise', hands=((-0.42, 1.05, 0.3),), head_tilt=-6, hunch=0.2, crouch=0.1)
-        else: o.update(yaw=y, arms='swing', swing=lerp(-0.1, 1.15, smooth(ramp(f, SW3 - 8, SW3 + 6))), hunch=0.22, crouch=0.12, head_tilt=snapv(f, [(SW3 - 8, -6), (SW3 + 8, 10)], 4))
+        sv = chop_val(f, SW3, recock=False) if f >= SW3 - 14 else 0.0
+        o.update(yaw=y, arms='chop', swing=sv, hands=((-0.42, 1.0, 0.3),), hunch=0.2 + 0.15 * max(0.0, sv - 0.5), crouch=0.1 + 0.1 * max(0.0, sv - 0.5),
+                 head_tilt=snapv(f, [(SW3 - 14, -6), (SW3, 12)], 4))
         return JF, o
-    if f < fs(54):   # winner: hatchet hanging at his side, looks down at what's left
+    if f < 2420:     # winner: hatchet hanging at his side, looks down at what's left
         o.update(yaw=y, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.85, 0.28)), head_tilt=snapv(f, [(fs(52), 10), (fs(52) + 10, 26)], 4), hunch=0.2)
         return JF, o
-    if f < 2526:     # his new favourite weapon: brings it up in front of his face and turns it in the moonlight
-        o.update(yaw=y, arms='hands', hands=((-0.42, 0.95, 0.3), (0.14, 1.72, 0.44)), mach_roll=lerp(1.0, 2.6, smooth(ramp(f, 2440, 2515))),
-                 head_tilt=snapv(f, [(2433, 0), (2450, 8)], 4), head_turn=snapv(f, [(2433, 0), (2470, 10), (2500, -6)], 6), hunch=0.18)
-        return JF, o
+    PK, YK, FW = pickup_mark()
+    if f >= PICKF: o['hat2'] = 1
+    if f < 2452:     # walks over to Toby's left arm lying in the dirt
+        p = path(f, [(2422, JF), (2450, PK)], lin); y2 = snapy(f, [(2420, YT), (2424, YK)], 5)
+        o.update(yaw=y2, walk=1 if 2422 <= f < 2450 else 0, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.85, 0.28)), head_tilt=18)
+        return p, o
+    if f < 2492:     # crouches, pulls the other hatchet out of the dead fist, stands up with one in each hand
+        dn = smooth(ramp(f, 2452, 2466)) * (1 - smooth(ramp(f, 2474, 2488)))
+        hl = tuple(lerp(a, b, dn) for a, b in zip((-0.42, 0.95, 0.3), to_local(PK, YK, add(FW, (0, 0.06, 0)))))
+        o.update(yaw=YK, arms='hands', hands=(hl, (0.42, 0.85, 0.28)), crouch=0.55 * dn, hunch=0.2 + 0.4 * dn, head_tilt=18 + 14 * dn)
+        if f >= PICKF: o['mdirL2'] = (0.0, -0.2, 1.0) if f < 2478 else None
+        return PK, o
+    if f < 2526:     # both hatchets up: his new favourite weapons
+        u = smooth(ramp(f, 2492, 2502))
+        o.update(yaw=snapy(f, [(2492, YK), (2496, YT)], 5), arms='hands', hands=(tuple(lerp(a, b, u) for a, b in zip((-0.42, 0.95, 0.3), (-0.34, 1.62, 0.42))), tuple(lerp(a, b, u) for a, b in zip((0.42, 0.85, 0.28), (0.34, 1.62, 0.42)))),
+                 mach_roll=lerp(1.57, 2.4, smooth(ramp(f, 2500, 2524))), head_tilt=snapv(f, [(2492, 4), (2500, -4)], 4), head_turn=snapv(f, [(2500, -12), (2512, 12)], 6), hunch=0.15)
+        return PK, o
     J2 = (1.0, 0.0, 12.0)
-    if f < 2611:     # turns and walks off into the woods, hatchet in hand
-        p = path(f, [(2534, JF), (2604, J2)], lin); y2 = snapy(f, [(2526, YT), (2530, 0)], 6)
-        o.update(yaw=y2, walk=1 if 2534 <= f < 2603 else 0, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.85, 0.28)), head_tilt=6)
+    if f < 2611:     # turns and walks off into the woods, a hatchet in each hand
+        p = path(f, [(2534, PK), (2604, J2)], lin); y2 = snapy(f, [(2526, YT), (2530, yaw_to(PK, J2))], 6) if f < 2600 else 0
+        o.update(yaw=y2, walk=1 if 2534 <= f < 2603 else 0, arms='hands', hands=((-0.42, 0.85, 0.28), (0.42, 0.85, 0.28)), head_tilt=6)
         return p, o
     if f < 2671:     # stops; looks back over his shoulder at the burning shack (the machete is still in there)
-        o.update(yaw=0, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.85, 0.28)), head_turn=snapv(f, [(2611, 0), (2618, 78)], 4), head_tilt=snapv(f, [(2611, 6), (2618, 0)], 4))
+        o.update(yaw=0, arms='hands', hands=((-0.42, 0.85, 0.28), (0.42, 0.85, 0.28)), head_turn=snapv(f, [(2611, 0), (2618, 78)], 4), head_tilt=snapv(f, [(2611, 6), (2618, 0)], 4))
         return J2, o
     p = path(f, [(2680, J2), (2707, (1.0, 0.0, 13.3))], lin)
-    o.update(yaw=0, walk=1 if f >= 2680 else 0, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.85, 0.28)), head_turn=snapv(f, [(2671, 78), (2676, 0)], 4))
+    o.update(yaw=0, walk=1 if f >= 2680 else 0, arms='hands', hands=((-0.42, 0.85, 0.28), (0.42, 0.85, 0.28)), head_turn=snapv(f, [(2671, 78), (2676, 0)], 4))
     return p, o
 # ---- Ticci Toby ----
 GUARD = ((-0.3, 1.05, 0.34), (0.32, 1.12, 0.36))
 def _t(o, yaw, hl, hr):
     o['hands'] = (hl, hr); o['yaw'] = yaw; return o
 def toby(f):
-    o = {'hunch': 0.25, 'crouch': 0.15, 'hatL': 1, 'hatR': 1, 'head_roll': 0.0}
+    o = {'hunch': 0.25, 'crouch': 0.15, 'hatL': 1, 'hatR': 1, 'head_roll': 0.0, 'mdirL': (-0.12, 0.8, 0.58), 'mdirR': (0.12, 0.8, 0.58)}
     if f >= TR: o['hatR'] = 0
     if f >= SW1: o['cutL'] = 1; o['hatL'] = 0
     if f >= SW2: o['cutR'] = 1
@@ -435,24 +482,23 @@ def toby(f):
         return TO, o
     if f < 742:      # runs at him, hatchets up
         p = path(f, [(682, TO), (740, TA)], lin)
-        ph = f * 0.65
-        _t(o, 180, (-0.3, 1.25 + 0.12 * math.sin(ph), 0.3), (0.32, 1.45 + 0.12 * math.sin(ph + math.pi), 0.25)); o.update(run=1, hunch=0.42, crouch=0.15)
+        hl, hr = run_hands(f); _t(o, 180, hl, hr); o['mdirL'] = (-0.1, 0.75, 0.65); o['mdirR'] = (0.1, 0.75, 0.65); o.update(run=1, hunch=0.42, crouch=0.15)
         return p, o
     if f < 843:      # chop: right hatchet into his shoulder; low chop: left hatchet into his leg
-        s1 = strike(f, C1, 9, 6, 10); s2 = strike(f, C2, 9, 6, 10)
+        s1 = strike(f, C1, 14, 6, 10); s2 = strike(f, C2, 14, 6, 10)
         hitS = to_local(TA, 180, (1.12, 1.62, 9.92), TSC); cockS = (0.34, 2.05, -0.12)
         hitL = to_local(TA, 180, (1.12, 0.78, 9.95), TSC); cockL = (-0.5, 1.4, -0.05)
         hr = tuple(lerp(g, (h if s1 >= 0 else c), abs(s1)) for g, h, c in zip(GUARD[1], hitS, cockS)) if f < C1 + 18 else GUARD[1]
-        if C1 - 9 <= f < C1 - 3: hr = tuple(lerp(g, c, smooth(ramp(f, C1 - 9, C1 - 3))) for g, c in zip(GUARD[1], cockS))
-        elif C1 - 3 <= f < C1: hr = tuple(lerp(c, h, easein(ramp(f, C1 - 3, C1))) for c, h in zip(cockS, hitS))
+        if C1 - 14 <= f < C1 - 5: hr = tuple(lerp(g, c, smooth(ramp(f, C1 - 14, C1 - 5))) for g, c in zip(GUARD[1], cockS))
+        elif C1 - 5 <= f < C1: hr = arcl(cockS, hitS, easein(ramp(f, C1 - 5, C1)), 0.1, 0.25)
         hl = GUARD[0]
-        if C2 - 9 <= f < C2 - 3: hl = tuple(lerp(g, c, smooth(ramp(f, C2 - 9, C2 - 3))) for g, c in zip(GUARD[0], cockL))
-        elif C2 - 3 <= f < C2: hl = tuple(lerp(c, h, easein(ramp(f, C2 - 3, C2))) for c, h in zip(cockL, hitL))
+        if C2 - 14 <= f < C2 - 5: hl = tuple(lerp(g, c, smooth(ramp(f, C2 - 14, C2 - 5))) for g, c in zip(GUARD[0], cockL))
+        elif C2 - 5 <= f < C2: hl = arcl(cockL, hitL, easein(ramp(f, C2 - 5, C2)), 0.0, 0.3)
         elif C2 <= f < C2 + 6: hl = hitL
         elif C2 + 6 <= f < C2 + 16: hl = tuple(lerp(h, g, smooth(ramp(f, C2 + 6, C2 + 16))) for h, g in zip(hitL, GUARD[0]))
         _t(o, 180, hl, hr)
-        if C1 - 3 <= f < C1 + 16: o['mdirR'] = dir_local(180, unit(sub((1.25, 1.6, 9.55), to_world(TA, 180, hr, TSC))))
-        if C2 - 3 <= f < C2 + 16: o['mdirL'] = dir_local(180, unit(sub((1.15, 0.55, 9.6), to_world(TA, 180, hl, TSC))))
+        if C1 - 5 <= f < C1 + 16: o['mdirR'] = dir_local(180, unit(sub((1.25, 1.6, 9.55), to_world(TA, 180, hr, TSC))))
+        if C2 - 5 <= f < C2 + 16: o['mdirL'] = dir_local(180, unit(sub((1.15, 0.55, 9.6), to_world(TA, 180, hl, TSC))))
         o.update(hunch=0.3 + 0.25 * max(0, s1) + 0.45 * max(0, s2), crouch=0.15 + 0.35 * max(0, s2), lean=0.1 * max(0, s1))
         return TA, o
     p = add(TA, (0, 0, 0.12))
@@ -471,11 +517,11 @@ def toby(f):
         if f >= fs(24): o['hands'] = ((-0.35, 1.75, 0.2), hr); o['mdirL'] = (-0.2, 0.95, 0.1)
         return p, o
     if f < UP:       # steps round to his side and buries the other hatchet in his back: again, and again
-        q = path(f, [(1118, p), (1142, TS)]); y = snapy(f, [(1114, 180), (1118, 240), (1142, 270)], 5)
+        q = path(f, [(1118, p), (1142, TS)]); y = snapy(f, [(1114, 180), (1118, 240), (1142, yaw_to(TS, (0.95, 0, 9.42)))], 5)
         hr = to_local(q, y, grip_world(f), TSC)
         bp = to_local(q, y, (1.0, 1.15, 9.32), TSC); cock = (-0.25, 2.15, 0.15)
-        u = max([strike(f, c, 10, 5, 9) for c in BK] + [0.0]); un = min([strike(f, c, 10, 5, 9) for c in BK] + [0.0])
-        hl = tuple(lerp(c, b, u) for c, b in zip(cock, bp)) if u > 0 else tuple(lerp(c, e, -un / 0.15) for c, e in zip(cock, (-0.3, 2.3, 0.0)))
+        u = max([strike(f, c, 12, 5, 9) for c in BK] + [0.0]); un = min([strike(f, c, 12, 5, 9) for c in BK] + [0.0])
+        hl = arcl(cock, bp, u, 0.15, 0.2) if u > 0 else tuple(lerp(c, e, -un / 0.15) for c, e in zip(cock, (-0.3, 2.3, 0.0)))
         if f < 1150: hl = tuple(lerp(a, b, smooth(ramp(f, 1118, 1150))) for a, b in zip((-0.35, 1.75, 0.2), cock))
         _t(o, y, hl, hr); o['mdirR'] = dir_local(y, NDIR)
         o['mdirL'] = dir_local(y, unit(sub((1.0, 1.0, 9.38), to_world(q, y, hl, TSC)))) if u > 0.3 else (0.0, 0.8, 0.6)
@@ -492,7 +538,7 @@ def toby(f):
         o['head_turn'] = o.get('head_turn', 0) + 10 * sw
         return q, o
     if f < SLAM:     # swung round through the air into the pine
-        ang, u = swing_state(f); r_ = lerp(math.dist((JF[0], JF[2]), (hang_pos(LIFT1, 180)[0], hang_pos(LIFT1, 180)[2])), 0.62, u)
+        ang, u = swing_state(f); r_ = lerp(math.dist((JF[0], JF[2]), (hang_pos(LIFT1, 180)[0], hang_pos(LIFT1, 180)[2])), 1.02, u)
         q = add(JF, fwd(ang), r_); q = (q[0], lerp(hang_pos(LIFT1, 180)[1], 0.5, u) + 0.12 * math.sin(math.pi * u), q[2]); y = ang + 180
         _t(o, y, (-0.55, 1.4, 0.0), THANG); o['mdirR'] = (0.0, 1.0, -0.15); o['mdirL'] = (-0.8, 0.4, -0.3)
         o.update(hunch=-0.1, head_tilt=-20, kick=0.3, lean=-0.1)
@@ -517,15 +563,17 @@ def toby(f):
         if f >= 1595: o['smile'] = 1; o['head_roll'] += snapv(f, [(1595, 0.0), (1600, 18.0)], 4); o['head_tilt'] = 6
         return TK, o
     if f < CATCHF + 24:   # circles round to his blind side and throws the right hatchet; holds the follow-through through the slow motion
-        WPT = add(add(JF, BLIND, 1.6), fwd(YSL + 180), 1.1)
-        pts = [(1636, TK), (1660, WPT), (1680, TT)]
+        a0 = yaw_to(JF, TK); aT = yaw_to(JF, TT)
+        pts = [(1636, TK), (1646, add(JF, fwd(a0 - 25), 2.0)), (1662, add(JF, fwd((a0 + aT) / 2 - 10), 2.9)), (1680, TT)]
         q = path(f, pts, lin); hd = heading(f, pts)
         yt = yaw_to(TT, JF)
         y = hd if (hd is not None and 1636 <= f < 1680) else (yf if f < 1636 else yt)
-        if f < 1680: _t(o, y, (-0.3, 1.25, 0.3), (0.32, 1.45, 0.25)); o.update(run=1 if 1636 <= f < 1680 else 0, hunch=0.42)
+        if f < 1680:
+            hl, hr = run_hands(f) if 1636 <= f else (GUARD[0], GUARD[1]); _t(o, y, hl, hr); o.update(run=1 if 1636 <= f < 1680 else 0, hunch=0.42)
+            o['mdirL'] = (-0.1, 0.75, 0.65); o['mdirR'] = (0.1, 0.75, 0.65)
         else:
             cock = (0.34, 1.95, -0.38); rel = (0.12, 1.5, 0.62)
-            hr = tuple(lerp(g, c, smooth(ramp(f, 1680, 1690))) for g, c in zip((0.32, 1.45, 0.25), cock)) if f < 1690 else tuple(lerp(c, r, easein(ramp(f, 1690, TR))) for c, r in zip(cock, rel))
+            hr = tuple(lerp(g, c, smooth(ramp(f, 1680, 1689))) for g, c in zip((0.3, 1.08, 0.2), cock)) if f < 1689 else arcl(cock, rel, easein(ramp(f, 1689, TR)), 0.15, 0.1)
             _t(o, yt, (-0.4, 1.1, 0.25), hr); o['mdirR'] = (0.0, 0.7, -0.7) if f < TR else (0.0, 0.0, 1.0)
             o.update(hunch=0.15 if f < TR else 0.45, lean=0.0, head_tilt=-4 if f < TR else 8)
             if f >= CATCHF: o['hands'] = ((-0.4, 1.1, 0.25), (0.32, 1.0, 0.3)); o['hunch'] = 0.25
@@ -536,11 +584,11 @@ def toby(f):
         return TT, o
     if f < 1914:     # charges, the left hatchet up over his head
         q = path(f, [(1880, TT), (1912, TA3)], lin); ph = f * 0.65
-        _t(o, yt, (-0.28, 2.0, 0.1), (0.32, 1.25 + 0.12 * math.sin(ph), 0.3)); o['mdirL'] = (0.0, 0.8, -0.6); o.update(run=1, hunch=0.42)
+        hl, hr = run_hands(f, True); _t(o, yt, hl, hr); o['mdirL'] = (0.0, 0.8, -0.6); o.update(run=1, hunch=0.42)
         return q, o
     if f < fs(46):   # mid-chop the left arm comes off; looks at it; keeps coming; the right arm comes off
         q = TA3
-        if f >= 2011: q = path(f, [(2014, TA3), (2034, add(JF, fwd(YT), 0.78))], smooth)
+        if f >= 2011: q = path(f, [(2014, TA3), (2034, add(JF, fwd(YT), 1.05))], smooth)
         hl = tuple(lerp(a, b, smooth(ramp(f, 1914, SW1))) for a, b in zip((-0.28, 2.0, 0.1), (-0.32, 2.15, -0.15)))
         hr = (0.32, 1.1, 0.3)
         if f >= 2011: hr = tuple(lerp(a, b, smooth(ramp(f, 2014, 2034))) for a, b in zip((0.32, 1.1, 0.3), (0.18, 1.45, 0.6)))
@@ -549,7 +597,7 @@ def toby(f):
                  head_tilt=snapv(f, [(1914, -6), (SW1 + 8, 30), (1990, 34), (2011, 0)], 4), head_turn=o.get('head_turn', 0) + snapv(f, [(1914, 0), (SW1 + 8, -40), (2011, 0)], 4))
         if f >= SW2: o['hunch'] = snapv(f, [(SW2, 0.05), (SW2 + 6, 0.3)], 3); o['head_turn'] = o.get('head_turn', 0) + snapv(f, [(SW2, 0), (SW2 + 8, 35), (2100, 0)], 4)
         return q, o
-    q = add(JF, fwd(YT), 0.78)
+    q = add(JF, fwd(YT), 1.05)
     if f < SW3:      # no arms; just stands there twitching: tick, tick
         _t(o, yt, (-0.3, 0.8, 0.2), (0.3, 0.8, 0.2)); o.update(hunch=0.22, head_tilt=snapv(f, [(2107, 2), (2170, -4)], 6))
         o['hunch'] += sum(0.14 * spike(f, c, 1.0, 8) for c in TICKS[3:])
@@ -557,8 +605,8 @@ def toby(f):
     # the head comes off; the body stands a beat, drops to its knees, falls flat
     _t(o, yt, (-0.3, 0.8, 0.2), (0.3, 0.8, 0.2))
     kn = smooth(ramp(f, SW3 + 12, SW3 + 22)); fall = smooth(ramp(f, SW3 + 32, SW3 + 46))
-    o.update(hunch=0.2, kneel=kn * (1 - fall), pitch=88 * fall, head_tilt=0)
-    q = add(q, fwd(yt), 0.05 * fall); q = (q[0], 0.14 * fall, q[2])
+    o.update(hunch=0.2, kneel=kn * (1 - fall), pitch=-86 * fall, head_tilt=0)
+    q = add(q, fwd(yt), -0.12 * fall); q = (q[0], 0.14 * fall, q[2])
     return q, o
 # ---- the Rake, still pinned to the floor of the burning shack (opening) ----
 def rake(f):
@@ -618,7 +666,7 @@ def actors(f, sid):
             pa = next((b for b in raw_actors(j - 1) if b['who'] == a['who']), None) if j >= 1 else None
             ca = next((b for b in raw_actors(j) if b['who'] == a['who']), None)
             if not pa or not ca: break
-            if _jump(pa['opts'], ca['opts']) and a['who'] == 'jason':   # the stabs are authored frame by frame
+            if _jump(pa['opts'], ca['opts']) and a['who'] in ('jason', 'toby'):   # the stabs are authored frame by frame
                 a = dict(a); o = dict(a['opts']); po = pa['opts']
                 o['arms_prev'] = po.get('arms', 'hands' if a['who'] == 'rake' else 'hang'); o['hands_prev'] = po.get('hands')
                 o['arms_u'] = pose_c((f - j + 1) / float(INB + 1)); a['opts'] = o
@@ -658,17 +706,17 @@ def parts(f):
     out = {}
     if f >= SW1:
         q, y = _tpose(SW1); p0 = to_world(q, y, (-0.2, 1.72, 0.0), TSC)
-        v = add(add((0, 2.2, 0), side(YT), -2.0), fwd(YT), -0.6)
+        v = add(add((0, 1.2, 0), side(YT), -1.4), fwd(YT), 0.7)
         p, r, landed = toss(f, SW1, p0, v, (-420.0, 260.0, 90.0), rest=(-90.0, None, 0.0))
-        out['armL'] = {'pos': p, 'rot': r, 'landed': landed}
+        out['armL'] = {'pos': p, 'rot': r, 'landed': landed, 'nohat': 1 if f >= PICKF else 0}
     if f >= SW2:
         q, y = _tpose(SW2); p0 = to_world(q, y, (0.2, 1.6, 0.0), TSC)
-        v = add(add((0, 1.9, 0), side(YT), 1.9), fwd(YT), -0.5)
+        v = add(add((0, 1.1, 0), side(YT), 1.4), fwd(YT), 0.7)
         p, r, landed = toss(f, SW2, p0, v, (380.0, -300.0, -60.0), rest=(-90.0, None, 0.0))
         out['armR'] = {'pos': p, 'rot': r, 'landed': landed}
     if f >= SW3:
         q, y = _tpose(SW3 - 1); a = A('toby', toby(SW3 - 1)[1], q); hp = head(a)
-        v = add(add((0, 2.7, 0), side(YT), -1.6), fwd(YT), -0.9)
+        v = add(add((0, 2.2, 0), side(YT), -0.9), fwd(YT), 1.0)
         p, r, landed = toss(f, SW3, (hp[0], hp[1], hp[2]), v, (520.0, 140.0, -200.0), rest=(-60.0, None, 0.0), floor=0.13)
         out['thead'] = {'pos': p, 'rot': r, 'landed': landed}
     if TR <= f < CATCHF:   # the thrown hatchet, end over end, in slow motion
@@ -702,7 +750,7 @@ def fx(f, sid, Cm):
             k = back(ramp(f, c0, c0 + 8)) * (1 - smooth(ramp(f, c1 - 6, c1)))
             if k > 0.01: cards.append(hud(tex, Cm, u, v, frac * k, w, roll=roll + 1.5 * math.sin(f * 0.15)))
     # the shack keeps burning behind everything; the machete is still in the Rake; the door hangs open
-    o['door'] = 70.0; o['fire'] = 1.0; o['lantern'] = 9.0; o['lampdim'] = 0.25; o['moonin'] = 0.7; o['trail'] = 0
+    o['door'] = 96.0; o['fire'] = 1.0; o['lantern'] = 9.0; o['lampdim'] = 0.25; o['moonin'] = 0.7; o['trail'] = 0
     pp, pd = pin_pts(); o['mprop'] = {'pos': W(pp), 'dir': pd, 'roll': 0.3, 'bloody': 1}
     for k in ('flyhat', 'armL', 'armR', 'thead'):
         if k in pr: o[k] = dict(pr[k], pos=W(pr[k]['pos']))

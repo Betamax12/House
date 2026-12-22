@@ -4,7 +4,7 @@
 import random as _fr
 FR_ = _fr.Random(66)
 FJF = (0.95, 9.5)
-FSLAM = (0.95 + 0.95 * math.sin(math.radians(-70)), 9.5 + 0.95 * math.cos(math.radians(-70)))
+FSLAM = (0.95 + 1.4 * math.sin(math.radians(-70)), 9.5 + 1.4 * math.cos(math.radians(-70)))
 FHIDE = (2.35, 15.0)
 FKEEP = [(FJF, 3.4), (FSLAM, 1.4), (FHIDE, 1.2), ((1.0, 14.4), 1.6), ((2.62, 15.55), 1.0), ((-0.11, 6.59), 1.8), ((-1.0, 8.2), 1.5), ((1.0, 12.0), 1.8), ((0.97, 7.0), 1.6)]
 FPIN = [mat_toon('#16301f', 0.9, 0.02), mat_toon('#11281a', 0.9, 0.02), mat_toon('#1b3824', 0.9, 0.02)]
