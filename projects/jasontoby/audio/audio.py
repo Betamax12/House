@@ -1,14 +1,13 @@
-"""Jason vs the Rake: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
-Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 86.89 s; video 2606 frames).
-Score (new for this video): Bb-minor "cabin at 2:22" dread. A bowed waterphone (inharmonic metal rods bending in pitch) over crickets,
-a ticking clock and a low clarinet ostinato for the opening; col-legno wood clicks and waterphone shrieks for the reveal; a 156 bpm
-industrial-tribal fight (taiko, floor tom, sheet-metal clank, distorted Bb bass, choir stabs); a heartbeat-only blind section with
-reversed whispers that drops to true silence; low brass hits on each finger snap; braam on the pin; a slow Bb-major choir + fire for
-the walk-out; a brass chord on "Winner"; and the clock + lone waterphone under the question."""
+"""Jason vs Ticci Toby: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
+Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 90.28 s; video 2708 frames).
+Score (new for this video): G-minor "glitch twitch". Fire crackle + a broken metronome and a stuttering, skipping music box for the
+walk-out; a detuned harmonica motif for Toby with a glitch-stutter on every tick; a 172 bpm breakcore fight (chopped breaks, stuttered
+snares, distorted G bass, metallic hatchet clanks); a held, reversed slow-motion swell with heartbeat for the thrown hatchet; low choir
+for each cut; a G-major brass "Winner"; and the skipping music box + metronome alone under the question."""
 import numpy as np, wave
 exec(open(__file__.replace('audio.py', '_base.py')).read())
 mus = np.zeros(N, np.float32); sfx = np.zeros(N, np.float32)
-BB = 34   # Bb1
+G1 = 31
 # ---------------- new instruments ----------------
 def waterphone(d=3.0, f0=1180.0, bend=0.06, g=1.0):
     """Bowed metal rods: a few inharmonic partials that slowly bend, with bow noise."""
@@ -84,97 +83,108 @@ def splinter():
     n = int(0.9 * SR); t = np.arange(n) / SR; s = filt(noise(0.9), 300, 7000) * np.exp(-t * 9)
     for k in range(10): place(s, filt(noise(0.06), 1500, 8000) * np.exp(-np.arange(int(0.06 * SR)) / SR * 60), rng.uniform(0, 0.4))
     return (s + hit(36)[:n] * 0.6).astype(np.float32)
+# ---------------- new instruments ----------------
+def metronome(hi=False):
+    n = int(0.06 * SR); t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * (2400 if hi else 1700) * t) * np.exp(-t * 120)).astype(np.float32) * 0.5
+def skipbox(t0, t1, notes, step=0.36, g=0.45, skip=0.25):
+    """Music box that skips and stutters like a scratched record: random note repeats and dropouts."""
+    t, i = t0, 0
+    while t < t1:
+        m = notes[i % len(notes)]
+        if rng.random() < skip:                            # stutter: the same note 3x in fast glitch repeats
+            for k in range(3): place(mus, mbox(m, 0.15) * (0.9 - 0.2 * k), t + k * step / 4, g)
+        elif rng.random() > 0.08: place(mus, mbox(m, 0.9), t, g)
+        t += step; i += 1
+def glitch(d=0.25, f0=900):
+    n = int(d * SR); t = np.arange(n) / SR
+    s = np.sign(np.sin(2 * np.pi * f0 * t * (1 + 3 * (t / d) ** 2))) * (np.floor(t * 60) % 2)
+    return filt(s.astype(np.float32), 300, 6000) * np.exp(-t * 6).astype(np.float32) * 0.3
+def hatclank():                     # hatchet steel ringing on impact
+    n = int(0.5 * SR); t = np.arange(n) / SR
+    s = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, k in ((620, 9), (1460, 12), (2390, 16), (3810, 22)))
+    return (s * 0.22 + filt(noise(0.5), 2000, 9000) * np.exp(-t * 60) * 0.5).astype(np.float32)
+def chop():                         # wet blade into flesh
+    a = thunk(); b = squelch(0.3); n = max(len(a), len(b))
+    return (np.pad(a, (0, n - len(a))) * 0.9 + np.pad(b, (0, n - len(b))) * 0.7).astype(np.float32)
+def spin(d=1.0):                    # hatchet whirring end over end
+    n = int(d * SR); t = np.arange(n) / SR
+    s = filt(noise(d), 500, 3500) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 7 * t)))
+    return (s * np.minimum(1, t / (d * 0.7)) * 0.6).astype(np.float32)
+def laugh(d=1.2, f0=260):          # muffled giggle through the mouth guard
+    n = int(d * SR); t = np.arange(n) / SR
+    f = f0 * (1 + 0.1 * np.sin(2 * np.pi * 5 * t)); s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (np.sin(2 * np.pi * 6.5 * t) > 0)
+    return filt(s.astype(np.float32), 200, 1500) * np.exp(-t * 1.2).astype(np.float32) * 0.35
+def breaks(t0, t1, bpm=172, g=1.0):
+    bt = 60 / bpm; n = int((t1 - t0) / (bt / 4))
+    pat_k = [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0]; pat_s = [0,0,0,0, 1,0,0,1, 0,1,0,0, 1,0,1,1]
+    bass = [G1, G1, G1 + 3, G1 + 1]
+    for i in range(n):
+        t = t0 + i * bt / 4; j = i % 16
+        if pat_k[j]: place(mus, dkick(), t, 0.9 * g)
+        if pat_s[j]:
+            if rng.random() < 0.2:
+                for k in range(4): place(mus, snare(), t + k * bt / 16, 0.4 * g)
+            else: place(mus, snare(), t, 0.7 * g)
+        place(mus, hat(j % 4 == 2), t, 0.22 * g)
+        if j % 4 == 0: place(mus, distbass(bass[(i // 16) % 4] + 12, bt * 0.9), t, 0.55 * g)
+        if j == 8 and (i // 16) % 2: place(mus, clank(), t, 0.3 * g)
 # ---------------- score ----------------
-def beat(t0, t1, bpm=156, g=1.0, full=True):
-    b = 60.0 / bpm; k = 0; t = t0
-    bass = [BB, BB, BB + 1, BB, BB + 3, BB, BB + 1, BB - 2]
-    while t < t1 - 0.05:
-        st = k % 8
-        if st in (0, 3, 6): place(mus, taiko(50), t, 0.9 * g)
-        if st in (2, 6) and full: place(mus, clank(), t, 0.45 * g)
-        if st == 4: place(mus, tom(85), t, 0.7 * g)
-        if st == 7 and full: place(mus, tom(120), t, 0.5 * g)
-        place(mus, distbass(bass[st] + 12, b * 0.9), t, 0.55 * g)
-        if full and st % 2 == 1: place(mus, hat(), t, 0.25 * g)
-        t += b / 2 if full else b; k += 1
-# 0-212: dock + trail. waterphone, crickets, owl, distant loon-less night
-place(mus, drone([BB + 12, BB + 19], 7.2, 300), 0, 0.5)
-for t0, f0 in ((0.2, 1180), (2.8, 990), (4.9, 1320)): place(mus, waterphone(3.2, f0), t0, 0.9)
-crickets(0, T(429), 0.10); owl(1.2, 0.18)
-for k in range(12): place(sfx, claws(0.25), T(104) + k * 0.33, 0.12)      # the pelt dragging up the path
-# 213-428: name + versus + "2:22" + never sleeps. clock + clarinet ostinato
-bt = 60.0 / 84
-for k in range(int((T(429) - T(213)) / (bt / 2))):
-    t = T(213) + k * bt / 2; place(sfx, tick_clock(), t, 0.25)
-    m = [BB + 24, BB + 25, BB + 24, BB + 20, BB + 24, BB + 27, BB + 25, BB + 20][k % 8]
-    place(mus, clarinet(m - 12, bt * 0.45), t, 0.55)
-place(mus, drone([BB + 12, BB + 13], T(429) - T(213), 260), T(213), 0.45)
-place(mus, braam(), T(294) - 0.1, 0.55); place(mus, glock(BB + 36), T(329), 0.4); place(mus, glock(BB + 38), T(345), 0.35); place(mus, glock(BB + 36), T(361), 0.4)
-# 429-850: the Rake on the bed. col-legno clicks, waterphone shrieks on each feature, chewing, whisper
-place(mus, cluster([BB + 24, BB + 25, BB + 30], T(851) - T(429), 2400), T(429), 0.35)
-for k in range(int((T(851) - T(429)) / 0.19)):
-    if k % 4 != 3: place(mus, woodclick(), T(429) + k * 0.19, 0.35)
-for c, f0 in ((533, 1500), (559, 1700), (589, 1900)): place(mus, shriek(0.9, f0), T(c), 0.7)
-for k in range(5): place(sfx, bones(0.4), T(628) + k * 0.42, 0.45)
-for k in range(10): place(sfx, squelch(0.25), T(693) + k * 0.3, 0.35)
-place(sfx, whisper(1.1), T(780), 0.6); place(sfx, whisper(0.8)[::-1].copy(), T(811), 0.5)
-place(mus, waterphone(2.0, 880, 0.12), T(790), 1.0)
-# 851-1449: the fight. 156 bpm industrial-tribal
-place(mus, hit(36), T(851), 0.9); beat(T(851), T(924), 156, 0.8, False)
-place(mus, rswell(1.0), T(924) - 1.0, 0.5); place(mus, shriek(0.8, 1300), T(948), 0.6); place(mus, shriek(0.8, 1700), T(978), 0.6)
-place(mus, drone([BB, BB + 1], T(1038) - T(924), 400), T(924), 0.5)
-place(mus, braam(), T(1008), 0.7)
-beat(T(1038), T(1450), 156, 1.0, True)
-for c in (1290, 1323, 1356): place(mus, choir([BB + 24, BB + 25, BB + 29], 0.5), T(c), 0.4)
-place(mus, hit(32), T(1366), 1.0)
-# 1450-1689: blind. heartbeat, whispers, silence
-for k in range(int((T(1611) - T(1450)) / 0.78)): place(mus, heart(1.0), T(1450) + k * 0.78, 0.8)
-place(mus, drone([BB - 12, BB], T(1611) - T(1450), 180), T(1450), 0.4)
-for c in (1491, 1519, 1549, 1575): place(sfx, whisper(0.7), T(c), 0.55)
-place(mus, rswell(1.2), T(1690) - 1.2, 0.7)        # true silence 1611-1648, then the swell into the grab
-# 1690-1855: grab + snaps
-place(mus, hit(34), T(1700), 0.9); beat(T(1700), T(1766), 156, 0.8, False)
-for c in (1728, 1766, 1791, 1822):
-    place(sfx, fingersnap(), T(c), 1.0); place(mus, lowbrass([BB, BB + 7], 0.6), T(c), 0.6)
-place(sfx, growl(1.0, 110), T(1770), 0.45)
-# 1855-2082: rip, pin, crawl, lantern, fire
-place(mus, braam((22, 29, 34), 2.6), T(1917) - 0.05, 0.8)
-beat(T(1855), T(2083), 156, 0.9, True)
-place(mus, rswell(0.8), T(2058) - 0.8, 0.6); place(mus, hit(30), T(2062), 0.9)
-# 2083-2430: walk-out, winner, split mask, someone will see his face
-place(mus, choir([BB + 12, BB + 17, BB + 21], T(2153) - T(2083), 1600), T(2083), 0.55)
-place(mus, brass([BB + 12, BB + 19, BB + 24, BB + 28], 1.6), T(2153), 0.7)
-place(mus, choir([BB + 15, BB + 22, BB + 27], T(2240) - T(2185), 1800), T(2185), 0.5)
-place(mus, drone([BB, BB + 1, BB + 7], T(2431) - T(2240), 380), T(2240), 0.55)
-place(mus, waterphone(3.0, 1050, 0.08), T(2317), 1.0); place(mus, braam(), T(2387), 0.55)
-# 2431-2605: the question. clock + lone waterphone, bed of fire
-place(mus, drone([BB, BB + 12], T(2606) - T(2431), 260), T(2431), 0.45)
-for k in range(int((T(2606) - T(2431)) / (bt / 2))): place(sfx, tick_clock(), T(2431) + k * bt / 2, 0.22)
-place(mus, waterphone(3.2, 1180), T(2465), 0.9); place(mus, waterphone(2.4, 990), T(2540), 0.8)
+# walk-out: fire + broken metronome + skipping music box in G minor
+skipbox(T(0), T(340), [67, 70, 74, 72, 70, 67, 66, 67], 0.5, 0.4, 0.18)
+place(mus, drone([G1 + 12, G1 + 19], T(345)), 0, 0.35)
+for k in range(int(T(340) / 0.5)): place(sfx, metronome(k % 4 == 0), k * 0.5 + (0.03 if k % 5 == 3 else 0), 0.25)
+place(sfx, roar_fire(T(140), 0.4), 0); place(sfx, crackle(T(180), 0.6), 0)
+crickets(T(140), T(680), 0.1)
+place(mus, rswell(1.4), T(330) - 1.4, 0.6)
+# title: harmonica motif for Toby, braam for the name cards
+place(mus, braam((G1, G1 + 7, G1 + 12), 2.4), T(346), 0.7)
+place(mus, harmonica([55, 58, 62], 1.4), T(419), 0.6); place(mus, harmonica([54, 57, 61], 1.2), T(445), 0.5)
+for t0, m in ((456, [55, 58]), (481, [57, 60]), (511, [58, 62]), (546, [54, 57, 61])): place(mus, harmonica(m, 0.7), T(t0), 0.45); place(mus, glitch(0.2, 700 + m[0] * 5), T(t0) + 0.5, 0.6)
+place(mus, cluster([G1 + 24, G1 + 25, G1 + 31], T(682) - T(598)), T(598), 0.4)
+for c in (608, 647, 664, 2229, 2247): place(sfx, metronome(True), T(c), 0.9); place(mus, glitch(0.3, 1200), T(c), 0.9)
+# fight 1: 172 bpm breakcore
+place(mus, rswell(1.0), T(682) - 1.0, 0.7)
+breaks(T(682), T(1690), 172, 1.0)
+for c in (756, 808, 1166, 1214, 1239, 1445): place(mus, choir([G1 + 24, G1 + 27, G1 + 31], 0.5), T(c), 0.5)
+place(mus, lowbrass([G1, G1 + 7], 0.9), T(849), 0.6); place(mus, lowbrass([G1 + 1, G1 + 8], 0.9), T(1324), 0.6)
+# slow motion: thrown hatchet at the blind side
+place(mus, rswell(T(1800) - T(1694)), T(1694), 0.6)
+for k in range(5): place(sfx, heart(0.8), T(1700) + k * 0.7, 0.6)
+place(mus, drone([G1, G1 + 1], T(1800) - T(1694)), T(1694), 0.5)
+place(mus, braam((G1, G1 + 7, G1 + 15), 2.0), T(1800), 0.8); place(mus, brass([G1 + 24, G1 + 31], 0.5), T(1830), 0.5)
+# fight 2: the cuts, breaks again with a low choir on every cut
+breaks(T(1880), T(2225), 172, 1.0)
+for c in (1932, 2068, 2333): place(mus, choir([G1 + 12, G1 + 15, G1 + 19], 1.4), T(c), 0.7); place(mus, hit(36), T(c), 0.8)
+place(mus, cluster([G1 + 24, G1 + 25, G1 + 30], T(2333) - T(2229)), T(2229), 0.45)
+place(mus, rswell(1.2), T(2333) - 1.2, 0.6)
+# winner: G-major brass
+place(mus, brass([G1 + 24, G1 + 28, G1 + 31], 1.2), T(2383), 0.9); place(mus, choir([G1 + 24, G1 + 28, G1 + 31, G1 + 36], 2.6), T(2385), 0.5)
+place(mus, harmonica([55, 59, 62], 1.6), T(2433), 0.4)
+# question: skipping music box + metronome alone
+skipbox(T(2520), T(2708), [67, 70, 74, 72, 70, 67, 66, 62], 0.5, 0.35, 0.3)
+for k in range(int((T(2708) - T(2520)) / 0.5)): place(sfx, metronome(k % 4 == 0), T(2520) + k * 0.5, 0.2)
 # ---------------- SFX ----------------
-place(sfx, creak(0.9, 260), T(262), 0.35)
-place(sfx, whoosh(0.4), T(860), 0.7); place(sfx, splinter(), T(868), 0.6)                          # the swing hits the empty bed
-place(sfx, claws(0.6), T(948) - 0.2, 0.6); place(sfx, claws(0.6), T(978) - 0.2, 0.6)
-place(sfx, growl(0.8, 85), T(1008), 0.5)
-for k in range(4): place(sfx, claws(0.3), T(1069) + k * 0.12, 0.9); place(sfx, squelch(0.3), T(1072) + k * 0.12, 0.5)
-place(sfx, whoosh(0.4), T(1170), 0.7); place(sfx, thunk(), T(1181), 1.0)
-place(sfx, step(1.0), T(1241), 0.6); place(sfx, hit(38), T(1260), 0.8)
-for c in (1281, 1294, 1309, 1323, 1338): place(sfx, squelch(0.35), T(c), 0.9); place(sfx, whoosh(0.15, 800, 5000), T(c) - 0.15, 0.4)
-place(sfx, glasscrack(), T(1366), 1.0); place(sfx, glasscrack(), T(2240), 0.9)
-place(sfx, claws(0.4), T(1648), 0.4)
-place(sfx, whoosh(0.3), T(1690), 0.6); place(sfx, hit(40), T(1700), 0.6)
-place(sfx, rip(0.5), T(1859), 0.8); place(sfx, splinter(), T(1866), 0.6)
-place(sfx, whoosh(0.4), T(1905), 0.7); place(sfx, thunk(), T(1917), 1.0); place(sfx, squelch(0.5), T(1920), 0.9)
-for k in range(12): place(sfx, claws(0.35), T(1960) + k * 0.36, 0.45)
-place(sfx, step(1.0), T(2025), 0.4); place(sfx, step(1.0), T(2033), 0.4)
-place(sfx, clank(), T(2045), 0.8); place(sfx, glasscrack(), T(2052), 0.5); place(sfx, whoosh(1.0, 150, 2000), T(2058), 0.9)
-place(sfx, roar_fire(T(2606) - T(2060), 0.55), T(2060)); place(sfx, crackle(T(2606) - T(2062), 0.7), T(2062))
-for k in range(10): place(sfx, step(1.0), T(2085) + k * 0.5, 0.35)
-place(sfx, creak(0.9, 220), T(2098), 0.5)
-for k in range(8): place(sfx, step(0.8), T(2281) + k * 0.5, 0.3)
-place(sfx, click(), T(2300), 0.6)    # the flashlight clicks on in the trees
-for k in range(6): place(sfx, claws(0.2), T(2499) + k * 0.4, 0.3)
-place(sfx, growl(1.2, 70), T(2580), 0.35)
+for k in range(14): place(sfx, step(0.9), T(150) + k * 0.6, 0.35)
+place(sfx, whoosh(0.3), T(282), 0.4); place(sfx, rustle(0.8), T(300), 0.4); place(sfx, rustle(0.6), T(560), 0.35)
+for k in range(12): place(sfx, step(1.0), T(684) + k * 0.2, 0.5)
+place(sfx, laugh(1.0, 300), T(870), 0.6); place(sfx, laugh(1.4, 280), T(1550), 0.6); place(sfx, laugh(0.9, 320), T(2150), 0.4)
+for c in (756, 808, 1166, 1214, 1239): place(sfx, whoosh(0.2, 800, 5000), T(c) - 0.2, 0.5); place(sfx, chop(), T(c), 1.0)
+place(sfx, hit(40), T(849), 0.7); place(sfx, step(1.0), T(849), 0.6)
+place(sfx, whoosh(0.3), T(970), 0.6); place(sfx, clank(), T(983), 0.7)                       # catches the handle
+place(sfx, rip(0.5), T(1040), 0.4); place(sfx, creak(0.6, 200), T(1066), 0.3)
+place(sfx, whoosh(0.6, 200, 2000), T(1340), 0.6)
+place(sfx, splinter(), T(1445), 0.9); place(sfx, hit(34), T(1445), 1.0); place(sfx, fingersnap(), T(1452), 0.8)
+for c in (1500, 1515): place(sfx, fingersnap(), T(c), 0.7)
+place(sfx, whoosh(0.4), T(1690), 0.7); place(sfx, spin(T(1795) - T(1694)), T(1694), 0.8)
+place(sfx, hatclank(), T(1800), 0.8); place(sfx, clank(), T(1800), 0.6)
+for c in (1932, 2068, 2333):
+    place(sfx, whoosh(0.3, 500, 5000), T(c) - 0.3, 0.7); place(sfx, chop(), T(c), 1.0); place(sfx, squelch(0.5), T(c) + 0.05, 0.8)
+    place(sfx, spray(0.8), T(c) + 0.1, 0.5)
+for c in (1958, 2095, 2378): place(sfx, thunk(), T(c), 0.7)                                   # parts hit the dirt
+for k in range(6): place(sfx, step(0.9), T(1985) + k * 0.35, 0.4)
+for k in range(8): place(sfx, step(0.8), T(2560) + k * 0.55, 0.3)
+place(sfx, crackle(T(2708) - T(2520), 0.25), T(2520))
 def wr(name, x):
     x = np.clip(x, -1, 1); w = wave.open(name, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype(np.int16).tobytes()); w.close()
 mus /= max(1e-6, np.abs(mus).max()) / 0.9; sfx /= max(1e-6, np.abs(sfx).max()) / 0.9

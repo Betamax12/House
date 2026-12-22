@@ -3810,7 +3810,7 @@ def hide_occluders():
     co0 = cam.matrix_world.translation
     for g_ in [c_ for c_ in SETS['shack'].children if c_.name.startswith(('fpine', 'spine', 'ftslam', 'fthide', 'ffern'))]:   # trees right in front of / around the lens
         wp = g_.matrix_world.translation
-        if math.hypot(wp.x - co0.x, wp.y - co0.y) < 2.3 and not g_.hide_render:
+        if math.hypot(wp.x - co0.x, wp.y - co0.y) < 3.0 and not g_.hide_render:
             for c_ in [g_] + list(g_.children_recursive):
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()

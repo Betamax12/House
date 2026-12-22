@@ -17,12 +17,12 @@ def parts(f):
     if f >= SW1:
         q, y = _tpose(SW1); p0 = to_world(q, y, (-0.2, 1.72, 0.0), TSC)
         v = add(add((0, 2.2, 0), side(YT), -2.0), fwd(YT), -0.6)
-        p, r, landed = toss(f, SW1, p0, v, (-420.0, 260.0, 90.0), rest=(-90.0, None, 90.0))
+        p, r, landed = toss(f, SW1, p0, v, (-420.0, 260.0, 90.0), rest=(-90.0, None, 0.0))
         out['armL'] = {'pos': p, 'rot': r, 'landed': landed}
     if f >= SW2:
         q, y = _tpose(SW2); p0 = to_world(q, y, (0.2, 1.6, 0.0), TSC)
         v = add(add((0, 1.9, 0), side(YT), 1.9), fwd(YT), -0.5)
-        p, r, landed = toss(f, SW2, p0, v, (380.0, -300.0, -60.0), rest=(-90.0, None, -90.0))
+        p, r, landed = toss(f, SW2, p0, v, (380.0, -300.0, -60.0), rest=(-90.0, None, 0.0))
         out['armR'] = {'pos': p, 'rot': r, 'landed': landed}
     if f >= SW3:
         q, y = _tpose(SW3 - 1); a = A('toby', toby(SW3 - 1)[1], q); hp = head(a)
