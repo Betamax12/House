@@ -3180,7 +3180,7 @@ for k, (p_, th) in enumerate(FIRE_PTS):
     for j in range(3):
         obj('fx_flc', g_cone(0.13 - 0.03 * j, 0.5 - 0.1 * j, 8), FLM[j % 2], (0.07 * (j - 1), 0.22 - 0.03 * j, 0.05 * ((j * 7) % 3 - 1)), parent=g_, ink=0, shadow=False)
 EXT_FIRE = []
-for k, (p_, th) in enumerate([((-1.8, 1.5, 3.1), 0.45), ((1.1, 1.8, 3.1), 0.5), ((0.6, 1.5, -3.1), 0.55), ((-1.8, 3.6, 1.4), 0.7), ((1.7, 3.7, -1.2), 0.75), ((0.0, 4.1, 0.0), 0.8),
+for k, (p_, th) in enumerate([((-1.8, 1.5, 3.1), 0.45), ((2.1, 2.2, 3.1), 0.5), ((0.6, 1.5, -3.1), 0.55), ((-1.8, 3.6, 1.4), 0.7), ((1.7, 3.7, -1.2), 0.75), ((0.0, 4.1, 0.0), 0.8),
                               ((-2.9, 3.4, -0.9), 0.85), ((2.8, 3.4, 1.0), 0.9), ((-0.9, 3.9, -0.6), 0.92)]):
     g_ = grp('fx_xflame', p_, parent=SG_); EXT_FIRE.append((g_, th, k + 30))
     for j in range(3):
@@ -3698,7 +3698,7 @@ def _pose_j(a, t):
         D['hjb'].hide_render = not o.get('hat_bloody', True)
         hR = D['hand']['R']; D['mach'].rotation_mode = 'QUATERNION'
         bd = (hR.rotation_quaternion @ D['mach'].rotation_quaternion) @ Vector((0, 0, 1))
-        _aim(D, D['mach'], hR, tuple(bd))
+        _aim(D, D['mach'], hR, o.get('mdirR') or tuple(bd))
     else: _hide_g(D['mach'])
     if o.get('hat2'):
         _show_g(D['hg2']); hL = D['hand']['L']; fa = (hL.location - D['knobs']['elL'].location).normalized()
@@ -3840,7 +3840,7 @@ def hide_occluders():
             for c_ in [g_] + list(g_.children_recursive):
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()
-    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'sflame', 'sfire', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_')
+    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'ftslam', 'fthide')
     tg = []
     for k, D in RIGS.items():
         if D['G'].hide_render or D['G'].location.z < -20 or all(c_.hide_render for c_ in D['G'].children): continue
@@ -3854,7 +3854,10 @@ def hide_occluders():
             hit, loc, nrm, idx, ob, mw = bpy.context.scene.ray_cast(dg, org, d_, distance=max(0.0, left))
             if not hit: break
             src = ob.original if hasattr(ob, 'original') else ob
-            if src in setobjs and not src.name.startswith(keep) and not src.hide_render:
+            if src in setobjs and (not src.name.startswith(keep) or src.name.startswith(('fx_fl', 'fx_xf'))) and not src.hide_render:
+                top = src
+                while top.parent is not None and top.parent.name != 'set_shack': top = top.parent
+                if top.name.startswith(('fpine', 'spine', 'frock', 'flog', 'ffern')): src = top
                 src.hide_render = True; OCC.append(src)
                 for c_ in src.children_recursive:
                     if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
@@ -3871,11 +3874,14 @@ for o_ in FXG.children_recursive: o_.hide_render = True          # FX start hidd
 NOCEIL = [o for o in S.objects if o.name.startswith('NOCEIL')]   # ceilings stay open so the camera can look in
 CS = 1.3
 IMG_CACHE = {}
+SHOWN_ = {}
 FXS = {}          # per-frame story events for the sets (frames.json 'fx'), read by animate_sets
 def apply(f, st):
     FXS.clear(); FXS.update(st.get('fx') or {}); FXS['_cam'] = st['cam']['pos']   # sets can keep smoke/glows off the lens
     setname = st.get('set') or st['sid']
-    for k_, g_ in SETS.items(): show(g_, g_ == SETS[setname])      # several set names may share one group (e.g. a day and a night look)
+    for k_, g_ in SETS.items():
+        on_ = g_ == SETS[setname]
+        if on_ or SHOWN_.get(g_.name, True): show(g_, on_); SHOWN_[g_.name] = on_      # several set names may share one group (e.g. a day and a night look)
     for o_ in NOCEIL: o_.hide_render = True
     c_, s_, e_, col_ = SET_LOOK[setname]; bg.inputs[0].default_value = hexc(c_); bg.inputs[1].default_value = s_; sun.data.energy = e_; sun.data.color = col_
     sx = SET_X[setname]; fill.location = (sx, -9, 4); FXG.location = (sx, 0, 0)

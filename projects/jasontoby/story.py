@@ -114,7 +114,7 @@ CAM = {
   's23': [K(1208, (1.0, 1.2, 9.3), 230, 18, 1.5, 42, 0, 'easeout'), K(1235, ['jason', 'toby'], 200, 10, 2.3, 44), K(1265, ['jason', 'toby'], 175, 8, 2.2, 44)],
   's24': [K(1266, ('jason', 1.5), -35, -2, 1.3, 38, 0, 'easeout'), K(1290, ('jason', 1.5), -50, -4, 1.15, 36), K(1321, ('jason', 1.5), -65, -4, 1.1, 36)],
   's25': [K(1322, ['jason', 'toby'], 80, -10, 3.0, 46, 0, 'easeout'), K(1352, ['jason', 'toby'], 70, -14, 3.0, 48), K(1385, ['jason', 'toby'], 45, -10, 3.0, 48), K(1420, ['jason', 'toby'], 25, -6, 3.0, 48)],
-  's26': [K(1421, ['jason', 'toby'], 10, 8, 3.4, 48, 0, 'easeout'), K(1446, ['jason', (TREE_SLAM[0], 1.0, TREE_SLAM[2])], 340, 6, 3.0, 48), K(1475, ('toby', 0.9), 330, 8, 2.2, 44)],
+  's26': [K(1421, ['jason', 'toby'], 45, 8, 3.4, 48, 0, 'easeout'), K(1446, ['jason', (TREE_SLAM[0], 1.0, TREE_SLAM[2])], 28, 6, 3.3, 48), K(1475, ('toby', 0.9), 18, 8, 2.4, 44)],
   's27': [K(1476, ('toby', 0.75), 20, 14, 2.0, 44, 0, 'easeout'), K(1515, ('toby', 0.75), 40, 18, 1.8, 44), K(1530, ['toby', 'jason'], 60, 6, 3.0, 46), K(1570, ('toby', 1.4), 25, 2, 1.9, 42)],
   's28': [K(1571, ('toby', 1.72), 175, 0, 1.1, 36, 0, 'easeout'), K(1595, ('toby', 1.72), 160, 0, 0.95, 34), K(1627, ('toby', 1.72), 145, 0, 0.92, 34)],
   's29': [K(1628, ['jason', 'toby'], 300, 14, 4.2, 50, 0, 'easeout'), K(1668, ['jason', 'toby'], 290, 10, 4.4, 50), K(1694, ('toby', 1.4), 225, 4, 1.8, 44), K(1719, 'hatchet', 250, 2, 1.0, 40)],
@@ -314,13 +314,14 @@ def toby_hand_w(f, sd='R'):
     r = toby(f)
     if not r: return None
     return to_world(r[0], r[1]['yaw'], r[1]['hands'][1 if sd == 'R' else 0], TSC)
-def chop_val(f, c, recock=True):
+def chop_val(f, c, recock=True, cv=0.72):
     """arms='chop' value: 0 up over the head; -0.15 wind-up; 1.05 through at contact c; holds; back up (or stays down)."""
     if f < c - 14: return 0.0
     if f < c - 5: return -0.15 * math.sin(math.pi * ramp(f, c - 14, c - 5))
-    if f < c: return 1.05 * easein(ramp(f, c - 5, c))
-    if f < c + 6: return 1.05
-    if recock: return lerp(1.05, 0.0, smooth(ramp(f, c + 6, c + 20)))
+    if f < c: return cv * easein(ramp(f, c - 5, c))
+    if f < c + 3: return lerp(cv, 1.05, ramp(f, c, c + 3))
+    if f < c + 8: return 1.05
+    if recock: return lerp(1.05, 0.0, smooth(ramp(f, c + 8, c + 22)))
     return 1.05
 PICKF = 2468
 _PK = []
@@ -405,8 +406,9 @@ def jason(f):
         o.update(yaw=y, arms='chop', swing=0.0, hands=((-0.42, 1.05, 0.3),), head_tilt=snapv(f, [(1824, 0), (1880, -6)], 6), hunch=0.18, crouch=snapv(f, [(1824, 0.0), (1890, 0.12)], 6))
         return JF, o
     if f < fs(50):   # two swings: forehand (left arm), backhand (right arm); then hatchet down, watching him twitch
-        sv = chop_val(f, SW1) if f < SW2 - 14 else (chop_val(f, SW2, recock=False) if f < SW2 + 12 else None)
-        if sv is not None: o.update(yaw=y, arms='chop', swing=sv, hands=((-0.42, 1.0, 0.3),), hunch=0.2 + 0.15 * max(0.0, sv - 0.5), crouch=0.12 + 0.1 * max(0.0, sv - 0.5),
+        sv = chop_val(f, SW1, cv=0.5) if f < SW2 - 14 else (chop_val(f, SW2, recock=False, cv=0.72) if f < SW2 + 12 else None)
+        ya = y + (snapv(f, [(SW1 - 14, 12.0), (SW1 + 10, 0.0)], 6) if f < SW2 - 14 else snapv(f, [(SW2 - 14, -12.0), (SW2 + 10, 0.0)], 6))
+        if sv is not None: o.update(yaw=ya, arms='chop', swing=sv, hands=((-0.42, 1.0, 0.3),), hunch=0.2 + 0.15 * max(0.0, sv - 0.5), crouch=0.12 + 0.1 * max(0.0, sv - 0.5),
                                     head_tilt=snapv(f, [(SW1 - 8, -6), (SW1, 10), (SW1 + 12, -4), (SW2, 10)], 4))
         else: o.update(yaw=y, arms='hands', hands=((-0.42, 0.95, 0.3), (0.42, 0.85, 0.3)), head_tilt=snapv(f, [(SW2 + 10, 4), (2170, 10)], 6), hunch=0.2)
         return JF, o
@@ -432,8 +434,8 @@ def jason(f):
         return PK, o
     if f < 2526:     # both hatchets up: his new favourite weapons
         u = smooth(ramp(f, 2492, 2502))
-        o.update(yaw=snapy(f, [(2492, YK), (2496, YT)], 5), arms='hands', hands=(tuple(lerp(a, b, u) for a, b in zip((-0.42, 0.95, 0.3), (-0.34, 1.62, 0.42))), tuple(lerp(a, b, u) for a, b in zip((0.42, 0.85, 0.28), (0.34, 1.62, 0.42)))),
-                 mach_roll=lerp(1.57, 2.4, smooth(ramp(f, 2500, 2524))), head_tilt=snapv(f, [(2492, 4), (2500, -4)], 4), head_turn=snapv(f, [(2500, -12), (2512, 12)], 6), hunch=0.15)
+        o.update(yaw=snapy(f, [(2492, YK), (2496, YT)], 5), arms='hands', hands=(tuple(lerp(a, b, u) for a, b in zip((-0.42, 0.95, 0.3), (-0.5, 1.55, 0.3))), tuple(lerp(a, b, u) for a, b in zip((0.42, 0.85, 0.28), (0.5, 1.55, 0.3)))),
+                 mdirR=(0.15, 1.0, 0.25) if u > 0.5 else None, mdirL2=(-0.15, 1.0, 0.25) if u > 0.5 else None, head_tilt=snapv(f, [(2492, 4), (2500, -4)], 4), head_turn=snapv(f, [(2500, -12), (2512, 12)], 6), hunch=0.15)
         return PK, o
     J2 = (1.0, 0.0, 12.0)
     if f < 2611:     # turns and walks off into the woods, a hatchet in each hand
@@ -809,7 +811,7 @@ def _segd(p1, q1, p2, q2):
     if t_ < 0: t_ = 0.0; s_ = clamp(-c / a) if a > 1e-9 else 0.0
     elif t_ > 1: t_ = 1.0; s_ = clamp((b - c) / a) if a > 1e-9 else 0.0
     return math.dist([p1[i] + d1[i] * s_ for i in range(3)], [p2[i] + d2[i] * t_ for i in range(3)])
-NO_SOLVE = {'s01', 's02', 's43', 's44'}
+NO_SOLVE = {'s01', 's02', 's26', 's43', 's44'}
 def _blocked(p, T, tpts, acts):
     for a in acts:
         hp = head(a)
