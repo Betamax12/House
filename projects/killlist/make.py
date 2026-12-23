@@ -16,7 +16,7 @@ im=Image.new('RGB',(W,H),(14,10,16)); d=ImageDraw.Draw(im)
 g=Image.new('L',(W,H),0); ImageDraw.Draw(g).ellipse((-200,-420,W+200,520),fill=150); g=g.filter(ImageFilter.GaussianBlur(120))
 im.paste(Image.new('RGB',(W,H),(120,8,12)),(0,0),g)
 # Jason header portrait
-j=Image.open(P+'jasontoby/Claude/design_sheet.jpg').crop((805,975,1195,1365)).resize((300,300))
+j=Image.open(P+'jason096/Claude/cast_sheet.jpg').crop((370,1170,710,1510)).resize((300,300))
 m=Image.new('L',(300,300),0); ImageDraw.Draw(m).ellipse((0,0,299,299),fill=255)
 d.ellipse((40-6,20-6,340+6,320+6),fill=(200,20,25)); im.paste(j,(40,20),m)
 def txt(xy,s,fo,fill,anchor='la',sw=6):
