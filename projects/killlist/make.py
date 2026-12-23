@@ -39,7 +39,7 @@ for i in range(8):
             od.line([a,b],fill=(0,0,0,150),width=16); od.line([a,b],fill=(230,25,30,175),width=9)
         im.paste(ov,(x,y),ov)
         txt((x+cw//2,y+cw+28),name,f(30 if len(name)<12 else 25),(255,255,255),'mm',4)
-        txt((x+cw//2,y+cw+66),f'#{i+1}  DEAD',f(28),(230,40,45),'mm',3)
+        txt((x+cw//2,y+cw+66),f'#{i+1}  DEFEATED',f(28),(230,40,45),'mm',3)
     else:
         d.rectangle((x,y,x+cw,y+ch),fill=(40,30,36))
         txt((x+cw//2,y+cw//2-10),'?',f(200),(255,214,64),'mm',8)

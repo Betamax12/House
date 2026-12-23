@@ -34,7 +34,7 @@ for i,(num,nick) in enumerate(scps):
         st=st.rotate(14,expand=True,resample=Image.BICUBIC); im.paste(st,(x+cw//2-st.width//2,y+cw//2-st.height//2),st)
         d.rectangle((x,y+cw,x+cw,y+ch),fill=(30,22,28))
         txt((x+cw//2,y+cw+28),num,f(32),(255,255,255),'mm',4)
-        txt((x+cw//2,y+cw+66),'DEAD',f(28),(230,40,45),'mm',3)
+        txt((x+cw//2,y+cw+66),'DEFEATED',f(28),(230,40,45),'mm',3)
     else:
         d.rectangle((x,y,x+cw,y+cw),fill=(34,34,40))
         for k in range(0,cw,24): d.line([(x,y+k),(x+cw,y+k)],fill=(40,40,48),width=2)
