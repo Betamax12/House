@@ -1,0 +1,14 @@
+work/mid*/
+work/settest/
+work/sheet/
+proxy_*/
+logs/
+work/fx*/
+frames_*/
+frames_all/
+frames_*/
+frames_all/
+work/sheet*/
+work/*.jpg
+work/sheet_run.py
+work/*.log

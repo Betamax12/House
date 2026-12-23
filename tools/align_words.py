@@ -9,7 +9,7 @@ Then: python3 tools/captions.py work/words_aligned.json captions.ass
 import json, re, sys, wave, itertools
 from pocketsphinx import Decoder
 wav,src,dst=sys.argv[1:4]; VAR=json.loads(sys.argv[4])  # {"349":["three forty nine",...]}
-EXTRA={'volponi':'V AA L P OW N IY','shush':'SH AH SH','ringtone':'R IH NG T OW N','hoodie':'HH UH D IY','scp':'EH S S IY P IY',"skinwalker's":'S K IH N W AO K ER Z','skinwalker':'S K IH N W AO K ER','ticci':'T IH CH IY'}  # add out-of-dictionary words here (CMU phones)
+EXTRA={'volponi':'V AA L P OW N IY','shush':'SH AH SH','ringtone':'R IH NG T OW N','hoodie':'HH UH D IY','scp':'EH S S IY P IY',"skinwalker's":'S K IH N W AO K ER Z','skinwalker':'S K IH N W AO K ER','ticci':'T IH CH IY',"tooth's":'T UW TH S'}  # add out-of-dictionary words here (CMU phones)
 raw=wave.open(wav).readframes(10**9); W=json.load(open(src))
 def run(choice):
     toks=[];own=[]
