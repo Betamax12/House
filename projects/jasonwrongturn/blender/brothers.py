@@ -111,7 +111,7 @@ def make_brother(name, kind):
     _o(name + '_skull', _ell(1.0, hs), SK, parent=D['face'], smooth=True, ink=0.008)
     for sx in (-1, 1): _o(f'{name}_ear{sx}', _ell(1.0, (0.016, 0.04, 0.028)), SK, loc=(sx * (hs[0] - 0.002), -0.01, 0), parent=D['face'], smooth=True, ink=0.003)
     R_ = random.Random({'tf': 3, 'st': 7, 'oe': 11}[kind])
-    lumps = {'tf': [(-0.07, 0.07, 0.07, 0.045), (0.06, 0.1, 0.04, 0.035), (-0.03, -0.06, 0.1, 0.03), (0.08, -0.02, 0.07, 0.03)],
+    lumps = {'tf': [(-0.07, 0.07, 0.07, 0.045), (0.06, 0.1, 0.04, 0.035), (-0.085, -0.04, 0.07, 0.03), (0.08, -0.02, 0.07, 0.03)],
              'st': [(0.08, 0.08, 0.05, 0.05), (-0.05, 0.11, 0.02, 0.04), (-0.1, 0.0, 0.06, 0.035), (0.0, 0.13, -0.04, 0.04)],
              'oe': [(-0.07, 0.05, 0.08, 0.04), (-0.09, -0.04, 0.06, 0.03), (0.04, 0.11, 0.03, 0.035)]}[kind]
     for k, (x, y, z, r) in enumerate(lumps):
@@ -128,21 +128,39 @@ def make_brother(name, kind):
         D['eyes'].append(_o(f'{name}_eye{sx}', g_sphere(r, 12, 8), INK, loc=(ex, 0.03 + (0.01 if kind == 'tf' and sx == -1 else 0), ez), parent=D['face'], smooth=True, ink=0))
         _o(f'{name}_glint{sx}', g_sphere(0.005, 6, 5), mat_emit('#ffffff', 2.0), loc=(ex - 0.006, 0.04, ez + 0.014), parent=D['face'], ink=0)
     D['brows'] = [_o(f'{name}_brow{sx}', g_box(0.07, 0.024, 0.018), INK, loc=(sx * 0.048, 0.078, hs[2] + 0.01), rot=(0, 0, sx * 0.4), parent=D['face'], ink=0) for sx in (-1, 1)]
-    # mouths
+    # mouths: flat shapes conformed onto the skull surface (no floating parts), teeth drawn flush inside the black
+    def _zs(x, y): return hs[2] * math.sqrt(max(0.0, 1 - (x / hs[0]) ** 2 - (y / hs[1]) ** 2))
+    def conform(nm, pts, M, off):
+        bm_ = bmesh.new(); cx = sum(p_[0] for p_ in pts) / len(pts); cy = sum(p_[1] for p_ in pts) / len(pts)
+        ring = []
+        for f_ in (0.5, 1.0):
+            ring.append([bm_.verts.new((cx + (x - cx) * f_, cy + (y - cy) * f_, _zs(cx + (x - cx) * f_, cy + (y - cy) * f_) + off)) for x, y in pts])
+        c_ = bm_.verts.new((cx, cy, _zs(cx, cy) + off)); n_ = len(pts)
+        for i in range(n_):
+            j = (i + 1) % n_; bm_.faces.new((c_, ring[0][i], ring[0][j])); bm_.faces.new((ring[0][i], ring[1][i], ring[1][j], ring[0][j]))
+        return _o(nm, bm_, M, parent=D['face'], ink=0)
+    def oval(cx, cy, rx, ry, n=22, sk=0.0, bend=0.0):
+        return [(cx + rx * math.cos(2 * math.pi * k / n), cy + ry * math.sin(2 * math.pi * k / n) + sk * rx * math.cos(2 * math.pi * k / n) + bend * (math.cos(2 * math.pi * k / n) ** 2) * ry) for k in range(n)]
+    TONG = mat_toon('#c04a5a', 0.8, 0.05)
     if kind == 'st':   # wide grin full of jagged saw teeth
-        _o(name + '_mouth', _ell(1.0, (0.085, 0.04, 0.02)), INK, loc=(0, -0.07, hs[2] - 0.012), parent=D['face'], smooth=True, ink=0)
-        for k in range(9):
-            x = (k - 4) * 0.018
-            _o(f'{name}_tu{k}', g_cone(0.009, 0.03, 4), TOOTH, loc=(x, -0.048, hs[2] + 0.002 - 0.01 * abs(k - 4) / 4), rot=(math.pi, 0, 0), parent=D['face'], ink=0)
-            if k < 8: _o(f'{name}_tl{k}', g_cone(0.008, 0.026, 4), TOOTH, loc=(x + 0.009, -0.094, hs[2] + 0.0 - 0.012 * abs(k - 3.5) / 4), parent=D['face'], ink=0)
-    elif kind == 'tf':   # crooked half-open grin, three teeth
-        _o(name + '_mouth', _ell(1.0, (0.06, 0.022, 0.018)), INK, loc=(0.01, -0.085, hs[2] - 0.02), rot=(0, 0, -0.18), parent=D['face'], smooth=True, ink=0)
-        for k, (x, y) in enumerate(((-0.03, -0.072), (0.0, -0.075), (0.035, -0.08))):
-            _o(f'{name}_tt{k}', g_box(0.012, 0.016, 0.008), TOOTH, loc=(x, y, hs[2] - 0.006), parent=D['face'], ink=0)
-    else:   # open giggling mouth with a tongue
-        _o(name + '_mouth', _ell(1.0, (0.05, 0.038, 0.02)), INK, loc=(0, -0.07, hs[2] - 0.014), parent=D['face'], smooth=True, ink=0)
-        _o(name + '_tongue', _ell(1.0, (0.03, 0.014, 0.01)), mat_toon('#c04a5a', 0.8, 0.05), loc=(0, -0.09, hs[2] - 0.006), parent=D['face'], smooth=True, ink=0)
-        for k, x in enumerate((-0.022, 0.018)): _o(f'{name}_ot{k}', g_box(0.012, 0.014, 0.008), TOOTH, loc=(x, -0.04, hs[2] - 0.004), parent=D['face'], ink=0)
+        my, rx, ry = -0.065, 0.085, 0.034
+        conform(name + '_mouth', oval(0, my, rx, ry, 28, bend=0.35), INK, 0.003)
+        for k in range(7):   # upper row hangs from the top edge, lower row points up from the bottom edge
+            x0 = -0.07 + k * 0.02; xm = x0 + 0.01
+            yt = my + ry * math.sqrt(max(0, 1 - (xm / rx) ** 2)) + 0.35 * ry * (xm / rx) ** 2 - 0.006
+            conform(f'{name}_tu{k}', [(x0, yt), (x0 + 0.02, yt), (xm, yt - 0.026)], TOOTH, 0.0045)
+            yb = my - ry * math.sqrt(max(0, 1 - (xm / rx) ** 2)) + 0.35 * ry * (xm / rx) ** 2 + 0.006
+            if k < 6: conform(f'{name}_tl{k}', [(x0 + 0.01, yb), (x0 + 0.03, yb), (x0 + 0.02, yb + 0.022)], TOOTH, 0.0045)
+    elif kind == 'tf':   # crooked lopsided grin, three tall teeth on the top edge
+        conform(name + '_mouth', oval(0.012, -0.078, 0.058, 0.022, 24, sk=-0.25, bend=0.5), INK, 0.003)
+        for k, x in enumerate((-0.028, 0.004, 0.036)):
+            yt = -0.078 + 0.022 * math.sqrt(max(0, 1 - ((x - 0.012) / 0.058) ** 2)) - 0.25 * (x - 0.012) + 0.011 * ((x - 0.012) / 0.058) ** 2 - 0.004
+            conform(f'{name}_tt{k}', [(x - 0.008, yt), (x + 0.008, yt), (x + 0.008, yt - 0.02), (x - 0.008, yt - 0.02)], TOOTH, 0.0045)
+    else:   # open giggling mouth: tall oval, two buck teeth on top, tongue at the bottom
+        conform(name + '_mouth', oval(0, -0.068, 0.042, 0.034, 24), INK, 0.003)
+        conform(name + '_tongue', oval(0, -0.088, 0.026, 0.011, 16), TONG, 0.0045)
+        for k, x in enumerate((-0.01, 0.01)):
+            conform(f'{name}_ot{k}', [(x - 0.009, -0.038), (x + 0.009, -0.038), (x + 0.009, -0.056), (x - 0.009, -0.056)], TOOTH, 0.0045)
     # hats / hair
     if kind == 'tf':   # fur trapper hat with ear flaps
         FUR = mat_toon('#6e5236', 0.95, 0.02); FURd = mat_toon('#4c3824', 0.95, 0.02)
