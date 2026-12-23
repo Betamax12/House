@@ -4,9 +4,9 @@
 import random as _fr
 FR_ = _fr.Random(66)
 FJF = (0.95, 9.5)
-FSLAM = (0.95 + 1.4 * math.sin(math.radians(-70)), 9.5 + 1.4 * math.cos(math.radians(-70)))
-FHIDE = (2.35, 15.0)
-FKEEP = [(FJF, 3.4), (FSLAM, 1.4), (FHIDE, 1.2), ((1.0, 14.4), 1.6), ((2.62, 15.55), 1.0), ((-0.11, 6.59), 1.8), ((-1.0, 8.2), 1.5), ((1.0, 12.0), 1.8), ((0.97, 7.0), 1.6)]
+FSLAM = (-1.9, 7.4)            # Wrong Turn: the pine with Three Finger's tree stand
+FHIDE = (2.75, 8.5)            # the pine Saw-Tooth hides behind
+FKEEP = [(FJF, 3.4), (FSLAM, 1.6), (FHIDE, 1.2), ((0.9, 13.2), 2.2), ((-1.3, 11.2), 1.3), ((-0.9, 5.6), 1.7), ((0.9, 17.0), 1.8), ((0.9, 21.0), 1.8), ((-0.8, 4.6), 1.2)]
 FPIN = [mat_toon('#16301f', 0.9, 0.02), mat_toon('#11281a', 0.9, 0.02), mat_toon('#1b3824', 0.9, 0.02)]
 FBARK = mat_toon('#2e1f14', 0.9, 0.03); FBARKl = mat_toon('#3d2a1b', 0.9, 0.03)
 def _fpine(x_, z_, h_, m, low=0.38, name='fpine'):
@@ -29,7 +29,9 @@ for nm_, (x_, z_), r_ in (('ftslam', FSLAM, 0.2), ('fthide', FHIDE, 0.25)):
     T_ = grp(nm_, (x_, 0, z_), parent=SG_)
     obj(nm_ + 'tr', g_cyl(r_ * 0.8, r_, 4.6, 12), FBARK, (0, 2.3, 0), parent=T_, ink=0.006, smooth=True)
     for j in range(5): obj(nm_ + 'bk', g_box(0.03, 0.5, 0.012), FBARKl, (r_ * 0.95 * math.cos(j * 1.3), 0.6 + j * 0.62, r_ * 0.95 * math.sin(j * 1.3)), (0, -j * 1.3, 0), T_, ink=0)
-    for j in range(3): obj(nm_ + 'cn', g_cone(2.2 - 0.45 * j, 2.6, 10), FPIN[j % 3], (0, 4.4 + j * 1.3, 0), parent=T_, ink=0.006)
+    c0_ = 6.4 if nm_ == 'ftslam' else 4.4
+    if nm_ == 'ftslam': obj(nm_ + 'tr2', g_cyl(r_ * 0.6, r_ * 0.8, 2.4, 12), FBARK, (0, 5.6, 0), parent=T_, ink=0.006, smooth=True)
+    for j in range(3): obj(nm_ + 'cn', g_cone(2.2 - 0.45 * j, 2.6, 10), FPIN[j % 3], (0, c0_ + j * 1.3, 0), parent=T_, ink=0.006)
     for j in range(3): obj(nm_ + 'rt', _ell(1.0, (0.08, 0.05, 0.38)), FBARK, (0.3 * math.cos(j * 2.1), 0.03, 0.3 * math.sin(j * 2.1)), (0, -j * 2.1 + P2, 0), T_, ink=0.003, smooth=True)
 # the trail continues into the woods; leaves, roots, ferns, rocks, a fallen log
 obj('fpath2', g_plane(1.5, 16.0), mat_tex('mud', rep=(1, 7)), (0.95, 0.004, 23.0), (-P2, 0, -0.03), SG_, ink=0)

@@ -1,190 +1,175 @@
-"""Jason vs Ticci Toby: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
-Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 90.28 s; video 2708 frames).
-Score (new for this video): G-minor "glitch twitch". Fire crackle + a broken metronome and a stuttering, skipping music box for the
-walk-out; a detuned harmonica motif for Toby with a glitch-stutter on every tick; a 172 bpm breakcore fight (chopped breaks, stuttered
-snares, distorted G bass, metallic hatchet clanks); a held, reversed slow-motion swell with heartbeat for the thrown hatchet; low choir
-for each cut; a G-major brass "Winner"; and the skipping music box + metronome alone under the question."""
+"""Jason vs the Wrong Turn killers: original synthesized score + SFX stems (music.wav, sfx.wav). Levels are set by mix.py.
+Cue times = story.py frames / 30 (voice: work/voice_tight.wav, 85.39 s; video 2562 frames).
+Score (new for this video): E-minor "Southern gothic": a slow bottleneck-slide guitar blues over a bowed saw and night insects; a twanging jaw harp
+motif for the brothers (one figure each); washboard + spoons + stomp groove under the trap line; a 150 bpm swamp-metal fight (palm-muted
+distorted E chugs, double kick, washboard, slide screams on every hit); dead air + a single slide note for the silence in the cabin;
+a pump-organ E-major "Winner"; and the lone slide guitar + insects under the question."""
 import numpy as np, wave
 exec(open(__file__.replace('audio.py', '_base.py')).read())
+exec(open(__file__.replace('audio.py', '_toby_inst.py')).read())
 mus = np.zeros(N, np.float32); sfx = np.zeros(N, np.float32)
-G1 = 31
+E1 = 28   # E1 (midi)
 # ---------------- new instruments ----------------
-def waterphone(d=3.0, f0=1180.0, bend=0.06, g=1.0):
-    """Bowed metal rods: a few inharmonic partials that slowly bend, with bow noise."""
-    n = int(d * SR); t = np.arange(n) / SR; s = np.zeros(n, np.float32)
-    for k, (r, a) in enumerate(((1.0, 1.0), (1.47, 0.6), (2.09, 0.45), (2.83, 0.3), (3.61, 0.2))):
-        f = f0 * r * (1 + bend * np.sin(2 * np.pi * (0.23 + 0.07 * k) * t + k))
-        s += (a * np.sin(2 * np.pi * np.cumsum(f) / SR)).astype(np.float32)
-    s += filt(noise(d), f0 * 0.8, f0 * 4) * 0.25
-    e = np.minimum(1, t / (d * 0.35)) * np.minimum(1, ((d - t) / (d * 0.4)).clip(0))
-    return (s * e * 0.18 * g).astype(np.float32)
-def shriek(d=1.0, f0=1600.0):
-    n = int(d * SR); t = np.arange(n) / SR; f = f0 * (1 + 0.35 * t / d) * (1 + 0.02 * np.sin(2 * np.pi * 9 * t))
-    s = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sin(2 * np.pi * np.cumsum(f * 1.51) / SR) + filt(noise(d), 1500, 7000) * 0.4
-    return (s * np.minimum(1, t / 0.03) * np.exp(-t * 2.2) * 0.25).astype(np.float32)
-def clarinet(m, d=0.4):
-    n = int(d * SR); t = np.arange(n) / SR; ph = np.cumsum(np.full(n, midi(m))) / SR
-    s = np.sign(np.sin(2 * np.pi * ph)) * 0.6 + np.sin(2 * np.pi * ph * 3) * 0.2
-    return filt((s * np.minimum(1, t / 0.04) * np.minimum(1, ((d - t) / 0.08).clip(0))).astype(np.float32), 80, 1400) * 0.4
-def woodclick():
-    n = int(0.08 * SR); t = np.arange(n) / SR
-    return (np.sin(2 * np.pi * rng.uniform(1700, 2300) * t) * np.exp(-t * 90) + filt(noise(0.08), 2000, 7000) * np.exp(-t * 140) * 0.4).astype(np.float32) * 0.5
-def tom(lo=90):
-    n = int(0.5 * SR); t = np.arange(n) / SR
-    return (np.sin(2 * np.pi * np.cumsum(lo * (1 + 0.6 * np.exp(-t * 20))) / SR) * np.exp(-t * 7) + filt(noise(0.5), 100, 1200) * np.exp(-t * 30) * 0.3).astype(np.float32) * 0.8
-def clank():
-    n = int(0.35 * SR); t = np.arange(n) / SR
-    s = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, k in ((410, 14), (733, 18), (1190, 22), (2210, 30)))
-    return (s * 0.25 + filt(noise(0.35), 1500, 8000) * np.exp(-t * 50) * 0.5).astype(np.float32)
-def distbass(m, d=0.18):
-    n = int(d * SR); t = np.arange(n) / SR; ph = np.cumsum(np.full(n, midi(m))) / SR
-    s = np.tanh(4 * (2 * (ph % 1) - 1 + 0.5 * np.sin(2 * np.pi * ph * 0.5)))
-    return filt((s * np.minimum(1, t / 0.005) * np.exp(-t * 6)).astype(np.float32), 40, 900) * 0.45
-def tick_clock():
-    n = int(0.05 * SR); t = np.arange(n) / SR
-    return (np.sin(2 * np.pi * 3100 * t) * np.exp(-t * 200) + filt(noise(0.05), 3000, 9000) * np.exp(-t * 250) * 0.5).astype(np.float32) * 0.5
-def crickets(t0, t1, g=0.12):
-    d = t1 - t0; n = int(d * SR); t = np.arange(n) / SR
-    chirp = (np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 28 * t) > 0.2) * (np.sin(2 * np.pi * 1.7 * t) > 0.0)).astype(np.float32)
-    place(sfx, chirp * g, t0)
-def owl(t0, g=0.2):
-    for k, dt in enumerate((0, 0.5, 0.8)):
-        d = 0.35 if k else 0.5; n = int(d * SR); t = np.arange(n) / SR
-        s = np.sin(2 * np.pi * np.cumsum(390 * (1 - 0.08 * t / d)) / SR) * np.sin(np.pi * t / d)
-        place(sfx, (s * g).astype(np.float32), t0 + dt)
-def crackle(d, g=1.0):
-    n = int(d * SR); s = filt(noise(d), 300, 3000) * 0.15
-    for k in range(int(d * 22)):
-        m = int(rng.uniform(0.004, 0.02) * SR); i = int(rng.uniform(0, d - 0.03) * SR)
-        b_ = filt(noise(m / SR), 800, 8000); m = len(b_); s[i:i + m] += b_ * np.exp(-np.arange(m) / SR * 300) * rng.uniform(0.4, 1.2)
-    return (s * g).astype(np.float32)
-def roar_fire(d, g=1.0):
+def ks(f0, d, bright=0.5, glide=None):
+    """Karplus-Strong plucked string; optional glide (target freq) for a bottleneck slide."""
+    n = int(d * SR); out = np.zeros(n, np.float32)
+    per = SR / f0; L = int(per) + 2; buf = (rng.random(L) * 2 - 1).astype(np.float32) * 0.8
+    pos = 0.0; last = 0.0
+    for i in range(n):
+        f = f0 if glide is None else f0 * (glide / f0) ** min(1.0, i / (n * 0.35))
+        p = SR / f; j = int(pos) % L; k = int(pos - p) % L
+        v = buf[k]; nv = (v * (0.5 + bright * 0.5) + last * (0.5 - bright * 0.5)) * 0.996
+        buf[j] = nv; last = v; out[i] = v; pos += 1
+    return out
+def slide(m0, m1, d=1.2, g=1.0):
+    s = ks(midi(m0), d, 0.7, midi(m1)) + 0.4 * ks(midi(m0 + 12), d, 0.5, midi(m1 + 12))
+    return filt(np.tanh(1.6 * s).astype(np.float32), 90, 4200) * 0.5 * g
+def jawharp(m, d=0.5):
+    n = int(d * SR); t = np.arange(n) / SR; f = midi(m)
+    s = np.sign(np.sin(2 * np.pi * f * t)) * 0.5 + np.sin(2 * np.pi * f * t)
+    fo = 600 + 1400 * (0.5 + 0.5 * np.sin(2 * np.pi * (2.5 / d) * t))          # the 'boing' formant sweep
+    s = s * (0.5 + 0.5 * np.sin(2 * np.pi * fo * t / 7))
+    return filt((s * env(n, 0.003, d * 0.6)).astype(np.float32), 120, 3500) * 0.35
+def washboard(d=0.09):
     n = int(d * SR); t = np.arange(n) / SR
-    return (filt(noise(d), 60, 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t)) * np.minimum(1, t / 0.6) * g).astype(np.float32)
-def fingersnap():   # wet bone crack
-    n = int(0.4 * SR); t = np.arange(n) / SR
-    return (filt(noise(0.4), 600, 7000) * np.exp(-t * 45) + np.sin(2 * np.pi * 180 * t) * np.exp(-t * 30) * 0.5 + filt(noise(0.4), 200, 1200) * np.exp(-t * 15) * 0.3).astype(np.float32)
-def glasscrack():
-    n = int(0.7 * SR); t = np.arange(n) / SR; s = filt(noise(0.7), 2500, 10000) * np.exp(-t * 12)
-    for k in range(8): place(s, (np.sin(2 * np.pi * rng.uniform(3000, 6000) * np.arange(int(0.08 * SR)) / SR) * np.exp(-np.arange(int(0.08 * SR)) / SR * 60) * 0.4).astype(np.float32), rng.uniform(0, 0.25))
-    return s.astype(np.float32)
-def claws(d=0.6):   # nails dragging on wood/cloth
-    n = int(d * SR); t = np.arange(n) / SR
-    s = filt(noise(d), 1800, 7000) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 11 * t))) * np.minimum(1, t / 0.02) * np.minimum(1, ((d - t) / 0.1).clip(0))
-    return (s * 0.6).astype(np.float32)
-def growl(d, f0=90):
-    n = int(d * SR); t = np.arange(n) / SR; f = f0 * (1 + 0.1 * np.sin(2 * np.pi * 3 * t))
-    s = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.6 + 0.4 * filt(noise(d), 20, 60) * 4)
-    return filt((s * np.minimum(1, t / 0.1) * np.minimum(1, ((d - t) / 0.2).clip(0))).astype(np.float32), 60, 1600) * 0.4
-def thunk():
-    n = int(0.5 * SR); t = np.arange(n) / SR
-    return (np.sin(2 * np.pi * np.cumsum(150 * (1 + np.exp(-t * 40))) / SR) * np.exp(-t * 14) + filt(noise(0.5), 300, 3000) * np.exp(-t * 40) * 0.6).astype(np.float32)
-def splinter():
-    n = int(0.9 * SR); t = np.arange(n) / SR; s = filt(noise(0.9), 300, 7000) * np.exp(-t * 9)
-    for k in range(10): place(s, filt(noise(0.06), 1500, 8000) * np.exp(-np.arange(int(0.06 * SR)) / SR * 60), rng.uniform(0, 0.4))
-    return (s + hit(36)[:n] * 0.6).astype(np.float32)
-# ---------------- new instruments ----------------
-def metronome(hi=False):
+    return (filt(noise(d), 2500, 9000) * (np.abs(np.sin(2 * np.pi * 180 * t)) ** 3) * np.exp(-t * 30)).astype(np.float32) * 0.6
+def spoons():
     n = int(0.06 * SR); t = np.arange(n) / SR
-    return (np.sin(2 * np.pi * (2400 if hi else 1700) * t) * np.exp(-t * 120)).astype(np.float32) * 0.5
-def skipbox(t0, t1, notes, step=0.36, g=0.45, skip=0.25):
-    """Music box that skips and stutters like a scratched record: random note repeats and dropouts."""
-    t, i = t0, 0
-    while t < t1:
-        m = notes[i % len(notes)]
-        if rng.random() < skip:                            # stutter: the same note 3x in fast glitch repeats
-            for k in range(3): place(mus, mbox(m, 0.15) * (0.9 - 0.2 * k), t + k * step / 4, g)
-        elif rng.random() > 0.08: place(mus, mbox(m, 0.9), t, g)
-        t += step; i += 1
-def glitch(d=0.25, f0=900):
+    return (np.sin(2 * np.pi * 1900 * t) * np.exp(-t * 120) + np.sin(2 * np.pi * 2730 * t) * np.exp(-t * 150) * 0.6).astype(np.float32) * 0.4
+def stomp():
+    n = int(0.4 * SR); t = np.arange(n) / SR; f = 60 + 70 * np.exp(-t * 25)
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 10) + filt(noise(0.4), 200, 1500) * np.exp(-t * 40) * 0.5).astype(np.float32) * 0.9
+def chug(m, d=0.14):
+    n = int(d * SR); t = np.arange(n) / SR; out = np.zeros(n, np.float32)
+    for mm in (m, m + 7, m + 12):
+        for dt in (-0.06, 0.06): out += (2 * ((midi(mm + dt) * t) % 1) - 1).astype(np.float32)
+    return filt(np.tanh(5 * out / 6).astype(np.float32) * env(n, 0.002, d * 0.5).astype(np.float32), 70, 2400) * 0.4
+def saw_bow(m, d):   # bowed musical saw: pure sine with a slow wide vibrato
+    n = int(d * SR); t = np.arange(n) / SR; f = midi(m) * (1 + 0.018 * np.sin(2 * np.pi * 5 * t) * np.minimum(1, t / 1.0))
+    return fade((np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.4).astype(np.float32), min(0.8, d / 3), min(0.8, d / 3))
+def organ(ms, d):
+    n = int(d * SR); t = np.arange(n) / SR; out = np.zeros(n, np.float32)
+    for m in ms:
+        for h, a in ((1, 1.0), (2, 0.5), (3, 0.3), (4, 0.2), (6, 0.1)): out += (a * np.sin(2 * np.pi * midi(m) * h * t)).astype(np.float32)
+    return fade(out / (2.1 * len(ms)) * (1 + 0.05 * np.sin(2 * np.pi * 6 * t)).astype(np.float32), 0.08, 0.6)
+def insects(t0, t1, g=0.1):
+    d = t1 - t0; n = int(d * SR); t = np.arange(n) / SR
+    s = (np.sin(2 * np.pi * 4700 * t) * (np.sin(2 * np.pi * 31 * t) > 0.3) * (np.sin(2 * np.pi * 0.9 * t) > -0.2)).astype(np.float32)
+    s += (np.sin(2 * np.pi * 3600 * t) * (np.sin(2 * np.pi * 17 * t + 1) > 0.5) * 0.6).astype(np.float32)
+    place(sfx, s * g, t0)
+def handbell(d=1.6):
     n = int(d * SR); t = np.arange(n) / SR
-    s = np.sign(np.sin(2 * np.pi * f0 * t * (1 + 3 * (t / d) ** 2))) * (np.floor(t * 60) % 2)
-    return filt(s.astype(np.float32), 300, 6000) * np.exp(-t * 6).astype(np.float32) * 0.3
-def hatclank():                     # hatchet steel ringing on impact
-    n = int(0.5 * SR); t = np.arange(n) / SR
-    s = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, k in ((620, 9), (1460, 12), (2390, 16), (3810, 22)))
-    return (s * 0.22 + filt(noise(0.5), 2000, 9000) * np.exp(-t * 60) * 0.5).astype(np.float32)
-def chop():                         # wet blade into flesh
-    a = thunk(); b = squelch(0.3); n = max(len(a), len(b))
-    return (np.pad(a, (0, n - len(a))) * 0.9 + np.pad(b, (0, n - len(b))) * 0.7).astype(np.float32)
-def spin(d=1.0):                    # hatchet whirring end over end
+    s = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, a, k in ((880, 1.0, 2.0), (2140, 0.6, 3.0), (3520, 0.4, 4.5), (1330, 0.4, 2.5)))
+    return (s * 0.35 * np.minimum(1, t / 0.002)).astype(np.float32)
+def twang():
+    n = int(0.45 * SR); t = np.arange(n) / SR; f = 140 * (1 + 0.4 * np.exp(-t * 30))
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9) * (1 + 0.5 * np.sin(2 * np.pi * 30 * t)) + filt(noise(0.45), 1500, 6000) * np.exp(-t * 60) * 0.3).astype(np.float32) * 0.6
+def arrowfly(d=0.3):
     n = int(d * SR); t = np.arange(n) / SR
-    s = filt(noise(d), 500, 3500) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 7 * t)))
-    return (s * np.minimum(1, t / (d * 0.7)) * 0.6).astype(np.float32)
-def laugh(d=1.2, f0=260):          # muffled giggle through the mouth guard
+    return (filt(noise(d), 1800, 6000) * np.sin(np.pi * t / d) * (0.6 + 0.4 * np.sin(2 * np.pi * 40 * t))).astype(np.float32) * 0.5
+def trapsnap():
+    n = int(0.6 * SR); t = np.arange(n) / SR
+    s = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, k in ((780, 12), (1630, 16), (2970, 22), (4400, 30)))
+    return (s * 0.25 + filt(noise(0.6), 1500, 9000) * np.exp(-t * 50) + hit(42)[:n] * 0.5).astype(np.float32)
+def doorslam():
+    n = int(0.8 * SR); t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * np.cumsum(70 + 40 * np.exp(-t * 20)) / SR) * np.exp(-t * 8) + filt(noise(0.8), 150, 2500) * np.exp(-t * 18) * 0.8).astype(np.float32)
+def hillbilly_laugh(d=1.4, f0=210):
     n = int(d * SR); t = np.arange(n) / SR
-    f = f0 * (1 + 0.1 * np.sin(2 * np.pi * 5 * t)); s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (np.sin(2 * np.pi * 6.5 * t) > 0)
-    return filt(s.astype(np.float32), 200, 1500) * np.exp(-t * 1.2).astype(np.float32) * 0.35
-def breaks(t0, t1, bpm=172, g=1.0):
+    f = f0 * (1 + 0.25 * (np.sin(2 * np.pi * 4.2 * t) > 0)) * (1 + 0.05 * np.sin(2 * np.pi * 7 * t))
+    s = np.tanh(2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * (np.sin(2 * np.pi * 4.2 * t) > -0.4)
+    return filt(s.astype(np.float32), 250, 2200) * np.exp(-t * 0.8).astype(np.float32) * 0.35
+def fight(t0, t1, bpm=150, g=1.0):
     bt = 60 / bpm; n = int((t1 - t0) / (bt / 4))
-    pat_k = [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0]; pat_s = [0,0,0,0, 1,0,0,1, 0,1,0,0, 1,0,1,1]
-    bass = [G1, G1, G1 + 3, G1 + 1]
+    riff = [E1 + 12, E1 + 12, E1 + 12, E1 + 15, E1 + 12, E1 + 12, E1 + 18, E1 + 17]
     for i in range(n):
         t = t0 + i * bt / 4; j = i % 16
-        if pat_k[j]: place(mus, dkick(), t, 0.9 * g)
-        if pat_s[j]:
-            if rng.random() < 0.2:
-                for k in range(4): place(mus, snare(), t + k * bt / 16, 0.4 * g)
-            else: place(mus, snare(), t, 0.7 * g)
-        place(mus, hat(j % 4 == 2), t, 0.22 * g)
-        if j % 4 == 0: place(mus, distbass(bass[(i // 16) % 4] + 12, bt * 0.9), t, 0.55 * g)
-        if j == 8 and (i // 16) % 2: place(mus, clank(), t, 0.3 * g)
+        if j % 2 == 0: place(mus, dkick(), t, 0.7 * g)
+        if j in (4, 12): place(mus, snare(), t, 0.7 * g)
+        if j % 2 == 1: place(mus, washboard(), t, 0.5 * g)
+        if j % 2 == 0: place(mus, chug(riff[(i // 2) % 8], bt * 0.45), t, 0.55 * g)
+        if j == 0 and (i // 16) % 4 == 3: place(mus, slide(E1 + 31, E1 + 36, 0.9), t, 0.4 * g)
+def groove(t0, t1, bpm=96, g=1.0):
+    bt = 60 / bpm; n = int((t1 - t0) / (bt / 2))
+    for i in range(n):
+        t = t0 + i * bt / 2; j = i % 8
+        if j in (0, 4): place(mus, stomp(), t, 0.7 * g)
+        if j in (2, 6): place(mus, spoons(), t, 0.6 * g); place(mus, spoons(), t + bt / 4, 0.35 * g)
+        place(mus, washboard(), t, 0.3 * g)
+        if j == 0: place(mus, tuba(E1 + 12 + (3 if (i // 8) % 2 else 0), bt * 0.9), t, 0.4 * g)
 # ---------------- score ----------------
-# walk-out: fire + broken metronome + skipping music box in G minor
-skipbox(T(0), T(340), [67, 70, 74, 72, 70, 67, 66, 67], 0.5, 0.4, 0.18)
-place(mus, drone([G1 + 12, G1 + 19], T(345)), 0, 0.35)
-for k in range(int(T(340) / 0.5)): place(sfx, metronome(k % 4 == 0), k * 0.5 + (0.03 if k % 5 == 3 else 0), 0.25)
-place(sfx, roar_fire(T(140), 0.4), 0); place(sfx, crackle(T(180), 0.6), 0)
-crickets(T(140), T(680), 0.1)
-place(mus, rswell(1.4), T(330) - 1.4, 0.6)
-# title: harmonica motif for Toby, braam for the name cards
-place(mus, braam((G1, G1 + 7, G1 + 12), 2.4), T(346), 0.7)
-place(mus, harmonica([55, 58, 62], 1.4), T(419), 0.6); place(mus, harmonica([54, 57, 61], 1.2), T(445), 0.5)
-for t0, m in ((456, [55, 58]), (481, [57, 60]), (511, [58, 62]), (546, [54, 57, 61])): place(mus, harmonica(m, 0.7), T(t0), 0.45); place(mus, glitch(0.2, 700 + m[0] * 5), T(t0) + 0.5, 0.6)
-place(mus, cluster([G1 + 24, G1 + 25, G1 + 31], T(682) - T(598)), T(598), 0.4)
-for c in (608, 647, 664, 2229, 2247): place(sfx, metronome(True), T(c), 0.9); place(mus, glitch(0.3, 1200), T(c), 0.9)
-# fight 1: 172 bpm breakcore
-place(mus, rswell(1.0), T(682) - 1.0, 0.7)
-breaks(T(682), T(1690), 172, 1.0)
-for c in (756, 808, 1166, 1214, 1239, 1445): place(mus, choir([G1 + 24, G1 + 27, G1 + 31], 0.5), T(c), 0.5)
-place(mus, lowbrass([G1, G1 + 7], 0.9), T(849), 0.6); place(mus, lowbrass([G1 + 1, G1 + 8], 0.9), T(1324), 0.6)
-# slow motion: thrown hatchet at the blind side
-place(mus, rswell(T(1800) - T(1694)), T(1694), 0.6)
-for k in range(5): place(sfx, heart(0.8), T(1700) + k * 0.7, 0.6)
-place(mus, drone([G1, G1 + 1], T(1800) - T(1694)), T(1694), 0.5)
-place(mus, braam((G1, G1 + 7, G1 + 15), 2.0), T(1800), 0.8); place(mus, brass([G1 + 24, G1 + 31], 0.5), T(1830), 0.5)
-# fight 2: the cuts, breaks again with a low choir on every cut
-breaks(T(1880), T(2225), 172, 1.0)
-for c in (1932, 2068, 2333): place(mus, choir([G1 + 12, G1 + 15, G1 + 19], 1.4), T(c), 0.7); place(mus, hit(36), T(c), 0.8)
-place(mus, cluster([G1 + 24, G1 + 25, G1 + 30], T(2333) - T(2229)), T(2229), 0.45)
-place(mus, rswell(1.2), T(2333) - 1.2, 0.6)
-# winner: G-major brass
-place(mus, brass([G1 + 24, G1 + 28, G1 + 31], 1.2), T(2383), 0.9); place(mus, choir([G1 + 24, G1 + 28, G1 + 31, G1 + 36], 2.6), T(2385), 0.5)
-place(mus, harmonica([55, 59, 62], 1.6), T(2433), 0.4)
-# question: skipping music box + metronome alone
-skipbox(T(2520), T(2708), [67, 70, 74, 72, 70, 67, 66, 62], 0.5, 0.35, 0.3)
-for k in range(int((T(2708) - T(2520)) / 0.5)): place(sfx, metronome(k % 4 == 0), T(2520) + k * 0.5, 0.2)
+# 0-675: the walk in: slide blues in E minor over a bowed saw and insects; jaw harp for each brother
+insects(0, T(2562), 0.06)
+for t0, (a, b), d in ((0.2, (52, 55), 1.6), (2.4, (55, 52), 1.2), (4.1, (47, 52), 2.0), (6.6, (52, 50), 1.4), (8.4, (50, 47), 2.0)): place(mus, slide(a, b, d), t0, 0.8)
+place(mus, saw_bow(76, 9.5), 0.5, 0.35); place(mus, drone([E1 + 12, E1 + 19], T(675)), 0, 0.3)
+place(mus, braam((E1, E1 + 7, E1 + 12), 2.4), T(303), 0.7); place(mus, rswell(1.2), T(303) - 1.2, 0.5)
+place(mus, braam((E1 + 1, E1 + 8, E1 + 13), 2.2), T(377), 0.6)
+for c, ms in ((440, [52, 55, 52, 59]), (470, [47, 47, 50, 47]), (501, [55, 58, 55, 54])):
+    for k, m in enumerate(ms): place(mus, jawharp(m, 0.22), T(c) + k * 0.2, 0.8)
+groove(T(533), T(675), 96, 0.8)
+place(mus, slide(59, 64, 1.0), T(587), 0.6); place(mus, slide(64, 59, 1.2), T(630), 0.5)
+# 675-1015: the trap line: groove drops out at the wire; the bell; three arrows; Three Finger's laugh over jaw harp
+place(mus, cluster([E1 + 24, E1 + 25, E1 + 31], T(752) - T(700)), T(700), 0.35)
+for c in (774, 812, 840): place(mus, stab(E1 + 24), T(c), 0.6); place(mus, hit(36), T(c), 0.4)
+for k in range(6): place(mus, jawharp([52, 55, 52, 50, 52, 47][k], 0.24), T(871) + k * 0.26, 0.7)
+groove(T(954), T(1015), 96, 0.9)
+# 1015-1675: the fight: 150 bpm swamp metal; slide screams on the big hits
+place(mus, rswell(1.0), T(1015) - 1.0, 0.6)
+fight(T(1015), T(1660), 150, 1.0)
+for c in (AX_ := 1087, 1240, 1472, 1610): place(mus, slide(E1 + 36, E1 + 31, 0.8), T(c), 0.7); place(mus, braam((E1, E1 + 7, E1 + 12), 1.6), T(c), 0.5)
+place(mus, lowbrass([E1 + 12, E1 + 19], 1.0), T(1292), 0.5); place(mus, lowbrass([E1 + 12, E1 + 19], 1.0), T(1648), 0.5)
+# 1675-1797: the run to the cabin, the door; then silence (one slide note, insects only)
+groove(T(1675), T(1745), 112, 0.9)
+place(mus, slide(52, 51, 2.2), T(1770), 0.35)
+for k in range(3): place(sfx, heart(0.7), T(1765) + k * 0.8, 0.5)
+# 1797-2214: the hatchet through the wall; the empty quiver; the arrows out, one by one; given back
+place(mus, braam((E1, E1 + 6, E1 + 12), 2.2), T(1862), 0.8)
+fight(T(1866), T(2000), 150, 0.8)
+place(mus, cluster([E1 + 24, E1 + 27, E1 + 30], T(2075) - T(1966)), T(1966), 0.4)
+for c in (2100, 2125, 2148): place(mus, stab(E1 + 24 + (c - 2100) // 25), T(c), 0.6); place(mus, hit(38), T(c), 0.4)
+place(mus, rswell(0.8), T(2182) - 0.8, 0.6); place(mus, braam((E1, E1 + 7, E1 + 15), 2.0), T(2182), 0.8)
+# winner: pump organ, E major
+place(mus, organ([52, 56, 59, 64], 2.4), T(2216), 0.8); place(mus, brass([E1 + 24, E1 + 28, E1 + 31], 1.0), T(2239), 0.6)
+place(mus, organ([52, 56, 59], 2.6), T(2290), 0.5)
+# the question: lone slide guitar + insects
+for t0, (a, b), d in ((T(2361), (52, 55), 1.5), (T(2420), (55, 52), 1.5), (T(2470), (47, 52), 2.0), (T(2525), (52, 47), 1.2)): place(mus, slide(a, b, d), t0, 0.6)
+place(mus, saw_bow(71, T(2562) - T(2361) - 0.2), T(2361), 0.25)
 # ---------------- SFX ----------------
-for k in range(14): place(sfx, step(0.9), T(150) + k * 0.6, 0.35)
-place(sfx, whoosh(0.3), T(282), 0.4); place(sfx, rustle(0.8), T(300), 0.4); place(sfx, rustle(0.6), T(560), 0.35)
-for k in range(12): place(sfx, step(1.0), T(684) + k * 0.2, 0.5)
-place(sfx, laugh(1.0, 300), T(870), 0.6); place(sfx, laugh(1.4, 280), T(1550), 0.6); place(sfx, laugh(0.9, 320), T(2150), 0.4)
-for c in (756, 808, 1166, 1214, 1239): place(sfx, whoosh(0.2, 800, 5000), T(c) - 0.2, 0.5); place(sfx, chop(), T(c), 1.0)
-place(sfx, hit(40), T(849), 0.7); place(sfx, step(1.0), T(849), 0.6)
-place(sfx, whoosh(0.3), T(970), 0.6); place(sfx, clank(), T(983), 0.7)                       # catches the handle
-place(sfx, rip(0.5), T(1040), 0.4); place(sfx, creak(0.6, 200), T(1066), 0.3)
-place(sfx, whoosh(0.6, 200, 2000), T(1340), 0.6)
-place(sfx, splinter(), T(1445), 0.9); place(sfx, hit(34), T(1445), 1.0); place(sfx, fingersnap(), T(1452), 0.8)
-for c in (1500, 1515): place(sfx, fingersnap(), T(c), 0.7)
-place(sfx, whoosh(0.4), T(1690), 0.7); place(sfx, spin(T(1795) - T(1694)), T(1694), 0.8)
-place(sfx, hatclank(), T(1800), 0.8); place(sfx, clank(), T(1800), 0.6)
-for c in (1932, 2068, 2333):
-    place(sfx, whoosh(0.3, 500, 5000), T(c) - 0.3, 0.7); place(sfx, chop(), T(c), 1.0); place(sfx, squelch(0.5), T(c) + 0.05, 0.8)
-    place(sfx, spray(0.8), T(c) + 0.1, 0.5)
-for c in (1958, 2095, 2378): place(sfx, thunk(), T(c), 0.7)                                   # parts hit the dirt
-for k in range(6): place(sfx, step(0.9), T(1985) + k * 0.35, 0.4)
-for k in range(8): place(sfx, step(0.8), T(2560) + k * 0.55, 0.3)
-place(sfx, crackle(T(2708) - T(2520), 0.25), T(2520))
+for k in range(int(T(690) / 0.6)): place(sfx, step(0.8), 0.3 + k * 0.6, 0.3)
+place(sfx, twang(), T(696), 0.5); place(sfx, rustle(0.4), T(696), 0.4)
+place(sfx, handbell(2.2), T(722), 0.7); place(sfx, handbell(1.6), T(733), 0.5); place(sfx, clang(), T(724), 0.2)
+for r, h in zip((766, 804, 832), (774, 812, 840)):
+    place(sfx, twang(), T(r), 0.6); place(sfx, arrowfly(T(h) - T(r) + 0.05), T(r), 0.6); place(sfx, thunk(), T(h), 0.9); place(sfx, squelch(0.3), T(h) + 0.02, 0.5)
+place(sfx, hillbilly_laugh(1.6), T(875), 0.7); place(sfx, hillbilly_laugh(1.2, 240), T(915), 0.6)
+for k in range(int((T(1056) - T(958)) / 0.55)): place(sfx, step(0.9), T(958) + k * 0.55, 0.35)
+place(sfx, rustle(0.6), T(1016), 0.5)
+for k in range(8): place(sfx, step(1.1), T(1018) + k * 0.2, 0.5)
+place(sfx, whoosh(0.4, 200, 2500), T(1087) - 0.35, 0.7); place(sfx, chop(), T(1087), 1.0); place(sfx, fingersnap(), T(1090), 0.5)
+place(sfx, whoosh(0.3, 400, 4000), T(1240) - 0.3, 0.8)
+for d_ in (0, 0.04): place(sfx, chop(), T(1240) + d_, 0.9)
+place(sfx, spray(0.9), T(1242), 0.6); place(sfx, growl(0.6, 80), T(1246), 0.3)
+place(sfx, thunk(), T(1270), 0.5); place(sfx, hit(34), T(1301), 0.8)
+for k in range(5): place(sfx, step(1.2), T(1322) + k * 0.15, 0.5)
+place(sfx, hit(40), T(1362), 0.6); place(sfx, hillbilly_laugh(0.8, 300), T(1365), 0.5)
+place(sfx, whoosh(0.2, 800, 5000), T(1468), 0.6); place(sfx, clank(), T(1472), 0.5)
+place(sfx, whoosh(0.8, 150, 2000), T(1548), 0.8); place(sfx, hit(36), T(1598), 0.8); place(sfx, thunk(), T(1598), 0.6)
+place(sfx, trapsnap(), T(1610), 1.0); place(sfx, fingersnap(), T(1612), 0.8); place(sfx, squelch(0.5), T(1613), 0.6)
+place(sfx, thunk(), T(1666), 0.6)
+for k in range(10): place(sfx, step(1.1), T(1668) + k * 0.18, 0.45)
+place(sfx, squelch(0.4), T(1712), 0.7); place(sfx, rip(0.4), T(1712), 0.5)
+place(sfx, doorslam(), T(1730), 0.9); place(sfx, creak(0.4, 260), T(1738), 0.4); place(sfx, knock(), T(1742), 0.4)
+for k in range(5): place(sfx, step(0.9), T(1726) + k * 0.6, 0.25)
+place(sfx, breath(1.0) if 'breath' in dir() else whoosh(0.6, 300, 1200), T(1775), 0.3)
+place(sfx, thunk(), T(1829), 0.9); place(sfx, splinter(), T(1829), 0.5)
+place(sfx, splinter(), T(1862), 1.0); place(sfx, hit(34), T(1862), 0.9)
+for k in range(4): place(sfx, step(1.0), T(1864) + k * 0.4, 0.5)
+for k in range(3): place(sfx, rustle(0.2), T(1966) + k * 0.4, 0.4)
+for k in range(5): place(sfx, step(1.0), T(2008) + k * 0.55, 0.45)
+place(sfx, clank(), T(2086), 0.5)
+for c in (2100, 2125, 2148): place(sfx, rip(0.3), T(c), 0.6); place(sfx, squelch(0.3), T(c), 0.6)
+place(sfx, whoosh(0.3, 400, 4000), T(2182) - 0.25, 0.7); place(sfx, chop(), T(2182), 1.0); place(sfx, squelch(0.6), T(2184), 0.7); place(sfx, thunk(), T(2210), 0.5)
+for k in range(5): place(sfx, step(1.0), T(2214) + k * 0.6, 0.4)
+for k in range(9): place(sfx, step(0.9), T(2448) + k * 0.6, 0.35)
 def wr(name, x):
     x = np.clip(x, -1, 1); w = wave.open(name, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype(np.int16).tobytes()); w.close()
 mus /= max(1e-6, np.abs(mus).max()) / 0.9; sfx /= max(1e-6, np.abs(sfx).max()) / 0.9

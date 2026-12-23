@@ -1,4 +1,4 @@
-# ---------------- Jason vs Ticci Toby: the rigs (Jason, Toby, the pinned Rake), their wounds, the hatchets, the cut-off parts ----------------
+# ---------------- Jason vs the Wrong Turn brothers: the rigs (Jason, Three Finger, Saw-Tooth, One-Eye), wounds, hatchets, arrows, the axe ----------------
 EXTRAS = {}
 def char_extras(ch, o): pass
 RIGQ = []; RIGS = {}
@@ -100,15 +100,58 @@ def wounds_toby(D, name):
         D['wbk'].append(gash(D['chest'], (x, y, zz), (0, math.pi, rz), 0.085, 0.026, f'{name}_wbk{i}'))
 WOODM = mat_toon('#8a5a32', 0.85, 0.05); STEELM = mat_toon('#9aa2aa', 0.3, 0.6, emit='#9aa2aa', emit_s=0.2); GRIPM = mat_toon('#2a1c12', 0.9, 0.02)
 BLOODM_ = mat_toon('#8a1018', 0.5, 0.15, emit='#7a0a10', emit_s=0.2)
+def _aim(D, grpo, hand, d_local, roll=None):
+    """Point a held weapon: handle (local +z) along d_local, edge (local +y) leading (rig G space)."""
+    from mathutils import Matrix as _M
+    bd = Vector(d_local).normalized()
+    hint = Vector((0, 0, 1)) if bd.y < -0.35 else Vector((bd.x * 0.0, -bd.z, bd.y))
+    if hint.length < 1e-4: hint = Vector((0, 0, 1))
+    e = hint - bd * hint.dot(bd)
+    if e.length < 1e-4: e = Vector((0, -1, 0)) - bd * bd.y
+    e.normalize(); xa = e.cross(bd).normalized()
+    q = _M((xa, e, bd)).transposed().to_quaternion()
+    grpo.rotation_mode = 'QUATERNION'; grpo.rotation_quaternion = hand.rotation_quaternion.inverted() @ q
+def _rarrow(name, par, loc=(0, 0, 0), rot=(0, 0, 0), ln=0.7):
+    """An arrow: tip at the group origin, shaft back along local -z, white fletching at the end."""
+    g = grp(name, loc, rot, parent=par)
+    _o(name + 's', g_cyl(0.008, 0.008, ln, 6), mat_toon('#9a7a4a', 0.9, 0.02), loc=(0, 0, -ln / 2), rot=(math.pi / 2, 0, 0), parent=g, ink=0.002)
+    _o(name + 'h', g_cone(0.02, 0.06, 6), mat_toon('#8a9096', 0.35, 0.55), loc=(0, 0, 0.0), rot=(math.pi / 2, 0, 0), parent=g, ink=0.002)
+    for k in range(3): _o(name + f'f{k}', g_box(0.002, 0.035, 0.11), mat_toon('#d8d0c0', 0.9, 0.02), loc=(0.013 * math.cos(k * 2.1), 0.013 * math.sin(k * 2.1), -ln + 0.07), rot=(0, 0, k * 2.1), parent=g, ink=0)
+    _o(name + 'b', _ell(1.0, (0.022, 0.022, 0.03)), BLOODM_, loc=(0, 0, -0.08), parent=g, smooth=True, ink=0)
+    return g
+JARR = [(-0.08, 0.12, 0.08, (math.pi + 0.25, 0.2, 0)), (0.1, 0.03, 0.09, (math.pi - 0.1, -0.3, 0)), (-0.03, -0.12, 0.1, (math.pi + 0.05, 0.1, 0))]
 def _rig(k):
     if k not in RIGS:
         if k == 'jason':
             D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_back(D, 'jasR'); mask_half(D, 'jasR'); wounds_toby(D, 'jasR')
             D['hj'], D['hjb'] = _hatchet('jasR_hj', D['mach'], WOODM, STEELM, GRIPM, BLOODM_)
-            D['hg2'] = grp('jasR_hg2', parent=D['hand']['L'])          # the second hatchet (taken from Toby's severed fist)
+            D['hg2'] = grp('jasR_hg2', parent=D['hand']['L'])
             D['hj2'], D['hj2b'] = _hatchet('jasR_hj2', D['hg2'], WOODM, STEELM, GRIPM, BLOODM_); _hide_g(D['hg2'])
-        elif k == 'toby': D = make_toby('tobyR')
-        else: D = make_rake('rakeR')
+            D['arr'] = [_rarrow(f'jasR_ar{i}', D['chest'], (x, y, z), r) for i, (x, y, z, r) in enumerate(JARR)]
+            for g_ in D['arr']: _hide_g(g_)
+            D['harrg'] = grp('jasR_harrg', loc=(0, -0.055, 0), parent=D['hand']['L'])
+            D['harr'] = [_rarrow(f'jasR_ha{i}', D['harrg'], (0.012 * (i - 1), 0.01 * (i % 2), 0.42 + 0.03 * i), (0.04 * (i - 1), 0.05 * (i - 1), 0)) for i in range(3)]
+            for g_ in D['harr']: _hide_g(g_)
+            # Saw-Tooth's axe, buried in his left ribs: the head inside him, the long handle sticking out to the left-front, angled down
+            D['axer'] = grp('jasR_axer', loc=(-0.25, -0.16, 0.06), parent=D['chest']); D['axer'].rotation_mode = 'QUATERNION'
+            from mathutils import Matrix as _M
+            hz = Vector((0.22, -0.08, 0.97)).normalized()       # handle direction from the head out toward the fist (forward, toward Saw-Tooth) = -local z
+            ey = Vector((1, 0, 0)); ey = (ey - (-hz) * ey.dot(-hz)).normalized()   # edge into his body (+x)
+            zz = -hz; xx = ey.cross(zz).normalized(); D['axer'].rotation_quaternion = _M((xx, ey, zz)).transposed().to_quaternion()
+            ag = _bro_axe('jasR_axe', D['axer'], mat_toon('#7a5030', 0.85, 0.05), STEELM, GRIPM); ag.location = (0, -0.07, -0.74)
+            _o('jasR_axebl', _ell(1.0, (0.06, 0.05, 0.03)), BLOODM_, loc=(0, 0, 0), parent=D['axer'], smooth=True, ink=0)
+            _hide_g(D['axer'])
+        else:
+            D = make_brother(k + 'R', k)
+            if k == 'st':     # Jason's two hatchets buried in his neck (left there until Jason pulls them out)
+                D['nhat'] = grp('stR_nhat', parent=D['chest'])
+                for i, sx in enumerate((-1, 1)):
+                    g_ = grp(f'stR_nh{i}', loc=(sx * 0.1, 0.3, 0.04), parent=D['nhat']); g_.rotation_mode = 'XYZ'; g_.rotation_euler = (math.radians(-35), sx * math.radians(70), 0)
+                    hg_, hb_ = _hatchet(f'stR_nhh{i}', g_, WOODM, STEELM, GRIPM, BLOODM_); hg_.location = (0, -0.12, -0.4); hb_.hide_render = False
+                _hide_g(D['nhat'])
+            if k == 'tf':     # his own three arrows, given back: in his chest
+                D['tarr'] = [_rarrow(f'tfR_ta{i}', D['chest'], (x * 0.9, y, z), r) for i, (x, y, z, r) in enumerate(JARR)]
+                for g_ in D['tarr']: _hide_g(g_)
         RIGS[k] = D
     return RIGS[k]
 def _pose_j(a, t):
@@ -122,7 +165,15 @@ def _pose_j(a, t):
     (_show_g if o.get('back') else _hide_g)(D['backw'])
     (_show_g if o.get('wsh') else _hide_g)(D['wsh']); (_show_g if o.get('wlg') else _hide_g)(D['wlg'])
     for i_, g_ in enumerate(D['wbk']): (_show_g if o.get('wbk', 0) > i_ else _hide_g)(g_)
-    if o.get('hat'):     # the hatchet he caught, in the machete's grip group; handle direction from pose_jason, edge leading
+    na = o.get('arrows', 0); out_ = o.get('arrout', [])
+    for i_, g_ in enumerate(D['arr']): (_show_g if (i_ < na and i_ not in out_) else _hide_g)(g_)
+    (_show_g if o.get('axerib') else _hide_g)(D['axer'])
+    nh = o.get('harr', 0)
+    for i_, g_ in enumerate(D['harr']): (_show_g if i_ < nh else _hide_g)(g_)
+    if nh:
+        hL = D['hand']['L']; fa = (hL.location - D['knobs']['elL'].location).normalized()
+        _aim(D, D['harrg'], hL, o.get('mdirA') or tuple(fa))
+    if o.get('hat'):
         _show_g(D['mach'])
         for c_ in D['mach'].children:
             if c_ is not D['hj']: c_.hide_render = True
@@ -134,6 +185,7 @@ def _pose_j(a, t):
     if o.get('hat2'):
         _show_g(D['hg2']); hL = D['hand']['L']; fa = (hL.location - D['knobs']['elL'].location).normalized()
         _aim(D, D['hg2'], hL, o.get('mdirL2') or tuple(fa * 0.55 + Vector((0, 0, 1))))
+        D['hj2b'].hide_render = False
     else: _hide_g(D['hg2'])
     mt = o.get('maskt', 'mask'); half = mt in ('half', 'split')
     _mask_tex(D, 'crack' if half else mt)
@@ -142,114 +194,35 @@ def _pose_j(a, t):
     (_show_g if half else _hide_g)(D['mhalf']); (_show_g if half else _hide_g)(D['gore'])
     (_show_g if (o.get('eyes') and not half) else _hide_g)(D['eyebl'])
     return D
-def _aim(D, grpo, hand, d_local, roll=None):
-    """Point a held hatchet: handle (local +z) along d_local, blade edge (local +y) leading: forward when the
-    handle stands up, down when it points forward, forward when it hangs (rig G space)."""
-    from mathutils import Matrix as _M
-    bd = Vector(d_local).normalized()
-    hint = Vector((0, 0, 1)) if bd.y < -0.35 else Vector((bd.x * 0.0, -bd.z, bd.y))
-    if hint.length < 1e-4: hint = Vector((0, 0, 1))
-    e = hint - bd * hint.dot(bd)
-    if e.length < 1e-4: e = Vector((0, -1, 0)) - bd * bd.y
-    e.normalize(); xa = e.cross(bd).normalized()
-    q = _M((xa, e, bd)).transposed().to_quaternion()
-    grpo.rotation_mode = 'QUATERNION'; grpo.rotation_quaternion = hand.rotation_quaternion.inverted() @ q
-def _pose_t(a, t):
-    o = a.get('opts') or {}; D = _rig('toby')
+def _pose_b(a, t):
+    k = a['who']; o = a.get('opts') or {}; D = _rig(k)
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0),
-               hunch=o.get('hunch', 0.2), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
-               lean=o.get('lean', 0), crouch=o.get('crouch', 0.15), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.7,
-               arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
+               hunch=o.get('hunch', 0.25), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
+               lean=o.get('lean', 0), crouch=o.get('crouch', 0.1), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.8,
+               arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'), mach_roll=1.57)
     _rot(D, o)
     D['head'].rotation_euler.z += math.radians(o.get('head_roll', 0.0))
-    for sd, grpo, key in (('R', D['mach'], 'mdirR'), ('L', D['hatLg'], 'mdirL')):
-        h = D['hand'][sd]; fa = (h.location - D['knobs']['el' + sd].location).normalized()
-        dv = o.get(key) or tuple(fa * 0.55 + Vector((0, 0, 1)))
-        _aim(D, grpo, h, dv)
+    if k in ('st', 'oe'):
+        h = D['hand']['R']; fa = (h.location - D['knobs']['elR'].location).normalized()
+        _aim(D, D['mach'], h, o.get('mdirR') or tuple(fa * 0.55 + Vector((0, 0, 1))))
     sm = o.get('smile', 0)
     for e_ in D['eyes']: e_.scale = (1.15, 1.0, 0.35) if sm else (1.0, 1.0, 1.0)
-    set_toby_brows(D, -0.6 if sm else 1.0)
-    set_toby_hatchets(D, o.get('hatL', 1), o.get('hatR', 1))
-    set_toby_cut(D, o.get('cutL', 0), o.get('cutR', 0), o.get('cutN', 0)); toby_after_pose(D)
+    set_bro_brows(D, o.get('brow', 1.0))
+    set_bro_weapon(D, o.get('weap', 1)); set_bro_dead(D, o.get('dead', 0))
+    if k == 'tf':
+        nq = o.get('qarr', 0)
+        for i_, g_ in enumerate(D['qarrows']): (_show_g if i_ < nq else _hide_g)(g_)
+        for i_, g_ in enumerate(D['tarr']): (_show_g if i_ < o.get('tarr', 0) else _hide_g)(g_)
+        if 'bow' in D: (_show_g if o.get('bow', 1) else _hide_g)(D['bowg'])
+    if k == 'st': (_show_g if o.get('nhat') else _hide_g)(D['nhat'])
     return D
-def _pose_r(a, t):
-    o = a.get('opts') or {}; D = _rig('rake')
-    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', hunch=o.get('hunch', 0.5), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0),
-               hands=o.get('hands'), crouch=o.get('crouch', 0.3), breathe=0.6)
-    _rot(D, o)
-    set_rake_mouth(D, o.get('mouth', 0)); set_rake_cuts(D, o.get('cuts', 0)); set_rake_fingers(D, o.get('broken', 0.0), o.get('curl', 0.4))
-    if o.get('twitch'):
-        for fg in D['fingers']['R']: fg.rotation_euler.x += 0.25 * math.sin(t * 9 + fg.location.x * 40)
-    _hide_g(D['mach']); D['blood'].hide_render = True
-    return D
-# ---- the cut-off parts + the thrown hatchet (ROOT props, built once Toby's rig exists) ----
-PROPS = {}
-def _clone_tree(src, parent, name):
-    """Copy an object tree (shared mesh data, same local transforms, ink outline kept)."""
-    def cp(o_, par):
-        n_ = bpy.data.objects.new(name + '_' + o_.name, o_.data); bpy.context.scene.collection.objects.link(n_)
-        n_.parent = par; n_.rotation_mode = o_.rotation_mode; n_.location = o_.location.copy(); n_.rotation_euler = o_.rotation_euler.copy()
-        n_.rotation_quaternion = o_.rotation_quaternion.copy(); n_.scale = o_.scale.copy()
-        for md in o_.modifiers:
-            if md.type == 'SOLIDIFY':
-                m2 = n_.modifiers.new('ink', 'SOLIDIFY'); m2.thickness = md.thickness; m2.offset = md.offset; m2.use_flip_normals = md.use_flip_normals
-                m2.use_rim = md.use_rim; m2.material_offset = md.material_offset
-        for c_ in o_.children: cp(c_, n_)
-        return n_
-    return cp(src, parent)
-def _props():
-    if PROPS: return PROPS
-    D = _rig('toby'); s_ = TOBY_SC[0]
-    HO = mat_toon('#b5832e', 0.95, 0.03); SK = mat_toon('#f4f1ea', 0.9, 0.03, emit='#f4f1ea', emit_s=0.35)
-    RED = mat_toon('#a0141c', 0.5, 0.2, emit='#b01018', emit_s=0.4); BONE = mat_toon('#efe6cf', 0.6, 0.1)
-    for k in ('armL', 'armR'):   # shoulder pivot at the origin, the arm hangs along -y: sleeve, cuff, small white fist, bloody stump at the top
-        g = grp('prop_' + k, parent=ROOT); g.scale = (s_, s_, s_)
-        _o(g.name + 'ua', g_cyl(0.06, 0.052, 0.34, 12), HO, loc=(0, -0.17, 0), parent=g, smooth=True, ink=0.006)
-        _o(g.name + 'el', g_sphere(0.055, 12, 8), HO, loc=(0, -0.35, 0), parent=g, smooth=True, ink=0.006)
-        _o(g.name + 'fa', g_cyl(0.052, 0.045, 0.32, 12), HO, loc=(0, -0.51, 0.04), rot=(0.25, 0, 0), parent=g, smooth=True, ink=0.006)
-        _o(g.name + 'cf', g_cyl(0.05, 0.05, 0.05, 12), mat_toon('#8a5f1c', 0.95, 0.03), loc=(0, -0.66, 0.08), rot=(0.25, 0, 0), parent=g, smooth=True, ink=0.005)
-        _o(g.name + 'fs', _ell(1.0, (0.042, 0.05, 0.036)), SK, loc=(0, -0.72, 0.1), parent=g, smooth=True, ink=0.004)
-        _o(g.name + 'st', g_cyl(0.062, 0.062, 0.014, 14), RED, loc=(0, 0.0, 0), parent=g, smooth=True, ink=0.003)
-        _o(g.name + 'bn', g_sphere(0.018, 8, 6), BONE, loc=(0, 0.01, 0), parent=g, smooth=True, ink=0)
-        if k == 'armL':
-            hg = grp(g.name + 'hg', (0, -0.74, 0.1), (math.radians(-60), 0, 0), parent=g); _hatchet(g.name + 'hat', hg, WOODM, STEELM, GRIPM, BLOODM_)
-        PROPS[k] = g
-    g = grp('prop_head', parent=ROOT); g.scale = (s_ * 1.12, s_ * 1.12, s_ * 1.12)
-    for c_ in D['head'].children: _clone_tree(c_, g, 'ph')
-    _o('ph_neck', g_cyl(0.046, 0.046, 0.03, 14), RED, loc=(0, -0.13, -0.01), parent=g, smooth=True, ink=0.003)
-    _o('ph_neckb', g_sphere(0.016, 8, 6), BONE, loc=(0, -0.145, -0.01), parent=g, smooth=True, ink=0)
-    PROPS['thead'] = g
-    g = grp('prop_flyhat', parent=ROOT); g.scale = (s_, s_, s_); _hatchet('prop_fh', g, WOODM, STEELM, GRIPM, BLOODM_); PROPS['flyhat'] = g
-    for g in PROPS.values(): _hide_g(g)
-    return PROPS
-def place_props():
-    P = _props()
-    for k, g in P.items():
-        v = FXS.get(k)
-        if not v: _hide_g(g); continue
-        _show_g(g)
-        for c_ in g.children_recursive:
-            if c_.name.endswith('_bld'): c_.hide_render = True
-        g.location = tuple(v['pos'])
-        if k == 'armL':
-            for c_ in g.children:
-                if c_.name.endswith('hg'): (_hide_g if v.get('nohat') else _show_g)(c_)
-        if k == 'flyhat':
-            from mathutils import Quaternion as _Q
-            d_ = Vector(v['dir']).normalized(); ax = d_.cross(Vector((0, 1, 0)))
-            if ax.length < 1e-3: ax = Vector((1, 0, 0))
-            ax.normalize(); g.rotation_mode = 'QUATERNION'
-            g.rotation_quaternion = _Q(ax, math.radians(v['spin'])) @ Vector((0, 0, 1)).rotation_difference(d_)
-        else:
-            g.rotation_mode = 'XYZ'; g.rotation_euler = tuple(math.radians(x) for x in v['rot'])
 def place_rigs(f, t):
-    q = {w: next((a for a in RIGQ if a['who'] == w), None) for w in ('jason', 'toby', 'rake')}
+    q = {w: next((a for a in RIGQ if a['who'] == w), None) for w in ('jason', 'tf', 'st', 'oe')}
     for k, a in q.items():
         if a is None and k in RIGS: pose_jason(RIGS[k], (0, -40, 0), 0, t, show=False)
     if q['jason']: _pose_j(q['jason'], t)
-    if q['toby']: _pose_t(q['toby'], t)
-    if q['rake']: _pose_r(q['rake'], t)
-    place_props()
+    for k in ('tf', 'st', 'oe'):
+        if q[k]: _pose_b(q[k], t)
     hide_occluders()
 OCC = []
 def hide_occluders():
@@ -271,7 +244,7 @@ def hide_occluders():
             for c_ in [g_] + list(g_.children_recursive):
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()
-    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'ftslam', 'fthide')
+    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'ftslam', 'fthide', 'wst', 'wbt', 'wt', 'swfp', 'wd', 'wpot', 'wp', 'wsk')
     tg = []
     for k, D in RIGS.items():
         if D['G'].hide_render or D['G'].location.z < -20 or all(c_.hide_render for c_ in D['G'].children): continue

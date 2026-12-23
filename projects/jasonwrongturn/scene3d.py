@@ -3022,6 +3022,228 @@ def toby_after_pose(D):
 def set_toby_brows(D, angry=1.0):
     for sx, b in zip((-1, 1), D['brows']): b.rotation_euler = (0, 0, sx * 0.35 * angry)
 
+# The three hillbilly brothers (original house-style designs): flat white lumpy heads, dot eyes + thick angled brows,
+# tailored work clothes, small white mitten hands. Same dict keys as make_jason/make_toby, so pose_jason() drives them.
+#   make_brother(name, kind)  kind: 'tf' Three Finger (lanky, trapper hat, overalls, bow + quiver, three-finger right hand)
+#                                   'st' Saw-Tooth (big, bald, red flannel, jagged saw teeth, long axe)
+#                                   'oe' One-Eye (short + hunched, beanie, one milky dead eye, giggle mouth, knife)
+# set_bro_weapon(D, on) shows/hides the weapon ; set_bro_dead(D, k) shows wounds ; set_bro_brows(D, angry).
+BRO_SC = {'tf': (0.95, 1.0, 0.95), 'st': (1.08, 1.0, 1.08), 'oe': (0.9, 0.86, 0.9)}
+def _bro_knife(name, parent, STEEL, GRIP):
+    g = grp(name, parent=parent)
+    _o(name + '_grip', g_cyl(0.02, 0.022, 0.12, 10), GRIP, loc=(0, 0, 0.02), rot=(math.pi / 2, 0, 0), parent=g, smooth=True, ink=0.004)
+    _o(name + '_guard', g_box(0.06, 0.012, 0.012), GRIP, loc=(0, 0, 0.085), parent=g, ink=0.003)
+    bm_ = bmesh.new(); P_ = [(0, -0.018, 0.09), (0, -0.018, 0.27), (0, 0.0, 0.33), (0, 0.026, 0.24), (0, 0.022, 0.09)]
+    vs = [bm_.verts.new((x - 0.005, y, z)) for x, y, z in P_] + [bm_.verts.new((x + 0.005, y, z)) for x, y, z in P_]
+    n_ = len(P_); bm_.faces.new(vs[:n_]); bm_.faces.new(vs[n_:][::-1])
+    for i in range(n_): j = (i + 1) % n_; bm_.faces.new((vs[i], vs[j], vs[n_ + j], vs[n_ + i]))
+    _o(name + '_blade', bm_, STEEL, parent=g, ink=0.004)
+    return g
+def _bro_axe(name, parent, WOOD, STEEL, GRIP):
+    """Long felling axe: handle along local +z from the fist (held near the end), big head at the far end, edge toward +y."""
+    g = grp(name, parent=parent)
+    _o(name + '_hdl', g_cyl(0.02, 0.024, 0.86, 10), WOOD, loc=(0, 0, 0.33), rot=(math.pi / 2, 0, 0), parent=g, smooth=True, ink=0.004)
+    bm_ = bmesh.new(); P_ = [(0, -0.05, 0.68), (0, -0.05, 0.8), (0, 0.05, 0.79), (0, 0.17, 0.86), (0, 0.2, 0.74), (0, 0.17, 0.62), (0, 0.05, 0.69)]
+    vs = [bm_.verts.new((x - 0.016, y, z)) for x, y, z in P_] + [bm_.verts.new((x + 0.016, y, z)) for x, y, z in P_]
+    n_ = len(P_); bm_.faces.new(vs[:n_]); bm_.faces.new(vs[n_:][::-1])
+    for i in range(n_): j = (i + 1) % n_; bm_.faces.new((vs[i], vs[j], vs[n_ + j], vs[n_ + i]))
+    _o(name + '_head', bm_, STEEL, parent=g, ink=0.005)
+    _o(name + '_edge', g_box(0.034, 0.008, 0.2), mat_toon('#eef2f5', 0.2, 0.7, emit='#eef2f5', emit_s=0.4), loc=(0, 0.195, 0.74), parent=g, ink=0)
+    _o(name + '_rust', _ell(1.0, (0.018, 0.04, 0.03)), mat_toon('#7a3a1a', 0.9, 0.05), loc=(0, 0.02, 0.76), parent=g, smooth=True, ink=0)
+    return g
+def _bro_bow(name, parent, WOOD, GRIP):
+    """Hunting bow held at the grip: limbs along local +-z curving back (-y), string straight on the -y side."""
+    g = grp(name, parent=parent); N = 12
+    pts = [(0, -0.16 * (abs(k / N * 2 - 1) ** 1.6) + 0.02, (k / N * 2 - 1) * 0.62) for k in range(N + 1)]
+    for k in range(N):
+        a, b = Vector(pts[k]), Vector(pts[k + 1]); m = (a + b) / 2; d = b - a; r = 0.022 - 0.012 * abs(k / N * 2 - 1 + 1 / N)
+        o_ = _o(f'{name}_l{k}', g_cyl(r, r, d.length * 1.05, 8), WOOD, loc=tuple(m), parent=g, smooth=True, ink=0.003)
+        o_.rotation_mode = 'QUATERNION'; o_.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized()) @ Quaternion((0.7071, 0.7071, 0, 0))
+    _o(name + '_grip', g_cyl(0.028, 0.028, 0.12, 10), GRIP, loc=(0, 0.02, 0), rot=(math.pi / 2, 0, 0), parent=g, smooth=True, ink=0.003)
+    _o(name + '_str', g_cyl(0.003, 0.003, 1.2, 4), mat_toon('#e8e0c8', 0.8, 0.02), loc=(0, -0.14, 0), rot=(math.pi / 2, 0, 0), parent=g, ink=0)
+    return g
+def make_brother(name, kind):
+    D = {'name': name, 'kind': kind, 'shw': 0.22 if kind != 'st' else 0.25, 'arm': 0.36, 'hang_y': 0.6, 'hipw': 0.1, 'pole_x': 0.4, 'neck_end': (0, -0.1, -0.02)}
+    G = grp(name); D['G'] = G; G.scale = BRO_SC[kind]
+    SK = mat_toon('#f4f1ea', 0.9, 0.03, emit='#f4f1ea', emit_s=0.35); SKd = mat_toon('#d8d2c6', 0.9, 0.03)
+    LUMP = mat_toon('#e2b9a8', 0.9, 0.03, emit='#e2b9a8', emit_s=0.2); LUMP2 = mat_toon('#cfa48c', 0.9, 0.03)
+    INK = mat_toon('#101012', 0.6, 0.1); DIRT = mat_toon('#5a4630', 0.95, 0.02)
+    WOOD = mat_toon('#7a5030', 0.85, 0.05); STEEL = mat_toon('#9aa2aa', 0.3, 0.6, emit='#9aa2aa', emit_s=0.2); GRIP = mat_toon('#2a1c12', 0.9, 0.02)
+    BLOODM = mat_toon('#8a1018', 0.5, 0.15, emit='#7a0a10', emit_s=0.2); TOOTH = mat_toon('#e9dfb0', 0.7, 0.05, emit='#e9dfb0', emit_s=0.2)
+    SHOE = mat_toon('#3a2a1e', 0.85, 0.05); SOLE = mat_toon('#1e1610', 0.8, 0.05)
+    if kind == 'tf':   # dirty long-sleeve undershirt + tan overalls
+        SL = mat_toon('#c9b48e', 0.95, 0.03); SLd = mat_toon('#a08c68', 0.95, 0.03); TOP = mat_toon('#a07a3e', 0.95, 0.03); TOPd = mat_toon('#7a5a2a', 0.95, 0.03)
+        PA = TOP; PAd = TOPd
+    elif kind == 'st':  # red-black flannel, faded jeans
+        SL = mat_toon('#b0322a', 0.95, 0.03); SLd = mat_toon('#7a221c', 0.95, 0.03); TOP = SL; TOPd = SLd
+        PA = mat_toon('#3e4a62', 0.95, 0.03); PAd = mat_toon('#2c3548', 0.95, 0.03)
+    else:              # olive field coat, brown work pants
+        SL = mat_toon('#6e7a48', 0.95, 0.03); SLd = mat_toon('#4c5532', 0.95, 0.03); TOP = SL; TOPd = SLd
+        PA = mat_toon('#5c4a36', 0.95, 0.03); PAd = mat_toon('#43362a', 0.95, 0.03)
+    th = 1.15 if kind == 'st' else 0.9 if kind == 'tf' else 1.0
+    seg = lambda k, r0, r1, M: _seg(f'{name}_{k}', r0, r1, M, G)
+    D['segs'] = {'uaL': seg('uaL', 0.062 * th, 0.054 * th, SL), 'uaR': seg('uaR', 0.062 * th, 0.054 * th, SL),
+                 'faL': seg('faL', 0.054 * th, 0.046 * th, SL), 'faR': seg('faR', 0.054 * th, 0.046 * th, SL),
+                 'thL': seg('thL', 0.078 * th, 0.064 * th, PA), 'thR': seg('thR', 0.078 * th, 0.064 * th, PA),
+                 'shL': seg('shL', 0.062 * th, 0.052 * th, PA), 'shR': seg('shR', 0.062 * th, 0.052 * th, PA),
+                 'neck': seg('neck', 0.05 * th, 0.047 * th, SK)}
+    D['knobs'] = {k: _o(f'{name}_{k}', g_sphere(r * th, 12, 8), M, parent=G, smooth=True, ink=0.006)
+                  for k, r, M in (('elL', 0.057, SL), ('elR', 0.057, SL), ('knL', 0.068, PA), ('knR', 0.068, PA))}
+    for sd in 'LR':
+        D['knobs']['cf' + sd] = _o(f'{name}_cf{sd}', g_cyl(0.001, 0.001, 0.001, 6), SLd, parent=G, ink=0)
+        D['knobs']['so' + sd] = _o(f'{name}_so{sd}', g_sphere(0.066 * th, 12, 8), SL, parent=G, smooth=True, ink=0.006)
+        D['knobs']['hp' + sd] = _o(f'{name}_hp{sd}', g_sphere(0.078 * th, 12, 8), PA, parent=G, smooth=True, ink=0.006)
+        D['knobs']['wr' + sd] = _o(f'{name}_wj{sd}', g_cyl(0.05 * th, 0.05 * th, 0.05, 12), SLd, parent=G, smooth=True, ink=0.005)
+    # torso
+    D['chest'] = grp(name + '_chest', parent=G)
+    tw = {'tf': (0.19, 0.31, 0.12), 'st': (0.27, 0.32, 0.19), 'oe': (0.2, 0.29, 0.15)}[kind]
+    _o(name + '_torso', _ell(1.0, tw), SL, parent=D['chest'], smooth=True, ink=0.008)
+    for sx in (-1, 1): _o(f'{name}_shoulder{sx}', _ell(1.0, (0.085 * th, 0.075, 0.085 * th)), SL, loc=(sx * (tw[0] - 0.02), 0.22, 0), parent=D['chest'], smooth=True, ink=0.007)
+    if kind == 'tf':   # overall bib + straps + buttons
+        _o(name + '_bib', _ell(1.0, (0.15, 0.17, 0.03)), TOP, loc=(0, -0.08, tw[2] - 0.012), parent=D['chest'], smooth=True, ink=0.005)
+        for sx in (-1, 1):
+            _o(f'{name}_strap{sx}', g_box(0.04, 0.3, 0.02), TOP, loc=(sx * 0.08, 0.1, tw[2] - 0.01), rot=(0.12, 0, 0), parent=D['chest'], ink=0.003)
+            _o(f'{name}_btn{sx}', g_sphere(0.014, 8, 6), STEEL, loc=(sx * 0.08, 0.04, tw[2] + 0.02), parent=D['chest'], ink=0)
+        _o(name + '_pock', g_box(0.08, 0.06, 0.01), TOPd, loc=(0, -0.05, tw[2] + 0.02), parent=D['chest'], ink=0.002)
+        # quiver on the back, a few fletched arrows sticking out
+        q = grp(name + '_quiver', loc=(0.06, 0.0, -tw[2] - 0.04), rot=(0, 0, -0.35), parent=D['chest']); D['quiver'] = q
+        _o(name + '_qv', g_cyl(0.05, 0.045, 0.5, 12), mat_toon('#6a4a2a', 0.9, 0.03), parent=q, smooth=True, ink=0.005)
+        D['qarrows'] = []
+        for k in range(4):
+            a_ = grp(f'{name}_qa{k}', loc=((k - 1.5) * 0.018, 0.3, 0.01 * (k % 2)), parent=q)
+            _o(f'{name}_qas{k}', g_cyl(0.005, 0.005, 0.18, 5), WOOD, parent=a_, ink=0)
+            _o(f'{name}_qaf{k}', g_box(0.004, 0.06, 0.03), mat_toon('#c84a2a', 0.8, 0.03), loc=(0, 0.06, 0), parent=a_, ink=0)
+            D['qarrows'].append(a_)
+    elif kind == 'st':   # flannel check stripes + rolled collar
+        for k in range(5):
+            _o(f'{name}_chk{k}', g_box(tw[0] * 2.02, 0.016, tw[2] * 2.02), SLd, loc=(0, -0.24 + k * 0.11, 0), parent=D['chest'], ink=0)
+        for k in range(3):
+            for sx in (-1, 1): _o(f'{name}_vchk{k}{sx}', g_box(0.022, tw[1] * 1.9, 0.01), SLd, loc=(sx * (0.06 + 0.08 * k), -0.01, tw[2] - 0.02 * k - 0.005), parent=D['chest'], ink=0)
+        for sx in (-1, 1): _o(f'{name}_col{sx}', g_box(0.09, 0.03, 0.06), SLd, loc=(sx * 0.06, 0.3, 0.1), rot=(0.5, 0, sx * 0.4), parent=D['chest'], ink=0.003)
+        for k in range(4): _o(f'{name}_sb{k}', g_sphere(0.012, 6, 5), mat_toon('#2a2622', 0.7, 0.05), loc=(0, 0.2 - k * 0.12, tw[2] + 0.005), parent=D['chest'], ink=0)
+    else:                # field coat: pocket flaps, toggles, a grime patch
+        for sx in (-1, 1): _o(f'{name}_flap{sx}', g_box(0.1, 0.03, 0.02), SLd, loc=(sx * 0.09, -0.1, tw[2] - 0.004), parent=D['chest'], ink=0.003)
+        _o(name + '_zip', g_box(0.012, 0.5, 0.01), SLd, loc=(0, -0.02, tw[2] + 0.004), parent=D['chest'], ink=0)
+        _o(name + '_grime', _ell(1.0, (0.06, 0.05, 0.01)), DIRT, loc=(-0.06, -0.18, tw[2] - 0.006), parent=D['chest'], smooth=True, ink=0)
+        _o(name + '_sheath', g_box(0.04, 0.14, 0.03), GRIP, loc=(0.16, -0.3, 0.05), parent=D['chest'], ink=0.003)
+    D['pelvis'] = _o(name + '_pel', _ell(1.0, (0.17 * th, 0.11, 0.12 * th)), PA, parent=G, smooth=True, ink=0.007)
+    D['belt'] = _o(name + '_belt', g_cyl(0.16 * th, 0.16 * th, 0.04, 20), PAd if kind == 'tf' else mat_toon('#2a1e14', 0.9, 0.03), parent=G, smooth=True, ink=0.004)
+    # head: flat white lumpy egg, dot eyes, thick angled brows, bad teeth
+    D['head'] = grp(name + '_head', parent=G); D['head'].scale = (1.12, 1.12, 1.12)
+    D['face'] = grp(name + '_faceg', parent=D['head'])
+    hs = {'tf': (0.115, 0.155, 0.12), 'st': (0.14, 0.14, 0.13), 'oe': (0.125, 0.135, 0.12)}[kind]
+    _o(name + '_skull', _ell(1.0, hs), SK, parent=D['face'], smooth=True, ink=0.008)
+    for sx in (-1, 1): _o(f'{name}_ear{sx}', _ell(1.0, (0.016, 0.04, 0.028)), SK, loc=(sx * (hs[0] - 0.002), -0.01, 0), parent=D['face'], smooth=True, ink=0.003)
+    R_ = random.Random({'tf': 3, 'st': 7, 'oe': 11}[kind])
+    lumps = {'tf': [(-0.07, 0.07, 0.07, 0.045), (0.06, 0.1, 0.04, 0.035), (-0.085, -0.04, 0.07, 0.03), (0.08, -0.02, 0.07, 0.03)],
+             'st': [(0.08, 0.08, 0.05, 0.05), (-0.05, 0.11, 0.02, 0.04), (-0.1, 0.0, 0.06, 0.035), (0.0, 0.13, -0.04, 0.04)],
+             'oe': [(-0.07, 0.05, 0.08, 0.04), (-0.09, -0.04, 0.06, 0.03), (0.04, 0.11, 0.03, 0.035)]}[kind]
+    for k, (x, y, z, r) in enumerate(lumps):
+        _o(f'{name}_lump{k}', _ell(1.0, (r, r * 0.8, r * 0.7)), LUMP if k % 2 == 0 else LUMP2, loc=(x, y, z), parent=D['face'], smooth=True, ink=0.003)
+    D['eyes'] = []
+    ez = hs[2] - 0.005
+    for sx in (-1, 1):
+        ex = sx * 0.045
+        if kind == 'oe' and sx == 1:   # dead milky eye with a scar through it
+            _o(f'{name}_milk', g_sphere(0.024, 12, 8), mat_toon('#d9e2dc', 0.5, 0.2, emit='#d9e2dc', emit_s=0.3), loc=(ex, 0.03, ez - 0.005), parent=D['face'], smooth=True, ink=0.003)
+            _o(f'{name}_scar', g_box(0.012, 0.11, 0.008), mat_toon('#b04a4a', 0.8, 0.05), loc=(ex, 0.03, ez + 0.016), rot=(0, 0, 0.25), parent=D['face'], ink=0)
+            continue
+        r = 0.016 if not (kind == 'tf' and sx == -1) else 0.021
+        D['eyes'].append(_o(f'{name}_eye{sx}', g_sphere(r, 12, 8), INK, loc=(ex, 0.03 + (0.01 if kind == 'tf' and sx == -1 else 0), ez), parent=D['face'], smooth=True, ink=0))
+        _o(f'{name}_glint{sx}', g_sphere(0.005, 6, 5), mat_emit('#ffffff', 2.0), loc=(ex - 0.006, 0.04, ez + 0.014), parent=D['face'], ink=0)
+    D['brows'] = [_o(f'{name}_brow{sx}', g_box(0.07, 0.024, 0.018), INK, loc=(sx * 0.048, 0.078, hs[2] + 0.01), rot=(0, 0, sx * 0.4), parent=D['face'], ink=0) for sx in (-1, 1)]
+    # mouths: flat shapes conformed onto the skull surface (no floating parts), teeth drawn flush inside the black
+    def _zs(x, y): return hs[2] * math.sqrt(max(0.0, 1 - (x / hs[0]) ** 2 - (y / hs[1]) ** 2))
+    def conform(nm, pts, M, off):
+        bm_ = bmesh.new(); cx = sum(p_[0] for p_ in pts) / len(pts); cy = sum(p_[1] for p_ in pts) / len(pts)
+        ring = []
+        for f_ in (0.5, 1.0):
+            ring.append([bm_.verts.new((cx + (x - cx) * f_, cy + (y - cy) * f_, _zs(cx + (x - cx) * f_, cy + (y - cy) * f_) + off)) for x, y in pts])
+        c_ = bm_.verts.new((cx, cy, _zs(cx, cy) + off)); n_ = len(pts)
+        for i in range(n_):
+            j = (i + 1) % n_; bm_.faces.new((c_, ring[0][i], ring[0][j])); bm_.faces.new((ring[0][i], ring[1][i], ring[1][j], ring[0][j]))
+        return _o(nm, bm_, M, parent=D['face'], ink=0)
+    def oval(cx, cy, rx, ry, n=22, sk=0.0, bend=0.0):
+        return [(cx + rx * math.cos(2 * math.pi * k / n), cy + ry * math.sin(2 * math.pi * k / n) + sk * rx * math.cos(2 * math.pi * k / n) + bend * (math.cos(2 * math.pi * k / n) ** 2) * ry) for k in range(n)]
+    TONG = mat_toon('#c04a5a', 0.8, 0.05)
+    if kind == 'st':   # wide grin full of jagged saw teeth
+        my, rx, ry = -0.065, 0.085, 0.034
+        conform(name + '_mouth', oval(0, my, rx, ry, 28, bend=0.35), INK, 0.003)
+        for k in range(7):   # upper row hangs from the top edge, lower row points up from the bottom edge
+            x0 = -0.07 + k * 0.02; xm = x0 + 0.01
+            yt = my + ry * math.sqrt(max(0, 1 - (xm / rx) ** 2)) + 0.35 * ry * (xm / rx) ** 2 - 0.006
+            conform(f'{name}_tu{k}', [(x0, yt), (x0 + 0.02, yt), (xm, yt - 0.026)], TOOTH, 0.0045)
+            yb = my - ry * math.sqrt(max(0, 1 - (xm / rx) ** 2)) + 0.35 * ry * (xm / rx) ** 2 + 0.006
+            if k < 6: conform(f'{name}_tl{k}', [(x0 + 0.01, yb), (x0 + 0.03, yb), (x0 + 0.02, yb + 0.022)], TOOTH, 0.0045)
+    elif kind == 'tf':   # crooked lopsided grin, three tall teeth on the top edge
+        conform(name + '_mouth', oval(0.012, -0.078, 0.058, 0.022, 24, sk=-0.25, bend=0.5), INK, 0.003)
+        for k, x in enumerate((-0.028, 0.004, 0.036)):
+            yt = -0.078 + 0.022 * math.sqrt(max(0, 1 - ((x - 0.012) / 0.058) ** 2)) - 0.25 * (x - 0.012) + 0.011 * ((x - 0.012) / 0.058) ** 2 - 0.004
+            conform(f'{name}_tt{k}', [(x - 0.008, yt), (x + 0.008, yt), (x + 0.008, yt - 0.02), (x - 0.008, yt - 0.02)], TOOTH, 0.0045)
+    else:   # open giggling mouth: tall oval, two buck teeth on top, tongue at the bottom
+        conform(name + '_mouth', oval(0, -0.068, 0.042, 0.034, 24), INK, 0.003)
+        conform(name + '_tongue', oval(0, -0.088, 0.026, 0.011, 16), TONG, 0.0045)
+        for k, x in enumerate((-0.01, 0.01)):
+            conform(f'{name}_ot{k}', [(x - 0.009, -0.038), (x + 0.009, -0.038), (x + 0.009, -0.056), (x - 0.009, -0.056)], TOOTH, 0.0045)
+    # hats / hair
+    if kind == 'tf':   # fur trapper hat with ear flaps
+        FUR = mat_toon('#6e5236', 0.95, 0.02); FURd = mat_toon('#4c3824', 0.95, 0.02)
+        _o(name + '_hat', _ell(1.0, (0.128, 0.08, 0.13)), FUR, loc=(0, 0.1, -0.01), parent=D['face'], smooth=True, ink=0.007)
+        _o(name + '_hatb', g_cyl(0.13, 0.13, 0.04, 20), FURd, loc=(0, 0.07, -0.01), parent=D['face'], smooth=True, ink=0.005)
+        for sx in (-1, 1): _o(f'{name}_flapE{sx}', _ell(1.0, (0.02, 0.07, 0.05)), FURd, loc=(sx * 0.125, -0.005, -0.01), rot=(0, 0, sx * 0.12), parent=D['face'], smooth=True, ink=0.004)
+    elif kind == 'oe':   # rolled-up dirty beanie
+        BEA = mat_toon('#8a6a3a', 0.95, 0.02)
+        _o(name + '_hat', _ell(1.0, (0.13, 0.085, 0.128)), BEA, loc=(0, 0.115, -0.012), parent=D['face'], smooth=True, ink=0.007)
+        _o(name + '_hatb', g_cyl(0.131, 0.131, 0.035, 20), mat_toon('#6e5230', 0.95, 0.02), loc=(0, 0.095, -0.008), parent=D['face'], smooth=True, ink=0.005)
+    else:   # bald with a few stringy tufts
+        HA = mat_toon('#4a3a2a', 0.9, 0.03)
+        for k, (x, z) in enumerate(((-0.1, -0.04), (0.1, -0.03), (-0.04, -0.11), (0.06, -0.1))):
+            _o(f'{name}_tuft{k}', g_cone(0.012, 0.06, 5), HA, loc=(x, 0.05, z), rot=(math.pi + 0.4, 0, x * 4), parent=D['face'], ink=0.002)
+    D['mask'] = grp(name + '_maskg', parent=D['head']); D['strap'] = D['mask']; D['maskd'] = D['mask']
+    D['faceF'] = grp(name + '_faceF', loc=(0, 0, 0.17), parent=D['head'])
+    D['shp'] = {sd: grp(f'{name}_shp{sd}', parent=G) for sd in 'LR'}
+    D['hand'] = {}
+    for sd in ('L', 'R'):
+        w = grp(f'{name}_wr{sd}', parent=G); D['hand'][sd] = w; sx = -1 if sd == 'L' else 1
+        if kind == 'tf' and sd == 'R':   # three fingers
+            _o(f'{name}_palm{sd}', _ell(1.0, (0.04, 0.035, 0.034)), SK, loc=(0, -0.04, 0), parent=w, smooth=True, ink=0.004)
+            for k in range(3): _o(f'{name}_fng{k}', g_cyl(0.011, 0.01, 0.05, 6), SK, loc=((k - 1) * 0.022, -0.085, 0.006), parent=w, smooth=True, ink=0.002)
+        else:
+            _o(f'{name}_fist{sd}', _ell(1.0, (0.043, 0.05, 0.037)), SK, loc=(0, -0.055, 0), parent=w, smooth=True, ink=0.004)
+        _o(f'{name}_thumb{sd}', _ell(1.0, (0.014, 0.026, 0.014)), SK, loc=(-sx * 0.034, -0.045, 0.02), parent=w, smooth=True, ink=0.003)
+    D['foot'] = {}
+    for sd in ('L', 'R'):
+        f_ = _o(f'{name}_sh{sd}', _ell(1.0, (0.062, 0.046, 0.125)), SHOE, parent=G, smooth=True, ink=0.005); D['foot'][sd] = f_
+        _o(f'{name}_sole{sd}', _ell(1.0, (0.064, 0.016, 0.127)), SOLE, loc=(0, -0.034, 0), parent=f_, smooth=True, ink=0.003)
+    # weapons: right fist = D['mach'] (pose_jason aims it); Three Finger's bow sits in his LEFT fist
+    D['mach'] = grp(name + '_mach', loc=(0, -0.055, 0), parent=D['hand']['R'])
+    D['blood'] = _o(name + '_wbld', _ell(1.0, (0.014, 0.03, 0.04)), BLOODM, loc=(0, 0.1, 0.35), parent=D['mach'], smooth=True, ink=0); D['blood'].hide_render = True
+    if kind == 'st': D['blade'] = _bro_axe(name + '_axe', D['mach'], WOOD, STEEL, GRIP)
+    elif kind == 'oe': D['blade'] = _bro_knife(name + '_knife', D['mach'], STEEL, GRIP)
+    else:
+        D['blade'] = grp(name + '_noweap', parent=D['mach'])
+        D['bowg'] = grp(name + '_bowg', loc=(0, -0.055, 0), rot=(math.pi / 2, 0, math.pi / 2), parent=D['hand']['L'])
+        D['bow'] = _bro_bow(name + '_bow', D['bowg'], WOOD, GRIP)
+    # wounds (hidden): neck gash (Saw-Tooth), chest arrows hole (Three Finger), trap blood (One-Eye)
+    RED = mat_toon('#a0141c', 0.5, 0.2, emit='#b01018', emit_s=0.4)
+    D['wound'] = grp(name + '_wound', parent=D['chest'])
+    if kind == 'st':
+        for k in range(2): _o(f'{name}_gash{k}', _ell(1.0, (0.05, 0.02, 0.03)), RED, loc=((k * 2 - 1) * 0.07, 0.3, 0.1), parent=D['wound'], smooth=True, ink=0)
+    else:
+        for k in range(4): _o(f'{name}_spl{k}', _ell(1.0, (0.04, 0.035, 0.012)), RED, loc=((k - 1.5) * 0.06, 0.05 - 0.06 * (k % 2), tw[2] + 0.004), parent=D['wound'], smooth=True, ink=0)
+    for o_ in D['wound'].children_recursive: o_.hide_render = True
+    D['weap_on'] = 1
+    return D
+def set_bro_weapon(D, on=1):
+    for o_ in [D['blade']] + list(D['blade'].children_recursive): o_.hide_render = not on
+    if 'bow' in D:
+        for o_ in [D['bow']] + list(D['bow'].children_recursive): o_.hide_render = not on
+    D['blood'].hide_render = True; D['weap_on'] = on
+def set_bro_dead(D, k=1):
+    for o_ in D['wound'].children_recursive: o_.hide_render = not k
+def set_bro_brows(D, angry=1.0):
+    for sx, b in zip((-1, 1), D['brows']): b.rotation_euler = (0, 0, sx * 0.4 * angry)
+
 # ================================================================== JASON'S SHACK IN THE WOODS ('shack': x 1080) ==================================================================
 # One-room shack in a forest clearing. Interior x -3.4 .. 3.4, z -2.9 .. 2.9, floor y 0, ceiling y 3.0 (gable roof above, ridge along x).
 # Front wall z +2.95: door opening x 0.6 .. 1.6 (hinged at x 0.6, opens inward), window x -2.2 .. -1.4. Back wall z -2.95: window x 0.2 .. 1.0.
@@ -3266,9 +3488,9 @@ SET_HAZE['shack'] = (0.012, '#6f8cff')
 import random as _fr
 FR_ = _fr.Random(66)
 FJF = (0.95, 9.5)
-FSLAM = (0.95 + 1.4 * math.sin(math.radians(-70)), 9.5 + 1.4 * math.cos(math.radians(-70)))
-FHIDE = (2.35, 15.0)
-FKEEP = [(FJF, 3.4), (FSLAM, 1.4), (FHIDE, 1.2), ((1.0, 14.4), 1.6), ((2.62, 15.55), 1.0), ((-0.11, 6.59), 1.8), ((-1.0, 8.2), 1.5), ((1.0, 12.0), 1.8), ((0.97, 7.0), 1.6)]
+FSLAM = (-1.9, 7.4)            # Wrong Turn: the pine with Three Finger's tree stand
+FHIDE = (2.75, 8.5)            # the pine Saw-Tooth hides behind
+FKEEP = [(FJF, 3.4), (FSLAM, 1.6), (FHIDE, 1.2), ((0.9, 13.2), 2.2), ((-1.3, 11.2), 1.3), ((-0.9, 5.6), 1.7), ((0.9, 17.0), 1.8), ((0.9, 21.0), 1.8), ((-0.8, 4.6), 1.2)]
 FPIN = [mat_toon('#16301f', 0.9, 0.02), mat_toon('#11281a', 0.9, 0.02), mat_toon('#1b3824', 0.9, 0.02)]
 FBARK = mat_toon('#2e1f14', 0.9, 0.03); FBARKl = mat_toon('#3d2a1b', 0.9, 0.03)
 def _fpine(x_, z_, h_, m, low=0.38, name='fpine'):
@@ -3291,7 +3513,9 @@ for nm_, (x_, z_), r_ in (('ftslam', FSLAM, 0.2), ('fthide', FHIDE, 0.25)):
     T_ = grp(nm_, (x_, 0, z_), parent=SG_)
     obj(nm_ + 'tr', g_cyl(r_ * 0.8, r_, 4.6, 12), FBARK, (0, 2.3, 0), parent=T_, ink=0.006, smooth=True)
     for j in range(5): obj(nm_ + 'bk', g_box(0.03, 0.5, 0.012), FBARKl, (r_ * 0.95 * math.cos(j * 1.3), 0.6 + j * 0.62, r_ * 0.95 * math.sin(j * 1.3)), (0, -j * 1.3, 0), T_, ink=0)
-    for j in range(3): obj(nm_ + 'cn', g_cone(2.2 - 0.45 * j, 2.6, 10), FPIN[j % 3], (0, 4.4 + j * 1.3, 0), parent=T_, ink=0.006)
+    c0_ = 6.4 if nm_ == 'ftslam' else 4.4
+    if nm_ == 'ftslam': obj(nm_ + 'tr2', g_cyl(r_ * 0.6, r_ * 0.8, 2.4, 12), FBARK, (0, 5.6, 0), parent=T_, ink=0.006, smooth=True)
+    for j in range(3): obj(nm_ + 'cn', g_cone(2.2 - 0.45 * j, 2.6, 10), FPIN[j % 3], (0, c0_ + j * 1.3, 0), parent=T_, ink=0.006)
     for j in range(3): obj(nm_ + 'rt', _ell(1.0, (0.08, 0.05, 0.38)), FBARK, (0.3 * math.cos(j * 2.1), 0.03, 0.3 * math.sin(j * 2.1)), (0, -j * 2.1 + P2, 0), T_, ink=0.003, smooth=True)
 # the trail continues into the woods; leaves, roots, ferns, rocks, a fallen log
 obj('fpath2', g_plane(1.5, 16.0), mat_tex('mud', rep=(1, 7)), (0.95, 0.004, 23.0), (-P2, 0, -0.03), SG_, ink=0)
@@ -3320,6 +3544,148 @@ def anim_shack_woods(f):
     _anim_shack0(f); t = f / 30.0; fire = FXS.get('fire', 0.0)
     for k, l_ in enumerate(FGLOW): l_.data.energy = (900, 380)[k] * fire * (0.8 + 0.2 * math.sin(t * (9 + 4 * k)) * math.sin(t * 3.3 + k))
 ANIM['shack'] = anim_shack_woods
+
+# ================================================================== WRONG TURN: the brothers' cabin + the trap line (added to the 'shack' set) ==================================================================
+# The shack is the brothers' cabin now (no fire, lantern lit). Props (set-local, Y-up): the tripwire + bell across the trail at z 13.2,
+# Three Finger's tree stand on the pine at FSLAM, the bear trap at WT_BT, a cook pot over a fire pit, skulls over the door, the front-wall
+# section left of the door (swf4) rebuilt as planks that a hatchet pokes through and Jason smashes, a bar that locks the door,
+# flying arrows, the hatchet Jason drops on the floor. FX: 'wire' (s since snapped, -1 intact), 'bell' (s since rung), 'arrows' [[pos, dir]],
+# 'trap' 0..1 closed, 'bar' 0..1, 'poke' 0..1, 'wbreak' (s since smashed, -1), 'droph' {'pos','rot'}.
+import random as _wr
+WR_ = _wr.Random(77)
+WT_BT = (-0.2, 0.0, 7.4)
+WT_WZ = 13.2
+ROPE = mat_toon('#b8a77a', 0.9, 0.02); RUST = mat_toon('#5a4030', 0.6, 0.35); STEELW = mat_toon('#8a9096', 0.35, 0.55, emit='#8a9096', emit_s=0.15)
+BONEW = mat_toon('#e8e0c8', 0.8, 0.05, emit='#e8e0c8', emit_s=0.15); WOODW = mat_toon('#6a4a2a', 0.9, 0.03)
+for o_ in list(SG_.children):
+    if o_.name.startswith('swf4'): o_.hide_render = True; o_.name = 'NOCEIL_swf4old'
+# ---- tripwire + bell ----
+WSTK = obj('wtstake', g_cyl(0.025, 0.03, 0.4, 8), WOODW, (-0.25, 0.2, WT_WZ), parent=SG_, ink=0.003)
+WPOST = obj('wtpost', g_cyl(0.05, 0.06, 1.9, 8), WOODW, (2.15, 0.95, WT_WZ), parent=SG_, ink=0.004)
+obj('wtarm', g_box(0.06, 0.06, 0.5), WOODW, (2.15, 1.85, WT_WZ - 0.22), parent=SG_, ink=0.003)
+WIRE = obj('wtwire', g_cyl(0.009, 0.009, 2.4, 6), ROPE, (0.95, 0.14, WT_WZ), (0, 0, P2), SG_, ink=0.002, shadow=False)
+WIRE_A = grp('wtwa', (-0.25, 0.14, WT_WZ), parent=SG_); obj('wtwa_', g_cyl(0.009, 0.009, 0.6, 6), ROPE, (0.3, 0, 0), (0, 0, P2), WIRE_A, ink=0.002, shadow=False)
+WIRE_B = grp('wtwb', (2.15, 0.14, WT_WZ), parent=SG_); obj('wtwb_', g_cyl(0.009, 0.009, 0.6, 6), ROPE, (-0.3, 0, 0), (0, 0, P2), WIRE_B, ink=0.002, shadow=False)
+obj('wtup', g_cyl(0.004, 0.004, 1.7, 6), ROPE, (2.2, 1.0, WT_WZ + 0.04), parent=SG_, ink=0.002, shadow=False)
+BELL = grp('wtbell', (2.15, 1.82, WT_WZ - 0.42), parent=SG_)
+obj('wtbcord', g_cyl(0.004, 0.004, 0.12, 6), ROPE, (0, -0.06, 0), parent=BELL, ink=0)
+obj('wtbody', g_cone(0.09, 0.16, 14, open_end=True), mat_toon('#c8a040', 0.35, 0.6, emit='#c8a040', emit_s=0.25), (0, -0.2, 0), parent=BELL, ink=0.004)
+obj('wtclap', g_sphere(0.022, 8, 6), RUST, (0, -0.27, 0), parent=BELL, ink=0.002)
+for k in range(3): obj('wtcan', g_cyl(0.035, 0.035, 0.09, 10), STEELW, (2.15 + 0.07 * (k - 1), 1.62 - 0.05 * k, WT_WZ - 0.12), (0.2 * k, 0, 0.3), SG_, ink=0.002)
+# ---- Three Finger's tree stand ----
+SPX, SPZ = FSLAM[0] + 0.5, FSLAM[1] + 0.35; STY = 2.6
+WST = grp('wstand', parent=SG_)
+obj('wstplat', g_box(1.0, 0.07, 0.9), WOODW, (SPX, STY - 0.035, SPZ), parent=WST, ink=0.005)
+for dx, dz in ((-0.45, -0.4), (0.45, -0.4), (-0.45, 0.4), (0.45, 0.4)):
+    obj('wstrail', g_cyl(0.02, 0.02, 0.75, 6), WOODW, (SPX + dx, STY + 0.37, SPZ + dz), parent=WST, ink=0.002)
+obj('wstrr', g_box(1.0, 0.04, 0.04), WOODW, (SPX, STY + 0.72, SPZ + 0.4), parent=WST, ink=0.002)
+obj('wstrr', g_box(0.04, 0.04, 0.9), WOODW, (SPX + 0.45, STY + 0.72, SPZ), parent=WST, ink=0.002)
+obj('wstbr', g_cyl(0.03, 0.03, 1.5, 6), WOODW, (SPX + 0.2, STY - 0.6, SPZ - 0.1), (0.0, 0, -0.75), WST, ink=0.002)
+for sx in (-1, 1): obj('wstlad', g_cyl(0.022, 0.022, STY, 6), WOODW, (FSLAM[0] + 0.25 + sx * 0.18, STY / 2, FSLAM[1] + 0.12), parent=WST, ink=0.002)
+for k in range(7): obj('wstrung', g_cyl(0.016, 0.016, 0.36, 6), WOODW, (FSLAM[0] + 0.25, 0.3 + k * 0.33, FSLAM[1] + 0.12), (0, 0, P2), WST, ink=0)
+# ---- the bear trap ----
+WBT = grp('wbtrap', WT_BT, parent=SG_)
+obj('wbtbase', g_box(0.12, 0.03, 0.62), RUST, (0, 0.015, 0), parent=WBT, ink=0.003)
+obj('wbtpan', g_cyl(0.07, 0.07, 0.02, 14), RUST, (0, 0.035, 0), parent=WBT, ink=0.002)
+obj('wbtchain', g_torus(0.05, 0.008, 10, 4), RUST, (0.0, 0.01, 0.42), (P2, 0, 0), WBT, ink=0)
+JAWS = []
+for sgn in (1, -1):
+    j_ = grp('wbtjaw', (0, 0.03, 0), parent=WBT); JAWS.append((j_, sgn))
+    obj('wbtarc', g_tube([(0.3 * math.cos(math.pi * i / 20), 0, sgn * 0.3 * math.sin(math.pi * i / 20)) for i in range(21)], 0.014, 6), STEELW, (0, 0, 0), parent=j_, ink=0.003)
+    for k in range(9):
+        a_ = math.pi * (k + 0.5) / 9; obj('wbttooth', g_cone(0.02, 0.06, 4), STEELW, (0.3 * math.cos(a_), 0.03, sgn * 0.3 * math.sin(a_)), parent=j_, ink=0)
+for sx in (-1, 1): obj('wbtspring', g_box(0.36, 0.03, 0.06), RUST, (sx * 0.47, 0.02, 0), parent=WBT, ink=0.002)
+# ---- the bush One-Eye hides behind ----
+for k in range(7):
+    obj('wbush', g_sphere(1.0, 10, 7), [mat_toon('#1f3a1e', 0.9, 0.02), mat_toon('#2a4a26', 0.9, 0.02)][k % 2], (-1.2 + 0.3 * math.cos(k * 0.9), 0.35 + 0.12 * (k % 3), 11.85 + 0.15 * math.sin(k * 1.7)), parent=SG_, ink=0.005, smooth=True).scale = (0.45, 0.38, 0.32)
+# ---- fire pit + cook pot, skulls ----
+PIT = (-0.85, 0.0, 4.7)
+for k in range(9): a_ = k * math.tau / 9; obj('wpstone', g_sphere(0.09, 8, 6), mat_toon('#5c5a56', 0.9, 0.05), (PIT[0] + 0.42 * math.cos(a_), 0.05, PIT[2] + 0.42 * math.sin(a_)), parent=SG_, ink=0.003, smooth=True)
+for k in range(3): obj('wplog', g_cyl(0.05, 0.05, 0.6, 8), WOODW, (PIT[0], 0.06, PIT[2]), (P2, k * 1.05, 0), SG_, ink=0.003)
+for k in range(3): a_ = k * math.tau / 3; obj('wptri', g_cyl(0.015, 0.015, 1.3, 6), IRONM, (PIT[0] + 0.25 * math.cos(a_), 0.6, PIT[2] + 0.25 * math.sin(a_)), (0.2 * math.sin(a_), 0, -0.2 * math.cos(a_)), SG_, ink=0.002)
+obj('wpot', g_cyl(0.24, 0.2, 0.3, 16), IRONM, (PIT[0], 0.62, PIT[2]), parent=SG_, ink=0.005)
+obj('wpstew', g_cyl(0.22, 0.22, 0.01, 16), mat_toon('#6a2a14', 0.6, 0.1), (PIT[0], 0.76, PIT[2]), parent=SG_, ink=0)
+for k in range(3): obj('wpbone', g_cyl(0.018, 0.018, 0.34, 6), BONEW, (PIT[0] + 0.07 * (k - 1), 0.86, PIT[2] + 0.04 * k), (0.4 * (k - 1), 0, 0.3), SG_, ink=0.002)
+PITF = []
+for k in range(4):
+    g_ = grp('fx_pflame', (PIT[0] + 0.1 * math.cos(k * 1.6), 0.08, PIT[2] + 0.1 * math.sin(k * 1.6)), parent=SG_); PITF.append(g_)
+    obj('fx_pflc', g_cone(0.09, 0.32, 8), FLM[k % 2], (0, 0.16, 0), parent=g_, ink=0, shadow=False)
+PITL = lamp(SG_, PIT[0], 1.3, PIT[2], 140, (1.0, 0.55, 0.22), 0.4)
+for k in range(5): obj('wskull', g_sphere(0.085, 10, 8), BONEW, (0.15 + k * 0.4, 2.35, 3.04), parent=SG_, ink=0.003, smooth=True).scale = (1.0, 0.95, 0.9)
+for k in range(5):
+    for sx in (-1, 1): obj('wsklE', g_sphere(0.02, 6, 4), DARK, (0.15 + k * 0.4 + sx * 0.03, 2.36, 3.12), parent=SG_, ink=0)
+obj('wsign', g_box(0.9, 0.3, 0.03), mat_toon('#4a3420', 0.9, 0.03), (1.0, 3.0 + 0.0, 0.0), parent=SG_, ink=0)
+# ---- the breakable front wall left of the door (x -1.4 .. 0.6): 8 planks; the middle five split at y 2.2 ----
+PLANKS = []
+for i in range(8):
+    x_ = -1.275 + 0.25 * i
+    if -0.95 < x_ < 0.3:
+        lo = obj('swfpl', g_box(0.245, 2.2, 0.1), BRD, (x_, 1.1, 2.95), parent=SG_, ink=0.004)
+        obj('swfpu', g_box(0.245, SWH - 2.2, 0.1), BRD, (x_, 2.2 + (SWH - 2.2) / 2, 2.95), parent=SG_, ink=0.004)
+        PLANKS.append((lo, (x_, 1.1, 2.95), i))
+    else: obj('swfpf', g_box(0.245, SWH, 0.1), BRD, (x_, SWH / 2, 2.95), parent=SG_, ink=0.004)
+WPOKE = grp('wpoke', (-0.3, 1.5, 2.95), parent=SG_)
+_pk_g, _ = _hatchet('wpokeh', WPOKE, mat_toon('#8a5a32', 0.85, 0.05), mat_toon('#9aa2aa', 0.3, 0.6, emit='#9aa2aa', emit_s=0.2), mat_toon('#2a1c12', 0.9, 0.02), mat_toon('#8a1018', 0.5, 0.15))
+SPLN = [obj('fx_wspl', g_box(0.025, 0.12, 0.02), mat_toon('#c8a070', 0.9, 0.02), (0, 0, 0), parent=SG_, ink=0, shadow=False) for _ in range(10)]
+# the bar that locks the door (inside), the dropped hatchet
+WBAR = obj('wdbar', g_box(1.25, 0.08, 0.06), WOODW, (1.1, 1.0, 2.82), parent=SG_, ink=0.003)
+for x_ in (0.45, 1.75): obj('wdbrk', g_box(0.06, 0.12, 0.08), IRONM, (x_, 1.0, 2.86), parent=SG_, ink=0.002)
+WDROP = grp('wdroph', parent=SG_)
+_hatchet('wdh', WDROP, mat_toon('#8a5a32', 0.85, 0.05), mat_toon('#9aa2aa', 0.3, 0.6, emit='#9aa2aa', emit_s=0.2), mat_toon('#2a1c12', 0.9, 0.02), mat_toon('#8a1018', 0.5, 0.15))
+# flying arrows (up to 3 at once)
+def _arrow(name, par):
+    g = grp(name, parent=par)
+    obj(name + 's', g_cyl(0.007, 0.007, 0.7, 6), mat_toon('#9a7a4a', 0.9, 0.02), (0, 0, -0.35), (P2, 0, 0), g, ink=0.002)
+    obj(name + 'h', g_cone(0.018, 0.06, 6), STEELW, (0, 0, 0.02), (P2, 0, 0), g, ink=0.002)
+    for k in range(3): obj(name + 'f', g_box(0.002, 0.03, 0.1), mat_toon('#d8d0c0', 0.9, 0.02), (0.012 * math.cos(k * 2.1), 0.012 * math.sin(k * 2.1), -0.64), (0, 0, k * 2.1), g, ink=0)
+    return g
+FLYA = [_arrow(f'fx_arw{k}', SG_) for k in range(3)]
+from mathutils import Matrix as _WM
+_WPQ = _WM(((0, 0, 1), (-1, 0, 0), (0, -1, 0))).to_quaternion()
+def _shw(g, on):
+    for c_ in [g] + list(g.children_recursive): c_.hide_render = not on
+def _qdir(d):
+    return Vector((0, 0, 1)).rotation_difference(Vector(d).normalized())
+_anim_wt0 = ANIM['shack']
+def anim_wt(f):
+    _anim_wt0(f); t = f / 30.0
+    for k, g_ in enumerate(PITF):
+        g_.scale = (1 + 0.15 * math.sin(t * 13 + k), 1 + 0.25 * math.sin(t * 17 + k * 2), 1 + 0.15 * math.sin(t * 11 + k)); g_.rotation_euler = (0.1 * math.sin(t * 7 + k), k, 0.1 * math.sin(t * 9 + k))
+    PITL.data.energy = 140 * (0.85 + 0.15 * math.sin(t * 11) * math.sin(t * 4.3))
+    w_ = FXS.get('wire', -1.0)
+    WIRE.hide_render = w_ >= 0
+    for g_, s_ in ((WIRE_A, 1), (WIRE_B, -1)):
+        _shw(g_, w_ >= 0)
+        if w_ >= 0: g_.rotation_euler = (0, 0, -s_ * (1.35 * min(1.0, w_ / 0.4) + 0.08 * math.sin(w_ * 9) * math.exp(-w_ * 2)))
+    b_ = FXS.get('bell', -1.0)
+    BELL.rotation_euler = (0.7 * math.sin(b_ * 14) * math.exp(-b_ * 0.9) if b_ >= 0 else 0.0, 0, 0.25 * math.sin(b_ * 11) * math.exp(-b_ * 0.9) if b_ >= 0 else 0.0)
+    c_ = FXS.get('trap', 0.0)
+    for j_, sgn in JAWS: j_.rotation_euler = (-sgn * P2 * c_, 0, 0)
+    WBAR.location = (1.1 + 0.9 * (1 - FXS.get('bar', 0.0)), 1.0, 2.82)
+    pk = FXS.get('poke', 0.0); _shw(WPOKE, pk > 0.01)
+    for c_ in WPOKE.children_recursive:
+        if c_.name.endswith(('_hdl', '_wrap', '_bld')): c_.hide_render = True
+    WPOKE.location = (-0.68, 1.5, 3.25 - 0.37 * pk); WPOKE.rotation_mode = 'QUATERNION'; WPOKE.rotation_quaternion = _WPQ
+    wb = FXS.get('wbreak', -1.0)
+    for lo, p0, i in PLANKS:
+        if wb < 0: lo.location = p0; lo.rotation_euler = (0, 0, 0); continue
+        rr = _wr.Random(40 + i); tt = min(wb, 0.55); vx = (p0[0] + 0.35) * 2.2 + rr.uniform(-0.4, 0.4); vz = -rr.uniform(2.2, 3.4); vy = rr.uniform(0.6, 1.6)
+        y_ = max(0.06, p0[1] + vy * tt - 4.9 * tt * tt)
+        lo.location = (p0[0] + vx * tt, y_ if wb < 0.55 else 0.06, p0[2] + vz * tt)
+        u_ = min(1.0, wb / 0.55); lo.rotation_euler = (lerp_(0, -P2, u_) * (1 if i % 2 else 0.9), rr.uniform(-0.5, 0.5) * u_, rr.uniform(-1.2, 1.2) * u_)
+    sp_ = FXS.get('splint')
+    for k, o_ in enumerate(SPLN):
+        if not sp_: o_.hide_render = True; continue
+        rr = _wr.Random(90 + k); tt = sp_['t']; o_.hide_render = tt > 0.8
+        o_.location = (sp_['pos'][0] + rr.uniform(-1, 1) * 1.6 * tt, max(0.02, sp_['pos'][1] + rr.uniform(0.2, 1.6) * tt - 4.9 * tt * tt), sp_['pos'][2] - rr.uniform(0.8, 2.4) * tt)
+        o_.rotation_euler = (tt * rr.uniform(-12, 12), tt * rr.uniform(-12, 12), 0)
+    dh = FXS.get('droph'); _shw(WDROP, bool(dh))
+    if dh: WDROP.location = tuple(dh['pos']); WDROP.rotation_euler = tuple(math.radians(x) for x in dh['rot'])
+    ars = FXS.get('arrows') or []
+    for k, g_ in enumerate(FLYA):
+        on = k < len(ars); _shw(g_, on)
+        if on: g_.location = tuple(ars[k][0]); g_.rotation_mode = 'QUATERNION'; g_.rotation_quaternion = _qdir(ars[k][1])
+ANIM['shack'] = anim_wt
 
 import os
 # Side Door (from the Ten Alarms template): story cards -> 3D Ricks-style characters (blender/char3d.py).
@@ -3453,7 +3819,7 @@ def place_chars3d(f, st, C):
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
-        if who in ("jason", "rake", "toby"): RIGQ.append(a); continue
+        if who in ("jason", "tf", "st", "oe"): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -3567,7 +3933,7 @@ def attach_lamp():
     R_ = WLAMP.rotation_euler.to_matrix()
     WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))
 
-# ---------------- Jason vs Ticci Toby: the rigs (Jason, Toby, the pinned Rake), their wounds, the hatchets, the cut-off parts ----------------
+# ---------------- Jason vs the Wrong Turn brothers: the rigs (Jason, Three Finger, Saw-Tooth, One-Eye), wounds, hatchets, arrows, the axe ----------------
 EXTRAS = {}
 def char_extras(ch, o): pass
 RIGQ = []; RIGS = {}
@@ -3669,15 +4035,58 @@ def wounds_toby(D, name):
         D['wbk'].append(gash(D['chest'], (x, y, zz), (0, math.pi, rz), 0.085, 0.026, f'{name}_wbk{i}'))
 WOODM = mat_toon('#8a5a32', 0.85, 0.05); STEELM = mat_toon('#9aa2aa', 0.3, 0.6, emit='#9aa2aa', emit_s=0.2); GRIPM = mat_toon('#2a1c12', 0.9, 0.02)
 BLOODM_ = mat_toon('#8a1018', 0.5, 0.15, emit='#7a0a10', emit_s=0.2)
+def _aim(D, grpo, hand, d_local, roll=None):
+    """Point a held weapon: handle (local +z) along d_local, edge (local +y) leading (rig G space)."""
+    from mathutils import Matrix as _M
+    bd = Vector(d_local).normalized()
+    hint = Vector((0, 0, 1)) if bd.y < -0.35 else Vector((bd.x * 0.0, -bd.z, bd.y))
+    if hint.length < 1e-4: hint = Vector((0, 0, 1))
+    e = hint - bd * hint.dot(bd)
+    if e.length < 1e-4: e = Vector((0, -1, 0)) - bd * bd.y
+    e.normalize(); xa = e.cross(bd).normalized()
+    q = _M((xa, e, bd)).transposed().to_quaternion()
+    grpo.rotation_mode = 'QUATERNION'; grpo.rotation_quaternion = hand.rotation_quaternion.inverted() @ q
+def _rarrow(name, par, loc=(0, 0, 0), rot=(0, 0, 0), ln=0.7):
+    """An arrow: tip at the group origin, shaft back along local -z, white fletching at the end."""
+    g = grp(name, loc, rot, parent=par)
+    _o(name + 's', g_cyl(0.008, 0.008, ln, 6), mat_toon('#9a7a4a', 0.9, 0.02), loc=(0, 0, -ln / 2), rot=(math.pi / 2, 0, 0), parent=g, ink=0.002)
+    _o(name + 'h', g_cone(0.02, 0.06, 6), mat_toon('#8a9096', 0.35, 0.55), loc=(0, 0, 0.0), rot=(math.pi / 2, 0, 0), parent=g, ink=0.002)
+    for k in range(3): _o(name + f'f{k}', g_box(0.002, 0.035, 0.11), mat_toon('#d8d0c0', 0.9, 0.02), loc=(0.013 * math.cos(k * 2.1), 0.013 * math.sin(k * 2.1), -ln + 0.07), rot=(0, 0, k * 2.1), parent=g, ink=0)
+    _o(name + 'b', _ell(1.0, (0.022, 0.022, 0.03)), BLOODM_, loc=(0, 0, -0.08), parent=g, smooth=True, ink=0)
+    return g
+JARR = [(-0.08, 0.12, 0.08, (math.pi + 0.25, 0.2, 0)), (0.1, 0.03, 0.09, (math.pi - 0.1, -0.3, 0)), (-0.03, -0.12, 0.1, (math.pi + 0.05, 0.1, 0))]
 def _rig(k):
     if k not in RIGS:
         if k == 'jason':
             D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_back(D, 'jasR'); mask_half(D, 'jasR'); wounds_toby(D, 'jasR')
             D['hj'], D['hjb'] = _hatchet('jasR_hj', D['mach'], WOODM, STEELM, GRIPM, BLOODM_)
-            D['hg2'] = grp('jasR_hg2', parent=D['hand']['L'])          # the second hatchet (taken from Toby's severed fist)
+            D['hg2'] = grp('jasR_hg2', parent=D['hand']['L'])
             D['hj2'], D['hj2b'] = _hatchet('jasR_hj2', D['hg2'], WOODM, STEELM, GRIPM, BLOODM_); _hide_g(D['hg2'])
-        elif k == 'toby': D = make_toby('tobyR')
-        else: D = make_rake('rakeR')
+            D['arr'] = [_rarrow(f'jasR_ar{i}', D['chest'], (x, y, z), r) for i, (x, y, z, r) in enumerate(JARR)]
+            for g_ in D['arr']: _hide_g(g_)
+            D['harrg'] = grp('jasR_harrg', loc=(0, -0.055, 0), parent=D['hand']['L'])
+            D['harr'] = [_rarrow(f'jasR_ha{i}', D['harrg'], (0.012 * (i - 1), 0.01 * (i % 2), 0.42 + 0.03 * i), (0.04 * (i - 1), 0.05 * (i - 1), 0)) for i in range(3)]
+            for g_ in D['harr']: _hide_g(g_)
+            # Saw-Tooth's axe, buried in his left ribs: the head inside him, the long handle sticking out to the left-front, angled down
+            D['axer'] = grp('jasR_axer', loc=(-0.25, -0.16, 0.06), parent=D['chest']); D['axer'].rotation_mode = 'QUATERNION'
+            from mathutils import Matrix as _M
+            hz = Vector((0.22, -0.08, 0.97)).normalized()       # handle direction from the head out toward the fist (forward, toward Saw-Tooth) = -local z
+            ey = Vector((1, 0, 0)); ey = (ey - (-hz) * ey.dot(-hz)).normalized()   # edge into his body (+x)
+            zz = -hz; xx = ey.cross(zz).normalized(); D['axer'].rotation_quaternion = _M((xx, ey, zz)).transposed().to_quaternion()
+            ag = _bro_axe('jasR_axe', D['axer'], mat_toon('#7a5030', 0.85, 0.05), STEELM, GRIPM); ag.location = (0, -0.07, -0.74)
+            _o('jasR_axebl', _ell(1.0, (0.06, 0.05, 0.03)), BLOODM_, loc=(0, 0, 0), parent=D['axer'], smooth=True, ink=0)
+            _hide_g(D['axer'])
+        else:
+            D = make_brother(k + 'R', k)
+            if k == 'st':     # Jason's two hatchets buried in his neck (left there until Jason pulls them out)
+                D['nhat'] = grp('stR_nhat', parent=D['chest'])
+                for i, sx in enumerate((-1, 1)):
+                    g_ = grp(f'stR_nh{i}', loc=(sx * 0.1, 0.3, 0.04), parent=D['nhat']); g_.rotation_mode = 'XYZ'; g_.rotation_euler = (math.radians(-35), sx * math.radians(70), 0)
+                    hg_, hb_ = _hatchet(f'stR_nhh{i}', g_, WOODM, STEELM, GRIPM, BLOODM_); hg_.location = (0, -0.12, -0.4); hb_.hide_render = False
+                _hide_g(D['nhat'])
+            if k == 'tf':     # his own three arrows, given back: in his chest
+                D['tarr'] = [_rarrow(f'tfR_ta{i}', D['chest'], (x * 0.9, y, z), r) for i, (x, y, z, r) in enumerate(JARR)]
+                for g_ in D['tarr']: _hide_g(g_)
         RIGS[k] = D
     return RIGS[k]
 def _pose_j(a, t):
@@ -3691,7 +4100,15 @@ def _pose_j(a, t):
     (_show_g if o.get('back') else _hide_g)(D['backw'])
     (_show_g if o.get('wsh') else _hide_g)(D['wsh']); (_show_g if o.get('wlg') else _hide_g)(D['wlg'])
     for i_, g_ in enumerate(D['wbk']): (_show_g if o.get('wbk', 0) > i_ else _hide_g)(g_)
-    if o.get('hat'):     # the hatchet he caught, in the machete's grip group; handle direction from pose_jason, edge leading
+    na = o.get('arrows', 0); out_ = o.get('arrout', [])
+    for i_, g_ in enumerate(D['arr']): (_show_g if (i_ < na and i_ not in out_) else _hide_g)(g_)
+    (_show_g if o.get('axerib') else _hide_g)(D['axer'])
+    nh = o.get('harr', 0)
+    for i_, g_ in enumerate(D['harr']): (_show_g if i_ < nh else _hide_g)(g_)
+    if nh:
+        hL = D['hand']['L']; fa = (hL.location - D['knobs']['elL'].location).normalized()
+        _aim(D, D['harrg'], hL, o.get('mdirA') or tuple(fa))
+    if o.get('hat'):
         _show_g(D['mach'])
         for c_ in D['mach'].children:
             if c_ is not D['hj']: c_.hide_render = True
@@ -3703,6 +4120,7 @@ def _pose_j(a, t):
     if o.get('hat2'):
         _show_g(D['hg2']); hL = D['hand']['L']; fa = (hL.location - D['knobs']['elL'].location).normalized()
         _aim(D, D['hg2'], hL, o.get('mdirL2') or tuple(fa * 0.55 + Vector((0, 0, 1))))
+        D['hj2b'].hide_render = False
     else: _hide_g(D['hg2'])
     mt = o.get('maskt', 'mask'); half = mt in ('half', 'split')
     _mask_tex(D, 'crack' if half else mt)
@@ -3711,114 +4129,35 @@ def _pose_j(a, t):
     (_show_g if half else _hide_g)(D['mhalf']); (_show_g if half else _hide_g)(D['gore'])
     (_show_g if (o.get('eyes') and not half) else _hide_g)(D['eyebl'])
     return D
-def _aim(D, grpo, hand, d_local, roll=None):
-    """Point a held hatchet: handle (local +z) along d_local, blade edge (local +y) leading: forward when the
-    handle stands up, down when it points forward, forward when it hangs (rig G space)."""
-    from mathutils import Matrix as _M
-    bd = Vector(d_local).normalized()
-    hint = Vector((0, 0, 1)) if bd.y < -0.35 else Vector((bd.x * 0.0, -bd.z, bd.y))
-    if hint.length < 1e-4: hint = Vector((0, 0, 1))
-    e = hint - bd * hint.dot(bd)
-    if e.length < 1e-4: e = Vector((0, -1, 0)) - bd * bd.y
-    e.normalize(); xa = e.cross(bd).normalized()
-    q = _M((xa, e, bd)).transposed().to_quaternion()
-    grpo.rotation_mode = 'QUATERNION'; grpo.rotation_quaternion = hand.rotation_quaternion.inverted() @ q
-def _pose_t(a, t):
-    o = a.get('opts') or {}; D = _rig('toby')
+def _pose_b(a, t):
+    k = a['who']; o = a.get('opts') or {}; D = _rig(k)
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0),
-               hunch=o.get('hunch', 0.2), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
-               lean=o.get('lean', 0), crouch=o.get('crouch', 0.15), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.7,
-               arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
+               hunch=o.get('hunch', 0.25), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
+               lean=o.get('lean', 0), crouch=o.get('crouch', 0.1), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.8,
+               arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'), mach_roll=1.57)
     _rot(D, o)
     D['head'].rotation_euler.z += math.radians(o.get('head_roll', 0.0))
-    for sd, grpo, key in (('R', D['mach'], 'mdirR'), ('L', D['hatLg'], 'mdirL')):
-        h = D['hand'][sd]; fa = (h.location - D['knobs']['el' + sd].location).normalized()
-        dv = o.get(key) or tuple(fa * 0.55 + Vector((0, 0, 1)))
-        _aim(D, grpo, h, dv)
+    if k in ('st', 'oe'):
+        h = D['hand']['R']; fa = (h.location - D['knobs']['elR'].location).normalized()
+        _aim(D, D['mach'], h, o.get('mdirR') or tuple(fa * 0.55 + Vector((0, 0, 1))))
     sm = o.get('smile', 0)
     for e_ in D['eyes']: e_.scale = (1.15, 1.0, 0.35) if sm else (1.0, 1.0, 1.0)
-    set_toby_brows(D, -0.6 if sm else 1.0)
-    set_toby_hatchets(D, o.get('hatL', 1), o.get('hatR', 1))
-    set_toby_cut(D, o.get('cutL', 0), o.get('cutR', 0), o.get('cutN', 0)); toby_after_pose(D)
+    set_bro_brows(D, o.get('brow', 1.0))
+    set_bro_weapon(D, o.get('weap', 1)); set_bro_dead(D, o.get('dead', 0))
+    if k == 'tf':
+        nq = o.get('qarr', 0)
+        for i_, g_ in enumerate(D['qarrows']): (_show_g if i_ < nq else _hide_g)(g_)
+        for i_, g_ in enumerate(D['tarr']): (_show_g if i_ < o.get('tarr', 0) else _hide_g)(g_)
+        if 'bow' in D: (_show_g if o.get('bow', 1) else _hide_g)(D['bowg'])
+    if k == 'st': (_show_g if o.get('nhat') else _hide_g)(D['nhat'])
     return D
-def _pose_r(a, t):
-    o = a.get('opts') or {}; D = _rig('rake')
-    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', hunch=o.get('hunch', 0.5), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0),
-               hands=o.get('hands'), crouch=o.get('crouch', 0.3), breathe=0.6)
-    _rot(D, o)
-    set_rake_mouth(D, o.get('mouth', 0)); set_rake_cuts(D, o.get('cuts', 0)); set_rake_fingers(D, o.get('broken', 0.0), o.get('curl', 0.4))
-    if o.get('twitch'):
-        for fg in D['fingers']['R']: fg.rotation_euler.x += 0.25 * math.sin(t * 9 + fg.location.x * 40)
-    _hide_g(D['mach']); D['blood'].hide_render = True
-    return D
-# ---- the cut-off parts + the thrown hatchet (ROOT props, built once Toby's rig exists) ----
-PROPS = {}
-def _clone_tree(src, parent, name):
-    """Copy an object tree (shared mesh data, same local transforms, ink outline kept)."""
-    def cp(o_, par):
-        n_ = bpy.data.objects.new(name + '_' + o_.name, o_.data); bpy.context.scene.collection.objects.link(n_)
-        n_.parent = par; n_.rotation_mode = o_.rotation_mode; n_.location = o_.location.copy(); n_.rotation_euler = o_.rotation_euler.copy()
-        n_.rotation_quaternion = o_.rotation_quaternion.copy(); n_.scale = o_.scale.copy()
-        for md in o_.modifiers:
-            if md.type == 'SOLIDIFY':
-                m2 = n_.modifiers.new('ink', 'SOLIDIFY'); m2.thickness = md.thickness; m2.offset = md.offset; m2.use_flip_normals = md.use_flip_normals
-                m2.use_rim = md.use_rim; m2.material_offset = md.material_offset
-        for c_ in o_.children: cp(c_, n_)
-        return n_
-    return cp(src, parent)
-def _props():
-    if PROPS: return PROPS
-    D = _rig('toby'); s_ = TOBY_SC[0]
-    HO = mat_toon('#b5832e', 0.95, 0.03); SK = mat_toon('#f4f1ea', 0.9, 0.03, emit='#f4f1ea', emit_s=0.35)
-    RED = mat_toon('#a0141c', 0.5, 0.2, emit='#b01018', emit_s=0.4); BONE = mat_toon('#efe6cf', 0.6, 0.1)
-    for k in ('armL', 'armR'):   # shoulder pivot at the origin, the arm hangs along -y: sleeve, cuff, small white fist, bloody stump at the top
-        g = grp('prop_' + k, parent=ROOT); g.scale = (s_, s_, s_)
-        _o(g.name + 'ua', g_cyl(0.06, 0.052, 0.34, 12), HO, loc=(0, -0.17, 0), parent=g, smooth=True, ink=0.006)
-        _o(g.name + 'el', g_sphere(0.055, 12, 8), HO, loc=(0, -0.35, 0), parent=g, smooth=True, ink=0.006)
-        _o(g.name + 'fa', g_cyl(0.052, 0.045, 0.32, 12), HO, loc=(0, -0.51, 0.04), rot=(0.25, 0, 0), parent=g, smooth=True, ink=0.006)
-        _o(g.name + 'cf', g_cyl(0.05, 0.05, 0.05, 12), mat_toon('#8a5f1c', 0.95, 0.03), loc=(0, -0.66, 0.08), rot=(0.25, 0, 0), parent=g, smooth=True, ink=0.005)
-        _o(g.name + 'fs', _ell(1.0, (0.042, 0.05, 0.036)), SK, loc=(0, -0.72, 0.1), parent=g, smooth=True, ink=0.004)
-        _o(g.name + 'st', g_cyl(0.062, 0.062, 0.014, 14), RED, loc=(0, 0.0, 0), parent=g, smooth=True, ink=0.003)
-        _o(g.name + 'bn', g_sphere(0.018, 8, 6), BONE, loc=(0, 0.01, 0), parent=g, smooth=True, ink=0)
-        if k == 'armL':
-            hg = grp(g.name + 'hg', (0, -0.74, 0.1), (math.radians(-60), 0, 0), parent=g); _hatchet(g.name + 'hat', hg, WOODM, STEELM, GRIPM, BLOODM_)
-        PROPS[k] = g
-    g = grp('prop_head', parent=ROOT); g.scale = (s_ * 1.12, s_ * 1.12, s_ * 1.12)
-    for c_ in D['head'].children: _clone_tree(c_, g, 'ph')
-    _o('ph_neck', g_cyl(0.046, 0.046, 0.03, 14), RED, loc=(0, -0.13, -0.01), parent=g, smooth=True, ink=0.003)
-    _o('ph_neckb', g_sphere(0.016, 8, 6), BONE, loc=(0, -0.145, -0.01), parent=g, smooth=True, ink=0)
-    PROPS['thead'] = g
-    g = grp('prop_flyhat', parent=ROOT); g.scale = (s_, s_, s_); _hatchet('prop_fh', g, WOODM, STEELM, GRIPM, BLOODM_); PROPS['flyhat'] = g
-    for g in PROPS.values(): _hide_g(g)
-    return PROPS
-def place_props():
-    P = _props()
-    for k, g in P.items():
-        v = FXS.get(k)
-        if not v: _hide_g(g); continue
-        _show_g(g)
-        for c_ in g.children_recursive:
-            if c_.name.endswith('_bld'): c_.hide_render = True
-        g.location = tuple(v['pos'])
-        if k == 'armL':
-            for c_ in g.children:
-                if c_.name.endswith('hg'): (_hide_g if v.get('nohat') else _show_g)(c_)
-        if k == 'flyhat':
-            from mathutils import Quaternion as _Q
-            d_ = Vector(v['dir']).normalized(); ax = d_.cross(Vector((0, 1, 0)))
-            if ax.length < 1e-3: ax = Vector((1, 0, 0))
-            ax.normalize(); g.rotation_mode = 'QUATERNION'
-            g.rotation_quaternion = _Q(ax, math.radians(v['spin'])) @ Vector((0, 0, 1)).rotation_difference(d_)
-        else:
-            g.rotation_mode = 'XYZ'; g.rotation_euler = tuple(math.radians(x) for x in v['rot'])
 def place_rigs(f, t):
-    q = {w: next((a for a in RIGQ if a['who'] == w), None) for w in ('jason', 'toby', 'rake')}
+    q = {w: next((a for a in RIGQ if a['who'] == w), None) for w in ('jason', 'tf', 'st', 'oe')}
     for k, a in q.items():
         if a is None and k in RIGS: pose_jason(RIGS[k], (0, -40, 0), 0, t, show=False)
     if q['jason']: _pose_j(q['jason'], t)
-    if q['toby']: _pose_t(q['toby'], t)
-    if q['rake']: _pose_r(q['rake'], t)
-    place_props()
+    for k in ('tf', 'st', 'oe'):
+        if q[k]: _pose_b(q[k], t)
     hide_occluders()
 OCC = []
 def hide_occluders():
@@ -3840,7 +4179,7 @@ def hide_occluders():
             for c_ in [g_] + list(g_.children_recursive):
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()
-    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'ftslam', 'fthide')
+    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'ftslam', 'fthide', 'wst', 'wbt', 'wt', 'swfp', 'wd', 'wpot', 'wp', 'wsk')
     tg = []
     for k, D in RIGS.items():
         if D['G'].hide_render or D['G'].location.z < -20 or all(c_.hide_render for c_ in D['G'].children): continue

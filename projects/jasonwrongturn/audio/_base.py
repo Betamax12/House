@@ -1,5 +1,5 @@
 import numpy as np, wave
-SR = 48000; DUR = 2708 / 30; N = int(DUR * SR)
+SR = 48000; DUR = 2562 / 30; N = int(DUR * SR)
 rng = np.random.default_rng(444)
 def T(fr): return fr / 30.0
 def env(n, a=0.005, r=0.2):
