@@ -4165,6 +4165,7 @@ def hide_occluders():
     for o_ in OCC: o_.hide_render = False
     OCC.clear()
     if 'shack' not in SETS: return
+    bpy.context.view_layer.update()   # use THIS frame's camera/rig matrices (first frame of a process was using rest poses)
     setobjs = set(SETS['shack'].children_recursive)
     co0 = cam.matrix_world.translation
     for g_ in [c_ for c_ in SETS['shack'].children if c_.name.startswith(('fpine', 'spine', 'ftslam', 'fthide', 'ffern'))]:   # trees right in front of / around the lens
@@ -4180,10 +4181,14 @@ def hide_occluders():
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()
     keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'wst', 'wbt', 'wt', 'swfp', 'wd', 'wpot', 'wp', 'wsk')
+    import mathutils
     tg = []
     for k, D in RIGS.items():
         if D['G'].hide_render or D['G'].location.z < -20 or all(c_.hide_render for c_ in D['G'].children): continue
         for part in ('head', 'chest'): tg.append(D[part].matrix_world.translation.copy())
+        _rt = cam.matrix_world.to_quaternion() @ mathutils.Vector((1, 0, 0)); _up = mathutils.Vector((0, 0, 1))
+        _h = D['head'].matrix_world.translation; _c = D['chest'].matrix_world.translation
+        tg += [_h + _up * 0.22, _h + _rt * 0.2, _h - _rt * 0.2, _c + _rt * 0.28, _c - _rt * 0.28]   # silhouette edges, not just centres
         tg.append((D['chest'].matrix_world.translation + D['G'].matrix_world.translation) * 0.5)
         for sd in 'LR': tg.append(D['hand'][sd].matrix_world.translation.copy())
     for p_ in tg:
