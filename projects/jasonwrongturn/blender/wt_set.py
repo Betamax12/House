@@ -38,16 +38,16 @@ for sx in (-1, 1): obj('wstlad', g_cyl(0.022, 0.022, STY, 6), WOODW, (FSLAM[0] +
 for k in range(7): obj('wstrung', g_cyl(0.016, 0.016, 0.36, 6), WOODW, (FSLAM[0] + 0.25, 0.3 + k * 0.33, FSLAM[1] + 0.12), (0, 0, P2), WST, ink=0)
 # ---- the bear trap ----
 WBT = grp('wbtrap', WT_BT, parent=SG_)
-obj('wbtbase', g_box(0.12, 0.03, 0.62), RUST, (0, 0.015, 0), parent=WBT, ink=0.003)
+obj('wbtbase', g_box(0.12, 0.03, 1.0), RUST, (0, 0.015, 0), parent=WBT, ink=0.003)
 obj('wbtpan', g_cyl(0.07, 0.07, 0.02, 14), RUST, (0, 0.035, 0), parent=WBT, ink=0.002)
-obj('wbtchain', g_torus(0.05, 0.008, 10, 4), RUST, (0.0, 0.01, 0.42), (P2, 0, 0), WBT, ink=0)
+obj('wbtchain', g_torus(0.05, 0.008, 10, 4), RUST, (0.0, 0.01, 0.6), (P2, 0, 0), WBT, ink=0)
 JAWS = []
 for sgn in (1, -1):
     j_ = grp('wbtjaw', (0, 0.03, 0), parent=WBT); JAWS.append((j_, sgn))
-    obj('wbtarc', g_tube([(0.3 * math.cos(math.pi * i / 20), 0, sgn * 0.3 * math.sin(math.pi * i / 20)) for i in range(21)], 0.014, 6), STEELW, (0, 0, 0), parent=j_, ink=0.003)
+    obj('wbtarc', g_tube([(0.46 * math.cos(math.pi * i / 20), 0, sgn * 0.46 * math.sin(math.pi * i / 20)) for i in range(21)], 0.014, 6), STEELW, (0, 0, 0), parent=j_, ink=0.003)
     for k in range(9):
-        a_ = math.pi * (k + 0.5) / 9; obj('wbttooth', g_cone(0.02, 0.06, 4), STEELW, (0.3 * math.cos(a_), 0.03, sgn * 0.3 * math.sin(a_)), parent=j_, ink=0)
-for sx in (-1, 1): obj('wbtspring', g_box(0.36, 0.03, 0.06), RUST, (sx * 0.47, 0.02, 0), parent=WBT, ink=0.002)
+        a_ = math.pi * (k + 0.5) / 9; obj('wbttooth', g_cone(0.025, 0.07, 4), STEELW, (0.46 * math.cos(a_), 0.03, sgn * 0.46 * math.sin(a_)), parent=j_, ink=0)
+for sx in (-1, 1): obj('wbtspring', g_box(0.36, 0.03, 0.06), RUST, (sx * 0.66, 0.02, 0), parent=WBT, ink=0.002)
 # ---- the bush One-Eye hides behind ----
 for k in range(7):
     obj('wbush', g_sphere(1.0, 10, 7), [mat_toon('#1f3a1e', 0.9, 0.02), mat_toon('#2a4a26', 0.9, 0.02)][k % 2], (-1.2 + 0.3 * math.cos(k * 0.9), 0.35 + 0.12 * (k % 3), 11.85 + 0.15 * math.sin(k * 1.7)), parent=SG_, ink=0.005, smooth=True).scale = (0.45, 0.38, 0.32)
