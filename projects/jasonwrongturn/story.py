@@ -133,7 +133,7 @@ CAM = {
   's33': [K(1763, ('tf', 1.6), 150, 6, 1.9, 44, 0, 'easeout'), K(1796, ('tf', 1.6), 120, 4, 1.7, 42)],
   's34': [K(1797, ('tf', 1.6), 130, 2, 1.8, 44, 0, 'easeout'), K(1826, ['tf', 'poke'], 150, 4, 2.2, 44), K(1857, ['tf', 'poke'], 165, 6, 2.6, 46)],
   's35': [K(1858, 'hole', 170, 8, 2.7, 48, 0, 'easeout'), K(1880, ('jason', 1.5), 175, 2, 2.4, 46), K(1898, ('jason', 1.6), 165, 0, 2.1, 44)],
-  's36': [K(1899, ('tf', 1.5), 330, 4, 1.8, 44, 0, 'easeout'), K(1935, ('tf', 1.6), 350, 2, 1.6, 42), K(1965, ('tf', 1.5), 30, 6, 2.2, 44)],
+  's36': [K(1899, ('tf', 1.5), 330, 4, 1.8, 44, 0, 'easeout'), K(1935, ('tf', 1.6), 350, 2, 1.6, 42), K(1965, ('tf', 1.5), 10, 6, 2.6, 44)],
   's37': [K(1966, ('tf', 1.55), 325, 10, 2.2, 42, 0, 'easeout'), K(2004, ('tf', 1.55), 300, 8, 2.0, 40)],
   's38': [K(2005, ('jason', 1.35), 190, 2, 1.5, 40, 0, 'easeout'), K(2035, 'chest', 170, 4, 1.7, 40), K(2074, ['jason', 'tf'], 90, 6, 3.0, 46)],
   's39': [K(2075, ['jason', 'tf'], 100, 4, 2.8, 46, 0, 'easeout'), K(2104, ('jason', 1.55), 150, 2, 2.3, 42), K(2130, ('jason', 1.55), 125, 2, 2.2, 42), K(2164, ['jason', 'tf'], 95, 6, 2.6, 44)],
@@ -197,14 +197,15 @@ def cam_at(f, sid):
             if a[0] <= f <= b[0]: u = EASE[b[7]]((f - a[0]) / float(b[0] - a[0])); break
     pa_, pb_ = [], []
     T = L3(target(a[1], acts, ox, pa_), target(b[1], acts, ox, pb_), u)
-    fov = lerp(a[5], b[5], u); az = math.radians(lerp(a[2], b[2], u)); dist = lerp(a[4], b[4], u)
+    bz = a[2] + ((b[2] - a[2] + 180) % 360 - 180)          # orbit the short way round, never a 300-degree spin
+    fov = lerp(a[5], b[5], u); az = math.radians(lerp(a[2], bz, u)); dist = lerp(a[4], b[4], u)
     rx, rz = math.cos(az), -math.sin(az); th = math.tan(math.radians(fov) / 2) * 9 / 16; tv = math.tan(math.radians(fov) / 2)
     for pts, wgt in ((pa_, 1 - u), (pb_, u)):
         if len(pts) > 1 and wgt > 0:
             sp = max(abs((q[0] - T[0]) * rx + (q[2] - T[2]) * rz) for q in pts); spv = max(abs(q[1] - T[1]) for q in pts)
             need = max((sp + 0.45) / th, (spv + 0.5) / tv)
             dist = max(dist, lerp(dist, need, min(1.0, wgt * 2)))
-    k = (0, 0, lerp(a[2], b[2], u), lerp(a[3], b[3], u), dist)
+    k = (0, 0, lerp(a[2], bz, u), lerp(a[3], b[3], u), dist)
     p = campos(k, T); roll = lerp(a[6], b[6], u); l = [T[0], T[1] + lerp(a[8], b[8], u), T[2]]
     if inside:
         x0, x1, z0, z1, y1 = BOUND_IN[st]
