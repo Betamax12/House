@@ -244,11 +244,12 @@ def hide_occluders():
             for c_ in [g_] + list(g_.children_recursive):
                 if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); co = cam.matrix_world.translation.copy()
-    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'ftslam', 'fthide', 'wst', 'wbt', 'wt', 'swfp', 'wd', 'wpot', 'wp', 'wsk')
+    keep = ('sfloor', 'sseam', 'sfound', 'swf', 'swb', 'swe', 'sww', 'sdoor', 'sceil', 'sroof', 'sgable', 'srug', 'strail', 'sgrass', 'sground', 'sclear', 'spfur', 'spsn', 'spear', 'sptuft', 'smb', 'smg', 'sl', 'ssky', 'smoon', 'spath', 'sstain', 'sbed', 'smatt', 'spillow', 'sblank', 'sporch', 'swfr', 'swg', 'fpath', 'fleaf', 'fx_', 'wst', 'wbt', 'wt', 'swfp', 'wd', 'wpot', 'wp', 'wsk')
     tg = []
     for k, D in RIGS.items():
         if D['G'].hide_render or D['G'].location.z < -20 or all(c_.hide_render for c_ in D['G'].children): continue
         for part in ('head', 'chest'): tg.append(D[part].matrix_world.translation.copy())
+        tg.append((D['chest'].matrix_world.translation + D['G'].matrix_world.translation) * 0.5)
         for sd in 'LR': tg.append(D['hand'][sd].matrix_world.translation.copy())
     for p_ in tg:
         d_ = p_ - co; L_ = d_.length
@@ -262,6 +263,10 @@ def hide_occluders():
                 top = src
                 while top.parent is not None and top.parent.name != 'set_shack': top = top.parent
                 if top.name.startswith(('fpine', 'spine', 'frock', 'flog', 'ffern')): src = top
+                if top.name.startswith(('ftslam', 'fthide')):     # story pine: hide its whole canopy, or its whole trunk, together
+                    part = ('cn',) if 'cn' in src.name[6:] else ('tr', 'bk', 'rt')
+                    for c_ in top.children:
+                        if c_.name[6:].startswith(part) and not c_.hide_render: c_.hide_render = True; OCC.append(c_)
                 src.hide_render = True; OCC.append(src)
                 for c_ in src.children_recursive:
                     if not c_.hide_render: c_.hide_render = True; OCC.append(c_)
