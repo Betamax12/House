@@ -1,6 +1,6 @@
-"""Jason vs the Wrong Turn killers (part 7): shot timeline -> data/frames.json for the Blender 3D driver.
-Timed to work/voice_tight.wav (85.39 s; word times in work/words_aligned.json) -> 2562 frames @ 30 fps. World coords: three.js Y-up metres.
-Set 'shack' (x 1080) is the brothers' cabin now; the trail runs +z from its door into the woods (blender/forest.py, blender/wt_set.py).
+"""Jason vs Chara (part 8): shot timeline -> data/frames.json for the Blender 3D driver.
+Timed to work/voice_tight.wav (95.71 s; word times in work/words_aligned.json) -> 2872 frames @ 30 fps. World coords: three.js Y-up metres.
+Sets 'mount' and 'ruins' (x 1080) share one group: the mountain top (z 34..62) and the Underground hall below it (blender/ruins.py).
 Every clause gets a story action and a camera move. Bodies act pose-to-pose with real in-betweens; camera, face, light and FX keep frames alive."""
 import json, math, os
 H = os.path.dirname(os.path.abspath(__file__))
@@ -24,9 +24,8 @@ def _rot(v, pitch, yaw, roll=0.0):
     p = math.radians(pitch); y, z = y * math.cos(p) - z * math.sin(p), y * math.sin(p) + z * math.cos(p)
     w = math.radians(yaw); return (x * math.cos(w) + z * math.sin(w), y, -x * math.sin(w) + z * math.cos(w))
 
-SX = {'shack': 1080}
-BSC = {'tf': (0.95, 1.0, 0.95), 'st': (1.08, 1.0, 1.08), 'oe': (0.9, 0.86, 0.9), 'jason': (1.0, 1.0, 1.0)}
-TOTAL = 2562
+SX = {'ruins': 1080, 'mount': 1080}
+BSC = {'ch': (0.78, 0.76, 0.78), 'jason': (1.0, 1.0, 1.0)}
 def yaw_to(a, b): return math.degrees(math.atan2(b[0] - a[0], b[2] - a[2]))
 def ylerp(a, b, u): d = (b - a + 180) % 360 - 180; return a + d * u
 def to_world(pos, yaw, loc, sc=1.0):
@@ -44,53 +43,49 @@ def sub(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 def unit(v): n = math.sqrt(sum(c * c for c in v)) or 1.0; return tuple(c / n for c in v)
 def dir_local(yaw, v): return to_local((0, 0, 0), yaw, v, 1.0)
 
-# ---- marks (cabin-local; door at z 2.95, the trail runs +z into the woods) ----
-J0 = (0.9, 0.0, 27.0)            # Jason walking in, toward the cabin (yaw 180)
-JW = (0.9, 0.0, 13.35)           # his foot catches the tripwire (z 13.2)
-JF = (0.95, 0.0, 9.6)            # where Saw-Tooth meets him
-WIREP = (0.9, 0.14, 13.2); BELLP = (2.15, 1.55, 12.78)
-SPX, SPZ, STY = -1.4, 7.75, 2.6
-TFS = (SPX, STY, SPZ)            # Three Finger on his tree stand
-STH = (3.2, 0.0, 7.55)           # Saw-Tooth behind the pine at (2.75, 8.5)
-STA = (0.95, 0.0, 8.25)          # Saw-Tooth's attack mark (faces +z)
-OEH = (-1.15, 0.0, 11.3)         # One-Eye crouched behind the bush
-OER = (0.95, 0.0, 10.45)         # behind Jason
-OEB = (0.95, 0.5, 10.12)         # on his back
-BT = (-0.2, 0.0, 7.4)            # the bear trap
-PIT = (-0.85, 0.7, 4.7)          # the cook pot
-TFL = (-0.9, 0.0, 6.9)           # Three Finger lands here after jumping down
-TFI = (1.1, 0.0, 2.25)           # inside, at the door
-WO = (-0.3, 0.0, 3.75)           # Jason outside the front wall
-JIN = (-0.3, 0.0, 2.3)           # inside, through the hole
-TFB = (0.6, 0.0, -1.7)           # Three Finger backs off to here
-TFW = (0.6, 0.0, -2.45)          # against the back wall
-JNK = (1.65, 0.0, 6.85)          # Jason by Saw-Tooth's neck (pulls the hatchets out)
-YTF = yaw_to(TFS, JW)
+# ---- marks (set-local; RUINS hall: flower bed at the origin under the ceiling hole, archway at z -9; MOUNTAIN top: hole at z 40) ----
+J0 = (0.35, 0.0, 52.0)           # Jason walking out of the trees on the mountain (yaw 180)
+JE = (0.0, 0.0, 41.45)           # at the edge of the hole
+HOLEC = (0.0, 0.0, 40.0)
+F0 = (0.0, 0.0, 0.1)             # lands in the golden flowers
+JA = (0.0, 0.0, -1.6)            # meets Chara
+CS = (1.0, 0.0, -5.6)            # Chara's "start" (by the save star)
+SV = (1.75, 0.95, -5.45)         # the save star
+CHA = (0.0, 0.0, -2.35)          # Chara stabbing (faces +z)
+J1 = (0.0, 0.0, -2.4); CH1 = (0.0, 0.0, -3.15)   # after "keeps walking"
+JK = (0.3, 0.0, -4.95)           # Jason in front of the start, off to the side so the camera sees Chara past him
+JS = (1.75, 0.0, -4.72)          # Jason in front of the star
+CS2 = (0.8, 0.0, -6.15)          # Chara backs off
+ARCH = (0.1, 0.0, -7.6)          # running for the archway
+JB = (0.75, 0.0, -7.05)          # Jason by the body
 # key frames (from the word times)
-TRIP = 696; RING = 722
-REL = [766, 804, 832]; HIT = [774, 812, 840]; NOCK = [754, 795, 822]
-AX = 1087                        # the axe sinks into his ribs
-NK = 1240                        # both hatchets into Saw-Tooth's neck
-STF = 1285                       # Saw-Tooth falls
-OEJ = 1352; OEL = 1362           # One-Eye leaps / lands on his back
-CATCH = 1472; THR = 1548; LAND = 1598; SNAP = 1610
-YANK = 1712; DOOR = 1730; BAR = 1742; POKE = 1829; SMASH = 1862
-PULL = [2100, 2125, 2148]; STAB = 2182; DROP = 2078; PICK = 2203
-TPOUT = 2214
-def hit_pt(i, pos, yaw, hu=0.16):
-    """Where arrow i is stuck in Jason's chest (cabin-local)."""
-    x, y, z = [(-0.08, 0.12, 0.08), (0.1, 0.03, 0.09), (-0.03, -0.12, 0.1)][i]
-    return to_world(pos, yaw, (x, 1.38 + y, 0.12 + z + 0.42 * math.sin(hu) * 0.3))
+FALL = 273; LANDF = 322; RISE = 345
+RUN0 = 812; MEET = 850
+STAB = [876, 1036, 1078]
+SWING = 1222; CUT = 1224; HLAND = 1246; BODYF = 1280
+FADE1 = (1338, 1362, 1380, 1392); RESET1 = 1380
+KILL2 = 1516; FADE2 = (1534, 1549, 1556, 1566); RESET2 = 1553
+KILL3 = 1590; FADE3 = (1597, 1605, 1609, 1617); RESET3 = 1607
+MONT = [1626, 1641, 1656, 1671, 1686, 1701]
+KILL4 = 1906; FADE4 = (1912, 1920, 1924, 1932); RESET4 = 1922
+STARHIT = 2124; SHATTER = 2161
+THROW = 2398; THIT = 2415
+PULLH = 2622
+TOTAL = 2872
+def jl(p, yaw, loc): return to_world(p, yaw, loc)
+def cl(p, yaw, loc): return to_world(p, yaw, loc, BSC['ch'])
 
 # ---- shots: start frames; (id, first, last, set, dissolve frames, inside?) ----
-_SB = [0, 35, 64, 100, 148, 204, 303, 373, 435, 467, 498, 533, 587, 675, 719, 752, 807, 839, 871, 954, 1015, 1079, 1151, 1195, 1285, 1335, 1385,
-       1462, 1532, 1600, 1675, 1726, 1763, 1797, 1858, 1899, 1966, 2005, 2075, 2165, 2214, 2269, 2361, 2442, 2525]
-INSIDE = {'s32', 's33', 's34', 's35', 's36', 's37', 's38', 's39', 's40'}
+_SB = [0, 62, 96, 171, 219, 256, 307, 358, 403, 429, 455, 493, 528, 569, 614, 638, 682, 739, 779, 806, 862, 904, 970, 1020, 1068, 1100, 1153, 1204,
+       1237, 1315, 1384, 1453, 1484, 1552, 1575, 1604, 1629, 1669, 1713, 1768, 1838, 1896, 1955, 2030, 2075, 2157, 2191, 2243, 2334, 2373, 2436, 2496,
+       2546, 2600, 2683, 2731, 2831]
+MOUNT = {'s01', 's02', 's03', 's04', 's05', 's06'}
+HARD = {'s07', 's31'}            # straight cuts (no dissolve) into these
 SHOTS = []
 for k, a_ in enumerate(_SB):
     b_ = (_SB[k + 1] - 1) if k + 1 < len(_SB) else TOTAL - 1
-    sid = f's{k + 1:02d}'
-    SHOTS.append((sid, a_, b_, 'shack', 0 if k + 1 == len(_SB) else 5, 1 if sid in INSIDE else 0))
+    sid = f's{k + 1:02d}'; nxt = f's{k + 2:02d}'
+    SHOTS.append((sid, a_, b_, 'mount' if sid in MOUNT else 'ruins', 0 if (k + 1 == len(_SB) or nxt in HARD) else 5, 0 if sid in MOUNT else 1))
 SID = {s[0]: s for s in SHOTS}
 def shot_at(f):
     for s in SHOTS:
@@ -98,54 +93,67 @@ def shot_at(f):
     return SHOTS[-1]
 def K(f, t, az, el, d, fov=44, roll=0.0, ease='smooth', dy=-0.08): return (f, t, az, el, d, fov, roll, ease, dy)
 CAM = {
-  's01': [K(0, (0.9, 1.0, 25.5), 190, 18, 7.0, 50, 0, 'easeout'), K(34, 'jason', 195, 16, 6.0, 48)],
-  's02': [K(35, ('jason', 1.1), 150, 10, 2.9, 44, 0, 'easeout'), K(63, ('jason', 1.15), 125, 8, 2.6, 42)],
-  's03': [K(64, ('jason', 1.85), 215, 2, 1.25, 38, 0, 'easeout'), K(99, ('jason', 1.85), 190, 0, 1.05, 36)],
-  's04': [K(100, ('jason', 1.88), 165, 0, 0.95, 32, 0, 'easeout'), K(147, ('jason', 1.88), 180, -2, 0.78, 30)],
-  's05': [K(148, ('jason', 0.5), 105, 4, 1.8, 46, 0, 'easeout'), K(175, ('jason', 0.6), 95, 6, 1.7, 46), K(203, ('jason', 1.2), 120, 4, 2.6, 46)],
-  's06': [K(204, ('jason', 1.0), 200, 30, 6.5, 50, 0, 'easeout'), K(245, ('jason', 1.0), 175, 40, 8.0, 50), K(272, ('jason', 1.0), 150, 34, 7.0, 50), K(302, ('jason', 1.2), 140, 20, 5.0, 48)],
-  's07': [K(303, ('jason', 1.6), 190, -12, 2.6, 46, 0, 'easeout'), K(340, ('jason', 1.7), 165, -14, 2.2, 44), K(372, ('jason', 1.7), 150, -10, 2.4, 44)],
-  's08': [K(373, (1.0, 1.6, 3.6), 20, 8, 7.5, 48, 0, 'easeout'), K(405, (0.6, 1.5, 3.4), 0, 6, 5.6, 46), K(434, (0.2, 1.4, 3.2), -20, 10, 4.8, 46)],
-  's09': [K(435, ('tf', 1.6), 60, -14, 2.4, 44, 0, 'easeout'), K(466, ('tf', 1.7), 40, -10, 1.8, 40)],
-  's10': [K(467, ('st', 1.6), 230, 2, 2.0, 42, 0, 'easeout'), K(497, ('st', 1.7), 210, 0, 1.6, 40)],
-  's11': [K(498, ('oe', 1.0), 20, 8, 1.6, 42, 0, 'easeout'), K(532, ('oe', 1.1), 0, 6, 1.3, 40)],
-  's12': [K(533, (0.6, 1.2, 9.6), 35, 38, 8.5, 50, 0, 'easeout'), K(560, (0.6, 1.2, 9.6), 15, 42, 8.5, 50), K(586, (0.6, 1.2, 9.6), 355, 46, 9.0, 50)],
-  's13': [K(587, 'pot', 40, 26, 2.6, 44, 0, 'easeout'), K(625, 'pot', 15, 32, 2.2, 42), K(645, (0.9, 2.2, 3.0), 10, 4, 2.0, 44), K(674, (0.9, 2.2, 3.0), 340, 2, 1.7, 42)],
-  's14': [K(675, ('jason', 0.35), 120, 6, 1.6, 44, 0, 'easeout'), K(696, 'wire', 60, 22, 2.2, 44), K(718, ('jason', 1.0), 60, 6, 2.4, 44)],
-  's15': [K(719, 'bell', 250, 6, 1.4, 42, 0, 'easeout'), K(751, 'bell', 280, 2, 1.2, 40)],
-  's16': [K(752, ('tf', 1.5), 25, 8, 1.9, 42, 0, 'easeout'), K(771, ('tf', 1.5), 45, 6, 1.7, 40), K(774, ('jason', 1.4), 140, 2, 2.0, 42), K(806, ('jason', 1.45), 150, 0, 1.7, 40)],
-  's17': [K(807, ('jason', 1.5), 215, 4, 2.3, 42, 0, 'easeout'), K(838, ('jason', 1.5), 200, 2, 2.0, 40)],
-  's18': [K(839, ('jason', 1.5), 125, 2, 2.4, 44, 0, 'easeout'), K(870, ('jason', 1.5), 110, 0, 2.2, 42)],
-  's19': [K(871, ('tf', 1.7), 120, -24, 2.6, 44, 0, 'easeout'), K(910, ('tf', 1.8), 80, -20, 2.0, 42), K(953, ['tf', 'jason'], 70, 10, 6.5, 48)],
-  's20': [K(954, ('jason', 1.4), 185, 4, 2.4, 44, 0, 'easeout'), K(985, ('jason', 1.4), 170, 2, 2.6, 44), K(1014, ('jason', 1.3), 145, 2, 2.6, 44)],
-  's21': [K(1015, ('st', 1.4), 45, 2, 2.6, 44, 0, 'easeout'), K(1045, ['st', 'jason'], 80, 6, 3.6, 46), K(1078, ['st', 'jason'], 100, 4, 3.0, 46)],
-  's22': [K(1079, ['st', 'jason'], 70, 2, 2.6, 44, 0, 'easeout'), K(1100, 'axe', 120, 10, 1.2, 40), K(1150, 'axe', 150, 6, 1.0, 38)],
-  's23': [K(1151, ('jason', 1.7), 125, -10, 1.7, 40, 0, 'easeout'), K(1194, ('jason', 1.7), 110, -6, 1.5, 38)],
-  's24': [K(1195, ['jason', 'st'], 95, 8, 3.2, 46, 0, 'easeout'), K(1228, ['jason', 'st'], 80, -6, 3.0, 46), K(1250, ('st', 1.5), 60, 2, 1.7, 42), K(1284, ['jason', 'st'], 50, 6, 3.2, 46)],
-  's25': [K(1285, ['jason', 'st'], 300, 14, 3.6, 46, 0, 'easeout'), K(1310, (0.95, 0.6, 7.6), 290, 26, 3.0, 46), K(1334, ('jason', 1.4), 230, 6, 2.6, 44)],
-  's26': [K(1335, ['oe', 'jason'], 300, 4, 4.0, 48, 0, 'easeout'), K(1362, ['oe', 'jason'], 250, 6, 3.0, 46), K(1384, ['oe', 'jason'], 220, 4, 2.6, 44)],
-  's27': [K(1385, ('jason', 1.9), 140, 4, 1.8, 42, 0, 'easeout'), K(1420, ('jason', 1.95), 165, 2, 1.5, 40), K(1461, ('jason', 1.95), 195, 0, 1.3, 38)],
-  's28': [K(1462, ('jason', 1.95), 160, 2, 1.3, 38, 0, 'easeout'), K(1490, ('jason', 1.85), 150, 6, 2.3, 40), K(1531, ('jason', 1.85), 135, 4, 2.1, 38)],
-  's29': [K(1532, ['jason', 'oe'], 205, 8, 3.4, 46, 0, 'easeout'), K(1560, ['jason', 'oe'], 200, 12, 4.6, 48), K(1599, ['oe', 'trap'], 190, 22, 3.4, 46)],
-  's30': [K(1600, 'trap', 40, 32, 2.9, 44, 0, 'easeout'), K(1625, 'trap', 20, 38, 2.5, 42), K(1650, ['jason', 'trap'], 20, 16, 4.0, 46), K(1674, ['jason', 'trap'], 0, 14, 4.4, 46)],
-  's31': [K(1675, ('tf', 1.4), 70, 6, 3.2, 46, 0, 'easeout'), K(1700, ('tf', 1.2), 45, 8, 3.4, 46), K(1725, ('tf', 1.2), 20, 10, 3.8, 46)],
-  's32': [K(1726, ('tf', 1.5), 200, 4, 1.8, 44, 0, 'easeout'), K(1742, ('tf', 1.3), 275, 8, 1.9, 42), K(1762, ('tf', 1.6), 160, 2, 1.6, 42)],
-  's33': [K(1763, ('tf', 1.6), 150, 6, 1.9, 44, 0, 'easeout'), K(1796, ('tf', 1.6), 120, 4, 1.7, 42)],
-  's34': [K(1797, ('tf', 1.6), 130, 2, 1.8, 44, 0, 'easeout'), K(1826, ['tf', 'poke'], 150, 4, 2.2, 44), K(1857, ['tf', 'poke'], 165, 6, 2.6, 46)],
-  's35': [K(1858, 'hole', 170, 8, 2.7, 48, 0, 'easeout'), K(1880, ('jason', 1.5), 175, 2, 2.4, 46), K(1898, ('jason', 1.6), 165, 0, 2.1, 44)],
-  's36': [K(1899, ('tf', 1.5), 330, 4, 1.8, 44, 0, 'easeout'), K(1935, ('tf', 1.6), 350, 2, 1.6, 42), K(1965, ('tf', 1.5), 10, 6, 2.6, 44)],
-  's37': [K(1966, ('tf', 1.55), 325, 10, 2.2, 42, 0, 'easeout'), K(2004, ('tf', 1.55), 300, 8, 2.0, 40)],
-  's38': [K(2005, ('jason', 1.35), 190, 2, 1.5, 40, 0, 'easeout'), K(2035, 'chest', 170, 4, 1.7, 40), K(2074, ['jason', 'tf'], 90, 6, 3.0, 46)],
-  's39': [K(2075, ['jason', 'tf'], 100, 4, 2.8, 46, 0, 'easeout'), K(2104, ('jason', 1.55), 150, 2, 2.3, 42), K(2130, ('jason', 1.55), 125, 2, 2.2, 42), K(2164, ['jason', 'tf'], 95, 6, 2.6, 44)],
-  's40': [K(2165, ['jason', 'tf'], 80, 4, 2.6, 44, 0, 'easeout'), K(2186, ('tf', 1.35), 30, 4, 2.2, 42), K(2213, ['tf', 'jason'], 60, 10, 2.6, 44)],
-  's41': [K(2214, ('jason', 1.5), 20, -10, 3.4, 48, 0, 'easeout'), K(2240, ('jason', 1.6), 0, -14, 2.6, 46), K(2268, ('jason', 1.7), -20, -10, 2.4, 46)],
-  's42': [K(2269, (0.5, 0.6, 7.2), 60, 30, 5.5, 50, 0, 'easeout'), K(2300, (0.5, 0.8, 7.0), 20, 44, 7.0, 50), K(2330, (0.4, 0.8, 6.8), -20, 50, 8.0, 50), K(2360, ('jason', 1.4), -40, 30, 5.5, 50)],
-  's43': [K(2361, ('jason', 1.7), 20, 2, 2.2, 44, 0, 'easeout'), K(2400, ('jason', 1.7), 345, 0, 1.8, 42), K(2441, ('jason', 1.6), 315, 4, 2.4, 44)],
-  's44': [K(2442, ('jason', 1.3), 340, 6, 3.4, 46, 0, 'easeout'), K(2475, ('jason', 1.4), 20, 8, 3.0, 46), K(2500, ('jason', 1.4), 60, 6, 2.8, 46), K(2524, ('jason', 1.3), 160, 10, 3.6, 46)],
-  's45': [K(2525, ('jason', 1.3), 175, 14, 4.2, 48, 0, 'easeout'), K(2561, ('jason', 1.6), 185, 32, 8.5, 52)],
+  's01': [K(0, ('jason', 1.2), 205, 14, 6.5, 48, 0, 'easeout'), K(61, ('jason', 1.3), 185, 8, 4.4, 46)],
+  's02': [K(62, ('jason', 1.85), 205, 2, 1.2, 38, 0, 'easeout'), K(95, ('jason', 1.85), 175, 0, 1.0, 36)],
+  's03': [K(96, 'chest', 150, 4, 1.25, 40, 0, 'easeout'), K(130, 'chest', 180, 2, 1.05, 38), K(170, ('jason', 1.5), 205, 4, 1.6, 42)],
+  's04': [K(171, ('jason', 1.0), 160, 6, 3.6, 46, 0, 'easeout'), K(218, ('jason', 1.2), 130, 10, 4.2, 48)],
+  's05': [K(219, ('jason', 1.0), 240, 26, 9.0, 52, 0, 'easeout'), K(255, ('jason', 1.0), 210, 34, 8.0, 52)],
+  's06': [K(256, 'hole', 200, 38, 4.6, 48, 0, 'easeout'), K(272, ['jason', 'hole'], 190, 46, 4.4, 48), K(306, 'hole', 175, 70, 3.6, 46)],
+  's07': [K(307, (0.0, 2.6, 0.1), 30, -32, 4.6, 52, 0, 'easeout'), K(322, (0.0, 0.9, 0.1), 40, 14, 3.4, 48), K(357, ('jason', 1.0), 25, 8, 3.2, 46)],
+  's08': [K(358, ('jason', 1.6), 200, 6, 2.6, 44, 0, 'easeout'), K(402, ('jason', 1.7), 175, 2, 2.0, 42)],
+  's09': [K(403, ['jason', 'ch'], 345, 14, 5.6, 48, 0, 'easeout'), K(428, ['jason', 'ch'], 330, 18, 5.8, 48)],
+  's10': [K(429, ('ch', 1.2), 30, 4, 2.2, 42, 0, 'easeout'), K(454, ('ch', 1.25), 10, 2, 1.7, 40)],
+  's11': [K(455, ('ch', 0.95), 345, 6, 1.4, 42, 0, 'easeout'), K(492, ('ch', 1.0), 20, 4, 1.2, 40)],
+  's12': [K(493, ('ch', 1.25), 15, 0, 1.4, 38, 0, 'easeout'), K(527, ('ch', 1.25), 355, -2, 1.25, 36)],
+  's13': [K(528, 'knife', 60, 10, 0.8, 40, 0, 'easeout'), K(568, 'knife', 30, 4, 0.65, 38)],
+  's14': [K(569, 'star', 300, 6, 1.6, 42, 0, 'easeout'), K(613, 'star', 330, 2, 1.25, 40)],
+  's15': [K(614, ['ch', 'star'], 20, 6, 2.6, 44, 0, 'easeout'), K(637, ['ch', 'star'], 0, 8, 2.4, 44)],
+  's16': [K(638, ('ch', 1.1), 330, 10, 2.4, 44, 0, 'easeout'), K(681, ('ch', 1.1), 350, 14, 2.6, 44)],
+  's17': [K(682, ['ch', 'star'], 45, 10, 2.2, 44, 0, 'easeout'), K(738, ['ch', 'star'], 20, 6, 2.0, 42)],
+  's18': [K(739, ('ch', 1.38), 340, 2, 1.0, 38, 0, 'easeout'), K(778, ('ch', 1.38), 10, 0, 0.82, 36)],
+  's19': [K(779, ('ch', 1.3), 25, 4, 1.4, 40, 0, 'easeout'), K(805, ('ch', 1.3), 5, 2, 1.2, 38)],
+  's20': [K(806, ('ch', 0.9), 60, 8, 2.6, 46, 0, 'easeout'), K(840, ['ch', 'jason'], 35, 8, 3.4, 46), K(861, ['ch', 'jason'], 25, 6, 3.2, 46)],
+  's21': [K(862, ['ch', 'jason'], 70, 4, 2.8, 44, 0, 'easeout'), K(876, ['ch', 'jason'], 95, 6, 2.4, 42), K(903, ['ch', 'jason'], 110, 4, 2.2, 40)],
+  's22': [K(904, ('jason', 1.45), 200, 2, 2.0, 44, 0, 'easeout'), K(969, ('jason', 1.45), 165, 4, 2.3, 44)],
+  's23': [K(970, ('jason', 1.3), 230, -12, 2.8, 46, 0, 'easeout'), K(1019, ('jason', 1.4), 205, -14, 2.4, 44)],
+  's24': [K(1020, ['ch', 'jason'], 75, 6, 2.8, 44, 0, 'easeout'), K(1067, ['ch', 'jason'], 100, 4, 2.6, 44)],
+  's25': [K(1068, ['ch', 'jason'], 285, 8, 2.8, 44, 0, 'easeout'), K(1099, ['ch', 'jason'], 260, 6, 2.6, 44)],
+  's26': [K(1100, ('jason', 1.35), 160, 4, 2.4, 44, 0, 'easeout'), K(1152, ('jason', 1.4), 195, 2, 2.6, 46)],
+  's27': [K(1153, ('jason', 1.1), 150, 4, 3.4, 46, 0, 'easeout'), K(1203, ['jason', 'ch'], 110, 6, 3.6, 46)],
+  's28': [K(1204, ['jason', 'ch'], 80, 6, 3.0, 46, 0, 'easeout'), K(1222, ['jason', 'ch'], 95, 4, 2.8, 44), K(1236, ['jason', 'ch'], 105, 6, 3.0, 46)],
+  's29': [K(1237, 'head', 60, 22, 1.8, 44, 0, 'easeout'), K(1270, 'head', 30, 18, 1.6, 42), K(1314, 'head', 5, 14, 1.4, 40)],
+  's30': [K(1315, ['ch', 'jason'], 300, 18, 4.0, 46, 0, 'easeout'), K(1383, ['ch', 'jason'], 280, 26, 4.6, 48)],
+  's31': [K(1384, ['ch', 'star'], 25, 6, 3.0, 46, 0, 'easeout'), K(1452, ('ch', 1.2), 10, 4, 2.2, 42)],
+  's32': [K(1453, ('ch', 1.25), 345, 2, 1.5, 40, 0, 'easeout'), K(1483, ('ch', 1.25), 15, 0, 1.35, 38)],
+  's33': [K(1484, ('jason', 1.2), 150, 6, 3.4, 46, 0, 'easeout'), K(1510, ['jason', 'ch'], 100, 6, 3.0, 46), K(1551, ['jason', 'ch'], 80, 12, 3.4, 46)],
+  's34': [K(1552, ['ch', 'star'], 30, 6, 2.6, 44, 0, 'easeout'), K(1574, ['ch', 'star'], 10, 4, 2.4, 44)],
+  's35': [K(1575, ['jason', 'ch'], 250, 8, 3.2, 46, 0, 'easeout'), K(1603, ['jason', 'ch'], 275, 10, 3.0, 46)],
+  's36': [K(1604, ['ch', 'star'], 340, 6, 2.6, 44, 0, 'easeout'), K(1628, ['ch', 'star'], 0, 4, 2.4, 44)],
+  's37': [K(1629, ['jason', 'ch'], 120, 14, 3.4, 46, 0, 'easeout'), K(1668, ['jason', 'ch'], 70, 10, 3.2, 46)],
+  's38': [K(1669, ['jason', 'ch'], 300, 24, 3.8, 48, 0, 'easeout'), K(1712, ['jason', 'ch'], 240, 18, 3.6, 48)],
+  's39': [K(1713, ('ch', 1.3), 25, 4, 1.4, 40, 0, 'easeout'), K(1767, ('ch', 1.3), 350, 0, 1.2, 38)],
+  's40': [K(1768, ['ch', 'jason'], 330, 10, 3.0, 46, 0, 'easeout'), K(1800, ('ch', 1.2), 15, 6, 2.0, 42), K(1837, ['ch', 'jason'], 40, 8, 3.2, 46)],
+  's41': [K(1838, ('jason', 1.8), 200, 2, 2.0, 40, 0, 'easeout'), K(1895, ('jason', 1.8), 225, 0, 1.7, 38)],
+  's42': [K(1896, ['jason', 'ch'], 110, 8, 3.2, 46, 0, 'easeout'), K(1930, ['ch', 'star'], 20, 6, 2.4, 44), K(1954, ['ch', 'star'], 350, 6, 2.2, 44)],
+  's43': [K(1955, 'star', 20, 8, 1.4, 40, 0, 'easeout'), K(2029, 'star', 345, 4, 1.05, 36)],
+  's44': [K(2030, ('jason', 1.3), 230, 6, 3.0, 46, 0, 'easeout'), K(2074, ['jason', 'star'], 250, 10, 2.8, 46)],
+  's45': [K(2075, ['jason', 'star'], 110, 8, 2.8, 46, 0, 'easeout'), K(2104, ('jason', 1.7), 140, -6, 2.4, 44), K(2124, 'star', 100, 14, 1.8, 44), K(2156, 'star', 80, 10, 1.6, 42)],
+  's46': [K(2157, 'star', 20, 10, 2.6, 46, 0, 'easeout'), K(2190, ['jason', 'star'], 350, 14, 3.4, 48)],
+  's47': [K(2191, ('ch', 1.25), 60, 2, 1.55, 40, 0, 'easeout'), K(2242, ('ch', 1.25), 95, 0, 1.4, 38)],
+  's48': [K(2243, ('ch', 1.2), 320, 6, 2.0, 42, 0, 'easeout'), K(2290, ('ch', 1.3), 335, 4, 1.5, 40), K(2333, ['ch', 'jason'], 350, 8, 3.4, 46)],
+  's49': [K(2334, ['ch', 'jason'], 70, 10, 3.6, 46, 0, 'easeout'), K(2372, ('ch', 1.0), 120, 10, 3.0, 46)],
+  's50': [K(2373, ('jason', 1.6), 40, 4, 2.4, 44, 0, 'easeout'), K(2398, ['jason', 'ch'], 60, 10, 4.2, 48), K(2435, ('ch', 0.4), 90, 26, 2.6, 46)],
+  's51': [K(2436, ('ch', 0.4), 30, 38, 2.8, 46, 0, 'easeout'), K(2495, ['ch', 'jason'], 10, 30, 4.4, 48)],
+  's52': [K(2496, ('jason', 1.6), 330, 0, 2.2, 44, 0, 'easeout'), K(2545, ('jason', 1.7), 10, -6, 1.8, 42)],
+  's53': [K(2546, ('jason', 1.3), 30, 8, 3.0, 46, 0, 'easeout'), K(2599, ('jason', 1.2), 60, 12, 3.2, 46)],
+  's54': [K(2600, ['jason', 'ch'], 110, 14, 2.8, 46, 0, 'easeout'), K(2640, ('jason', 1.4), 70, 8, 2.9, 44), K(2682, ('jason', 1.6), 100, 2, 2.6, 42)],
+  's55': [K(2683, ('jason', 1.75), 140, 0, 2.3, 40, 0, 'easeout'), K(2730, ('jason', 1.75), 110, -2, 2.1, 38)],
+  's56': [K(2731, ('jason', 1.3), 20, 8, 3.4, 46, 0, 'easeout'), K(2780, ('jason', 1.4), 345, 14, 4.2, 48), K(2830, ('jason', 1.3), 0, 18, 4.6, 50)],
+  's57': [K(2831, ('jason', 1.3), 15, 24, 5.0, 50, 0, 'easeout'), K(2871, ('jason', 1.5), 0, 34, 6.5, 52)],
 }
-OBST_OUT = {'shack': [BX(0.0, 0.0, 7.0, 6.0, 4.6, 0.3)]}
-BOUND_OUT = (-40.0, 40.0, -40.0, 40.0, 30.0); BOUND_IN = {'shack': (-3.15, 3.15, -2.65, 2.65, 2.35)}
+
+OBST_OUT = {}
+BOUND_OUT = (-12.0, 12.0, 33.0, 60.0, 30.0); BOUND_IN = {'ruins': (-4.6, 4.6, -8.6, 3.6, 5.6)}
 def head(a):
     o = a['opts']; w = a['who']
     if w == 'jason':
@@ -177,12 +185,11 @@ def target(t, acts, ox, want_pts=None):
         if want_pts is not None: want_pts.extend(ps)
         return [sum(p[i] for p in ps) / len(ps) for i in range(3)]
     return [t[0] + ox, t[1], t[2]]
-PROPT_NAMES = ('wire', 'bell', 'trap', 'pot', 'arrow', 'axe', 'poke', 'hole', 'quiver', 'chest', 'knife', 'stand')
+PROPT_NAMES = ('star', 'hole', 'chest', 'knife', 'head')
 def campos(k, T):
     az, el = math.radians(k[2]), math.radians(k[3])
     return [T[0] + k[4] * math.sin(az) * math.cos(el), T[1] + k[4] * math.sin(el), T[2] + k[4] * math.cos(az) * math.cos(el)]
-HITS = [(TRIP, 0.02, 8), (RING, 0.015, 6)] + [(c, 0.05, 10) for c in HIT] + [(AX, 0.07, 12), (NK, 0.08, 14), (STF + 16, 0.05, 10), (OEL, 0.05, 10), (CATCH, 0.04, 8),
-       (LAND, 0.06, 10), (SNAP, 0.1, 16), (DOOR, 0.04, 8), (POKE, 0.05, 10), (SMASH, 0.1, 16), (STAB, 0.07, 12)] + [(c, 0.03, 8) for c in PULL]
+HITS = [(LANDF, 0.08, 14)] + [(c, 0.04, 8) for c in STAB] + [(CUT, 0.06, 12), (STARHIT, 0.05, 10), (SHATTER, 0.1, 18), (THIT, 0.05, 10)] + [(c, 0.04, 8) for c in [KILL2, KILL3, KILL4]] + [(c, 0.025, 6) for c in MONT]
 def shake(f):
     a = 0.0
     for c, amp, ln in HITS:
@@ -230,6 +237,7 @@ def cam_at(f, sid):
     n = [0.010 * math.sin(f * 0.21 + i * 1.7) + 0.005 * math.sin(f * 0.53 + i * 2.9) + sk * math.sin(f * (2.1 + i * 0.7)) for i in range(3)]
     p = [p[0] + n[0], p[1] + n[1], p[2] + n[2]]; l = [l[0] + n[1] * 0.5, l[1] + n[2] * 0.5, l[2]]
     return {'pos': p, 'look': l, 'fov': fov, 'roll': roll + 12 * sk * math.sin(f * 1.3)}
+
 
 
 # ---------- actors ----------
@@ -285,286 +293,236 @@ def run_hands(f, amp=0.2):
     s_ = math.sin(f * 0.62)
     return (-0.3, 1.05 - 0.05 * s_, 0.2 + amp * s_), (0.3, 1.05 + 0.05 * s_, 0.2 - amp * s_)
 HANG = ((-0.42, 0.95, 0.28), (0.42, 0.95, 0.28))
-# Jason-local points for the knife fight (One-Eye on his back)
-TIP = (0.06, 1.9, 0.30); KH = (0.26, 2.06, 0.08); KH0 = (0.36, 2.45, -0.22)
-def oe_flight(f):
-    """One-Eye thrown over Jason's head into the trap: root position + pitch (yaw 180)."""
-    u = smooth(ramp(f, THR, LAND)); c0 = add(OEB, (0, 0.86, 0)); land_root = (BT[0], 0.15, BT[2] - 0.92)
-    c1 = add(land_root, _rot((0, 0.86, 0), 270, 180))
-    c = LV(c0, c1, u); c = (c[0], c[1] + 1.7 * math.sin(math.pi * u), c[2]); pt = 270 * smooth(ramp(f, THR + 2, LAND - 2))
-    return sub(c, _rot((0, 0.86, 0), pt, 180)), pt
-def drop_pos(): return to_world(jtf_mark(), yaw_to(jtf_mark(), TFW), (-0.38, 0.03, 0.3))
-def jtf_mark(): d = unit(sub(JIN, TFB)); return (TFB[0] + d[0] * 0.95, 0.0, TFB[2] + d[2] * 0.95)
-def tf_chest_w(f):
-    return to_world(TFW, yaw_to(TFW, jtf_mark()), (0, 1.38, 0.18), BSC['tf'])
+def fade_v(f, q, peak=1.0):
+    a, b, c, d = q
+    if a <= f < b: return peak * smooth(ramp(f, a, b))
+    if b <= f < c: return peak
+    if c <= f < d: return peak * (1 - smooth(ramp(f, c, d)))
+    return 0.0
+def chara_reset_frames(): return [RESET1, RESET2, RESET3] + [c + 9 for c in MONT] + [RESET4]
+def last_reset(f):
+    r = None
+    for c in chara_reset_frames():
+        if f >= c: r = c
+    return r
 
 # ---- Jason ----
 import functools
 @functools.lru_cache(maxsize=None)
 def jason(f):
-    o = {'mask': 1, 'maskt': 'half', 'arms': 'hands', 'hunch': 0.16, 'blood': 0.9, 'back': 1, 'wsh': 1, 'wlg': 1, 'wbk': 3, 'hat': 1, 'hat2': 1, 'hands': HANG}
-    o['arrows'] = sum(1 for c in HIT if f >= c); o['arrout'] = [i for i, c in enumerate(PULL) if f >= c]
-    if f >= AX: o['axerib'] = 1
-    if NK <= f < YANK: o['hat'] = 0; o['hat2'] = 0
-    if POKE - 2 <= f < 1852: o['hat2'] = 0
-    if DROP <= f < PICK: o['hat2'] = 0
-    np_ = len(o['arrout']); o['harr'] = np_ if f < STAB else 0
-    for c in HIT: o['lean'] = o.get('lean', 0) - 0.14 * spike(f, c, 1.0, 10); o['hunch'] += 0.12 * spike(f, c, 1.0, 10)
-    if f < TRIP:      # walks in along the trail toward the cabin, a hatchet in each hand
-        p = path(f, [(0, J0), (TRIP, JW)], lin)
-        o.update(yaw=180, walk=1, head_turn=snapv(f, [(0, 0), (64, -12), (100, 6), (148, 0), (230, 16), (300, 0), (420, -14), (560, 10), (640, 0)], 6),
-                 head_tilt=snapv(f, [(0, 4), (64, 10), (100, -2), (148, 6), (300, 2)], 6))
+    o = {'arms': 'hands', 'hunch': 0.16, 'blood': 0.9, 'hat': 1, 'hat2': 1, 'hands': HANG}
+    o['stabs'] = sum(1 for c in STAB if f >= c)
+    if f < LANDF - 15:     # the mountain: walks out of the trees to the hole; steps in; drops
+        if f < FALL:
+            p = path(f, [(0, J0), (252, JE)], lin)
+            o.update(yaw=180, walk=1 if f < 252 else 0, head_turn=snapv(f, [(0, 0), (62, -10), (96, 8), (140, 0), (190, 14), (230, -8)], 6),
+                     head_tilt=snapv(f, [(0, 4), (96, 26), (140, 4), (230, 18), (252, 30)], 6))
+            if f >= 252: o['hunch'] = 0.25
+            return p, o
+        u = ramp(f, FALL, FALL + 22)
+        p = (0.0, -3.2 * easein(u) - 0.25 * smooth(ramp(f, FALL - 4, FALL)), lerp(JE[2], HOLEC[2] + 0.3, smooth(ramp(f, FALL - 6, FALL + 6))))
+        o.update(yaw=180, walk=0, hunch=0.3, head_tilt=30, hands=((-0.6, 1.7, 0.2), (0.6, 1.75, 0.2)), tp=1 if f == FALL - 6 else 0)
         return p, o
-    if f < 954:       # trips the wire, stops; the bell; three arrows; Three Finger laughing up in the tree
-        o.update(yaw=180, lean=o.get('lean', 0) + 0.18 * spike(f, TRIP, 1.0, 12),
-                 head_tilt=snapv(f, [(TRIP, 4), (TRIP + 4, 26), (RING - 2, 6), (752, -16), (HIT[0] + 6, 30), (HIT[0] + 22, -12), (HIT[1] + 6, 28), (HIT[1] + 20, -10), (HIT[2] + 6, 30), (HIT[2] + 24, 10), (880, -18)], 4),
-                 head_turn=snapv(f, [(TRIP, 0), (RING - 2, -40), (752, 20), (HIT[0] + 6, 4), (HIT[0] + 22, 22), (HIT[1] + 6, -6), (HIT[1] + 20, 20), (HIT[2] + 6, 0), (880, 24)], 4))
-        return JW, o
-    if f < 1058:      # doesn't stop walking
-        p = path(f, [(958, JW), (1056, JF)], lin); o.update(yaw=180, walk=1 if 958 <= f < 1056 else 0, head_tilt=snapv(f, [(954, -6), (990, 2)], 6), head_turn=snapv(f, [(954, 20), (980, 0), (1020, -30)], 6))
+    if f < 806:            # drops through the hole into the flowers; lands in a crouch; stands; looks at Chara
+        if f < LANDF:
+            u = easein(ramp(f, LANDF - 15, LANDF)); p = (F0[0], lerp(7.4, 0.0, u), F0[2])
+            o.update(yaw=170, hunch=0.2, hands=((-0.6, 1.8, 0.25), (0.6, 1.85, 0.25)), head_tilt=-20, tp=1 if f == LANDF - 15 else 0)
+            return p, o
+        cr = 0.55 * (1 - smooth(ramp(f, RISE, RISE + 14)))
+        o.update(yaw=snapy(f, [(LANDF, 170), (RISE + 8, 180), (403, 188)], 6), crouch=cr, hunch=0.16 + 0.35 * (cr / 0.55),
+                 hands=snap3(f, [(LANDF, (-0.45, 0.6, 0.45)), (RISE + 8, (-0.42, 0.95, 0.28))], 5) and (snap3(f, [(LANDF, (-0.45, 0.6, 0.45)), (RISE + 8, HANG[0])], 5), snap3(f, [(LANDF, (0.45, 0.6, 0.45)), (RISE + 8, HANG[1])], 5)),
+                 head_tilt=snapv(f, [(LANDF, 20), (RISE + 8, 0), (403, 6), (455, 4), (739, 2)], 5), head_turn=snapv(f, [(LANDF, 0), (RISE + 8, 20), (380, 0), (429, -8), (682, -4)], 6))
+        o['spike'] = spike(f, LANDF, 1.0, 10)
+        return F0, o
+    if f < 1153:           # walks at Chara; three stabs; doesn't fall; looks down at the little killer
+        p = path(f, [(806, F0), (848, JA)], lin)
+        o.update(yaw=180, walk=1 if 806 <= f < 847 else 0)
+        for c in STAB: o['hunch'] += 0.12 * spike(f, c, 1.0, 10); o['lean'] = o.get('lean', 0) - 0.06 * spike(f, c, 1.0, 10)
+        o['head_tilt'] = snapv(f, [(806, 4), (STAB[0], -8), (STAB[0] + 10, 18), (970, 26), (1036, 30), (1078, 28), (1100, 22)], 4)
+        o['head_turn'] = snapv(f, [(806, 0), (STAB[0], -26), (STAB[0] + 12, -10), (970, 0), (1100, 8)], 4)
         return p, o
-    if f < 1195:      # the axe sinks into his ribs; he looks down at it
-        o.update(yaw=180, hunch=0.16 + 0.2 * spike(f, AX, 1.0, 14), lean=-0.05 * spike(f, AX, 1.0, 14),
-                 head_turn=snapv(f, [(1058, -30), (1066, 0), (AX, -18), (1161, -32)], 4), head_tilt=snapv(f, [(1058, 0), (AX, 8), (AX + 14, -2), (1161, 38), (1185, 30)], 4))
-        return JF, o
-    if f < STF:       # both hatchets up high, then down into his neck
-        stn = to_local(JF, 180, (0.95, 1.62, 8.62))
-        up_ = ((-0.32, 2.2, 0.05), (0.32, 2.2, 0.05)); hit_ = ((-0.24, 1.8, 0.78), (0.24, 1.8, 0.78))
-        u = 0.0
-        if f >= NK - 6: u = easein(ramp(f, NK - 6, NK))
-        hands = (LV(up_[0], hit_[0], u), LV(up_[1], hit_[1], u)) if f >= 1214 else (snap3(f, [(1195, HANG[0]), (1200, up_[0])], 4), snap3(f, [(1195, HANG[1]), (1200, up_[1])], 4))
-        if f >= NK + 10: hands = (snap3(f, [(NK + 10, hit_[0]), (NK + 18, (-0.42, 1.15, 0.38))], 4), snap3(f, [(NK + 10, hit_[1]), (NK + 18, (0.42, 1.15, 0.38))], 4))
-        md = lambda s_: unit((s_ * -0.25 * u + s_ * 0.1 * (1 - u), lerp(1.0, -0.55, u), lerp(-0.35, 0.8, u)))
-        o.update(yaw=180, hands=hands, mdirL2=md(-1) if f < NK + 2 else None, mdirR=md(1) if f < NK + 2 else None, hunch=0.16 + 0.3 * u - 0.12 * (1 - u) * (f >= 1214),
-                 head_tilt=snapv(f, [(1195, 30), (1200, -8), (NK - 6, -12), (NK, 14), (NK + 20, 6)], 4), head_turn=0, crouch=0.1 * u)
-        return JF, o
-    if f < OEJ:       # watches Saw-Tooth go down
-        o.update(yaw=180, hands=((-0.42, 1.1, 0.36), (0.42, 1.1, 0.36)), head_tilt=snapv(f, [(STF, 6), (STF + 18, 24)], 4), head_turn=snapv(f, [(STF, 0), (1320, 10)], 4))
-        return JF, o
-    if f < THR:       # One-Eye on his back: grabs at him; catches the knife an inch from his eye; holds it there
-        hr = snap3(f, [(OEJ, (0.42, 1.1, 0.36)), (OEL, (0.38, 1.7, 0.2)), (1400, (0.3, 2.0, -0.05)), (1430, (0.4, 1.6, 0.25))], 4)
-        hl = snap3(f, [(OEJ, (-0.42, 1.1, 0.36)), (OEL, (-0.36, 1.8, 0.0)), (1400, (-0.25, 2.05, -0.1)), (1430, (-0.38, 1.5, 0.25))], 4)
-        if f >= CATCH - 6:
-            kp = oe_knife_hand(f); hr = add(kp, (0.02, -0.04, 0.03)) if f >= CATCH else LV((0.4, 1.6, 0.25), add(kp, (0.02, -0.04, 0.03)), easein(ramp(f, CATCH - 6, CATCH)))
-        o.update(yaw=180, hands=(hl, hr), hunch=0.16 + 0.25 * spike(f, OEL, 1.0, 14), head_turn=snapv(f, [(OEJ, 0), (OEL, 30), (1400, -20), (1440, 14), (CATCH, 6)], 4),
-                 head_tilt=snapv(f, [(OEJ, 0), (OEL, -10), (1420, -4), (CATCH, -14)], 4), crouch=0.12 * spike(f, OEL, 1.0, 16))
-        return JF, o
-    if f < 1660:      # throws him over his head into the trap; watches it snap
-        u = smooth(ramp(f, THR - 8, THR + 10))
-        h0 = (0.24, 2.05, 0.0); h1 = (0.2, 1.15, 0.7)
-        hr = LV(h0, h1, u) if f < THR + 30 else snap3(f, [(THR + 30, h1), (THR + 40, HANG[1])], 4)
-        hl = LV((-0.2, 2.0, -0.05), (-0.25, 1.2, 0.65), u) if f < THR + 30 else snap3(f, [(THR + 30, (-0.25, 1.2, 0.65)), (THR + 40, HANG[0])], 4)
-        if f < THR - 8: hr = add(oe_knife_hand(f), (0.02, -0.04, 0.03)); hl = (-0.2, 2.0, -0.05)
-        o.update(yaw=180, hands=(hl, hr), hunch=0.16 + 0.45 * u * (1 - smooth(ramp(f, THR + 25, THR + 45))), crouch=0.15 * u * (1 - smooth(ramp(f, THR + 25, THR + 45))),
-                 head_tilt=snapv(f, [(THR - 8, -16), (THR + 8, 20), (LAND, 26), (SNAP, 30)], 4), head_turn=snapv(f, [(THR - 8, 10), (THR + 8, -6)], 4))
-        return JF, o
-    if f < 1722:      # walks to Saw-Tooth; pulls both hatchets out of his neck
-        p = path(f, [(1662, JF), (1696, JNK)], lin); y = snapy(f, [(1660, 180), (1664, yaw_to(JF, JNK)), (1696, yaw_to(JNK, (0.95, 0, 6.65)))], 5)
-        dn = smooth(ramp(f, 1698, 1708)) * (1 - smooth(ramp(f, YANK, YANK + 10)))
-        tl = to_local(JNK, yaw_to(JNK, (0.95, 0, 6.65)), (0.95, 0.35, 6.75))
-        o.update(yaw=y, walk=1 if 1662 <= f < 1695 else 0, crouch=0.5 * dn, hunch=0.16 + 0.5 * dn, head_tilt=10 + 25 * dn,
-                 hands=(LV(HANG[0], add(tl, (-0.12, 0.05, -0.05)), dn), LV(HANG[1], add(tl, (0.12, 0.05, 0.05)), dn)))
-        if f < YANK: o['hat'] = 0; o['hat2'] = 0
+    if f < CUT + 12:       # keeps walking; one swing
+        p = path(f, [(1158, JA), (1196, J1)], lin)
+        cock = (0.62, 1.55, -0.28); thru = (-0.45, 1.22, 0.62); mid_ = (0.1, 1.25, 0.72)
+        hr = HANG[1]; md = None
+        if f >= 1204:
+            if f < SWING - 6: hr = snap3(f, [(1204, HANG[1]), (1209, cock)], 4); md = (0.9, 0.2, -0.3)
+            elif f < SWING + 3:
+                u = easein(ramp(f, SWING - 6, SWING + 3)); hr = arcl(cock, thru, u, -0.05, 0.25) if u < 1 else thru; md = unit(LV((0.9, 0.2, -0.3), (-0.6, 0.0, 0.8), u))
+            else: hr = thru; md = (-0.6, 0.0, 0.8)
+        o.update(yaw=180, walk=1 if 1158 <= f < 1195 else 0, hands=(HANG[0], hr), mdirR=md, hunch=0.16 + 0.15 * max(0.0, strike(f, SWING, 8, 6, 10)),
+                 head_tilt=snapv(f, [(1153, 20), (1204, 14), (SWING, 18)], 4), head_turn=snapv(f, [(1153, 0), (SWING, 10)], 4))
         return p, o
-    if f < SMASH:     # to the cabin; a hatchet through the wall
-        yw = yaw_to(JNK, WO)
-        p = path(f, [(1724, JNK), (1796, WO)], lin); y = snapy(f, [(1722, yaw_to(JNK, (0.95, 0, 6.65))), (1726, yw), (1792, 180)], 6)
-        hl = HANG[0]
-        if f >= 1806:
-            hl = snap3(f, [(1806, HANG[0]), (1812, (-0.4, 2.05, 0.05)), (POKE - 4, (-0.4, 2.05, 0.05))], 4)
-            if POKE - 4 <= f < 1852: hl = LV((-0.4, 2.05, 0.05), (-0.05, 1.5, 0.62), easein(ramp(f, POKE - 4, POKE))) if f < POKE else (-0.05, 1.5, 0.62)
-            if f >= 1852: hl = snap3(f, [(1852, (-0.05, 1.5, 0.62)), (1856, (-0.42, 1.2, 0.4))], 3)
-        o.update(yaw=y, walk=1 if 1724 <= f < 1795 else 0, hands=(hl, HANG[1]), mdirL2=(0.2, 1.0, -0.3) if 1810 <= f < POKE - 2 else None,
-                 hunch=0.16 + 0.2 * ramp(f, SMASH - 6, SMASH), lean=0.15 * ramp(f, SMASH - 6, SMASH))
+    if f < 1484:           # watches the head roll; the screen goes black; Chara is back at the start
+        hr = snap3(f, [(CUT + 12, (-0.45, 1.22, 0.62)), (CUT + 22, HANG[1])], 4)
+        o.update(yaw=180, hands=(HANG[0], hr), head_tilt=snapv(f, [(CUT + 12, 18), (1250, 30), (1300, 24), (1390, 6)], 5),
+                 head_turn=snapv(f, [(CUT + 12, 0), (1250, 30), (1300, 36), (1340, 0), (1395, 22)], 5))
+        return J1, o
+    yk = 180
+    def chop(f, c, cock=(0.3, 2.25, 0.05), hit=(0.05, 1.25, 0.62)):
+        if c - 10 <= f < c - 4: return snap3(f, [(c - 10, HANG[1]), (c - 7, cock)], 3), (0.3, 1.0, -0.2)
+        if c - 4 <= f < c: u = easein(ramp(f, c - 4, c)); return LV(cock, hit, u), unit(LV((0.3, 1.0, -0.2), (0.0, -0.3, 1.0), u))
+        if c <= f < c + 5: return hit, (0.0, -0.3, 1.0)
+        if c + 5 <= f < c + 12: return snap3(f, [(c + 5, hit), (c + 8, HANG[1])], 3), None
+        return None, None
+    if f < 1838:           # walks up to the start; kills Chara again, and again, and again (fifty, a hundred times)
+        p = path(f, [(1486, J1), (1508, JK)], lin)
+        o.update(yaw=snapy(f, [(1484, 180), (1488, yaw_to(J1, JK)), (1506, yk)], 5), walk=1 if 1486 <= f < 1507 else 0)
+        hr, md = HANG[1], None
+        for c in [KILL2, KILL3] + MONT:
+            h_, m_ = chop(f, c)
+            if h_: hr, md = h_, m_
+        o.update(hands=(HANG[0], hr), mdirR=md, head_tilt=snapv(f, [(1484, 6), (1508, 18), (1713, 22)], 5), head_turn=snapv(f, [(1484, 0), (1713, -4)], 5))
+        for c in [KILL2, KILL3] + MONT: o['hunch'] += 0.18 * spike(f, c, 1.0, 8)
+        if f >= 1713: o['breathe'] = 0.6
         return p, o
-    if f < 2005:      # through the wall; faces him
-        p = path(f, [(SMASH, WO), (1888, JIN)], lin); yt = yaw_to(JIN, TFB)
-        o.update(yaw=snapy(f, [(SMASH, 180), (1890, yt)], 6), walk=1 if SMASH <= f < 1887 else 0, hunch=snapv(f, [(SMASH, 0.36), (SMASH + 10, 0.16)], 4),
-                 hands=((-0.42, 1.0, 0.3), (0.42, 1.0, 0.3)), head_tilt=snapv(f, [(SMASH, 8), (1890, -4)], 4), head_turn=snapv(f, [(1890, 0), (1970, -6)], 6))
+    if f < 2030:           # notices the star; one more kill; Chara comes back next to it
+        hr, md = HANG[1], None
+        h_, m_ = chop(f, KILL4)
+        if h_: hr, md = h_, m_
+        ht = yaw_to(JK, SV) - 180
+        o.update(yaw=yk, hands=(HANG[0], hr), mdirR=md, hunch=0.16 + 0.18 * spike(f, KILL4, 1.0, 8),
+                 head_turn=snapv(f, [(1838, 0), (1862, ((ht + 180) % 360) - 180), (1896, -6), (1930, ((ht + 180) % 360) - 180), (2000, ((ht + 180) % 360) - 180 + 6)], 5),
+                 head_tilt=snapv(f, [(1838, 20), (1862, 30), (1896, 20), (1930, 34)], 5))
+        return JK, o
+    if f < 2334:           # walks to the star; hatchet up; straight through the save point; it shatters
+        p = path(f, [(2041, JK), (2072, JS)], lin)
+        cock = (0.25, 2.3, -0.05); hit = (0.06, 1.0, 0.62)
+        hr = HANG[1]; md = None
+        if 2079 <= f < STARHIT - 4: hr = snap3(f, [(2079, HANG[1]), (2086, cock)], 4); md = (0.2, 1.0, -0.2)
+        elif STARHIT - 4 <= f < STARHIT: u = easein(ramp(f, STARHIT - 4, STARHIT)); hr = LV(cock, hit, u); md = unit(LV((0.2, 1.0, -0.2), (0.0, -0.4, 1.0), u))
+        elif STARHIT <= f < SHATTER: hr = add(hit, (0.004 * math.sin(f * 2.7), 0.004 * math.sin(f * 3.3), 0.0)); md = (0.0, -0.4, 1.0)
+        elif SHATTER <= f < SHATTER + 12: hr = snap3(f, [(SHATTER, hit), (SHATTER + 6, (0.45, 1.25, 0.4))], 4); md = None
+        elif f >= SHATTER + 12: hr = snap3(f, [(SHATTER + 12, (0.45, 1.25, 0.4)), (SHATTER + 24, HANG[1])], 4)
+        dn = smooth(ramp(f, STARHIT - 6, STARHIT)) * (1 - smooth(ramp(f, SHATTER, SHATTER + 10)))
+        o.update(yaw=snapy(f, [(2030, yk), (2043, yaw_to(JK, JS)), (2070, 180), (2200, 180), (2290, yaw_to(JS, CS))], 6), walk=1 if 2041 <= f < 2071 else 0,
+                 hands=(HANG[0], hr), mdirR=md, crouch=0.25 * dn, hunch=0.16 + 0.35 * dn,
+                 head_tilt=snapv(f, [(2030, 14), (2072, 26), (STARHIT, 34), (SHATTER + 10, 20), (2200, 12)], 5), head_turn=snapv(f, [(2030, -10), (2072, 0), (2200, -30), (2290, 0)], 5))
         return p, o
-    jt = jtf_mark(); yj = yaw_to(jt, TFW)
-    if f < 2075:      # walks up to him
-        p = path(f, [(2008, JIN), (2068, jt)], lin); o.update(yaw=snapy(f, [(2005, yaw_to(JIN, TFB)), (2008, yaw_to(JIN, jt)), (2066, yj)], 6), walk=1 if 2008 <= f < 2067 else 0, head_tilt=-2)
+    # Chara runs; Jason throws the second hatchet; winner; pulls it back out; walks off through the archway
+    cp = chara(min(f, THIT))[0]
+    if f < 2546:
+        yt = yaw_to(JS, cp) if f < THIT else yaw_to(JS, chara(THIT)[0])
+        hl = HANG[0]; md2 = None
+        if 2384 <= f < THROW: hl = snap3(f, [(2384, HANG[0]), (2390, (-0.45, 2.1, -0.3))], 4); md2 = (-0.2, 1.0, -0.3)
+        elif THROW <= f < THROW + 6: hl = LV((-0.45, 2.1, -0.3), (-0.15, 1.5, 0.75), easeout(ramp(f, THROW, THROW + 4)))
+        elif THROW + 6 <= f: hl = snap3(f, [(THROW + 6, (-0.15, 1.5, 0.75)), (THROW + 16, HANG[0])], 4)
+        hr = HANG[1]; mdr = None
+        if 2500 <= f: hr = snap3(f, [(2500, HANG[1]), (2507, (0.4, 2.15, 0.1))], 4); mdr = (0.1, 1.0, 0.1)
+        o.update(yaw=snapy(f, [(2334, 180), (2350, yt), (2400, yt)], 4) if f < 2420 else yt, hands=(hl, hr), mdirL2=md2, mdirR=mdr, hat2=1 if f < THROW else 0,
+                 hunch=0.16 + 0.2 * spike(f, THROW, 1.0, 10), lean=0.1 * spike(f, THROW, 1.0, 10),
+                 head_tilt=snapv(f, [(2334, 6), (THIT, 14), (2496, -6), (2510, -10)], 5), head_turn=snapv(f, [(2334, 0), (2496, 0)], 5))
+        return JS, o
+    bp = chara(2500)[0]
+    if f < 2731:
+        p = path(f, [(2556, JS), (2600, JB)], lin); yb = yaw_to(JB, bp)
+        dn = smooth(ramp(f, 2606, 2616)) * (1 - smooth(ramp(f, PULLH + 4, PULLH + 14)))
+        tl = to_local(JB, yb, add(bp, (0.0, 0.25, 0.25)))
+        hl = LV(HANG[0], add(tl, (-0.05, 0.1, 0.0)), dn) if f < PULLH else snap3(f, [(PULLH, add(tl, (-0.05, 0.1, 0.0))), (PULLH + 6, (-0.4, 0.9, 0.5))], 4)
+        if f >= PULLH + 16: hl = snap3(f, [(PULLH + 16, (-0.4, 0.9, 0.5)), (PULLH + 24, HANG[0])], 4)
+        o.update(yaw=snapy(f, [(2546, yaw_to(JS, bp)), (2556, yaw_to(JS, JB)), (2598, yb), (2690, yb)], 5), walk=1 if 2556 <= f < 2599 else 0, hands=(hl, HANG[1]),
+                 hat2=1 if f >= PULLH else 0, crouch=0.5 * dn, hunch=0.16 + 0.5 * dn,
+                 head_tilt=snapv(f, [(2546, 6), (2606, 30), (PULLH + 14, 8), (2683, 2)], 5), head_turn=snapv(f, [(2546, 0), (2640, -10), (2683, 0)], 5))
         return p, o
-    if f < TPOUT:     # drops the left hatchet; pulls the arrows out one by one; stabs them back into him; picks the hatchet up
-        hl = (-0.42, 0.95, 0.3)
-        if f < 2090: hl = snap3(f, [(2075, HANG[0]), (DROP - 3, (-0.45, 0.8, 0.32)), (DROP + 4, (-0.4, 1.05, 0.3))], 4)
-        for i, c in enumerate(PULL):
-            ap = to_local(jt, yj, hit_pt(i, jt, yj)); grab = add(ap, (0.0, 0.0, 0.3)); out = (-0.5, 1.35 + 0.05 * i, 0.55)
-            if c - 12 <= f < c + 14:
-                if f < c - 4: hl = LV((-0.42, 1.05, 0.3) if i == 0 else (-0.5, 1.35 + 0.05 * (i - 1), 0.55), grab, smooth(ramp(f, c - 12, c - 4)))
-                elif f < c: hl = grab
-                else: hl = LV(grab, out, easeout(ramp(f, c, c + 6)))
-            elif c + 14 <= f < (PULL[i + 1] - 12 if i < 2 else 2160): hl = out
-        tc = to_local(jt, yj, tf_chest_w(STAB)); cock = (-0.4, 1.55, -0.12)
-        if 2158 <= f < STAB + 12:
-            if f < 2172: hl = LV((-0.5, 1.45, 0.55), cock, smooth(ramp(f, 2158, 2172)))
-            elif f < STAB: hl = LV(cock, add(tc, (0.0, 0.0, -0.42)), easein(ramp(f, 2172, STAB)))
-            else: hl = add(tc, (0.0, 0.0, -0.42))
-        if STAB + 12 <= f: hl = snap3(f, [(STAB + 12, add(tc, (0.0, 0.0, -0.42))), (STAB + 20, (-0.42, 1.0, 0.3))], 4)
-        dn = smooth(ramp(f, 2194, 2201)) * (1 - smooth(ramp(f, PICK + 2, PICK + 10)))
-        if dn > 0: hl = LV(hl, add(to_local(jt, yj, drop_pos()), (0, 0.05, -0.15)), dn)
-        o.update(yaw=yj, hands=(hl, (0.42, 0.95, 0.3)), mdirA=dir_local(yj, unit(sub(tf_chest_w(STAB), to_world(jt, yj, hl)))) if 2172 <= f < STAB + 12 else (0.0, 0.4, 1.0),
-                 hunch=0.16 + 0.12 * max(0.0, strike(f, STAB, 10, 6, 10)) + 0.35 * dn, crouch=0.45 * dn,
-                 head_tilt=snapv(f, [(2075, 6), (DROP, 20), (2090, 30), (2160, 0), (STAB, 10), (2194, 30)], 4), head_turn=snapv(f, [(2075, 0), (2090, -8), (2160, 0)], 4))
-        for c in PULL: o['hunch'] += 0.1 * spike(f, c, 1.0, 8); o['head_tilt'] += 8 * spike(f, c, 1.0, 8)
-        return jt, o
-    # outside again: steps out through the hole; winner; looks over what's left; walks off up the trail between the bodies
-    HO = (-0.3, 0.0, 2.65); OUT = (-0.3, 0.0, 4.45)
-    if f < 2445:
-        p = path(f, [(TPOUT, HO), (2252, OUT)], lin); o['tp'] = 1 if f == TPOUT else 0
-        up = smooth(ramp(f, 2236, 2244)) * (1 - smooth(ramp(f, 2262, 2270)))
-        hh = (LV(HANG[0], (-0.5, 1.6, 0.3), up), LV(HANG[1], (0.5, 1.6, 0.3), up))
-        o.update(yaw=0, walk=1 if TPOUT <= f < 2251 else 0, hands=hh, mdirR=(0.15, 1.0, 0.25) if up > 0.5 else None, mdirL2=(-0.15, 1.0, 0.25) if up > 0.5 else None,
-                 head_tilt=snapv(f, [(TPOUT, 6), (2240, -6), (2272, 14), (2361, 2), (2400, -4)], 6), head_turn=snapv(f, [(TPOUT, 0), (2272, 30), (2310, -24), (2361, 0), (2420, 16)], 6))
-        return p, o
-    pts = [(2448, OUT), (2478, (0.38, 0.0, 5.6)), (2561, (0.38, 0.0, 8.6))]
+    pts = [(2740, JB), (2790, (0.2, 0.0, -8.1)), (2871, (0.05, 0.0, -8.95))]
     p = path(f, pts, lin); hd = heading(f, pts)
-    o.update(yaw=hd if (hd is not None and 2448 <= f < 2558) else 0, walk=1 if 2448 <= f < 2560 else 0, head_tilt=snapv(f, [(2445, 4), (2490, 16), (2530, 6)], 6), head_turn=snapv(f, [(2445, 0), (2490, -20), (2515, 22), (2540, 0)], 6))
+    o.update(yaw=hd if (hd is not None and 2740 <= f < 2858) else 180, walk=1 if 2740 <= f < 2860 else 0, head_tilt=snapv(f, [(2731, 4), (2760, 10)], 5),
+             head_turn=snapv(f, [(2731, 0), (2765, 30), (2800, 0)], 6))
     return p, o
 
-# ---- One-Eye's knife hand (Jason-local) ----
+# ---- Chara ----
+CREST = ((-0.26, 0.72, 0.14), (0.26, 0.9, 0.32))
 @functools.lru_cache(maxsize=None)
-def oe_knife_hand(f):
-    if f < 1400: return snap3(f, [(OEL, (0.3, 2.1, -0.25)), (1386, KH0)], 4)
-    if f < 1455: return LV(KH0, (0.32, 2.3, -0.1), 0.3 * (1 - math.cos((f - 1400) * 0.35)) * 0.5) if f < 1440 else LV(KH0, (0.3, 2.25, -0.12), smooth(ramp(f, 1440, 1455)))
-    if f < CATCH: return LV((0.3, 2.25, -0.12), KH, easein(ramp(f, 1455, CATCH)))
-    if f < THR - 8: return add(KH, (0.004 * math.sin(f * 2.3), 0.003 * math.sin(f * 3.1), 0.0))
-    return KH
-
-# ---- Three Finger ----
-@functools.lru_cache(maxsize=None)
-def tf(f):
-    o = {'hunch': 0.22, 'crouch': 0.08, 'bow': 1, 'qarr': 3 - sum(1 for c in NOCK if f >= c), 'brow': 1.0, 'weap': 0}
-    if f >= STAB: o['tarr'] = 3; o['dead'] = 1
-    jp = jason(f)[0]
-    if f < 1650:      # up on the stand; three shots; laughs
-        y = yaw_to(TFS, jp)
-        bowL = (-0.05, 1.5, 0.62); drawR = (0.02, 1.58, 0.08); relR = (0.14, 1.62, -0.06); restL = (-0.32, 1.12, 0.32); restR = (0.3, 1.0, 0.2)
-        hl, hr = restL, restR
-        for i, c in enumerate(REL):
-            n_ = NOCK[i]
-            if n_ - 4 <= f < c + 14:
-                hl = snap3(f, [(n_ - 4, restL if i == 0 else bowL), (n_, bowL)], 3)
-                if f < n_ + 2: hr = snap3(f, [(n_ - 4, restR if i == 0 else relR), (n_ - 2, (0.16, 1.7, -0.22))], 3)
-                elif f < c: hr = LV((0.0, 1.5, 0.55), drawR, smooth(ramp(f, n_ + 2, c - 2)))
-                else: hr = snap3(f, [(c, drawR), (c + 1, relR)], 2)
-            if i < 2 and c + 14 <= f < NOCK[i + 1] - 4: hl, hr = bowL, relR
-        if 432 <= f < 470: hr = (0.28, 1.25, 0.3); hl = (-0.3, 1.2, 0.35)
-        o.update(yaw=y, hands=(hl, hr), smile=1 if (440 <= f < 467 or 871 <= f < 954 or HIT[0] + 2 <= f < 800) else 0, head_tilt=snapv(f, [(0, 4), (440, -6), (752, 4), (871, -6)], 4),
-                 head_turn=snapv(f, [(0, 0), (446, -16), (466, 0)], 4), lean=0.0)
-        if 871 <= f < 954:   # laughing: head thrown back in snaps, shoulders bouncing
-            b_ = 1 if ((f - 871) // 6) % 2 else 0
-            o['head_tilt'] = -30 + 12 * b_; o['hunch'] = -0.05 + 0.1 * b_; o['hands'] = ((-0.32, 1.25, 0.3), (0.3, 1.18 + 0.06 * b_, 0.3))
-        if f >= 1240: o['head_tilt'] = snapv(f, [(1240, 4), (1300, 16)], 4); o['brow'] = -0.4
-        if f >= SNAP: o['head_tilt'] = snapv(f, [(SNAP, 12), (SNAP + 4, -10)], 3); o['hands'] = ((-0.35, 1.5, 0.3), (0.35, 1.5, 0.3))
-        return TFS, o
-    if f < 1668:      # jumps down
-        u = smooth(ramp(f, 1650, 1666)); p = LV(TFS, TFL, u); p = (p[0], lerp(STY, 0.0, easein(ramp(f, 1650, 1666))) + 0.35 * math.sin(math.pi * u), p[2])
-        o.update(yaw=yaw_to(TFS, TFL), hands=((-0.4, 1.6, 0.3), (0.4, 1.6, 0.3)), crouch=0.5 * spike(f, 1664, 1.0, 10), hunch=0.3, brow=-0.4)
+def chara(f):
+    o = {'hunch': 0.08, 'face': 'calm', 'knife': 1, 'hands': CREST, 'mdirR': (0.0, 0.45, 1.0), 'cut': 0}
+    lr = last_reset(f)
+    if lr is not None and f - lr < 3: o['nosm'] = 1
+    if lr is not None and f == lr: o['tp'] = 1
+    jp = J1 if f < 1508 else (JK if f < 2072 else JS)    # where Jason stands (no call back into jason())
+    if f < 806:            # waiting by the save star; turns to the newcomer; smiles; "Greetings."
+        y = snapy(f, [(0, yaw_to(CS, F0) + 30), (429, yaw_to(CS, F0))], 6)
+        hl, hr = CREST
+        if 614 <= f < 700: hl = snap3(f, [(614, CREST[0]), (624, (-0.05, 1.2, 0.5)), (690, CREST[0])], 4)    # touches the star
+        if 779 <= f < 805: hr = snap3(f, [(779, CREST[1]), (783, (0.3, 1.05, 0.35))], 3)
+        o.update(yaw=y if f < 614 or f >= 700 else snapy(f, [(614, y), (620, yaw_to(CS, SV)), (690, yaw_to(CS, F0))], 4), hands=(hl, hr),
+                 head_tilt=snapv(f, [(0, 0), (429, -6), (493, 0), (739, -12), (760, 10), (779, -8), (790, 6)], 5),
+                 head_turn=snapv(f, [(0, 0), (429, 10), (614, 0), (739, -6)], 5), head_roll=snapv(f, [(0, 0), (739, -14), (779, 10), (800, 0)], 5))
+        if f >= 739: o['face'] = 'calm'
+        if 455 <= f < 493: o['hunch'] = 0.04
+        return CS, o
+    if f < 1153:           # runs at Jason; leaps for the shoulder; stabs the belly twice
+        p = path(f, [(RUN0, CS), (MEET, CHA)], lin); hd = heading(f, [(RUN0, CS), (MEET, CHA)])
+        if f < MEET:
+            hl, hr = run_hands(f, 0.25)
+            o.update(yaw=hd if hd is not None else yaw_to(CS, CHA), run=1 if RUN0 <= f < MEET - 1 else 0, hands=(hl, (0.28, 1.0, 0.4)), hunch=0.3, face='grin' if f >= 830 else 'calm')
+            return p, o
+        hop = 0.36 * math.sin(math.pi * ramp(f, STAB[0] - 10, STAB[0] + 10)) if STAB[0] - 10 <= f < STAB[0] + 10 else 0.0
+        pos = (CHA[0], hop, CHA[2])
+        tgts = [jl(JA, 180, (-0.18, 1.62, 0.16)), jl(JA, 180, (0.04, 1.2, 0.2)), jl(JA, 180, (-0.07, 1.14, 0.2))]
+        cock = (0.34, 1.2, -0.05); hr = (0.28, 1.0, 0.36); md = (0.0, 0.45, 1.0)
+        for c, tw in zip(STAB, tgts):
+            tl = to_local(pos, 0, tw, BSC['ch']); tl = add(tl, (0.0, 0.0, -0.36))
+            if c - 9 <= f < c - 3: hr = snap3(f, [(c - 9, (0.28, 1.0, 0.36)), (c - 6, cock)], 3)
+            elif c - 3 <= f < c: hr = LV(cock, tl, easein(ramp(f, c - 3, c))); md = unit(sub(tw, cl(pos, 0, hr)))
+            elif c <= f < c + 8: hr = tl; md = unit(sub(tw, cl(pos, 0, tl)))
+            elif c + 8 <= f < c + 16: hr = snap3(f, [(c + 8, tl), (c + 11, (0.28, 1.0, 0.36))], 3)
+        o.update(yaw=0, hands=((-0.3, 1.1, 0.3), hr), mdirR=md, face='grin', hunch=0.12 + 0.15 * max(0.0, strike(f, STAB[1], 8, 6, 8)) + 0.15 * max(0.0, strike(f, STAB[2], 8, 6, 8)),
+                 kblood=1 if f >= STAB[0] else 0, head_tilt=snapv(f, [(MEET, -14), (STAB[0], -24), (STAB[0] + 14, -18), (970, -26), (1000, -20)], 4),
+                 head_roll=snapv(f, [(MEET, 0), (970, 12), (1000, -8)], 4))
+        return pos, o
+    if f < CUT:            # backs up as Jason keeps walking
+        p = path(f, [(1160, CHA), (1198, CH1)], lin)
+        o.update(yaw=0, walk=1 if 1160 <= f < 1197 else 0, face='grin', kblood=1, hands=((-0.3, 1.1, 0.3), (0.3, 1.05, 0.4)), head_tilt=snapv(f, [(1153, -20), (1204, -26)], 4))
         return p, o
-    pts = [(1668, TFL), (1694, (0.6, 0.0, 4.4)), (1706, (1.1, 0.0, 3.4)), (1722, TFI)]
-    if f < 1724:      # runs to the cabin
-        p = path(f, pts, lin); hd = heading(f, pts); hl, hr = run_hands(f, 0.25)
-        o.update(yaw=hd if hd is not None else 180, run=1, hands=(hl, hr), hunch=0.4, brow=-0.4)
+    if f < RESET1:         # head off; the body stands a moment, knees, falls forward
+        kn = smooth(ramp(f, 1246, 1262)); fl = smooth(ramp(f, 1262, BODYF))
+        o.update(yaw=0, cut=1, knife=1 if f < 1250 else 0, kblood=1, hands=((-0.32, 1.1 - 0.5 * fl, 0.3), (0.32, 1.05 - 0.5 * fl, 0.4)), kneel=kn * (1 - fl), pitch=85 * fl,
+                 hunch=0.1, face='calm')
+        return (CH1[0], 0.12 * fl, CH1[2] + 0.2 * fl), o
+    # resets: always back at the start, standing, smiling. Kills in between: falls back; one after the other
+    kills = [(KILL2, RESET2), (KILL3, RESET3)] + [(c, c + 9) for c in MONT] + [(KILL4, RESET4)]
+    for c, rs in kills:
+        if c <= f < rs:
+            fl = smooth(ramp(f, c, c + (14 if c in (KILL2, KILL3, KILL4) else 6)))
+            mx = 85 if c in (KILL2, KILL3, KILL4) else 60
+            o.update(yaw=yaw_to(CS, JK), pitch=-mx * fl, hands=((-0.5, 1.4, 0.3), (0.5, 1.4, 0.3)), face='calm', knife=1, hunch=0.05, head_tilt=-20)
+            return (CS[0], 0.1 * fl, CS[2] - 0.25 * fl), o
+    y0 = yaw_to(CS, jp)
+    if f < 1713:           # standing at the start again, smiling
+        o.update(yaw=y0, face='grin' if f >= 1440 else 'calm', head_tilt=snapv(f, [(RESET1, 0), (1420, -10), (1453, -14), (1475, -6)], 5),
+                 head_roll=snapv(f, [(RESET1, 0), (1453, 12)], 5))
+        return CS, o
+    if f < 2203:           # laughing: head thrown back in snaps, shoulders bouncing
+        if f < 2191 and not (KILL4 - 4 <= f < RESET4 + 4):
+            b_ = 1 if ((f - 1713) // 6) % 2 else 0
+            o.update(yaw=y0, face='grin', head_tilt=-24 + 14 * b_, hunch=-0.05 + 0.12 * b_, hands=((-0.3, 1.05 + 0.08 * b_, 0.35), (0.3, 1.1 + 0.06 * b_, 0.4)), head_roll=8 * (1 - 2 * b_))
+        else: o.update(yaw=y0, face='grin', head_tilt=-6)
+        if 1838 <= f < 1896: o['head_tilt'] -= 4
+        return CS, o
+    if f < 2290:           # stops laughing; for the first time, afraid
+        tr = 0.012 * math.sin(f * 2.9) if f >= 2243 else 0.0
+        o.update(yaw=snapy(f, [(2203, y0), (2210, yaw_to(CS, SV))], 4) if f < 2243 else yaw_to(CS, jp), face='calm' if f < 2243 else 'afraid',
+                 head_tilt=snapv(f, [(2203, 0), (2243, 10)], 4), hands=CREST if f < 2243 else ((-0.22, 1.25, 0.4), (0.22, 1.25, 0.42)), hunch=0.08 if f < 2243 else 0.2)
+        return (CS[0] + tr, 0.0, CS[2]), o
+    if f < THIT:           # backs off; runs for the archway; the hatchet hits
+        if f < 2340:
+            p = path(f, [(2292, CS), (2326, CS2)], smooth)
+            o.update(yaw=yaw_to(CS2, jp), walk=1 if 2292 <= f < 2325 else 0, face='afraid', hunch=0.2, hands=((-0.22, 1.25, 0.4), (0.22, 1.25, 0.42)))
+            return p, o
+        pts = [(2342, CS2), (2410, ARCH)]; p = path(f, pts, lin); hd = heading(f, pts); hl, hr = run_hands(f, 0.3)
+        o.update(yaw=hd if hd is not None else 180, run=1, face='afraid', hunch=0.3, hands=(hl, hr), head_turn=snapv(f, [(2342, 0), (2376, 50), (2392, 0)], 4))
         return p, o
-    if f < SMASH:     # slams the door, bars it; backs off; silence; a hatchet through the wall
-        y = snapy(f, [(1724, 180), (1726, 0)], 4)
-        hd_ = snap3(f, [(1724, (0.3, 1.1, 0.3)), (1727, (0.2, 1.3, 0.55)), (BAR - 6, (0.25, 1.05, 0.5)), (BAR + 4, (0.45, 1.05, 0.5)), (1768, (0.32, 1.0, 0.22))], 3)
-        hl_ = snap3(f, [(1724, (-0.3, 1.1, 0.3)), (1727, (-0.2, 1.35, 0.55)), (1768, (-0.32, 1.12, 0.3))], 3)
-        p = path(f, [(1768, TFI), (1792, (1.0, 0.0, 1.6))], smooth)
-        o.update(yaw=y, hands=(hl_, hd_), hunch=snapv(f, [(1724, 0.4), (1740, 0.3), (1768, 0.25)], 4), brow=-0.4, crouch=0.1 + 0.3 * spike(f, POKE, 1.0, 14),
-                 head_turn=snapv(f, [(1724, 0), (1770, 20), (1800, -30), (POKE, -50), (POKE + 14, -30)], 4), head_tilt=snapv(f, [(1724, 0), (1800, 6), (POKE, -6)], 4))
-        if f >= POKE: o['hands'] = (snap3(f, [(POKE, hl_), (POKE + 3, (-0.35, 1.6, 0.35))], 3), snap3(f, [(POKE, hd_), (POKE + 3, (0.35, 1.6, 0.35))], 3))
-        return p, o
-    if f < 2005:      # scrambles back; raises the bow; reaches over his shoulder: the quiver is empty
-        p = path(f, [(SMASH + 2, (1.0, 0.0, 1.6)), (1902, TFB)], smooth); y = yaw_to(p, jp)
-        hl = snap3(f, [(SMASH, (-0.35, 1.6, 0.35)), (1915, (-0.05, 1.5, 0.62))], 4)
-        hr = snap3(f, [(SMASH, (0.35, 1.6, 0.35)), (1915, (0.3, 1.2, 0.35)), (1940, (0.16, 1.72, -0.2)), (1966, (0.1, 1.75, -0.26)), (1980, (0.2, 1.7, -0.18)), (1992, (0.08, 1.78, -0.28))], 4)
-        o.update(yaw=y, hands=(hl, hr), hunch=0.3, brow=-0.5, head_turn=snapv(f, [(1940, 0), (1966, 40), (1992, 10)], 4), head_tilt=snapv(f, [(1940, 0), (1966, 14), (1995, -6)], 4))
-        return p, o
-    if f < STAB:      # backs into the wall, staring at the arrows in Jason's chest
-        p = path(f, [(2020, TFB), (2060, TFW)], smooth); y = yaw_to(TFW, jp)
-        o.update(yaw=y, hands=snap3(f, [(2005, (-0.05, 1.5, 0.62)), (2030, (-0.35, 1.45, 0.4))], 4) and (snap3(f, [(2005, (-0.05, 1.5, 0.62)), (2030, (-0.35, 1.45, 0.4))], 4), snap3(f, [(2005, (0.1, 1.75, -0.26)), (2030, (0.35, 1.5, 0.4))], 4)),
-                 hunch=snapv(f, [(2005, 0.3), (2060, 0.05)], 4), brow=-0.5, head_tilt=snapv(f, [(2005, 10), (2100, 16), (2165, -4)], 4), lean=-0.05)
-        for c in PULL: o['head_tilt'] -= 10 * spike(f, c, 1.0, 8)
-        return p, o
-    # his own arrows, given back: pinned to the wall; slides down; dead
-    y = yaw_to(TFW, jtf_mark()); kn = smooth(ramp(f, STAB + 14, STAB + 30))
-    o.update(yaw=y, hands=snap3(f, [(STAB, (-0.35, 1.45, 0.4)), (STAB + 2, (-0.45, 1.3, 0.2)), (STAB + 30, (-0.4, 0.7, 0.25))], 3) and (snap3(f, [(STAB, (-0.35, 1.45, 0.4)), (STAB + 2, (-0.45, 1.3, 0.2)), (STAB + 30, (-0.4, 0.7, 0.25))], 3), snap3(f, [(STAB, (0.35, 1.5, 0.4)), (STAB + 2, (0.45, 1.3, 0.2)), (STAB + 30, (0.4, 0.7, 0.25))], 3)),
-             hunch=lerp(-0.1, 0.55, kn), kneel=kn, head_tilt=snapv(f, [(STAB, -20), (STAB + 30, 34)], 4), brow=-0.5, bow=1 if f < STAB + 20 else 0)
-    return TFW, o
-
-# ---- Saw-Tooth ----
-def st(f):
-    o = {'hunch': 0.3, 'crouch': 0.1, 'weap': 1 if f < AX else 0, 'brow': 1.0}
-    if f >= NK: o['dead'] = 1; o['nhat'] = 1 if f < YANK else 0
-    shoulder = ((-0.32, 1.0, 0.25), (0.24, 1.55, 0.15)); sdir = (0.05, 0.55, -0.83)
-    if f < 1015:      # behind the pine, the axe on his shoulder
-        y = yaw_to(STH, jason(f)[0])
-        o.update(yaw=y, hands=shoulder, mdirR=sdir, head_turn=snapv(f, [(0, 0), (470, -10), (497, 6)], 4), head_tilt=snapv(f, [(0, 0), (470, -6)], 4), smile=1 if 470 <= f < 498 else 0)
-        return STH, o
-    if f < 1052:      # comes out running
-        pts = [(1018, STH), (1050, STA)]; p = path(f, pts, lin); hd = heading(f, pts)
-        o.update(yaw=hd if hd is not None else 0, run=1 if 1018 <= f < 1049 else 0, hands=shoulder, mdirR=sdir, hunch=0.42)
-        return p, o
-    jr = to_local(STA, 0, (1.15, 1.26, 9.54), BSC['st'])
-    if f < 1240:      # winds up, swings: the axe sinks into Jason's ribs; lets go; stares
-        cock = (0.5, 1.7, -0.2); hitp = (0.05, 1.22, 0.68)
-        if f < 1062: hr = snap3(f, [(1050, shoulder[1]), (1056, cock)], 4); md = (0.6, 0.45, -0.65)
-        elif f < AX - 6: hr = cock; md = (0.6, 0.45, -0.65)
-        elif f < AX: u = easein(ramp(f, AX - 6, AX)); hr = arcl(cock, hitp, u, -0.1, 0.25); md = unit(LV((0.6, 0.45, -0.65), unit(sub(jr, hitp)), u))
-        else: hr = hitp if f < 1110 else snap3(f, [(1110, hitp), (1118, (0.3, 1.0, 0.25))], 4); md = unit(sub(jr, hitp))
-        hl = add(hr, LV((0, 0, 0), md, 0.25)) if f < 1110 else snap3(f, [(1110, add(hitp, md, 0.25)), (1118, (-0.3, 1.0, 0.25))], 4)
-        o.update(yaw=0, hands=(hl, hr), mdirR=md, hunch=0.3 + 0.25 * max(0.0, strike(f, AX, 10, 8, 12)), crouch=0.1 + 0.1 * max(0.0, strike(f, AX, 10, 8, 12)),
-                 head_tilt=snapv(f, [(1050, -4), (AX, 10), (1120, 0), (1160, 6), (1200, -10)], 4), head_turn=snapv(f, [(1120, 0), (1150, -14), (1180, 8)], 4), smile=1 if 1062 <= f < 1110 else 0,
-                 brow=snapv(f, [(1050, 1.0), (1120, -0.3)], 4))
-        return STA, o
-    # both hatchets in the neck: staggers, knees, falls back flat
-    kn = smooth(ramp(f, 1262, 1276)); fl = smooth(ramp(f, STF, STF + 16))
-    o.update(yaw=0, hands=((-0.35, 1.3 - 0.6 * fl, 0.3), (0.35, 1.3 - 0.6 * fl, 0.3)), hunch=lerp(0.1, -0.1, fl), kneel=kn * (1 - fl), pitch=-88 * fl, head_tilt=snapv(f, [(NK, -24), (NK + 10, 10), (STF, -10)], 4),
-             brow=-0.3, crouch=0.0)
-    p = (STA[0], 0.15 * fl, STA[2] - 0.15 * fl)
-    return p, o
-
-# ---- One-Eye ----
-def oe(f):
-    o = {'hunch': 0.4, 'crouch': 0.25, 'weap': 1 if f < THR + 2 else 0, 'brow': 1.0, 'smile': 1}
-    if f >= SNAP: o['dead'] = 1; o['smile'] = 0
-    if f < 1322:      # crouched behind the bush
-        y = yaw_to(OEH, jason(f)[0])
-        o.update(yaw=y, crouch=snapv(f, [(0, 0.55), (500, 0.3), (532, 0.55)], 4), hunch=0.45, hands=((-0.3, 0.95, 0.35), snap3(f, [(0, (0.3, 0.9, 0.35)), (505, (0.22, 1.45, 0.4)), (532, (0.3, 0.9, 0.35))], 4)),
-                 mdirR=(0.0, 1.0, 0.1), head_tilt=snapv(f, [(0, 0), (505, -8), (520, 6)], 4), head_turn=snapv(f, [(0, 0), (510, 18), (525, -10)], 4))
-        return OEH, o
-    if f < OEJ:       # runs up behind Jason
-        pts = [(1322, OEH), (OEJ, OER)]; p = path(f, pts, lin); hd = heading(f, pts); hl, hr = run_hands(f)
-        o.update(yaw=hd if hd is not None else 180, run=1, hands=(hl, hr), mdirR=(0.0, 0.8, 0.6), hunch=0.45, crouch=0.15)
-        return p, o
-    if f < THR:       # leaps onto his back; the knife goes up; down for his eye; Jason has his wrist
-        u = smooth(ramp(f, OEJ, OEL)); p = LV(OER, OEB, u); p = (p[0], p[1] + 0.4 * math.sin(math.pi * u), p[2])
-        kh = oe_knife_hand(f); kw = to_world(JF, 180, kh)
-        hr = to_local(p, 180, kw, BSC['oe']); hl = to_local(p, 180, to_world(JF, 180, (-0.2, 1.72, 0.02)), BSC['oe'])
-        md = dir_local(180, unit(sub(to_world(JF, 180, TIP), kw))) if f >= 1455 else (0.0, 0.9, -0.3)
-        o.update(yaw=180, hands=(hl, hr), mdirR=md, crouch=0.45 * u, hunch=0.3 + 0.1 * u, head_tilt=snapv(f, [(OEJ, 0), (OEL, 14), (1420, 4), (CATCH, 20)], 4),
-                 head_turn=snapv(f, [(OEJ, 0), (OEL, 22)], 4), brow=snapv(f, [(OEJ, 1.0), (CATCH, -0.2)], 4))
-        return p, o
-    if f < LAND + 2:  # thrown over his head, head over heels
-        p, pt = oe_flight(f)
-        o.update(yaw=180, pitch=pt, hands=((-0.5, 1.6, 0.3), (0.5, 1.7, 0.3)), crouch=0.0, hunch=0.1, kick=0.3, head_tilt=-20, brow=-0.6, smile=0)
-        return p, o
-    # on his back in their own trap; it snaps shut on him
-    p, pt = oe_flight(LAND)
-    o.update(yaw=180, pitch=270, hands=snap3(f, [(LAND, (-0.5, 1.6, 0.3)), (SNAP, (-0.55, 1.3, 0.5)), (SNAP + 30, (-0.5, 1.0, 0.25))], 3) and
-             (snap3(f, [(LAND, (-0.5, 1.6, 0.3)), (SNAP, (-0.55, 1.3, 0.5)), (SNAP + 30, (-0.5, 1.0, 0.25))], 3), snap3(f, [(LAND, (0.5, 1.7, 0.3)), (SNAP, (0.6, 1.4, 0.5)), (SNAP + 30, (0.5, 1.0, 0.25))], 3)),
-             crouch=0.0, hunch=0.05 + 0.25 * spike(f, SNAP, 1.0, 12), head_tilt=snapv(f, [(LAND, -10), (SNAP, 20), (SNAP + 12, -6)], 3), kick=snapv(f, [(LAND, 0.3), (SNAP, 0.6), (SNAP + 30, 0.0)], 3),
-             brow=-0.6, smile=0)
-    return p, o
+    pts = [(2342, CS2), (2410, ARCH)]; ph = path(THIT, pts, lin); yh = heading(THIT - 2, pts) or 180
+    fl = smooth(ramp(f, THIT, THIT + 14))
+    o.update(yaw=yh, pitch=88 * fl, face='afraid', knife=0, hback=1, hands=((-0.45, 1.5 - 0.4 * fl, 0.4), (0.45, 1.5 - 0.4 * fl, 0.4)), hunch=0.1, head_tilt=10)
+    if f >= PULLH: o['hback'] = 0
+    return (ph[0], 0.12 * fl, ph[2] + 0.18 * fl * math.cos(math.radians(yh))), o
 
 _RAW = {}
 def raw_actors(f):
     if f not in _RAW:
-        out = []; ox = SX['shack']
-        for fn, who in ((jason, 'jason'), (tf, 'tf'), (st, 'st'), (oe, 'oe')):
+        out = []; ox = SX['ruins']
+        for fn, who in ((jason, 'jason'), (chara, 'ch')):
             r = fn(f)
             if r: out.append(A(who, r[1], r[0], 0.65, ox))
         _RAW[f] = out
@@ -582,7 +540,7 @@ def _get(a, k):
     if k in ('x', 'y', 'z'): return a[k]
     return a['opts'].get(k, {'hunch': 0.12, 'crouch': 0.0, 'head_tilt': 0.0, 'head_turn': 0.0, 'lean': 0.0, 'pitch': 0.0, 'kneel': 0.0, 'yaw': 0.0, 'sit': 0.0}[k])
 def _who(f, who): return next((b for b in raw_actors(f) if b['who'] == who), None) if f >= 0 else None
-NOSM = {'oe': [(THR - 2, LAND + 4)]}     # authored frame by frame (the throw): no jump smoothing
+NOSM = {'ch': [(c - 2, c + 4) for c in chara_reset_frames()] + [(CUT - 2, RESET1 + 4)] + [(c - 1, c + 16) for c in [KILL2, KILL3, KILL4] + MONT], 'jason': [(FALL - 8, RISE)]}
 def smooth_jumps(a, f):
     """No 2-frame pops: when a pose value (or the position) jumps between two frames, ease from the old value over ~12 frames."""
     if any(a0 <= f < a1 for a0, a1 in NOSM.get(a['who'], [])): return a
@@ -621,6 +579,7 @@ def actors(f, sid):
         out.append(a)
     return out
 
+
 # ---------- FX / cards ----------
 def hud(tex, Cm, u, v, frac, w, dist=None, roll=0.0):
     P, Lk = Cm['pos'], Cm['look']; fw = [Lk[i] - P[i] for i in range(3)]; n = math.sqrt(sum(c * c for c in fw)); fw = [c / n for c in fw]
@@ -634,27 +593,40 @@ def bill(tex, pos, Cm, size, roll=0.0, toward=0.0):
     p = [pos[i] - fw[i] * toward for i in range(3)]
     return {'tex': tex, 'pos': p, 'yaw': math.degrees(math.atan2(-fw[0], -fw[2])), 'pitch': math.degrees(math.asin(fw[1])), 'roll': roll, 's': max(0.001, size)}
 def pop(f, c, ln=9): return back(ramp(f, c, c + 3)) * (1 - smooth(ramp(f, c + ln - 3, c + ln))) if c <= f < c + ln else 0.0
-def arrows_fly(f):
-    """Arrows in the air: from Three Finger's bow to Jason's chest (cabin-local pos + direction)."""
-    out = []
-    for i, (r, h) in enumerate(zip(REL, HIT)):
-        if r <= f < h:
-            tr = tf(r); p0 = to_world(TFS, tr[1]['yaw'], (-0.05, 1.5, 0.75), BSC['tf']); p1 = hit_pt(i, JW, 180)
-            u = ramp(f, r, h); p = LV(p0, p1, u); out.append((p, unit(sub(p1, p0))))
-    return out
+def chead_at(f):
+    """Chara's head: pops off the neck at CUT, arcs to the floor, bounces, rolls toward the camera side, stops (until the screen goes black)."""
+    if f < CUT or f >= RESET1: return None
+    n0 = cl(CH1, 0, (0.0, 1.36, 0.0)); g = 0.115
+    if f < HLAND:
+        u = (f - CUT) / float(HLAND - CUT); p = (n0[0] + 0.55 * u, lerp(n0[1], g, u) + 0.55 * math.sin(math.pi * u), n0[2] + 0.35 * u)
+        return {'pos': p, 'rot': [-220 * u, 40 * u, 160 * u], 'face': 'grin'}
+    if f < 1262:
+        u = (f - HLAND) / 16.0; p = (n0[0] + 0.55 + 0.35 * u, g + 0.18 * math.sin(math.pi * u), n0[2] + 0.35 + 0.2 * u)
+        return {'pos': p, 'rot': [-220 - 120 * u, 40, 160 + 40 * u], 'face': 'grin'}
+    u = easeout(ramp(f, 1262, 1310)); d = 1.2 * u
+    p = (n0[0] + 0.9 + 0.85 * u, g, n0[2] + 0.55 + 0.6 * u)
+    return {'pos': p, 'rot': [0, 40, 200 + math.degrees(d / g) * 0.9], 'face': 'grin'}
+def throw_at(f):
+    if f < THROW or f >= PULLH: return None
+    jp = JS; cp = chara(THIT)[0]; yj = yaw_to(JS, cp)
+    h0 = to_world(jp, yj, (-0.2, 1.9, 0.5)); tgt = cl(cp, chara(THIT - 2)[1]['yaw'], (0.0, 1.15, -0.2))
+    if f < THIT:
+        u = (f - THROW) / float(THIT - THROW); p = LV(h0, tgt, u); p = (p[0], p[1] + 0.35 * math.sin(math.pi * u), p[2])
+        return {'pos': p, 'rot': [-90 - 900 * u, yj, 0]}
+    # stuck in the back (shown by the rig's hback from THIT): hide the flier
+    return None
 def fx_points(f):
     PROPT.clear()
-    PROPT.update({'wire': WIREP, 'bell': BELLP, 'trap': (BT[0], 0.15, BT[2]), 'pot': PIT, 'poke': (-0.3, 1.5, 2.85), 'hole': (-0.3, 1.25, 2.95), 'stand': (SPX, STY + 0.8, SPZ)})
-    af = arrows_fly(f)
-    if af: PROPT['arrow'] = af[0][0]
-    j = jason(f); jp, jo = j
-    PROPT['chest'] = to_world(jp, jo['yaw'], (0.0, 1.38, 0.15)); PROPT['axe'] = to_world(jp, jo['yaw'], (-0.3, 1.25, 0.3))
-    PROPT['knife'] = to_world(JF, 180, LV(TIP, oe_knife_hand(f), 0.4)) if 1385 <= f < THR else PROPT['chest']
-    r = tf(f); PROPT['quiver'] = to_world(r[0], r[1]['yaw'], (0.08, 1.55, -0.22), BSC['tf'])
-    return af
+    PROPT.update({'star': SV, 'hole': (HOLEC[0], 0.4, HOLEC[2])})
+    jp, jo = jason(f); cp, co = chara(f)
+    PROPT['chest'] = to_world(jp, jo['yaw'], (0.0, 1.38, 0.15))
+    PROPT['knife'] = cl(cp, co['yaw'], add(co['hands'][1], (0.0, 0.05, 0.12)))
+    h = chead_at(f)
+    if h: PROPT['head'] = h['pos']
+    else: PROPT['head'] = cl(cp, co['yaw'], (0.0, 1.3, 0.0))
 def fx(f, sid, Cm):
-    ox = SX['shack']; o = {}; cards = []
-    acts = actors(f, sid); af = fx_points(f)
+    ox = SX['ruins']; o = {}; cards = []
+    acts = actors(f, sid); fx_points(f)
     W = lambda p: [p[0] + ox, p[1], p[2]]
     def at(who, h=None):
         a = next((a for a in acts if a['who'] == who), None)
@@ -670,73 +642,79 @@ def fx(f, sid, Cm):
         if c0 <= f < c1:
             k = back(ramp(f, c0, c0 + 8)) * (1 - smooth(ramp(f, c1 - 6, c1)))
             if k > 0.01: cards.append(hud(tex, Cm, u, v, frac * k, w, roll=roll + 1.5 * math.sin(f * 0.15)))
-    # the cabin: lantern lit, no fire; door open until Three Finger slams it
-    o['fire'] = 0.0; o['lampdim'] = 1.0; o['moonin'] = 0.8; o['trail'] = 0; o['torch'] = 0.0
-    o['door'] = 80.0 * (1 - smooth(ramp(f, DOOR - 4, DOOR)))
-    o['bar'] = smooth(ramp(f, BAR - 6, BAR)); o['wire'] = (f - TRIP) / 30.0 if f >= TRIP else -1.0; o['bell'] = (f - RING) / 30.0 if f >= RING else -1.0
-    o['trap'] = smooth(ramp(f, SNAP - 2, SNAP + 1))
-    o['poke'] = easeout(ramp(f, POKE - 2, POKE)) * (1 - smooth(ramp(f, 1846, 1852)))
-    o['wbreak'] = (f - SMASH) / 30.0 if f >= SMASH else -1.0
-    if POKE <= f < POKE + 24: o['splint'] = {'pos': [-0.3, 1.5, 2.9], 't': (f - POKE) / 30.0}
-    if SMASH <= f < SMASH + 24: o['splint'] = {'pos': [-0.3, 1.2, 2.9], 't': (f - SMASH) / 30.0}
-    if DROP <= f < PICK:   # the dropped hatchet falls by his feet
-        dp = drop_pos(); u = easein(ramp(f, DROP, DROP + 8)); jt = jtf_mark(); yj = yaw_to(jt, TFW)
-        h0 = to_world(jt, yj, (-0.45, 0.8, 0.32)); pp = LV(h0, dp, u)
-        o['droph'] = {'pos': list(pp), 'rot': [lerp(-20, -90, u), yj + 40, 0]}
-    if af: o['arrows'] = [[list(p), list(d)] for p, d in af]
-    # blood: one spray emitter at a time, pools on the ground
-    ev = None; jp_, jo_ = jason(f)
-    for c, pos, out, spd, ln in [(h, hit_pt(i, JW, 180), (0.0, 0.3, -0.8), 1.8, 14) for i, h in enumerate(HIT)] + [
-            (AX, (1.15, 1.26, 9.54), (0.5, 0.3, -0.4), 2.4, 18), (NK, (0.95, 1.62, 8.3), (0.0, 1.0, -0.3), 3.2, 36), (SNAP, (BT[0], 0.3, BT[2]), (0.0, 1.0, 0.0), 2.8, 26),
-            (YANK, (0.95, 0.4, 6.7), (0.0, 1.0, 0.0), 1.8, 16), (STAB, add(tf_chest_w(STAB), (0, 0, 0.1)), (0.0, 0.4, 0.8), 2.6, 22)] + [
-            (c, to_world(jtf_mark(), yaw_to(jtf_mark(), TFW), (0.0, 1.38, 0.2)), (0.0, 0.3, 0.8), 1.6, 12) for c in PULL]:
-        if c <= f < c + ln: ev = {'pos': W(pos), 't': (f - c) / 30.0, 'seed': c % 7, 'spd': spd, 'out': out}
+    def dmg(c, p, ln=34, sz=0.32):     # a red damage number floats up off the hit
+        if c <= f < c + ln and p:
+            u = (f - c) / float(ln); k = back(ramp(f, c, c + 4)) * (1 - smooth(ramp(f, c + ln - 6, c + ln)))
+            cards.append(bill('tag_999', [p[0] + 0.1 * math.sin(c), p[1] + 0.35 + 0.5 * u, p[2]], Cm, sz * k, roll=(c * 7) % 20 - 10, toward=0.3))
+    o['mount'] = 1 if SID[sid][3] == 'mount' else 0
+    # the save star: glows when Chara touches it and every time Chara comes back; cracks under the hatchet; shatters
+    gl = 0.0
+    for c in [626] + chara_reset_frames(): gl = max(gl, 1 - smooth(ramp(f, c, c + 18)) if f >= c else 0.0)
+    o['starglow'] = gl
+    o['starcrack'] = smooth(ramp(f, STARHIT, SHATTER)) if f < SHATTER else 0.0
+    o['starbreak'] = (f - SHATTER) / 30.0 if f >= SHATTER else -1.0
+    o['petals'] = (f - LANDF) / 30.0 if LANDF <= f < LANDF + 70 else -1.0
+    o['flat'] = smooth(ramp(f, LANDF, LANDF + 3)) * (1 - smooth(ramp(f, RISE + 10, 500)))
+    o['black'] = max(fade_v(f, FADE1), fade_v(f, FADE2), fade_v(f, FADE3), fade_v(f, FADE4)) + 0.0 * fade_v(f, (FALL + 14, FALL + 22, 306, 307))
+    h = chead_at(f)
+    if h: o['chead'] = dict(h, pos=W(h['pos']))
+    tw = throw_at(f)
+    if tw: o['hatfly'] = tw
+    # blood
+    ev = None
+    jstab = [jl(JA, 180, (-0.18, 1.62, 0.18)), jl(JA, 180, (0.04, 1.2, 0.22)), jl(JA, 180, (-0.07, 1.14, 0.22))]
+    neck = cl(CH1, 0, (0.0, 1.36, 0.0)); pull = cl(chara(PULLH)[0], 0, (0.0, 0.3, 0.0))
+    evs = [(c, p, (0.0, 0.4, 0.8), 2.0, 16) for c, p in zip(STAB, jstab)] + [(CUT, neck, (0.0, 1.0, 0.2), 3.0, 34)]
+    for c in [KILL2, KILL3, KILL4] + MONT: evs.append((c, cl(CS, 0, (0.0, 1.2, 0.0)), (0.0, 0.6, -0.6), 2.4, 14))
+    evs += [(STARHIT, add(SV, (0, 0, 0.0)), (0.0, 1.0, 0.0), 0.0, 1), (THIT, cl(chara(THIT)[0], 0, (0.0, 0.9, 0.0)), (0.0, 0.8, 0.2), 2.4, 20), (PULLH, add(pull, (0, 0.3, 0)), (0.0, 1.0, 0.0), 1.8, 14)]
+    for c, pos, out, spd, ln in evs:
+        if spd > 0 and c <= f < c + ln: ev = {'pos': W(pos), 't': (f - c) / 30.0, 'seed': c % 7, 'spd': spd, 'out': out}
     if ev: o['blood'] = ev
     pools = []
-    if f >= NK + 20: pools.append([ox + 0.95, 0.0, 6.7 if f >= STF + 16 else 8.3, 0.1 + 0.4 * smooth(ramp(f, NK + 20, NK + 160))])
-    if f >= SNAP: pools.append([ox + BT[0], 0.0, BT[2], 0.1 + 0.35 * smooth(ramp(f, SNAP, SNAP + 120))])
-    if f >= STAB + 20: pools.append([ox + TFW[0], 0.0, TFW[2] + 0.2, 0.08 + 0.3 * smooth(ramp(f, STAB + 20, STAB + 120))])
+    if CUT + 20 <= f < RESET1: pools.append([ox + CH1[0], 0.0, CH1[2] + 0.5, 0.1 + 0.45 * smooth(ramp(f, CUT + 20, RESET1 - 20))])
+    if f >= THIT + 18: pools.append([ox + chara(THIT)[0][0], 0.0, chara(THIT)[0][2] + 0.4, 0.1 + 0.35 * smooth(ramp(f, THIT + 18, THIT + 140))])
+    if RESET1 <= f: pools.append([ox + JA[0] + 0.15, 0.0, JA[2] + 0.2, 0.18])
     o['pool'] = pools[:3]
-    ja = at('jason'); ta = at('tf'); sa = at('st'); oa = at('oe')
+    ja = at('jason'); ca = at('ch')
     # cards
-    tag('name_jason', 306, 352, 0, -0.3, 0.86, 1.6, roll=3)
-    tag('tag_vs', 352, 376, 0.0, 0.3, 0.42, 1.0, roll=-6)
-    tag('tag_wt', 378, 434, 0, -0.3, 0.92, 1.8, roll=-3)
-    tag('name_tf', 440, 467, 0, -0.32, 0.86, 1.4, roll=3)
-    tag('name_st', 470, 498, 0, -0.32, 0.8, 1.28, roll=-3)
-    tag('name_oe', 501, 533, 0, -0.32, 0.74, 1.1, roll=3)
-    tag('tag_x3', HIT[2] + 2, 870, 0.25, 0.3, 0.3, 0.5, roll=-8)
-    tag('tag_one', 1292, 1334, 0, 0.32, 0.75, 1.1, roll=4)
-    tag('tag_two', 1648, 1675, 0, 0.32, 0.75, 1.1, roll=-4)
-    tag('tag_noarrow', 1972, 2004, 0, -0.3, 0.86, 1.5, roll=3)
-    tag('winner', 2218, 2268, 0, 0.3, 0.7, 1.0)
-    tag('tag_zero', 2300, 2360, 0, -0.3, 0.86, 1.5, roll=-3)
-    tag('tag_3v1', 2388, 2441, 0, 0.32, 0.8, 1.28, roll=4)
-    tag('tag_wrong', 2470, 2524, 0, -0.3, 0.8, 1.28, roll=-4)
-    tag('tag_comment', 2527, 2562, 0, 0.3, 0.85, 1.6, roll=3)
-    burst(TRIP, 'fx_snap', W(WIREP), 0.45, 0.2, 12)
-    burst(RING, 'fx_ring', W(BELLP), 0.4, 0.2, 12); burst(733, 'fx_ring', W(add(BELLP, (0.1, 0.15, 0))), 0.35, 0.2, 12)
-    for r in REL: burst(r, 'fx_twang', ta and [ta[0], ta[1] - 0.2, ta[2]], 0.45, 0.3, 10)
-    for i, h in enumerate(HIT): burst(h, 'fx_thunk', W(hit_pt(i, JW, 180)), 0.45, 0.3, 12)
-    for c in (892, 918, 940): burst(c, 'fx_haha', ta and [ta[0], ta[1] + 0.3, ta[2]], 0.55, 0.3, 14)
-    burst(AX, 'fx_chop', W((1.15, 1.3, 9.5)), 0.7, 0.4, 14)
-    burst(NK, 'fx_hack', W((0.95, 1.7, 8.62)), 0.8, 0.4, 14)
-    burst(STF + 16, 'fx_thud', W((0.95, 0.5, 7.4)), 0.6, 0.3, 12)
-    burst(OEL, 'fx_grab', oa and [oa[0], oa[1] - 0.2, oa[2]], 0.5, 0.3, 12)
-    burst(CATCH, 'fx_catch', W(to_world(JF, 180, KH)), 0.4, 0.15, 12)
-    burst(THR + 4, 'fx_whump', W((0.95, 2.4, 9.2)), 0.6, 0.3, 12)
-    burst(SNAP, 'fx_snap', W((BT[0], 0.6, BT[2])), 0.8, 0.3, 16)
-    burst(YANK, 'fx_yank', W((0.95, 0.7, 6.75)), 0.5, 0.3, 12)
-    burst(DOOR, 'fx_slam', W((1.1, 1.5, 2.85)), 0.55, 0.2, 12)
-    burst(BAR, 'fx_click', W((1.1, 1.15, 2.8)), 0.35, 0.1, 10)
-    burst(POKE, 'fx_thunk', W((-0.3, 1.75, 2.85)), 0.5, 0.2, 12)
-    burst(SMASH, 'fx_crash', W((-0.3, 1.3, 2.8)), 0.9, 0.3, 16)
-    burst(1978, 'fx_qmark', W(PROPT['quiver']), 0.3, 0.1, 18)
-    for c in PULL: burst(c, 'fx_rip', ja and [ja[0], ja[1] - 0.45, ja[2]], 0.4, 0.4, 10)
-    burst(STAB, 'fx_stab', W(add(tf_chest_w(STAB), (0, 0.15, 0))), 0.7, 0.4, 14)
+    tag('tag_holes', 102, 168, 0, -0.32, 0.88, 1.6, roll=3)
+    tag('tag_ug', 322, 357, 0, 0.32, 0.92, 1.6, roll=-3)
+    tag('name_jason', 358, 402, 0, -0.3, 0.86, 1.6, roll=3)
+    tag('tag_vs', 403, 428, 0.0, 0.3, 0.42, 1.0, roll=-6)
+    tag('name_chara', 429, 454, 0, -0.3, 0.86, 1.6, roll=-3)
+    tag('tag_saved', 630, 680, 0, 0.32, 0.8, 1.6, roll=3)
+    tag('tag_load', 700, 737, 0, -0.3, 0.8, 1.6, roll=-3)
+    tag('tag_greet', 778, 805, 0, 0.32, 0.9, 1.6, roll=3)
+    tag('tag_load', 1404, 1450, 0, 0.32, 0.8, 1.6, roll=4)
+    tag('tag_load', 1552, 1574, 0, 0.32, 0.8, 1.6, roll=-4)
+    tag('tag_load', 1604, 1628, 0, 0.32, 0.8, 1.6, roll=4)
+    tag('tag_x50', 1629, 1668, 0.2, 0.3, 0.42, 1.0, roll=-8)
+    tag('tag_x100', 1669, 1712, -0.2, 0.3, 0.46, 1.0, roll=8)
+    tag('tag_forever', 1805, 1836, 0, -0.3, 0.86, 1.6, roll=-3)
+    tag('tag_noload', 2436, 2461, 0, 0.32, 0.85, 1.6, roll=3)
+    tag('tag_noreset', 2462, 2494, 0, 0.32, 0.85, 1.6, roll=-3)
+    tag('winner', 2496, 2545, 0, 0.3, 0.7, 1.0)
+    tag('tag_det', 2565, 2598, 0, -0.32, 0.9, 1.6, roll=3)
+    tag('tag_40', 2640, 2682, 0, -0.32, 0.9, 1.6, roll=-3)
+    tag('tag_beat', 2753, 2830, 0, 0.32, 0.9, 1.6, roll=3)
+    tag('tag_comment', 2831, 2872, 0, 0.3, 0.85, 1.6, roll=-3)
+    burst(LANDF, 'fx_thud', W((0.0, 0.5, 0.2)), 0.7, 0.3, 14)
+    burst(RUN0 + 6, 'fx_whoosh', ca and [ca[0], ca[1] - 0.3, ca[2]], 0.45, 0.3, 12)
+    for c, p in zip(STAB, jstab): burst(c, 'fx_stab', W(add(p, (0.15, 0.1, 0.1))), 0.5, 0.3, 12)
+    for i, c in enumerate([904, 916, 930, 946, 958]): dmg(c, W(add(jstab[0], (0.25 * math.sin(i * 2.1), 0.1 * i, 0.1))))
+    for i, c in enumerate([STAB[1] + 2, STAB[1] + 14, STAB[2] + 2, STAB[2] + 12, 1100, 1108, 1116, 1124, 1132, 1140]):
+        dmg(c, W(add(jstab[1], (0.3 * math.sin(i * 2.3), 0.12 * (i % 4), 0.1))), 30, 0.3)
+    burst(SWING, 'fx_slash', W(add(neck, (0.0, 0.1, 0.1))), 0.7, 0.3, 14)
+    burst(1270, 'fx_roll', h and W(add(h['pos'], (0, 0.3, 0))) if h else None, 0.4, 0.2, 18)
+    for c in [KILL2, KILL3, KILL4]: burst(c, 'fx_chop', W(cl(CS, 0, (0.0, 1.3, 0.2))), 0.6, 0.3, 12)
+    for c in MONT: burst(c, 'fx_hack', W(cl(CS, 0, (0.0, 1.3, 0.2))), 0.5, 0.3, 9)
+    for c in (1741, 1760, 1785, 1810): burst(c, 'fx_haha', ca and [ca[0] + 0.15, ca[1] + 0.25, ca[2]], 0.5, 0.3, 16)
+    burst(STARHIT, 'fx_chop', W(add(SV, (0, 0.2, 0.15))), 0.5, 0.3, 12)
+    burst(SHATTER, 'fx_shatter', W(add(SV, (0, 0.25, 0.15))), 0.8, 0.3, 18)
+    burst(THROW + 2, 'fx_whoosh', W(to_world(JS, 0, (0.0, 1.9, 0.6))), 0.45, 0.3, 10)
+    burst(THIT, 'fx_thunk', W(cl(chara(THIT)[0], 0, (0.0, 1.1, 0.0))), 0.6, 0.3, 14)
     if cards: o['cards'] = cards
     return o
-
 
 def _segd(p1, q1, p2, q2):
     d1 = [q1[i] - p1[i] for i in range(3)]; d2 = [q2[i] - p2[i] for i in range(3)]; r = [p1[i] - p2[i] for i in range(3)]
@@ -745,8 +723,8 @@ def _segd(p1, q1, p2, q2):
     if t_ < 0: t_ = 0.0; s_ = clamp(-c / a) if a > 1e-9 else 0.0
     elif t_ > 1: t_ = 1.0; s_ = clamp((b - c) / a) if a > 1e-9 else 0.0
     return math.dist([p1[i] + d1[i] * s_ for i in range(3)], [p2[i] + d2[i] * t_ for i in range(3)])
-NO_SOLVE = {'s16', 's21', 's31', 's36', 's41', 's01', 's06', 's08', 's12', 's13', 's14', 's15', 's22', 's25', 's28', 's29', 's30', 's32', 's34', 's35', 's37', 's38', 's42', 's45'}
-RIG_W = ('jason', 'tf', 'st', 'oe')
+NO_SOLVE = {'s01', 's02', 's03', 's05', 's06', 's07', 's12', 's13', 's14', 's18', 's29', 's32', 's41', 's43', 's46', 's47', 's51', 's55', 's56', 's57'}
+RIG_W = ('jason', 'ch')
 def _blocked(p, T, tpts, acts):
     for a in acts:
         hp = head(a)
