@@ -124,3 +124,10 @@ Every mistake that has already happened once, so it never happens twice.
 - A shapeshifter mid-transformation changes only what the script says: "her arm transformed" means mom stays mom and only the arm becomes the monster's. "He laughs with its smile" means her face with the monster's grin.
 - A face decal (the wide grin) must replace the face's own mouth: switch the base expression to one with a tiny mouth ('neutral'), or the two mouths overlap.
 - A biter riding a back needs its head on the shoulder it bites. Snap the head, not the pelvis.
+
+## Jason vs Chara corrections (2026-12-26) – user: "The way chara stab jason weird the way chara run weird"
+- A small character's run must match cadence and stride to ground speed (Chara: hip_y 1.07, run_rate ~12.9, stride 0.42, upright hunch ≤0.14), or the feet slide and the legs look bow-legged.
+- Stab targets must be within the small character's reach: jump into an overhead strike or thrust upward into a tall victim's belly; never stab sideways into the hip.
+- Put stab cameras on the knife side so the blade is seen going in.
+- Props parented to ROOT need the set x offset (W()); props parented to the set group use set-local coordinates.
+- Occluder hiding: call view_layer.update() before casting silhouette rays, or the world matrices are stale.
