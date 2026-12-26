@@ -189,6 +189,7 @@ def _pose_j(a, t):
     return D
 def _pose_c(a, t):
     o = a.get('opts') or {}; D = _rig('ch')
+    D['hip_y'] = 1.07; D['run_rate'] = o.get('rr', 12.9); D['run_stride'] = 0.42
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.08), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
                lean=o.get('lean', 0), crouch=o.get('crouch', 0.0), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.8,

@@ -2334,8 +2334,8 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
     for o_ in G.children_recursive: o_.hide_render = not show
     D['blood'].hide_render = True
     if not show: return
-    gait = max(walk, run); ph = t * (6.5 if run > walk else 4.2)
-    P = Vector((0, 1.02 - 0.18 * crouch - 0.44 * kneel + 0.025 * gait * abs(math.sin(ph)), 0.0))
+    gait = max(walk, run); ph = t * (D.get('run_rate', 6.5) if run > walk else 4.2)
+    P = Vector((0, D.get('hip_y', 1.02) - 0.18 * crouch - 0.44 * kneel + 0.025 * gait * abs(math.sin(ph)), 0.0))
     if sit > 0: P = P.lerp(Vector((0, 0.56, -0.12)), min(1.0, sit))   # sitting: pelvis down and back onto the seat
     hu = hunch + 0.15 * run + lean; sp = Vector((0, math.cos(hu), math.sin(hu)))
     tw = 0.0
@@ -2357,7 +2357,7 @@ def pose_jason(D, pos, yaw, t, arms='hang', walk=0.0, hunch=0.12, head_turn=0.0,
         sx = -1 if sd == 'L' else 1; ph2 = ph + (0 if sd == 'L' else math.pi)
         hip = P + Vector((sx * D.get('hipw', 0.13), -0.06, 0))
         if 'hp' + sd in D['knobs']: D['knobs']['hp' + sd].location = hip
-        fz = (0.36 if run > walk else 0.26) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
+        fz = (D.get('run_stride', 0.36) if run > walk else 0.26) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
         foot = Vector((sx * 0.17, 0.07 + fy, fz + 0.02))
         if sit > 0: foot = foot.lerp(Vector((sx * 0.15, 0.07, 0.34)), min(1.0, sit))
         if sd == 'R' and kick > 0: foot = foot.lerp(Vector((0.12, 0.62, 0.78)) if kick <= 1 else Vector((0.12, 0.5, 0.95)), min(1.0, kick))
@@ -3425,6 +3425,7 @@ def _pose_j(a, t):
     return D
 def _pose_c(a, t):
     o = a.get('opts') or {}; D = _rig('ch')
+    D['hip_y'] = 1.07; D['run_rate'] = o.get('rr', 12.9); D['run_stride'] = 0.42
     pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0),
                hunch=o.get('hunch', 0.08), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'),
                lean=o.get('lean', 0), crouch=o.get('crouch', 0.0), kick=o.get('kick', 0), kneel=o.get('kneel', 0), breathe=0.8,

@@ -51,13 +51,14 @@ F0 = (0.0, 0.0, 0.1)             # lands in the golden flowers
 JA = (0.0, 0.0, -1.6)            # meets Chara
 CS = (1.0, 0.0, -5.6)            # Chara's "start" (by the save star)
 SV = (1.75, 0.95, -5.45)         # the save star
-CHA = (0.0, 0.0, -2.35)          # Chara stabbing (faces +z)
+CHA = (0.0, 0.0, -2.2)           # Chara stabbing (faces +z), close enough to reach
 J1 = (0.0, 0.0, -2.4); CH1 = (0.0, 0.0, -3.15)   # after "keeps walking"
 JK = (0.3, 0.0, -4.95)           # Jason in front of the start, off to the side so the camera sees Chara past him
 JS = (1.75, 0.0, -4.72)          # Jason in front of the star
 CS2 = (0.8, 0.0, -6.15)          # Chara backs off
-ARCH = (0.1, 0.0, -7.6)          # running for the archway
-JB = (0.75, 0.0, -7.05)          # Jason by the body
+ARCH = (-0.6, 0.0, -7.7)
+ESC = [(2342, CS2), (2376, (-1.6, 0.0, -6.35)), (2412, ARCH)]   # Chara's escape: round the hall toward the archway          # running for the archway
+JB = (-0.05, 0.0, -7.15)         # Jason by the body
 # key frames (from the word times)
 FALL = 273; LANDF = 322; RISE = 345
 RUN0 = 812; MEET = 850
@@ -113,11 +114,11 @@ CAM = {
   's18': [K(739, ('ch', 1.38), 340, 2, 1.0, 38, 0, 'easeout'), K(778, ('ch', 1.38), 10, 0, 0.82, 36)],
   's19': [K(779, ('ch', 1.3), 25, 4, 1.4, 40, 0, 'easeout'), K(805, ('ch', 1.3), 5, 2, 1.2, 38)],
   's20': [K(806, ('ch', 0.9), 60, 8, 2.6, 46, 0, 'easeout'), K(840, ['ch', 'jason'], 35, 8, 3.4, 46), K(861, ['ch', 'jason'], 25, 6, 3.2, 46)],
-  's21': [K(862, ['ch', 'jason'], 70, 4, 2.8, 44, 0, 'easeout'), K(876, ['ch', 'jason'], 95, 6, 2.4, 42), K(903, ['ch', 'jason'], 110, 4, 2.2, 40)],
+  's21': [K(862, ['ch', 'jason'], 105, 6, 2.8, 44, 0, 'easeout'), K(876, ['ch', 'jason'], 125, 10, 2.5, 42), K(903, ['ch', 'jason'], 140, 6, 2.3, 40)],
   's22': [K(904, ('jason', 1.45), 200, 2, 2.0, 44, 0, 'easeout'), K(969, ('jason', 1.45), 165, 4, 2.3, 44)],
   's23': [K(970, ('jason', 1.3), 230, -12, 2.8, 46, 0, 'easeout'), K(1019, ('jason', 1.4), 205, -14, 2.4, 44)],
-  's24': [K(1020, ['ch', 'jason'], 75, 6, 2.8, 44, 0, 'easeout'), K(1067, ['ch', 'jason'], 100, 4, 2.6, 44)],
-  's25': [K(1068, ['ch', 'jason'], 285, 8, 2.8, 44, 0, 'easeout'), K(1099, ['ch', 'jason'], 260, 6, 2.6, 44)],
+  's24': [K(1020, ['ch', 'jason'], 220, 10, 2.7, 44, 0, 'easeout'), K(1067, ['ch', 'jason'], 238, 8, 2.5, 44)],
+  's25': [K(1068, ['ch', 'jason'], 95, 12, 2.7, 44, 0, 'easeout'), K(1099, ['ch', 'jason'], 80, 8, 2.5, 44)],
   's26': [K(1100, ('jason', 1.35), 160, 4, 2.4, 44, 0, 'easeout'), K(1152, ('jason', 1.4), 195, 2, 2.6, 46)],
   's27': [K(1153, ('jason', 1.1), 150, 4, 3.4, 46, 0, 'easeout'), K(1203, ['jason', 'ch'], 110, 6, 3.6, 46)],
   's28': [K(1204, ['jason', 'ch'], 80, 6, 3.0, 46, 0, 'easeout'), K(1222, ['jason', 'ch'], 95, 4, 2.8, 44), K(1236, ['jason', 'ch'], 105, 6, 3.0, 46)],
@@ -146,8 +147,8 @@ CAM = {
   's51': [K(2436, ('ch', 0.4), 30, 38, 2.8, 46, 0, 'easeout'), K(2495, ['ch', 'jason'], 10, 30, 4.4, 48)],
   's52': [K(2496, ('jason', 1.95), 200, 4, 2.9, 44, 0, 'easeout'), K(2545, ('jason', 1.95), 228, 0, 2.6, 42)],
   's53': [K(2546, ('jason', 1.3), 30, 8, 3.0, 46, 0, 'easeout'), K(2599, ('jason', 1.2), 60, 12, 3.2, 46)],
-  's54': [K(2600, ['jason', 'ch'], 110, 14, 2.8, 46, 0, 'easeout'), K(2640, ('jason', 1.4), 250, 8, 2.6, 44), K(2682, ('jason', 1.6), 225, 2, 2.4, 42)],
-  's55': [K(2683, ('jason', 1.75), 215, 0, 2.1, 40, 0, 'easeout'), K(2730, ('jason', 1.75), 240, -2, 1.9, 38)],
+  's54': [K(2600, ('jason', 1.3), 305, 16, 3.2, 46, 0, 'easeout'), K(2640, ('jason', 1.4), 285, 8, 2.8, 44), K(2682, ('jason', 1.6), 265, 2, 2.5, 42)],
+  's55': [K(2683, ('jason', 1.75), 280, 0, 2.1, 40, 0, 'easeout'), K(2730, ('jason', 1.75), 255, -2, 1.9, 38)],
   's56': [K(2731, ('jason', 1.3), 20, 8, 3.4, 46, 0, 'easeout'), K(2780, ('jason', 1.4), 345, 14, 4.2, 48), K(2830, ('jason', 1.3), 0, 18, 4.6, 50)],
   's57': [K(2831, ('jason', 1.3), 15, 24, 5.0, 50, 0, 'easeout'), K(2871, ('jason', 1.5), 0, 34, 6.5, 52)],
 }
@@ -450,24 +451,33 @@ def chara(f):
         if f >= 739: o['face'] = 'calm'
         if 455 <= f < 493: o['hunch'] = 0.04
         return CS, o
-    if f < 1153:           # runs at Jason; leaps for the shoulder; stabs the belly twice
-        p = path(f, [(RUN0, CS), (MEET, CHA)], lin); hd = heading(f, [(RUN0, CS), (MEET, CHA)])
+    if f < 1153:           # runs at Jason (upright sprint, arms pumping); leaps and stabs down into the shoulder; two upward thrusts into the stomach
+        pts_ = [(RUN0, CS), (MEET, CHA)]; p = path(f, pts_, lin)
         if f < MEET:
-            hl, hr = run_hands(f, 0.25)
-            o.update(yaw=hd if hd is not None else yaw_to(CS, CHA), run=1 if RUN0 <= f < MEET - 1 else 0, hands=(hl, (0.28, 1.0, 0.4)), hunch=0.3, face='grin' if f >= 830 else 'calm')
+            hl, hr = run_hands(f, 0.3); hr = (0.28, hr[1] + 0.08, hr[2] + 0.1)
+            o.update(yaw=yaw_to(CS, CHA), run=1 if RUN0 <= f < MEET - 1 else 0, rr=12.9, hands=(hl, hr), mdirR=(0.0, 0.2, 1.0), hunch=0.14,
+                     face='grin' if f >= 830 else 'calm', head_tilt=-6)
             return p, o
-        hop = 0.36 * math.sin(math.pi * ramp(f, STAB[0] - 10, STAB[0] + 10)) if STAB[0] - 10 <= f < STAB[0] + 10 else 0.0
+        s0 = STAB[0]
+        hop = 0.5 * math.sin(math.pi * ramp(f, s0 - 9, s0 + 9)) if s0 - 9 <= f < s0 + 9 else 0.0
         pos = (CHA[0], hop, CHA[2])
-        tgts = [jl(JA, 180, (-0.18, 1.62, 0.16)), jl(JA, 180, (0.04, 1.2, 0.2)), jl(JA, 180, (-0.07, 1.14, 0.2))]
-        cock = (0.34, 1.2, -0.05); hr = (0.28, 1.0, 0.36); md = (0.0, 0.45, 1.0)
-        for c, tw in zip(STAB, tgts):
-            tl = to_local(pos, 0, tw, BSC['ch']); tl = add(tl, (0.0, 0.0, -0.36))
-            if c - 9 <= f < c - 3: hr = snap3(f, [(c - 9, (0.28, 1.0, 0.36)), (c - 6, cock)], 3)
-            elif c - 3 <= f < c: hr = LV(cock, tl, easein(ramp(f, c - 3, c))); md = unit(sub(tw, cl(pos, 0, hr)))
-            elif c <= f < c + 8: hr = tl; md = unit(sub(tw, cl(pos, 0, tl)))
-            elif c + 8 <= f < c + 16: hr = snap3(f, [(c + 8, tl), (c + 11, (0.28, 1.0, 0.36))], 3)
-        o.update(yaw=0, hands=((-0.3, 1.1, 0.3), hr), mdirR=md, face='grin', hunch=0.12 + 0.15 * max(0.0, strike(f, STAB[1], 8, 6, 8)) + 0.15 * max(0.0, strike(f, STAB[2], 8, 6, 8)),
-                 kblood=1 if f >= STAB[0] else 0, head_tilt=snapv(f, [(MEET, -14), (STAB[0], -24), (STAB[0] + 14, -18), (970, -26), (1000, -20)], 4),
+        rest = (0.28, 1.0, 0.38); hr = rest; md = (0.0, 0.2, 1.0); hl = (-0.3, 1.1, 0.3)
+        # stab 1: knife raised overhead on the way up, driven down into the shoulder at the top of the jump
+        up_, dn_ = (0.22, 1.95, 0.05), (0.2, 1.55, 0.5)
+        if s0 - 10 <= f < s0 - 3: hr = snap3(f, [(s0 - 10, rest), (s0 - 7, up_)], 3); md = (0.0, 1.0, -0.15); hl = (-0.35, 1.5, 0.25)
+        elif s0 - 3 <= f < s0: u = easein(ramp(f, s0 - 3, s0)); hr = LV(up_, dn_, u); md = unit(LV((0.0, 1.0, -0.15), (0.0, -0.75, 0.65), u)); hl = (-0.3, 1.35, 0.4)
+        elif s0 <= f < s0 + 10: hr = dn_; md = (0.0, -0.75, 0.65); hl = (-0.3, 1.35, 0.42)
+        elif s0 + 10 <= f < s0 + 18: hr = snap3(f, [(s0 + 10, dn_), (s0 + 13, rest)], 3)
+        # stabs 2-3: pull the knife back to the hip, then an upward thrust into his stomach
+        for c in STAB[1:]:
+            back_, hit_ = (0.32, 0.92, -0.12), (0.12, 1.28, 0.56)
+            if c - 9 <= f < c - 3: hr = snap3(f, [(c - 9, rest), (c - 6, back_)], 3); md = (0.0, 0.1, 1.0)
+            elif c - 3 <= f < c: u = easein(ramp(f, c - 3, c)); hr = LV(back_, hit_, u); md = unit(LV((0.0, 0.1, 1.0), (0.0, 0.45, 0.9), u))
+            elif c <= f < c + 8: hr = hit_; md = (0.0, 0.45, 0.9); hl = (-0.25, 1.2, 0.45)
+            elif c + 8 <= f < c + 16: hr = snap3(f, [(c + 8, hit_), (c + 11, rest)], 3)
+        lean_ = 0.18 * max(0.0, strike(f, STAB[1], 8, 6, 8)) + 0.18 * max(0.0, strike(f, STAB[2], 8, 6, 8))
+        o.update(yaw=0, hands=(hl, hr), mdirR=md, face='grin', hunch=0.1, lean=lean_, kblood=1 if f >= s0 else 0,
+                 head_tilt=snapv(f, [(MEET, -14), (s0 - 8, -26), (s0 + 14, -18), (970, -26), (1000, -20)], 4),
                  head_roll=snapv(f, [(MEET, 0), (970, 12), (1000, -8)], 4))
         return pos, o
     if f < CUT:            # backs up as Jason keeps walking
@@ -509,10 +519,10 @@ def chara(f):
             p = path(f, [(2292, CS), (2326, CS2)], smooth)
             o.update(yaw=yaw_to(CS2, jp), walk=1 if 2292 <= f < 2325 else 0, face='afraid', hunch=0.2, hands=((-0.22, 1.25, 0.4), (0.22, 1.25, 0.42)))
             return p, o
-        pts = [(2342, CS2), (2410, ARCH)]; p = path(f, pts, lin); hd = heading(f, pts); hl, hr = run_hands(f, 0.3)
-        o.update(yaw=hd if hd is not None else 180, run=1, face='afraid', hunch=0.3, hands=(hl, hr), head_turn=snapv(f, [(2342, 0), (2376, 50), (2392, 0)], 4))
+        pts = ESC; p = path(f, pts, lin); hd = heading(f, pts); hl, hr = run_hands(f, 0.3)
+        o.update(yaw=hd if hd is not None else 180, run=1, rr=9.0, face='afraid', hunch=0.12, hands=(hl, hr), head_turn=snapv(f, [(2342, 0), (2376, 50), (2392, 0)], 4))
         return p, o
-    pts = [(2342, CS2), (2410, ARCH)]; ph = path(THIT, pts, lin); yh = heading(THIT - 2, pts) or 180
+    pts = ESC; ph = path(THIT, pts, lin); yh = heading(THIT - 2, pts) or 180
     fl = smooth(ramp(f, THIT, THIT + 14))
     o.update(yaw=yh, pitch=88 * fl, face='afraid', knife=0, hback=1, hands=((-0.45, 1.5 - 0.4 * fl, 0.4), (0.45, 1.5 - 0.4 * fl, 0.4)), hunch=0.1, head_tilt=10)
     if f >= PULLH: o['hback'] = 0
@@ -723,7 +733,7 @@ def _segd(p1, q1, p2, q2):
     if t_ < 0: t_ = 0.0; s_ = clamp(-c / a) if a > 1e-9 else 0.0
     elif t_ > 1: t_ = 1.0; s_ = clamp((b - c) / a) if a > 1e-9 else 0.0
     return math.dist([p1[i] + d1[i] * s_ for i in range(3)], [p2[i] + d2[i] * t_ for i in range(3)])
-NO_SOLVE = {'s01', 's02', 's03', 's05', 's06', 's07', 's12', 's13', 's14', 's18', 's29', 's32', 's41', 's43', 's46', 's47', 's51', 's55', 's56', 's57'}
+NO_SOLVE = {'s21', 's24', 's25', 's01', 's02', 's03', 's05', 's06', 's07', 's12', 's13', 's14', 's18', 's29', 's32', 's41', 's43', 's46', 's47', 's51', 's55', 's56', 's57'}
 RIG_W = ('jason', 'ch')
 def _blocked(p, T, tpts, acts):
     for a in acts:
