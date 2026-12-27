@@ -1,5 +1,6 @@
 
 # ---- Jason ----
+DRAG_H = (-0.24, 1.0, -0.3)      # left fist gripping Michael's ankles behind him while dragging (inside arm reach)
 import functools
 HANGH = ((-0.42, 0.95, 0.28), (0.42, 0.95, 0.28))
 def where(f):
@@ -87,7 +88,7 @@ def jason(f):
     if f < CAMP0:          # grabs his ankle; drags him away down the street
         dn = smooth(ramp(f, GRAB - 10, GRAB))
         p = path(f, [(DRAG0, JF), (DRAG1, JD)], lin)
-        hl = LV(HANG[0], (-0.22, 0.42, -0.62), dn)
+        hl = LV(HANG[0], DRAG_H, dn)
         o.update(yaw=-90, walk=1 if DRAG0 <= f < DRAG1 else 0, hands=(hl, HANG[1]), hat2=0, crouch=0.35 * dn * (1 - smooth(ramp(f, GRAB + 6, GRAB + 20))),
                  hunch=0.16 + 0.35 * dn * (1 - smooth(ramp(f, GRAB + 6, GRAB + 20))) + 0.08, head_tilt=snapv(f, [(GRAB - 14, 20), (GRAB + 20, 6), (2060, 2)], 5),
                  head_turn=snapv(f, [(GRAB - 14, 0), (2030, -25), (2050, 0)], 5))
@@ -95,19 +96,19 @@ def jason(f):
     if f < UND0:           # Crystal Lake: drags him to the shore; walks straight into the water
         pts = [(CAMP0, C0), (SHORE, CSH), (SUB, CW)]
         p = path(f, pts, lin); yw = yaw_to(C0, CSH) if f < SHORE else yaw_to(CSH, CW)
-        o.update(yaw=yw, walk=1, hands=((-0.22, 0.42, -0.62), HANG[1]), hat2=0, hunch=0.24, head_tilt=snapv(f, [(CAMP0, 4), (SHORE, 12)], 5))
+        o.update(yaw=yw, walk=1, hands=(DRAG_H, HANG[1]), hat2=0, hunch=0.24, head_tilt=snapv(f, [(CAMP0, 4), (SHORE, 12)], 5))
         return p, o
     if f < MASK1:          # the lake bed: drags him to the rock; chains him; walks away
         if f < UROCK:
             z_ = lerp(U0[2], U1[2], (f - UND0) / float(UROCK - UND0)); p = (U0[0], ugy(z_), z_)
-            o.update(yaw=180, walk=1, hands=((-0.22, 0.42, -0.62), HANG[1]), hat2=0, hunch=0.24, head_tilt=snapv(f, [(UND0, 6), (2362, 0), (2400, 10)], 5),
+            o.update(yaw=180, walk=1, hands=(DRAG_H, HANG[1]), hat2=0, hunch=0.24, head_tilt=snapv(f, [(UND0, 6), (2362, 0), (2400, 10)], 5),
                      head_turn=snapv(f, [(UND0, 0), (2340, 26), (2370, 0)], 5))
             return p, o
-        mp = michael(f)[0]; ank = (mp[0], 0.2, mp[2])
+        mp = add(path(UROCK - 1, [(UND0, U0), (UROCK, U1)], lin), fwd(180), -0.62); ank = (mp[0], 0.2, mp[2])   # where Michael's feet end up (no michael() call: avoids recursion)
         if f < ULEAVE:
             pts = [(UROCK + 6, U1), (CHAIN0, (0.55, 0.0, 0.5)), (CHAIN1 - 6, (0.6, 0.0, 1.25))]
             p = path(f, pts, lin); hd = heading(f, pts)
-            hl = snap3(f, [(UROCK, (-0.22, 0.42, -0.62)), (UROCK + 6, HANG[0]), (CHAIN0 - 6, (-0.3, 1.05, 0.45)), (CHAIN1 - 4, (-0.25, 0.55, 0.5)), (CHAIN1 + 4, HANG[0])], 4)
+            hl = snap3(f, [(UROCK, DRAG_H), (UROCK + 6, HANG[0]), (CHAIN0 - 6, (-0.3, 1.05, 0.45)), (CHAIN1 - 4, (-0.25, 0.55, 0.5)), (CHAIN1 + 4, HANG[0])], 4)
             yw = snapy(f, [(UROCK, 180), (UROCK + 8, yaw_to(U1, RING)), (CHAIN0 + 2, yaw_to((0.55, 0, 0.5), ank)), (CHAIN1 - 4, yaw_to((0.6, 0, 1.25), ank))], 4)
             o.update(yaw=yw, walk=1 if (UROCK + 6 <= f < CHAIN0 or CHAIN0 + 4 <= f < CHAIN1 - 6) else 0, hands=(hl, HANG[1]), hat2=1 if f >= UROCK + 6 else 0,
                      hunch=0.16 + 0.3 * smooth(ramp(f, CHAIN1 - 14, CHAIN1 - 6)) * (1 - smooth(ramp(f, CHAIN1 + 2, CHAIN1 + 10))),
@@ -192,22 +193,27 @@ def michael(f):
                  head_tilt=snapv(f, [(1802, 8), (1820, 14), (KNOCK2, -16), (KNOCK2 + 14, 0)], 4))
         return (MM_[0], 0.11 * fl, MM_[2]), o
     lie = dict(o, pitch=-87, hunch=0.06, kblood=1, hwound=1, hands=((-0.48, 1.05, 0.05), (0.48, 1.05, 0.05)), knife=1, mdirR=(0.0, 1.0, 0.0))
-    if f < CAMP0:          # dragged by the ankle behind Jason
-        jp = jason(f)[0]; k_ = smooth(ramp(f, GRAB - 4, GRAB + 6))
-        fp = add(jp, fwd(-90), -0.62) if f >= GRAB else MM_
-        p = LV(MM_, fp, k_) if f < DRAG0 else fp
-        return (p[0], 0.13 + 0.1 * k_, p[2]), dict(lie, yaw=-90, head_turn=snapv(f, [(GRAB, 0), (2040, 30), (2080, -20)], 6))
+    def held(g):           # feet pinned in Jason's left fist; body slopes back so the head trails on the ground
+        jp, jo = jason(g); hp = jl(jp, jo['yaw'], DRAG_H)
+        return (hp[0], hp[1] - 0.06, hp[2]), jo['yaw']
+    if f < CAMP0:          # dragged by the ankles behind Jason
+        k_ = smooth(ramp(f, GRAB - 6, GRAB + 1))
+        hp, yw = held(max(f, GRAB))
+        p = LV((MM_[0], 0.13, MM_[2]), hp, k_)
+        return p, dict(lie, yaw=-90, pitch=lerp(-87, -108, k_), head_turn=snapv(f, [(GRAB, 0), (2040, 30), (2080, -20)], 6))
     if f < UND0:
-        jp, jo = jason(f); fp = add(jp, fwd(jo['yaw']), -0.62)
-        return (fp[0], max(jp[1], -2.6) + 0.22, fp[2]), dict(lie, yaw=jo['yaw'])
+        hp, yw = held(f)
+        return hp, dict(lie, yaw=yw, pitch=-108)
     if f < MASK1:
-        if f < UROCK:
-            jp, jo = jason(f); fp = add(jp, fwd(jo['yaw']), -0.62)
-            return (fp[0], ugy(fp[2]) + 0.22, fp[2]), dict(lie, yaw=180, head_turn=snapv(f, [(UND0, 0), (2300, 20), (2360, -10)], 6))
+        if f < UROCK + 6:
+            hp, yw = held(min(f, UROCK))
+            return hp, dict(lie, yaw=180, pitch=-108, head_turn=snapv(f, [(UND0, 0), (2300, 20), (2360, -10)], 6))
         fp = add(path(UROCK - 1, [(UND0, U0), (UROCK, U1)], lin), fwd(180), -0.62)
+        hp, yw = held(UROCK); dr = smooth(ramp(f, UROCK + 6, UROCK + 12))           # he lets go: the legs drop to the lake bed
+        lp = (fp[0], ugy(fp[2]) + 0.1, fp[2]); p = LV(hp, lp, dr)
         st = 0.0
         if f >= ULEAVE: st = 0.35 * max(0.0, math.sin((f - ULEAVE) * 0.25))       # tries to sit up; the chain holds
-        return (fp[0], ugy(fp[2]) + 0.1, fp[2]), dict(lie, yaw=180, pitch=-87, hunch=0.06 + st, head_tilt=snapv(f, [(UROCK, 0), (ULEAVE, 10)], 6))
+        return p, dict(lie, yaw=180, pitch=lerp(-108, -87, dr), hunch=0.06 + st, head_tilt=snapv(f, [(UROCK, 0), (ULEAVE, 10)], 6))
     return (0, -40, 0), dict(o, show=0)
 
 # ---- the kids ----
