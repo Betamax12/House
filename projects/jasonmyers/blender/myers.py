@@ -48,12 +48,12 @@ def make_michael(name='michael'):
     _o(name + '_hair', cap, HAIR, loc=(0, 0.035, -0.012), parent=D['face'], smooth=True, ink=0.007)
     R_ = random.Random(31)
     for k in range(9):   # messy flat locks lying on the cap (no lumps sticking up)
-        a = R_.uniform(-2.7, 2.7); yy = R_.uniform(0.05, 0.15)
+        a = R_.uniform(1.15, 2.9) * (1 if k % 2 else -1); yy = R_.uniform(0.05, 0.15)   # sides/back only: nothing on the face
         rr = 0.128 * math.sqrt(max(0.05, 1 - ((yy - 0.035) / 0.15) ** 2))
         _o(f'{name}_tuft{k}', _ell(1.0, (0.03, 0.014, 0.04)), HAIR if k % 3 else HAIRd,
            loc=(rr * math.sin(a), yy + 0.035, -0.012 + rr * math.cos(a) * (0.6 if math.cos(a) > 0 else 1)), rot=(R_.uniform(-0.4, 0.4), a, R_.uniform(-0.3, 0.3)), parent=D['face'], smooth=True, ink=0.003)
     for sx in (-1, 0.25, 1):   # fringe strands over the forehead
-        _o(f'{name}_fr{sx}', _ell(1.0, (0.03, 0.04, 0.012)), HAIR, loc=(sx * 0.05, 0.1, 0.1), rot=(-0.55, 0, sx * 0.35), parent=D['face'], smooth=True, ink=0.003)
+        _o(f'{name}_fr{sx}', _ell(1.0, (0.03, 0.04, 0.012)), HAIR, loc=(sx * 0.05, 0.125, 0.085), rot=(-0.75, 0, sx * 0.35), parent=D['face'], smooth=True, ink=0.003)
     def _zs(x, y): return hs[2] * math.sqrt(max(0.0, 1 - (x / hs[0]) ** 2 - (y / hs[1]) ** 2))
     def conform(nm, pts, M, off):
         bm_ = bmesh.new(); cx = sum(p_[0] for p_ in pts) / len(pts); cy = sum(p_[1] for p_ in pts) / len(pts); ring = []
