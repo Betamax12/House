@@ -1,0 +1,525 @@
+{
+ "duration": 96.892229,
+ "frames30": 2907,
+ "source": "silence-align (cost 3.90)",
+ "segments": [
+  [
+   0.0,
+   1.88271
+  ],
+  [
+   2.21419,
+   3.36421
+  ],
+  [
+   3.72321,
+   3.95437
+  ],
+  [
+   4.08556,
+   6.52494
+  ],
+  [
+   6.88554,
+   8.14317
+  ],
+  [
+   8.4956,
+   9.77735
+  ],
+  [
+   10.2532,
+   11.4745
+  ],
+  [
+   11.7006,
+   12.3389
+  ],
+  [
+   12.5147,
+   13.6473
+  ],
+  [
+   14.2178,
+   15.0165
+  ],
+  [
+   15.327,
+   16.0511
+  ],
+  [
+   16.4836,
+   17.4186
+  ],
+  [
+   17.7009,
+   18.7291
+  ],
+  [
+   19.0396,
+   20.272
+  ],
+  [
+   20.8429,
+   21.1968
+  ],
+  [
+   21.5457,
+   23.5956
+  ],
+  [
+   23.7812,
+   24.7648
+  ],
+  [
+   25.0082,
+   26.389
+  ],
+  [
+   26.7638,
+   27.6199
+  ],
+  [
+   28.2121,
+   29.6924
+  ],
+  [
+   30.0714,
+   31.43
+  ],
+  [
+   31.9924,
+   33.9683
+  ],
+  [
+   34.3895,
+   36.4307
+  ],
+  [
+   36.9631,
+   37.3626
+  ],
+  [
+   37.6215,
+   39.4494
+  ],
+  [
+   39.8129,
+   41.5857
+  ],
+  [
+   41.9675,
+   43.2945
+  ],
+  [
+   43.726,
+   44.4241
+  ],
+  [
+   44.7104,
+   45.3817
+  ],
+  [
+   45.7588,
+   48.1045
+  ],
+  [
+   48.367,
+   50.3957
+  ],
+  [
+   50.9677,
+   51.4924
+  ],
+  [
+   51.7002,
+   53.3217
+  ],
+  [
+   53.8099,
+   54.8684
+  ],
+  [
+   55.1681,
+   55.9094
+  ],
+  [
+   56.1931,
+   57.726
+  ],
+  [
+   58.1138,
+   58.3889
+  ],
+  [
+   58.7654,
+   60.6499
+  ],
+  [
+   61.0092,
+   61.5618
+  ],
+  [
+   62.0538,
+   64.134
+  ],
+  [
+   64.5576,
+   66.5385
+  ],
+  [
+   67.0892,
+   68.0
+  ],
+  [
+   68.144,
+   69.9897
+  ],
+  [
+   70.3526,
+   71.0545
+  ],
+  [
+   71.3092,
+   72.2431
+  ],
+  [
+   72.7614,
+   74.3164
+  ],
+  [
+   74.8755,
+   76.0664
+  ],
+  [
+   76.4419,
+   78.4399
+  ],
+  [
+   78.7922,
+   80.7165
+  ],
+  [
+   81.2352,
+   82.6827
+  ],
+  [
+   82.9921,
+   84.1606
+  ],
+  [
+   84.6828,
+   86.9438
+  ],
+  [
+   87.29,
+   87.7352
+  ],
+  [
+   88.101,
+   88.7001
+  ],
+  [
+   89.2506,
+   90.4728
+  ],
+  [
+   90.7989,
+   92.5155
+  ],
+  [
+   93.0258,
+   93.3786
+  ],
+  [
+   93.6703,
+   95.4017
+  ],
+  [
+   95.7335,
+   96.6874
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Jason climbed out of the Underground...",
+   "s": 0.0,
+   "e": 1.883
+  },
+  {
+   "text": "on Halloween night...",
+   "s": 2.214,
+   "e": 3.364
+  },
+  {
+   "text": "and every kid on the street thought he was a costume.",
+   "s": 3.723,
+   "e": 6.525
+  },
+  {
+   "text": "\"Cool mask, dude.\"",
+   "s": 6.886,
+   "e": 8.143
+  },
+  {
+   "text": "Haddonfield, Illinois.",
+   "s": 8.496,
+   "e": 9.777
+  },
+  {
+   "text": "Jason Voorhees...",
+   "s": 10.253,
+   "e": 11.475
+  },
+  {
+   "text": "versus...",
+   "s": 11.701,
+   "e": 12.339
+  },
+  {
+   "text": "Michael Myers.",
+   "s": 12.515,
+   "e": 13.647
+  },
+  {
+   "text": "White mask.",
+   "s": 14.218,
+   "e": 15.017
+  },
+  {
+   "text": "Kitchen knife.",
+   "s": 15.327,
+   "e": 16.051
+  },
+  {
+   "text": "Never runs...",
+   "s": 16.484,
+   "e": 17.419
+  },
+  {
+   "text": "never talks...",
+   "s": 17.701,
+   "e": 18.729
+  },
+  {
+   "text": "never dies.",
+   "s": 19.04,
+   "e": 20.272
+  },
+  {
+   "text": "You see,",
+   "s": 20.843,
+   "e": 21.197
+  },
+  {
+   "text": "Michael has been shot six times...",
+   "s": 21.546,
+   "e": 23.596
+  },
+  {
+   "text": "set on fire...",
+   "s": 23.781,
+   "e": 24.765
+  },
+  {
+   "text": "and he still gets up.",
+   "s": 25.008,
+   "e": 26.389
+  },
+  {
+   "text": "So does Jason.",
+   "s": 26.764,
+   "e": 27.62
+  },
+  {
+   "text": "Michael walks toward Jason.",
+   "s": 28.212,
+   "e": 29.692
+  },
+  {
+   "text": "Jason walks toward Michael.",
+   "s": 30.071,
+   "e": 31.43
+  },
+  {
+   "text": "The slowest chase in history...",
+   "s": 31.992,
+   "e": 33.968
+  },
+  {
+   "text": "a kid on a tricycle passes them both.",
+   "s": 34.389,
+   "e": 36.431
+  },
+  {
+   "text": "Then...",
+   "s": 36.963,
+   "e": 37.363
+  },
+  {
+   "text": "the knife goes into Jason's chest.",
+   "s": 37.621,
+   "e": 39.449
+  },
+  {
+   "text": "The hatchet goes into Michael's shoulder.",
+   "s": 39.813,
+   "e": 41.586
+  },
+  {
+   "text": "Neither one falls.",
+   "s": 41.968,
+   "e": 43.294
+  },
+  {
+   "text": "Ten minutes.",
+   "s": 43.726,
+   "e": 44.424
+  },
+  {
+   "text": "An hour.",
+   "s": 44.71,
+   "e": 45.382
+  },
+  {
+   "text": "Two silent guys stabbing each other...",
+   "s": 45.759,
+   "e": 48.105
+  },
+  {
+   "text": "while trick-or-treaters walk right around them.",
+   "s": 48.367,
+   "e": 50.396
+  },
+  {
+   "text": "Finally Jason knocks Michael flat.",
+   "s": 50.968,
+   "e": 53.322
+  },
+  {
+   "text": "Jason turns away...",
+   "s": 53.81,
+   "e": 54.868
+  },
+  {
+   "text": "and behind him...",
+   "s": 55.168,
+   "e": 55.909
+  },
+  {
+   "text": "Michael sits straight up.",
+   "s": 56.193,
+   "e": 57.726
+  },
+  {
+   "text": "Wait...",
+   "s": 58.114,
+   "e": 58.389
+  },
+  {
+   "text": "how do you kill someone who can't die?",
+   "s": 58.765,
+   "e": 60.65
+  },
+  {
+   "text": "You don't.",
+   "s": 61.009,
+   "e": 61.562
+  },
+  {
+   "text": "You put him somewhere he can't climb out of.",
+   "s": 62.054,
+   "e": 64.134
+  },
+  {
+   "text": "And Jason knows exactly where.",
+   "s": 64.558,
+   "e": 66.538
+  },
+  {
+   "text": "He drags Michael eight hundred miles to Crystal Lake.",
+   "s": 67.089,
+   "e": 69.99
+  },
+  {
+   "text": "He walks.",
+   "s": 70.353,
+   "e": 71.055
+  },
+  {
+   "text": "The whole way.",
+   "s": 71.309,
+   "e": 72.243
+  },
+  {
+   "text": "Then he walks into the water.",
+   "s": 72.761,
+   "e": 74.316
+  },
+  {
+   "text": "Michael doesn't need air...",
+   "s": 74.876,
+   "e": 76.066
+  },
+  {
+   "text": "but Jason knows the bottom of this lake...",
+   "s": 76.442,
+   "e": 78.44
+  },
+  {
+   "text": "he lived down there for forty years.",
+   "s": 78.792,
+   "e": 80.716
+  },
+  {
+   "text": "He chains Michael to a rock...",
+   "s": 81.235,
+   "e": 82.683
+  },
+  {
+   "text": "and walks out alone.",
+   "s": 82.992,
+   "e": 84.161
+  },
+  {
+   "text": "A white mask floats up to the surface.",
+   "s": 84.683,
+   "e": 86.944
+  },
+  {
+   "text": "Winner...",
+   "s": 87.29,
+   "e": 87.735
+  },
+  {
+   "text": "Jason.",
+   "s": 88.101,
+   "e": 88.7
+  },
+  {
+   "text": "Michael never stops...",
+   "s": 89.251,
+   "e": 90.473
+  },
+  {
+   "text": "but Jason has a whole lake.",
+   "s": 90.799,
+   "e": 92.516
+  },
+  {
+   "text": "So...",
+   "s": 93.026,
+   "e": 93.379
+  },
+  {
+   "text": "could anyone else beat Jason?",
+   "s": 93.67,
+   "e": 95.402
+  },
+  {
+   "text": "Tell me in the comments.",
+   "s": 95.734,
+   "e": 96.687
+  }
+ ]
+}
