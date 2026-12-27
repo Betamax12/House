@@ -46,3 +46,6 @@ projects/jasonsiren/work/sheet_run.py
 projects/jasonsiren/work/dbg/
 projects/jasonsiren/work/*.log
 projects/phossyjaw/work/
+projects/*/work/st/
+projects/*/work/dbg/
+projects/*/work/*.log
