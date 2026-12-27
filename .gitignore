@@ -47,5 +47,6 @@ projects/jasonsiren/work/dbg/
 projects/jasonsiren/work/*.log
 projects/phossyjaw/work/
 projects/*/work/st/
+projects/*/work/st[0-9]*/
 projects/*/work/dbg/
 projects/*/work/*.log
