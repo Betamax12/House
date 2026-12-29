@@ -1644,7 +1644,27 @@ function moveTable0(F, big) {
   if (F.kind === 'myers') return [['overhand', 0.26], ['stab', 0.22], ['slash', 0.2], ['choke', 0.1 * g], ['kick', 0.08], ['wait', 0.14]];
   return [['slash', 0.34], ['chop', 0.2], ['stab', 0.14], ['kick', 0.12], ['back', 0.08], ['wait', 0.12]];
 }
+// Jason/Michael with no arms and no legs left: just a body and a head. The other mob comes and ends it.
+const isStump = O => O && O.def.noFall && O.arms === 0 && O.legs === 0 && !O.removed.head && !O.eaten && O.st !== 'dead';
+const EATERS = new Set(['siren', 'wendigo', 'crawler', 'smile', 'rake', 'jack']);
+function finishStump(F, O) {
+  F.act = null; F.st = 'idle'; F.face = Math.sign(O.x - F.x) || F.face;
+  blood(O.x, O.y - 90, F.face, 120, 1.2); shake(18, 0.5); hitstop = 0.2; SFX.rip(); SFX.splat();
+  const wolf = F.kind === 'skin' && F.form === 'wolf';
+  if ((EATERS.has(F.kind) || wolf) && F.arms + 1 > 0) {   // devours what's left of him
+    if (F.def.regen || F.kind === 'jack') F.hp = Math.min(F.def.hp, F.hp + F.def.hp * 0.3);
+    O.removed.head = true; O.eaten = true; O.weapon = null;
+    defeat(O, F, F.kind === 'siren' ? 'SWALLOWED WHOLE!' : 'EATS WHAT\'S LEFT!'); return;
+  }
+  decap(O, F);
+  const word = F.arms === 0 ? 'BITES HIS HEAD OFF!' : F.weapon ? 'CHOPS HIS HEAD OFF!' : 'RIPS HIS HEAD OFF!';
+  defeat(O, F, word);
+}
 function plan(F, O, ad, dir) {
+  if (isStump(O) && F.st !== 'held' && !O.heldBy) {   // go and finish him off
+    if (ad > 95 + (F.def.big ? 50 : 0)) return { mv: dir };
+    finishStump(F, O); return {};
+  }
   if (O && O.st === 'down' && O.def.immortal && !O.kd && O.hp <= 0) {   // he'll get up again: go and take something off
     if (canCut(F)) return ad > 100 + (F.def.big ? 60 : 0) ? { mv: dir } : { act: 'finish' };
     if (hum(F) && !F.weapon && F.arms > 0) { const it = nearItem(F, 450); if (it) { const d = it.x - F.x; return Math.abs(d) < 60 ? { act: 'pickup' } : { mv: Math.sign(d) }; } }
