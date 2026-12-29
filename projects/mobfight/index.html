@@ -264,7 +264,7 @@ ACT.jack = Object.assign(humanSet(Jk), {
 });
 // ----- Wrong Turn brothers (Three Finger fights; he calls the other two in) -----
 ACT.wt = Object.assign(humanSet(Wt), {
-  brothers: { dur: 1.1, at: 0.4, fn: callBrothers, keys: [[0, WtI], [0.3, Wt({ lean: -0.2, ht: -0.5, h1: [20, -70], wa: -1.6 })], [0.9, Wt({ lean: -0.2, ht: -0.5, h1: [20, -70], wa: -1.6 })], [1.1, WtI]] }
+  brothers: { dur: 0.6, at: 0.2, fn: callBrothers, keys: [[0, WtI], [0.15, Wt({ lean: -0.2, ht: -0.5, h1: [20, -70], wa: -1.6 })], [0.45, Wt({ lean: -0.2, ht: -0.5, h1: [20, -70], wa: -1.6 })], [0.6, WtI]] }
 });
 ACT.saw = humanSet(mkB('saw')); ACT.oneeye = humanSet(mkB('oneeye'));
 const finishMove = B => ({ dur: 0.8, at: 0.42, fn: finishDowned, sfx: 'heavy',
@@ -360,7 +360,7 @@ ACT.crawler = {
   flurry: Object.assign({}, ACT.scp.flurry, { dmg: () => 5 }),
   pounce: ACT.scp.pounce,
   mimic: { dur: 1.2, at: 0.3, fn: mimicVoice, keys: [[0, CrI], [0.3, Cr({ ht: -1.5, mouth: 1 })], [0.9, Cr({ ht: -1.5, mouth: 1 })], [1.2, CrI]] },
-  pack: { dur: 1.0, at: 0.35, fn: packCall, keys: [[0, CrI], [0.3, Cr({ ht: -1.7, mouth: 1, jit: 3, lean: 0.8 })], [0.8, Cr({ ht: -1.7, mouth: 1, jit: 3, lean: 0.8 })], [1.0, CrI]] },
+  pack: { dur: 0.6, at: 0.2, fn: packCall, keys: [[0, CrI], [0.15, Cr({ ht: -1.7, mouth: 1, jit: 3, lean: 0.8 })], [0.45, Cr({ ht: -1.7, mouth: 1, jit: 3, lean: 0.8 })], [0.6, CrI]] },
   finish: ACT.scp.finish
 };
 // ----- Skinwalker -----
@@ -1621,7 +1621,7 @@ function plan(F, O, ad, dir) {
     return r < 0.5 ? { act: 'claw' } : r < 0.85 ? { act: 'flurry' } : {};
   }
   if (k === 'crawler') {   // pack hunter
-    if (ad > 300 && F.cd2 <= 0 && r < 0.12) return { act: 'pack' };
+    if (F.cd2 <= 0 && r < 0.3) return { act: 'pack' };   // calls the pack whenever it's ready, near or far
     if (ad > 420 && F.cd <= 0 && r < 0.05) { F.cd = 9; return { act: 'mimic' }; }
     if (ad > 220 && ad < 440 && F.legs === 2 && r < 0.18) return { act: 'pounce' };
     if (ad > 140) return { mv: dir };
@@ -1647,6 +1647,7 @@ function plan(F, O, ad, dir) {
     return { mv: dir };
   }
   if (hum(F)) {
+    if (k === 'wt' && F.cd2 <= 0 && F.arms > 0 && r < 0.35) return { act: 'brothers' };   // calls his brothers whenever he can
     const danger = O.kind === 'scp' && O.enraged > 0;
     if (!F.weapon && F.arms > 0) {
       let it = nearItem(F, 200);                                     // right next to me
@@ -1663,7 +1664,6 @@ function plan(F, O, ad, dir) {
       if (k === 'jeff' && F.weapon && ad > 160 && ad < 380 && r < 0.2) return { act: 'lunge' };
       if (k === 'toby' && F.ammo > 0 && ad > 300 && r < 0.05) return { act: 'hthrow' };
       if (k === 'jason' && F.weapon && ad > 380 && r < 0.03) return { act: 'throw' };
-      if (k === 'wt' && F.cd2 <= 0 && ad > 200 && r < 0.12) return { act: 'brothers' };
       if ((k === 'jason' || k === 'myers') && ad > 420 && F.cd2 <= 0 && r < 0.08) { F.cd2 = 8; return { act: 'shift' }; }
       if (ad > 480 && r < 0.025) return { act: 'taunt' };
       return { mv: dir };
