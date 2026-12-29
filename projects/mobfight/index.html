@@ -659,7 +659,15 @@ function hit(F, O, dmg, kb, o = {}) {
   if (O.kind === 'scp' && O.enraged <= 0 && O.st !== 'scream') O.rage = Math.min(100, O.rage + 14);
   if (O.weapon && !blk && d >= 9 && Math.random() < 0.3) dropWeapon(O);
   if (O.hp <= 0) { kill(O, F, o); return true; }
-  if (!blk && o.heavy && (o.blade || o.claw) && O.arms > 0 && O.hp < O.def.hp * 0.35 && !O.def.big && Math.random() < (O.def.immortal ? 0.07 : 0.12)) cutLimb(O, F);
+  if (!blk && (o.blade || o.claw) && O.st !== 'dead' && O.st !== 'held') {   // any blade or claw hit can take something off
+    const w = o.blade ? (F.weapon || 'machete') : 'claw';
+    const base = { axe: 0.14, machete: 0.12, hatchet: 0.1, claw: 0.06, knife: 0.03 }[w] || 0.06;
+    const hurt = 1 - clamp(O.hp / O.def.hp, 0, 1);
+    let ch = base * (o.heavy ? 2 : 1) * (1 + hurt) * (O.def.big ? 0.5 : 1) * (O.def.immortal ? 0.45 : 1);
+    if (o.heavy && (w === 'axe' || w === 'machete') && O.hp < O.def.hp * 0.25 && !O.def.big && Math.random() < 0.05) {
+      decap(O, F); if (O.def.immortal) defeat(O, F, 'IN PIECES!'); else { O.hp = 0; defeat(O, F, 'HEAD OFF!'); }
+    } else if ((O.arms > 0 || O.legs > 0) && Math.random() < ch) cutLimb(O, F);
+  }
   return true;
 }
 function kill(O, F, o) {
