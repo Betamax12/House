@@ -99,17 +99,17 @@ const SFX = {
 // ================= characters =================
 const DEF = {
   jason: { name: 'JASON', body: 'human', hp: 230, spd: 190, jump: 640, T: 72, ua: 37, la: 37, ul: 47, ll: 47, hr: 27, tw: 46, weapon: 'machete', immortal: true, noFlinch: true, noFall: true, pow: 1, wstep: 7,
-    lore: ['Never flinches. Never falls.', 'Only stops in pieces or armless.', 'Machete. SHIFTS behind you.'] },
+    lore: ['Never flinches. Never falls. Regenerates.', 'Crushes skulls bare-handed.', 'Only stops in pieces or armless.'] },
   scp: { name: 'SCP-096', body: 'thin', hp: 200, spd: 105, rspd: 560, jump: 940, T: 92, ua: 60, la: 62, ul: 64, ll: 64, hr: 20, tw: 26, k: 1, lw: 10, wstep: 6,
     immortal: true, regrow: true, lore: ['Regrows anything INSTANTLY.', 'Only explosives can kill it.', 'Nobody here has any: DOOMED.'], rageArmor: true },
-  jeff: { name: 'JEFF THE KILLER', body: 'human', hp: 175, spd: 270, jump: 700, T: 68, ua: 35, la: 35, ul: 46, ll: 46, hr: 25, tw: 40, weapon: 'knife', pow: 0.9, wstep: 11,
-    dodge: 0.28, lore: ['Never blinks. Dodges hits.', 'Knife jabs and a lunge stab.', 'Finisher: GO TO SLEEP.'] },
-  toby: { name: 'TICCI TOBY', body: 'human', hp: 195, spd: 215, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'hatchet', ammo: 2, tough: 0.5, pow: 0.95, wstep: 9,
-    armor: true, lore: ['Feels no pain: hits don\'t stop him.', 'Two hatchets. Throws spares.', 'Spinning hatchet combo.'] },
+  jeff: { name: 'JEFF THE KILLER', body: 'human', hp: 175, spd: 300, jump: 700, T: 68, ua: 35, la: 35, ul: 46, ll: 46, hr: 25, tw: 40, weapon: 'knife', pow: 0.9, wstep: 11,
+    dodge: 0.4, lore: ['Never blinks. Dodges almost anything.', 'Knife jabs and a lunge stab.', 'Finisher: GO TO SLEEP.'] },
+  toby: { name: 'TICCI TOBY', body: 'human', hp: 195, spd: 215, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'hatchet', ammo: 2, tough: 0.5, noFlinch: true, pow: 0.95, wstep: 9,
+    armor: true, lore: ['CIPA: feels NO pain. Never flinches.', 'Two hatchets. Throws spares.', 'Spinning hatchet combo.'] },
   myers: { name: 'MICHAEL MYERS', body: 'human', hp: 240, spd: 125, jump: 600, T: 74, ua: 38, la: 38, ul: 48, ll: 48, hr: 26, tw: 46, weapon: 'knife', immortal: true, noFlinch: true, noFall: true, pow: 1.15, wstep: 5.5,
-    armor: true, lore: ['Never flinches. Never falls.', 'Only stops in pieces or armless.', 'Knife. Vanishes. Reappears.'] },
-  siren: { name: 'SIREN HEAD', body: 'thin', hp: 300, spd: 125, jump: 0, T: 150, ua: 105, la: 108, ul: 112, ll: 112, hr: 22, tw: 34, k: 1.75, lw: 15, big: true, wstep: 4,
-    lore: ['Mimics voices to lure you.', 'Hides as a pole. Siren blast.', 'Grabs you and SLAMS.'] }
+    armor: true, lore: ['Never flinches. Never falls.', 'Lifts you up on his knife.', 'Vanishes. Reappears behind you.'] },
+  siren: { name: 'SIREN HEAD', body: 'thin', hp: 520, spd: 170, hide: 0.55, jump: 0, T: 150, ua: 105, la: 108, ul: 112, ll: 112, hr: 22, tw: 34, k: 1.75, lw: 15, big: true, wstep: 4,
+    lore: ['40 ft tall. Bullets barely hurt it.', 'Mimics voices. Hides as a pole.', 'Grabs you and EATS you.'] }
 };
 const KINDS = ['jason', 'scp', 'jeff', 'toby', 'myers', 'siren'];
 const hum = F => F.def.body === 'human';
@@ -448,6 +448,7 @@ function drawWeapon(type, x, y, ang, bloody) {
 
 const has = (F, p) => !(F.removed && F.removed[p]) && (!F.only || F.only.has(p));
 function drawFighter(F, P) {
+  if (F.eaten) return;   // nothing left: Siren Head ate it
   const Rg = rig(F, P), D = F.def, C = cols(F), j = hum(F), k = D.k || 1;
   ctx.save();
   if (F.act && F.act.n === 'shift') ctx.globalAlpha = clamp(Math.abs(F.act.t - 0.45) / 0.3, 0.02, 1);
@@ -612,7 +613,7 @@ let scene = 'menu', P1 = null, P2 = null;
 let items = [], parts = [], debris = [], bursts = [], founts = [], waves = [];
 const cam = { x: W / 2, z: 1 };
 let NOAI = false, slowT = 0, SPEED = 1;
-let drawT = 0, hitstop = 0, shakeT = 0, shakeM = 0, dropT = 10, endT = 0, winner = null, introT = 0, sceneT = 0;
+let drawT = 0, fightT = 0, hitstop = 0, shakeT = 0, shakeM = 0, dropT = 10, endT = 0, winner = null, introT = 0, sceneT = 0;
 const stainC = document.createElement('canvas'); stainC.width = W; stainC.height = H; const sctx = stainC.getContext('2d');
 function clearStains() { sctx.clearRect(0, 0, W, H); }
 
@@ -686,6 +687,8 @@ function hit(F, O, dmg, kb, o = {}) {
     if (o.words) burst(pt[0] + F.face * 20, pt[1] - 30, pick(o.words), o.blade || o.claw ? '#ff3b3b' : '#ffd23a', o.heavy ? 1.2 : 1);
   }
   if (!blk) { say(O, 'hurt', 0.14); say(F, 'hit', 0.06); }
+  if (F.kind === 'myers' && o.impale && !blk && !O.def.immortal && !O.def.big && O.st !== 'held' && O.hp - d < O.def.hp * 0.5) { impaleKill(O, F); return true; }   // The Shape lifts you on the knife
+  if (O.def.hide) d *= o.heavy && o.blade ? Math.min(1, O.def.hide + 0.25) : O.def.hide;   // Siren Head's hide shrugs most of it off
   const armor = O.def.noFlinch || (O.def.armor && !o.heavy) || (O.kind === 'scp' && O.enraged > 0);
   O.hp -= d; O.hitFlash = 0.09; O.vx = F.face * kb * (O.def.noFlinch ? 0.12 : O.def.big ? 0.35 : O.def.armor ? 0.5 : 1);
   if (armor && O.act && !O.act.holding) { if (Math.random() < 0.3) burst(O.x, O.y - 250, O.kind === 'jason' || O.kind === 'myers' ? "DOESN'T FLINCH" : O.kind === 'toby' ? "DOESN'T FEEL IT" : O.kind === 'scp' ? 'UNSTOPPABLE' : 'NO REACTION', '#ffffff', 0.75); }
@@ -741,7 +744,7 @@ function goDown(O) {
 // SCP-096: whatever comes off grows straight back. Only an explosion could end it, and nobody here has one
 function regrowSoon(O, t = 0.35) { if (O.def.regrow) O.regrowT = O.regrowT > 0 ? Math.min(O.regrowT, t) : t; }
 function regrowNow(O) {
-  O.regrowT = 0; O.removed = {}; O.arms = 2; O.legs = 2;
+  O.regrowT = 0; O.removed = {}; O.arms = 2; O.legs = 2; O.hp = Math.max(O.hp, O.def.hp * 0.75);
   if (O.st === 'dead') { O.st = 'idle'; O.rot = 0; O.rotV = 0; O.vy = 0; O.y = GY; O.hp = Math.max(O.hp, O.def.hp * 0.75); O.inv = 0.5; }
   O.pinned = false; O.impaled = false;
   burst(O.x, O.y - 270, pick(['IT REGROWS!', 'GROWS RIGHT BACK!', "IT WON'T DIE!"]), '#ff6bd0', 1.3); SFX.back(); shake(6, 0.25);
@@ -872,15 +875,15 @@ function shiftBehind(F, O) {
 }
 function mimicVoice(F, O) {
   burst(F.x + F.face * 60, F.y - 520, pick(['"HELP ME!"', '"OVER HERE..."', '"HELLO?"']), '#ffffff', 1); SFX.mimic();
-  if (O && alive(O) && O.st !== 'held') { O.lured = 1.6; burst(O.x, O.y - 240, 'LURED...', '#d44bd8', 0.85); }
+  if (O && alive(O) && O.st !== 'held') { O.lured = 2.6; burst(O.x, O.y - 240, 'LURED...', '#d44bd8', 0.85); }
 }
 function sirenBlast(F, O) {
   F.cd = 7; waves.push({ F, t: 0 }); SFX.siren(); shake(10, 1.1); burst(F.x, F.y - 500, 'WOOOOOO!', '#ffffff', 1.2);
   if (!O || !alive(O) || O.st === 'held') return;
   const dx = (O.x - F.x) * F.face; if (dx < -40 || dx > 800) return;
-  O.hp -= 7; O.hitFlash = 0.09;
+  O.hp -= 14; O.hitFlash = 0.09;
   if (O.def.noFlinch) { burst(O.x, O.y - 240, 'UNFAZED', '#ffffff', 1); if (O.hp <= 0) kill(O, F, {}); return; }
-  O.act = null; O.st = 'hurt'; O.stun = 1.4 * (O.def.tough || 1); O.vx = F.face * 320;
+  O.act = null; O.st = 'hurt'; O.stun = 2.2 * (O.def.tough || 1); O.vx = F.face * 320;
   burst(O.x, O.y - 240, 'STUNNED!', '#ffd23a', 1);
   if (O.kind === 'scp' && O.enraged <= 0) O.rage = Math.min(100, O.rage + 20);
   if (O.hp <= 0) kill(O, F, {});
@@ -946,7 +949,7 @@ function updF(F, O, C, dt) {
   if (F.regrowT > 0) { F.regrowT -= dt; if (F.regrowT <= 0) regrowNow(F); }
   F.t += dt; if (F.cd > 0) F.cd -= dt; if (F.cd2 > 0) F.cd2 -= dt; if (F.sayCd > 0) F.sayCd -= dt; if (F.bubble) F.bubble.t += dt;
   if (alive(F) && scene === 'fight' && !endT) { F.chatT -= dt; if (F.chatT <= 0) { F.chatT = rnd(7, 12); say(F, 'idle', 0.7); } }
-  if (F.kind === 'jason' && alive(F) && F.hp < F.def.hp) F.hp = Math.min(F.def.hp, F.hp + 1.2 * dt);   // slowly heals
+  if (F.kind === 'jason' && alive(F) && F.hp < F.def.hp) F.hp = Math.min(F.def.hp, F.hp + 3 * dt);   // regenerates
   if (F.hitFlash > 0) F.hitFlash -= dt; if (F.inv > 0 && F.st !== 'down' && F.st !== 'rise') F.inv -= dt;
   if (F.st === 'dead') { F.deadT += dt; fall(F, dt); phys(F, dt); return; }
   if (F.st === 'down') {
@@ -1070,13 +1073,25 @@ function holdUpdate(F, O, a, dt) {
     if (a.ht >= A.holdDur) { release(F, O, 1); F.act = null; }
     return;
   }
-  if (A.slam) {   // Siren Head: lifts you up high, then slams you into the floor
+  if (A.slam) {   // Siren Head: lifts you up high, then eats you or slams you into the floor
+    if (a.ht >= A.slamAt && !a.slammed && (O.hp < O.def.hp * 0.55 || Math.random() < 0.45)) {
+      a.slammed = true; O.hp = 0; O.heldBy = null;
+      const hx = F.x + F.face * 20, hy = F.y - 330;
+      for (let i = 0; i < 3; i++) blood(hx, hy, F.face, 50, 1.2);
+      burst(hx, hy - 60, 'DEVOURED!', '#ff3b3b', 1.8); SFX.rip(); SFX.splat(); shake(20, 0.6); hitstop = 0.2;
+      if (O.def.regrow) { ripKill(O, F); return; }        // 096 just grows back
+      if (O.def.immortal) { ripKill(O, F); burst(O.x, O.y - 300, 'IN PIECES!', '#ff3b3b', 1.3); return; }
+      O.eaten = true; O.st = 'dead'; O.deadT = 0; O.weapon = null; slowmo(); endMatch(F); return;
+    }
     if (a.ht >= A.slamAt) {
       a.slammed = true; O.hp -= 30; O.hitFlash = 0.1; O.st = 'hurt'; O.heldBy = null; O.y = GY;
       shake(18, 0.5); SFX.thud(); SFX.hit(); hitstop = 0.15; blood(O.x, GY - 30, F.face, 40); burst(O.x, GY - 140, 'SLAM!', '#ff3b3b', 1.5);
       if (O.hp <= 0) { burst(O.x, GY - 260, 'SLAMMED!', '#ff3b3b', 1.4); kill(O, F, { heavy: true }); } else knockDown(O, F);
     }
     return;
+  }
+  if (F.kind === 'jason' && !O.def.immortal && !O.def.big && a.ht > 0.8 && O.hp < O.def.hp * 0.45) {   // super strength: crushes the skull
+    O.heldBy = null; decap(O, F); burst(O.x, O.y - 300, 'SKULL CRUSHED!', '#ff3b3b', 1.6); defeat(O, F, 'DEAD'); F.act = null; return;
   }
   if (F.kind !== 'scp') {
     O.hp -= 11 * dt; if (Math.random() < dt * 4) blood(O.x, O.y - 170, F.face, 2, 0.4);
@@ -1245,7 +1260,7 @@ function playerInput() {
 function startFight(a, b) {
   P1 = mkF(a, 110, 1, true); P2 = mkF(b, 1170, -1, true); if (a === b) P2.alt = true;
   items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; clearStains();
-  dropT = 9; endT = 0; winner = null; drawT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
+  dropT = 9; endT = 0; winner = null; drawT = 0; fightT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
   cam.x = W / 2; cam.z = 1;
 }
 function toMenu() { scene = 'menu'; active = 1; touches.clear(); }
@@ -1276,6 +1291,7 @@ function update(dt) {
       separate(P1, P2);
       updItems(gdt);
       if (scene === 'fight' && !endT) { dropT -= gdt; if (dropT <= 0) skyDrop(); }
+      if (scene === 'fight' && !endT) { fightT += gdt; if (fightT > 180) { const a = P1.hp / P1.def.hp, b = P2.hp / P2.def.hp; endT = 3.2; winner = a === b ? null : a > b ? P1 : P2; burst(640, 300, 'TIME!', '#ffd23a', 2); if (winner) say(winner, 'win', 1, 1); } }
       if (scene === 'fight' && !endT && P1.def.regrow && P2.def.regrow) { drawT += gdt; if (drawT > 60) { endT = 3.2; winner = null; burst(640, 300, 'NEITHER CAN DIE', '#ff6bd0', 1.8); } }
     }
     if (endT) { endT -= dt; if (endT <= 0 && scene === 'fight') { scene = 'end'; sceneT = 0; if (alive(winner)) { winner.st = 'win'; winner.act = null; } } }
@@ -1393,7 +1409,7 @@ function drawItem(it) {
   if (it.ground && !it.chute) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(it.x + 30, GY - 1, 48, 5, 0, 0, 7); ctx.fill(); }
   drawWeapon(it.type, it.x - (it.ground ? -6 : 0), it.y, it.ang, it.bloody);
 }
-function shadow(F) { const h = clamp((GY - F.y) / 300, 0, 1); ctx.fillStyle = `rgba(0,0,0,${0.35 * (1 - h * 0.6)})`; ctx.beginPath(); ctx.ellipse(F.x, GY + 2, (hum(F) ? 46 : F.def.big ? 72 : 40) * (1 - h * 0.4), 9, 0, 0, 7); ctx.fill(); }
+function shadow(F) { if (F.eaten) return; const h = clamp((GY - F.y) / 300, 0, 1); ctx.fillStyle = `rgba(0,0,0,${0.35 * (1 - h * 0.6)})`; ctx.beginPath(); ctx.ellipse(F.x, GY + 2, (hum(F) ? 46 : F.def.big ? 72 : 40) * (1 - h * 0.4), 9, 0, 0, 7); ctx.fill(); }
 
 function bar(x, y, w, F, right, tag) {
   const f = clamp(F.hp / F.def.hp, 0, 1);
@@ -1441,7 +1457,7 @@ function drawFight() {
       ctx.beginPath(); if (F.face > 0) ctx.arc(o[0], o[1], rr, -0.55, 0.75); else ctx.arc(o[0], o[1], rr, Math.PI - 0.75, Math.PI + 0.55); ctx.stroke();
     }
   }
-  for (const F of [P1, P2]) if (F.st !== 'dead' || (F.bubble && F.bubble.t < 0.6)) drawBubble(F);
+  for (const F of [P1, P2]) if (!F.eaten && (F.st !== "dead" || (F.bubble && F.bubble.t < 0.6))) drawBubble(F);
   for (const b of bursts) drawBurst(b);
   ctx.restore();
   bar(40, 44, 470, P1, false, 'MOB 1'); bar(W - 510, 44, 470, P2, true, 'MOB 2');
