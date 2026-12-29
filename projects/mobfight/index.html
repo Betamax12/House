@@ -597,7 +597,12 @@ const stainC = document.createElement('canvas'); stainC.width = W; stainC.height
 function clearStains() { sctx.clearRect(0, 0, W, H); }
 
 function shake(m, t) { shakeM = Math.max(shakeM, m); shakeT = Math.max(shakeT, t); }
-function burst(x, y, text, col = '#ffd23a', size = 1) { bursts.push({ x, y, text, col, t: 0, size, rot: rnd(-0.15, 0.15) }); }
+// comic words: 0 = all, 1 = finishers only, 2 = none (remembered between visits)
+let FXW = 0; try { FXW = +(localStorage.getItem('mobfight_words') || 0) || 0; } catch (e) {}
+const FXN = ['WORDS: ALL', 'WORDS: FINISHERS', 'WORDS: OFF'];
+function cycleWords() { FXW = (FXW + 1) % 3; try { localStorage.setItem('mobfight_words', FXW); } catch (e) {} if (FXW) bursts = bursts.filter(b => FXW === 1 && b.size >= 1.3); }
+function burst(x, y, text, col = '#ffd23a', size = 1) {
+  if (FXW === 2 || (FXW === 1 && size < 1.3)) return; bursts.push({ x, y, text, col, t: 0, size, rot: rnd(-0.15, 0.15) }); }
 function blood(x, y, dir, n, spd = 1) {
   for (let i = 0; i < n && parts.length < 1100; i++)
     parts.push({ x, y, vx: (dir * rnd(40, 460) + rnd(-160, 160)) * spd, vy: -rnd(80, 620) * spd, r: rnd(2, 5.5), life: 2.5 });
@@ -1274,6 +1279,9 @@ function drawFight() {
   uiBtns = [{ x: W / 2 - 50, y: 14, w: 100, h: 40, fn: toMenu }, { x: W / 2 - 50, y: 60, w: 100, h: 36, fn: () => { SPEED = SPEED === 1 ? 2 : SPEED === 2 ? 0.5 : 1; } }];
   ctx.fillStyle = 'rgba(10,14,40,0.75)'; ctx.beginPath(); ctx.roundRect(W / 2 - 50, 14, 100, 40, 10); ctx.fill(); ctx.beginPath(); ctx.roundRect(W / 2 - 50, 60, 100, 36, 10); ctx.fill();
   txt('MENU', W / 2, 35, 22, '#fff', 'center', 0); txt('SPEED ×' + SPEED, W / 2, 79, 18, '#ffd23a', 'center', 0);
+  uiBtns.push({ x: W / 2 - 80, y: 102, w: 160, h: 32, fn: cycleWords });
+  ctx.fillStyle = 'rgba(10,14,40,0.75)'; ctx.beginPath(); ctx.roundRect(W / 2 - 80, 102, 160, 32, 10); ctx.fill();
+  txt(FXN[FXW], W / 2, 119, 16, FXW ? '#9fd0ff' : '#fff', 'center', 0);
   if (scene === 'end') drawEnd();
 }
 function drawEnd() {
@@ -1340,6 +1348,9 @@ function drawMenu() {
     uiBtns.push({ x, y, w, h, fn: () => { active = i; } });
   }
   txt('VS', W / 2, 190, 96, '#ff3b3b', 'center', 10);
+  ctx.fillStyle = 'rgba(10,14,40,0.8)'; ctx.beginPath(); ctx.roundRect(W / 2 - 110, 440, 220, 30, 10); ctx.fill();
+  txt(FXN[FXW], W / 2, 456, 17, FXW ? '#9fd0ff' : '#fff', 'center', 0);
+  uiBtns.push({ x: W / 2 - 110, y: 440, w: 220, h: 30, fn: cycleWords });
   if (slots[0] && slots[1]) button(W / 2 - 120, 268, 240, 84, 'FIGHT!', () => startFight(slots[0], slots[1]));
   else txt(active === 0 ? 'Pick mob 1' : 'Pick mob 2', W / 2, 310, 26, '#ffd23a', 'center', 5);
   button(W / 2 - 100, 378, 200, 54, 'RANDOM', () => { slots = [pick(KINDS), pick(KINDS)]; active = 1; }, '#3a4590');
