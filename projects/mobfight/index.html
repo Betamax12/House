@@ -269,11 +269,11 @@ ACT.wt = Object.assign(humanSet(Wt), {
 ACT.saw = humanSet(mkB('saw')); ACT.oneeye = humanSet(mkB('oneeye'));
 const finishMove = B => ({ dur: 0.8, at: 0.42, fn: finishDowned, sfx: 'heavy',
   keys: [[0, B({})], [0.26, B({ h1: [0, -80], wa: -1.9, lean: -0.1 })], [0.42, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.65, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.8, B({})]] });
-for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack', 'wt']) ACT[k].finish = finishMove(mkB(k));
+for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack', 'wt', 'saw', 'oneeye']) ACT[k].finish = finishMove(mkB(k));
 // bare hands: grab the enemy's weapon arm and yank the weapon away
 const disarmMove = B => ({ dur: 0.62, hits: [[0.14, 0.3]], range: 100, steal: true, whoosh: 0.1,
   keys: [[0, B({})], [0.16, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.34, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.48, B({ h1: [-10, 30], wa: -1.2, lean: -0.2, ht: -0.15 })], [0.62, B({})]] });
-for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack', 'wt']) ACT[k].disarm = disarmMove(mkB(k));
+for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack', 'wt', 'saw', 'oneeye']) ACT[k].disarm = disarmMove(mkB(k));
 // ----- Siren Head (poses are in SCP-096 units, scaled up by the rig) -----
 ACT.siren = {
   swipe: { dur: 0.7, hits: [[0.3, 0.42]], range: 260, kb: 650, claw: true, heavy: true, whoosh: 0.26, dmg: () => 12, words: ['SWAT!', 'WHAM!'],
@@ -387,23 +387,57 @@ function lockEyes(F, O) {
   O.act = null; O.st = 'hurt'; O.stun = 2; burst(O.x, O.y - 240, "CAN'T MOVE!", '#e6d3a3', 1);
 }
 let pack = [];   // the rest of the pack, rushing through
+// ----- teams: the pack and the brothers join as real fighters and stay -----
+let allies = [], teams = { 1: {}, 2: {} }, K1 = null, K2 = null;
+const everyone = () => [P1, P2, ...allies];
+const members = side => everyone().filter(m => m && m.side === side);
+const standing = m => m && !m.eaten && m.st !== 'dead' && m.hp > 0 || (m && (m.st === 'down' || m.st === 'rise') && !m.eaten);
+function foeOf(F) { return (F.foe && F.foe.side !== F.side) ? F.foe : (F === P1 ? P2 : F === P2 ? P1 : (F.side === 1 ? P2 : P1)); }
+function pickFoe(F) {
+  if (F.foe && F.act && F.foe.st === 'held') return;   // keep hold of whoever it's grabbing
+  if (F.foe && F.act && standing(F.foe)) return;
+  const c = members(F.side === 1 ? 2 : 1).filter(m => standing(m) && !m.eaten);
+  if (!c.length) { F.foe = F.side === 1 ? P2 : P1; return; }
+  c.sort((a, b) => Math.abs(a.x - F.x) - Math.abs(b.x - F.x)); F.foe = c[0];
+}
+function joinTeam(kind, side, fromL, F) {
+  const M = mkF(kind, fromL ? WL : WR, fromL ? 1 : -1, true);
+  M.side = side; M.st = 'walk'; M.cd = 1; M.cd2 = 6 + Math.random() * 4; M.inv = 0.6;
+  if (kind === P1.kind && side === 2 || kind === P2.kind && side === 1) M.alt = true;
+  allies.push(M); return M;
+}
 function packCall(F, O) {
-  F.cd2 = 12; SFX.scream(); burst(F.x, F.y - 200, 'THE PACK IS COMING', '#ffffff', 1.1);
-  if (!O) return;
-  for (let i = 0; i < 2; i++) {
-    const fromL = i === 0 ? O.x > 640 : O.x <= 640, M = mkF('crawler', fromL ? WL - 140 - i * 120 : WR + 140 + i * 120, fromL ? 1 : -1, false);
-    M.st = 'walk'; M.alt = 1; pack.push({ M, owner: F, target: O, done: false, t: 0 });
-  }
+  const T = teams[F.side];
+  if (!T.reserve) { F.cd2 = 1e9; burst(F.x, F.y - 200, 'NO CRAWLERS LEFT', '#ffffff', 1); return; }
+  F.cd2 = 11; SFX.scream(); burst(F.x, F.y - 200, 'THE PACK IS COMING', '#ffffff', 1.1);
+  const n = Math.min(2, T.reserve); T.reserve -= n;
+  for (let i = 0; i < n; i++) { const M = joinTeam('crawler', F.side, i === 0 ? (O ? O.x > 640 : true) : (O ? O.x <= 640 : false), F); say(M, 'intro', 0.5, 0.4 + i * 0.5); }
+  burst(640, 240, n === 1 ? '+1 CRAWLER  ·  NONE LEFT' : '+2 CRAWLERS  ·  ' + T.reserve + ' LEFT', '#ffffff', 1);
 }
 function callBrothers(F, O) {
-  F.cd2 = 9; burst(F.x, F.y - 240, 'HEHEHE! BROTHERS!', '#ffd23a', 1.1); SFX.mimic();
-  if (!O) return;
-  const kinds = ['saw', 'oneeye'];
-  for (let i = 0; i < 2; i++) {
-    const fromL = i === 0 ? O.x > 640 : O.x <= 640, M = mkF(kinds[i], fromL ? WL - 120 : WR + 120, fromL ? 1 : -1, false);
-    M.st = 'walk'; pack.push({ M, owner: F, target: O, done: false, t: 0, spd: 520, dmg: i ? 13 : 19, words: i ? ['STAB!', 'SHNK!'] : ['CHOP!', 'THUNK!'], blade: true });
+  const T = teams[F.side]; F.cd2 = 1e9;
+  if (!T.bros || !T.bros.length) return;
+  burst(F.x, F.y - 240, 'HEHEHE! BROTHERS!', '#ffd23a', 1.1); SFX.mimic();
+  T.bros.forEach((k, i) => { const M = joinTeam(k, F.side, i === 0 ? (O ? O.x > 640 : true) : (O ? O.x <= 640 : false), F); say(M, 'intro', 1, 0.6 + i * 0.8); });
+  T.bros = []; burst(640, 260, 'SAW-TOOTH & ONE-EYE JOIN IN!', '#ffd23a', 1.2);
+}
+function teamCheck() {   // a teammate died: the fight goes on while anyone on that team is left
+  if (!endT || !winner || scene !== 'fight' || fightT > 180) return;
+  const ls = winner.side === 1 ? 2 : 1, rest = members(ls).filter(m => standing(m) && !m.eaten);
+  const T = teams[ls];
+  if (!rest.length && T.reserve > 0) {   // leader down but crawlers are still out there: the last of the pack come
+    const n = Math.min(2, T.reserve); T.reserve -= n;
+    for (let i = 0; i < n; i++) rest.push(joinTeam('crawler', ls, i === 0, null));
+    burst(640, 240, 'THE PACK KEEPS COMING', '#ffffff', 1.2);
   }
-  burst(640, 260, 'SAW-TOOTH & ONE-EYE!', '#ffd23a', 1);
+  if (!rest.length) return;
+  endT = 0; winner.st = winner.st === 'win' ? 'idle' : winner.st; if (winner.bubble) winner.bubble = null; winner = null; slowT = Math.min(slowT, 0.4);
+  const L = ls === 1 ? P1 : P2;
+  if (!standing(L) || L.eaten) {
+    const nl = rest[0], idx = allies.indexOf(nl);
+    if (idx >= 0) { allies[idx] = L; if (ls === 1) P1 = nl; else P2 = nl; }
+    burst(nl.x, nl.y - 280, nl.def.name + ' FIGHTS ON!', '#ffd23a', 1.2);
+  }
 }
 function updPack(dt) {
   for (const p of pack) {
@@ -740,7 +774,7 @@ function drawFighter(F, P) {
 // Slenderman's tentacles: they sway behind him, and one reaches out when he attacks
 function drawTentacles(F, P, Rg) {
   const base = [Rg.neck[0] * 0.8 + Rg.hip[0] * 0.2 - 6, Rg.neck[1] * 0.8 + Rg.hip[1] * 0.2], t = F.t;
-  const O = P1 && P2 ? (F === P1 ? P2 : P1) : null, a = F.act;
+  const O = P1 && P2 && F.side ? foeOf(F) : null, a = F.act;
   let reach = 0;
   if (a && a.A.tent) reach = a.holding ? 1 : clamp(Math.sin(clamp((a.t - 0.18) / (a.A.dur - 0.25), 0, 1) * Math.PI) * 1.2, 0, 1);
   const tgt = O && reach > 0 ? [(O.x - F.x) * F.face, (O.y - F.y) - 120] : null;
@@ -994,6 +1028,8 @@ const LINES = {
   smile: { intro: ['*grins*', 'spread the word...'], idle: ['spread the word...', '*grins wider*', '*panting*'], hurt: ['*yelp*', '*snarl*'], limb: ['*YELP*'], hit: ['*growl*', 'smile...'], win: ['spread the word.', '*grins*'] },
   skin: { intro: ['"...hello? are you lost?..."', '*coyote howl*'], idle: ['"...come outside..."', '"...help me..."', '*knocking*'], hurt: ['*SCREECH*', '*laughs in your voice*'], limb: ['*SCREECH*'], hit: ['*growl*'], win: ['*howls*', '"...thank you..."'] },
   wt: { intro: ['Hehehe! Fresh meat!', '*cackles*'], idle: ['Hehehehe!', 'Dinner time!', '*cackles*'], hurt: ['ARGH!', 'Hehe... that hurt!'], limb: ['MY ARM! Hehe...'], hit: ['Hehehe!', 'Gotcha!'], win: ['Supper\'s ready, brothers!', 'Hehehehe!'] },
+  saw: { intro: ['*grunts*', 'RRRAAAH!'], idle: ['*growls*', '*snorts*'], hurt: ['RRAGH!'], limb: ['RRAAAGH!'], hit: ['*grunt*'], win: ['*roars*'] },
+  oneeye: { intro: ['Hehehe! Get him, brother!', '*giggles*'], idle: ['Hehehe!', '*giggles*'], hurt: ['OW! Hehe...'], limb: ['MY ARM!'], hit: ['Hehe! Gotcha!'], win: ['Hehehe! Supper!'] },
   crawler: { intro: ['"...is someone there?..."', '*raspy breathing*'], idle: ['"...help..."', '*skittering*', '*raspy breathing*'], hurt: ['*SCREECH*', '*hiss*'], limb: ['*SCREECH*'], hit: ['*hiss*'], win: ['*feeding*', '"...help..."'] },
   jack: { intro: ['...', '*black ooze drips*'], idle: ['*sniffs*', 'Kidneys...', '...'], hurt: ['*hiss*', '...'], limb: ['*growl*'], hit: ['...'], win: ['*chewing*', '*crunch*'] },
   rake: { intro: ['*clicking*', '*low hiss*'], idle: ['*clicking*', '*hiss*', '*whispers*'], hurt: ['*SHRIEK*', '*hiss*'], limb: ['*SHRIEK*'], hit: ['*hiss*'], win: ['*clicking*', '*shriek*'] },
@@ -1101,7 +1137,7 @@ function kill(O, F, o) {
 function slowmo() { slowT = 1.3; }
 function goDown(O) {
   if (O.def.vanish) {   // Slenderman can't be killed: he just vanishes and comes back somewhere else
-    const other = O === P1 ? P2 : P1;
+    const other = foeOf(O);
     Object.assign(O, { hp: O.def.hp * 0.7, st: 'idle', act: null, stun: 0, heldBy: null, pinned: false, impaled: false, rot: 0, rotV: 0, removed: {}, arms: 2, legs: 2, regrowT: 0, inv: 1.2, vanishT: 1 });
     O.x = other ? (other.x < 640 ? WR - 90 : WL + 90) : O.x; O.downs++; staticFlash = 1;
     burst(O.x, O.y - 320, pick(["HE CAN'T BE KILLED", 'HE VANISHED...', "HE'S STILL WATCHING"]), '#d8d8e8', 1.3); SFX.back();
@@ -1328,7 +1364,7 @@ function updF(F, O, C, dt) {
   if (F.vanishT > 0) F.vanishT -= dt;
   if (F.form && (F.formT -= dt) <= 0 && !F.act) { F.form = null; burst(F.x, F.y - 220, 'SHEDS THE SKIN', '#c9a46a', 0.9); }
   if (F.def.regen && alive(F) && F.hp < F.def.hp) F.hp = Math.min(F.def.hp, F.hp + F.def.regen * dt);
-  if (F.mad > 0) { F.mad -= dt; if (alive(F)) { F.hp -= 2 * dt; if (Math.random() < dt * 1.2) burst(F.x, F.y - 230, pick(['SPREAD THE WORD', 'SMILE...', 'IT WANTS YOU TO SMILE']), '#ff4d6d', 0.8); if (F.hp <= 0) kill(F, F === P1 ? P2 : P1, {}); } }
+  if (F.mad > 0) { F.mad -= dt; if (alive(F)) { F.hp -= 2 * dt; if (Math.random() < dt * 1.2) burst(F.x, F.y - 230, pick(['SPREAD THE WORD', 'SMILE...', 'IT WANTS YOU TO SMILE']), '#ff4d6d', 0.8); if (F.hp <= 0) kill(F, foeOf(F), {}); } }
   if (F.kind === 'slender' && alive(F) && O && alive(O) && scene === 'fight' && !endT) {   // slender sickness: just being near him hurts
     const dd = Math.abs(O.x - F.x);
     if (dd < 400) {
@@ -1571,6 +1607,7 @@ function moveTable0(F, big) {
   if (!w) return [['punch', 0.42], ['choke', 0.2 * g], ['kick', 0.18], ['disarm', 0], ['back', 0.06], ['wait', 0.08]];
   if (F.kind === 'jeff') return [['jab', 0.28], ['slash', 0.18], ['sleep', 0.16 * g], ['kick', 0.1], ['stab', 0.08], ['back', 0.1], ['wait', 0.1]];
   if (F.kind === 'toby') return [['spin', 0.25], ['slash', 0.22], ['chop', 0.2], ['kick', 0.1], ['back', 0.1], ['wait', 0.1]];
+  if (F.kind === 'saw') return [['chop', 0.4], ['slash', 0.2], ['kick', 0.14], ['back', 0.06], ['wait', 0.14]];
   if (F.kind === 'wt') return [['chop', 0.28], ['slash', 0.26], ['stab', 0.12], ['kick', 0.12], ['back', 0.08], ['wait', 0.12]];
   if (F.kind === 'jack') return [['slash', 0.28], ['stab', 0.22], ['kidney', 0.3 * g], ['kick', 0.1], ['back', 0.08], ['wait', 0.1]];
   if (F.kind === 'myers') return [['overhand', 0.26], ['stab', 0.22], ['slash', 0.2], ['choke', 0.1 * g], ['kick', 0.08], ['wait', 0.14]];
@@ -1738,6 +1775,8 @@ function playerInput() {
 // ================= flow =================
 function startFight(a, b) {
   P1 = mkF(a, 110, 1, true); P2 = mkF(b, 1170, -1, true); if (a === b) P2.alt = true;
+  P1.side = 1; P2.side = 2; K1 = a; K2 = b; allies = [];
+  teams = { 1: { reserve: a === 'crawler' ? 6 : 0, bros: a === 'wt' ? ['saw', 'oneeye'] : [] }, 2: { reserve: b === 'crawler' ? 6 : 0, bros: b === 'wt' ? ['saw', 'oneeye'] : [] } };
   items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; pack = []; clearStains();
   dropT = 9; endT = 0; winner = null; staticFlash = 0; staticLvl = 0; drawT = 0; fightT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
   cam.x = W / 2; cam.z = 1;
@@ -1751,28 +1790,33 @@ function update(dt) {
     KINDS.forEach((k, i) => { if (pressed[String(i + 1)]) choose(k); });
     if (pressed['enter'] && slots[0] && slots[1]) startFight(slots[0], slots[1]);
   }
-  if (scene === 'end') { if (pressed['enter'] || pressed['r']) startFight(P1.kind, P2.kind); if (pressed['escape']) toMenu(); }
+  if (scene === 'end') { if (pressed['enter'] || pressed['r']) startFight(K1, K2); if (pressed['escape']) toMenu(); }
   if (scene === 'fight' || scene === 'intro' || scene === 'end') {
     if (pressed['escape'] && scene !== 'end') { toMenu(); return; }
     dt *= SPEED;
     let gdt = dt; if (hitstop > 0) { hitstop -= dt; gdt = 0; }
     if (slowT > 0) { slowT -= dt; gdt *= 0.35; }
     const live = scene === 'fight' && !endT;
-    let C1 = live && !NOAI ? aiInput(P1, P2, dt) : {}, C2 = live && !NOAI ? aiInput(P2, P1, dt) : {};
+    if (scene !== 'intro') for (const F of everyone()) pickFoe(F);
+    let C1 = live && !NOAI ? aiInput(P1, foeOf(P1), dt) : {}, C2 = live && !NOAI ? aiInput(P2, foeOf(P2), dt) : {};
+    const CA = allies.map(A => live && !NOAI ? aiInput(A, foeOf(A), dt) : {});
     if (scene === 'intro') {     // both walk in from the sides, then FIGHT!
       introT -= dt;
       C1 = P1.x < 330 ? { right: 1 } : {}; C2 = P2.x > 950 ? { left: 1 } : {};
       if (introT <= 0) { scene = 'fight'; burst(640, 300, 'FIGHT!', '#ff3b3b', 2.2); SFX.heavy(); say(P1, 'intro', 1, 0.5); say(P2, 'intro', 1, 1.6); }
     }
     if (gdt > 0) {
-      staticLvl = 0; updF(P1, P2, C1, gdt); updF(P2, P1, C2, gdt);
-      placeHeld(P1, P2); placeHeld(P2, P1);
-      separate(P1, P2);
+      staticLvl = 0; updF(P1, foeOf(P1), C1, gdt); updF(P2, foeOf(P2), C2, gdt);
+      allies.forEach((A, i) => { CA[i] = CA[i] || {}; if (A.st === 'walk' && !CA[i].left && !CA[i].right && A.ground && !A.act && alive(A)) A.st = 'idle'; updF(A, foeOf(A), CA[i], gdt); });
+      for (const F of everyone()) placeHeld(F, foeOf(F));
+      const E = everyone(); for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) if (E[i].side !== E[j].side) separate(E[i], E[j]);
       updItems(gdt); updPack(gdt);
       if (scene === 'fight' && !endT) { dropT -= gdt; if (dropT <= 0) skyDrop(); }
-      if (scene === 'fight' && !endT) { fightT += gdt; if (fightT > 180) { const a = P1.hp / P1.def.hp, b = P2.hp / P2.def.hp; endT = 3.2; winner = a === b ? null : a > b ? P1 : P2; burst(640, 300, 'TIME!', '#ffd23a', 2); if (winner) say(winner, 'win', 1, 1); } }
+      if (scene === 'fight' && !endT) { if (fightT > 180) { const a = P1.hp / P1.def.hp, b = P2.hp / P2.def.hp; endT = 3.2; winner = a === b ? null : a > b ? P1 : P2; burst(640, 300, 'TIME!', '#ffd23a', 2); if (winner) say(winner, 'win', 1, 1); } }
       if (scene === 'fight' && !endT && P1.def.regrow && P2.def.regrow) { drawT += gdt; if (drawT > 60) { endT = 3.2; winner = null; burst(640, 300, 'NEITHER CAN DIE', '#ff6bd0', 1.8); } }
     }
+    if (scene === 'fight' && !endT) fightT += dt;   // real time, even during hit-stops and slow-mo
+    teamCheck();
     if (endT) { endT -= dt; if (endT <= 0 && scene === 'fight') { scene = 'end'; sceneT = 0; if (alive(winner)) { winner.st = 'win'; winner.act = null; } } }
     if (scene === 'end' && winner && alive(winner) && winner.st !== 'win' && !winner.act) winner.st = 'win';
     updFX(dt, gdt);
@@ -1803,8 +1847,8 @@ function updItems(dt) {
     it.vy += (it.flying ? 700 : 2000) * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.ang += it.va * dt;
     if (it.x < WL || it.x > WR) { it.x = clamp(it.x, WL, WR); it.vx *= -0.4; it.flying = false; }
     if (it.flying) {
-      for (const O of [P1, P2]) {
-        if (O === it.owner || !alive(O) || O.st === 'held') continue;
+      for (const O of everyone()) {
+        if (O === it.owner || (it.owner && O.side === it.owner.side) || !alive(O) || O.st === 'held') continue;
         if (Math.abs(it.x - O.x) < 42 && it.y > O.y - 210 && it.y < O.y - 20) {
           hit(it.owner, O, it.type === 'axe' ? 20 : 16, 300, { blade: true, words: ['THUNK!', 'SHNK!'] });
           it.flying = false; it.vx *= -0.2; it.vy = -320; it.bloody = true; break;
@@ -1907,8 +1951,8 @@ function bar(x, y, w, F, right, tag) {
   if (F.kind === 'smile') sub = F.cd <= 0 ? 'GRIN READY' : 'SMILING...';
   if (F.kind !== 'smile' && F.mad > 0) sub = 'GOING MAD...';
   if (F.kind === 'skin') sub = "WHITE-ASH BULLETS ONLY  ·  " + (F.form ? 'WOLF FORM' : 'SKINWALKER');
-  if (F.kind === 'wt') sub = 'AXE  ·  ' + (F.cd2 <= 0 ? 'BROTHERS READY' : 'BROTHERS COMING...');
-  if (F.kind === 'crawler') sub = F.cd2 <= 0 ? 'PACK READY' : 'PACK HUNTING...';
+  if (F.kind === 'wt' || F.kind === 'saw' || F.kind === 'oneeye') { const T = teams[F.side] || {}, n = members(F.side).filter(m => standing(m)).length; sub = (F.weapon || 'NO WEAPON').toUpperCase() + '  ·  ' + (T.bros && T.bros.length ? 'BROTHERS READY' : 'BROTHERS LEFT: ' + n); }
+  if (F.kind === 'crawler') { const T = teams[F.side] || {}, n = members(F.side).filter(m => standing(m)).length; sub = 'ON STAGE: ' + n + '  ·  STILL HIDING: ' + (T.reserve || 0); }
   if (F.kind === 'rake') sub = F.camo > 0 ? 'HIDING IN THE DARK...' : 'CLAWS OUT';
   if (F.kind === 'siren') sub = F.camo > 0 ? 'HIDING AS A POLE...' : F.cd <= 0 ? 'SIREN BLAST READY' : 'SIREN CHARGING...';
   if (F.kind === 'scp') {
@@ -1923,13 +1967,13 @@ function bar(x, y, w, F, right, tag) {
 function drawFight() {
   const sx = shakeM ? rnd(-shakeM, shakeM) * (shakeT > 0 ? 1 : 0) : 0, sy = shakeM ? rnd(-shakeM, shakeM) * (shakeT > 0 ? 1 : 0) : 0;
   // camera: zooms in when the fighters are close, follows their midpoint
-  const mid = (P1.x + P2.x) / 2, dist = Math.abs(P1.x - P2.x);
+  const xs = everyone().filter(m => !m.eaten && (m.st !== 'dead' || m === P1 || m === P2)).map(m => clamp(m.x, WL, WR)), mid = (Math.min(...xs) + Math.max(...xs)) / 2, dist = Math.max(...xs) - Math.min(...xs);
   const zt = clamp(W * 0.78 / (dist + 380), 1, P1.def.big || P2.def.big ? 1.08 : 1.4); cam.z = lerp(cam.z, zt, 0.06);
   const half = W / (2 * cam.z); cam.x = lerp(cam.x, clamp(mid, half, W - half), 0.1);
   ctx.save(); ctx.translate(sx + W / 2, sy + 648); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -GY - 8);
   ctx.drawImage(BG, 0, 0); ctx.drawImage(stainC, 0, 0);
   for (const it of items) if (it.ground) drawItem(it);
-  const fs = [P1, P2].sort((a, b) => (b.def.big ? 1 : 0) - (a.def.big ? 1 : 0)).sort((a, b) => (a.act ? 1 : 0) - (b.act ? 1 : 0) || (a.st === 'held' ? -1 : 0));
+  const fs = everyone().sort((a, b) => (b.def.big ? 1 : 0) - (a.def.big ? 1 : 0)).sort((a, b) => (a.act ? 1 : 0) - (b.act ? 1 : 0) || (a.st === 'held' ? -1 : 0));
   for (const F of fs) shadow(F);
   for (const F of fs) drawFighter(F, getPose(F));
   for (const p of pack) drawFighter(p.M, getPose(p.M));
@@ -1950,7 +1994,7 @@ function drawFight() {
     const lv = Math.min(1, staticLvl * 0.5 + staticFlash);
     for (let i = 0; i < 90 * lv; i++) { ctx.fillStyle = `rgba(${Math.random() < 0.5 ? '230,230,240' : '20,20,25'},${0.25 * lv})`; ctx.fillRect(rnd(0, W), rnd(0, H), rnd(20, 160), rnd(1, 4)); }
   }
-  for (const F of [P1, P2]) if (!F.eaten && (F.st !== "dead" || (F.bubble && F.bubble.t < 0.6))) drawBubble(F);
+  for (const F of everyone()) if (!F.eaten && (F.st !== "dead" || (F.bubble && F.bubble.t < 0.6))) drawBubble(F);
   for (const b of bursts) drawBurst(b);
   ctx.restore();
   bar(40, 44, 470, P1, false, 'MOB 1'); bar(W - 510, 44, 470, P2, true, 'MOB 2');
@@ -1967,12 +2011,12 @@ function drawEnd() {
   ctx.fillStyle = `rgba(5,8,25,${0.45 * u})`; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(W / 2, 250); ctx.scale(lerp(0.6, 1, ease(u)), lerp(0.6, 1, ease(u))); ctx.rotate(-0.03);
   ctx.fillStyle = '#fff'; ctx.strokeStyle = OL; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(-250, -95, 500, 190, 22); ctx.fill(); ctx.stroke();
-  if (winner) { txt('WINNER:', 0, -40, 58, '#16131b', 'center', 0); txt(winner.def.name, 0, 34, 72, '#d8282c', 'center', 0); }
+  if (winner) { txt('WINNER:', 0, -40, 58, '#16131b', 'center', 0); txt(DEF[winner.side === 1 ? K1 : K2].name, 0, 34, 72, '#d8282c', 'center', 0); }
   else { txt('DRAW', 0, -30, 72, '#16131b', 'center', 0); txt('NO EXPLOSIVES', 0, 44, 46, '#d8282c', 'center', 0); }
   ctx.restore();
-  txt(!winner ? 'ONLY AN EXPLOSION COULD END THIS' : winner === P1 ? 'MOB 1 WINS' : 'MOB 2 WINS', W / 2, 390, 36, '#ffd23a');
+  txt(!winner ? 'ONLY AN EXPLOSION COULD END THIS' : winner.side === 1 ? 'MOB 1 WINS' : 'MOB 2 WINS', W / 2, 390, 36, '#ffd23a');
   uiBtns = [];
-  button(W / 2 - 260, 440, 240, 70, 'REMATCH', () => startFight(P1.kind, P2.kind));
+  button(W / 2 - 260, 440, 240, 70, 'REMATCH', () => startFight(K1, K2));
   button(W / 2 + 20, 440, 240, 70, 'PICK AGAIN', toMenu);
 }
 function button(x, y, w, h, label, fn, col = '#d8282c') {
@@ -2061,7 +2105,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // test hooks
-window.MOB = { set noai(v) { NOAI = v; }, startFight, KINDS, ACT, get P1() { return P1; }, get P2() { return P2; }, startAct, kill, get scene() { return scene; }, update, render, items: () => items };
+window.MOB = { set noai(v) { NOAI = v; }, startFight, KINDS, ACT, get P1() { return P1; }, get P2() { return P2; }, get allies() { return allies; }, get teams() { return teams; }, startAct, kill, get scene() { return scene; }, update, render, items: () => items };
 }
 </script>
 </body>
