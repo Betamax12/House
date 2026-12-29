@@ -743,7 +743,14 @@ function defeat(O, F, word) {
 function cutArm(O, F) {
   if (O.arms <= 0) return;
   armRip(O, F);
-  if (O.arms <= 0) defeat(O, F, "CAN'T FIGHT!");
+  if (O.arms <= 0) { if (O.def.immortal) defeat(O, F, "CAN'T FIGHT!"); else bleedOut(O, F); }
+}
+// a normal (killable) mob with both arms gone bleeds out and dies on the spot
+function bleedOut(O, F) {
+  for (const side of ['sh1', 'sh2']) fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, R2[side]), dirW(O, P2, [side === 'sh1' ? 0.6 : -0.4, -0.8])]; }, 2.2, 4);
+  blood(O.x, O.y - 140, F.face, 90, 1.1); SFX.splat(); shake(12, 0.4);
+  O.fallDir = 1; O.deadT = 0;
+  defeat(O, F, 'BLED OUT!'); O.fallDir = 1; O.rot = 0; O.rotV = 0;
 }
 // walk up to a downed immortal and take something off
 function finishDowned(F, O) {
