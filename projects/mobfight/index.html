@@ -157,6 +157,10 @@ function humanSet(J) {
     kick: { dur: 0.44, hits: [[0.18, 0.26]], range: 110, kb: 700, knock: true, whoosh: 0.15, dmg: () => 6, words: ['KICK!', 'BOOT!'],
       keys: [[0, JI], [0.14, J({ f1: [12, 44], lean: -0.15, h1: [30, 24], h2: [-30, 40] })], [0.22, J({ f1: [82, 50], lean: -0.32, h1: [14, 34], h2: [-36, 30], crouch: 6 })], [0.44, JI]] },
     taunt: { dur: 1.4, keys: [[0, JI], [0.3, J({ ht: 0.55, lean: 0.02 })], [1.0, J({ ht: 0.55, lean: 0.02 })], [1.4, JI]] },
+    headbutt: { dur: 0.5, hits: [[0.22, 0.3]], range: 86, kb: 340, whoosh: 0.18, dmg: () => 8, words: ['HEADBUTT!', 'BONK!'],
+      keys: [[0, JI], [0.16, J({ lean: -0.3, ht: -0.25, crouch: 6 })], [0.26, J({ lean: 0.55, ht: 0.3, crouch: 12, f1: [26, 0] })], [0.5, JI]] },
+    bite: { dur: 0.5, hits: [[0.24, 0.32]], range: 80, kb: 160, whoosh: 0.1, dmg: () => 7, words: ['CHOMP!', 'BITE!'], mouth: 1,
+      keys: [[0, JI], [0.18, J({ lean: 0.1, ht: -0.15 })], [0.28, J({ lean: 0.5, ht: 0.25, crouch: 10, f1: [24, 0], mouth: 1 })], [0.5, JI]] },
     punch: { dur: 0.34, hits: [[0.12, 0.2]], range: 88, kb: 230, whoosh: 0.1, dmg: () => 7, words: ['POW!', 'WHAM!'],
       keys: [[0, JI], [0.1, J({ h1: [-8, 24], lean: -0.05 })], [0.17, J({ h1: [76, -8], lean: 0.22, f1: [24, 0] })], [0.34, JI]] },
     choke: { dur: 0.42, hits: [[0.14, 0.3]], range: 92, grab: true, holdDur: 1.4,
@@ -743,14 +747,10 @@ function defeat(O, F, word) {
 function cutArm(O, F) {
   if (O.arms <= 0) return;
   armRip(O, F);
-  if (O.arms <= 0) { if (O.def.immortal) defeat(O, F, "CAN'T FIGHT!"); else bleedOut(O, F); }
-}
-// a normal (killable) mob with both arms gone bleeds out and dies on the spot
-function bleedOut(O, F) {
-  for (const side of ['sh1', 'sh2']) fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, R2[side]), dirW(O, P2, [side === 'sh1' ? 0.6 : -0.4, -0.8])]; }, 2.2, 4);
-  blood(O.x, O.y - 140, F.face, 90, 1.1); SFX.splat(); shake(12, 0.4);
-  O.fallDir = 1; O.deadT = 0;
-  defeat(O, F, 'BLED OUT!'); O.fallDir = 1; O.rot = 0; O.rotV = 0;
+  if (O.arms <= 0) {
+    if (O.def.immortal) defeat(O, F, "CAN'T FIGHT!");   // can't die: defeated, not dead
+    else { O.bleedBy = F; O.act = null; burst(O.x, O.y - 250, 'NO ARMS! STILL FIGHTING', '#ff3b3b', 1.1); blood(O.x, O.y - 140, F.face, 60, 1); }   // a mortal only dies at 0 HP
+  }
 }
 // walk up to a downed immortal and take something off
 function finishDowned(F, O) {
@@ -759,7 +759,7 @@ function finishDowned(F, O) {
   cutLimb(O, F);
   if (O.st === 'down') O.downT = Math.max(O.downT, 0.9);
 }
-const canCut = F => (hum(F) && (!!F.weapon || !!F.def.immortal)) || F.kind === 'siren' || (F.kind === 'scp' && F.enraged > 0);
+const canCut = F => F.arms > 0 && ((hum(F) && (!!F.weapon || !!F.def.immortal)) || F.kind === 'siren') || (F.kind === 'scp' && F.enraged > 0);
 function impaleKill(O, F) {
   O.hp = 0; O.st = 'held'; O.impaled = true; O.heldBy = F; O.act = null; O.stun = 0;
   F.act = { n: 'impale', A: ACT[F.kind].impale, t: 0, hi: 0, done: false, w: false, holding: true, ht: 0 };
@@ -877,7 +877,9 @@ function peek(F, O) {
 }
 
 // ================= fighter update =================
+const ARM_MOVES = new Set(['punch', 'choke', 'slash', 'slash2', 'chop', 'stab', 'spin', 'jab', 'sleep', 'lunge', 'overhand', 'disarm', 'throw', 'hthrow', 'pickup', 'impale', 'finish', 'swipe', 'grab', 'claw', 'flurry', 'rip']);
 function startAct(F, name) {
+  if (F.arms === 0 && ARM_MOVES.has(name)) return;   // no arms, no arm moves
   const A = ACT[F.kind][name]; F.act = { n: name, A, t: 0, hi: 0, done: false, w: false, holding: false, ht: 0 };
   if (A.lunge) F.vx = A.lunge * F.face; if (A.sfx) SFX[A.sfx]();
   if (A.jump && F.legs === 2) { F.vx = A.jump[0] * F.face; F.vy = -A.jump[1]; F.ground = false; SFX.whoosh(); }
@@ -923,6 +925,10 @@ function knockDown(O, F) {
   burst(O.x, O.y - 200, 'DOWN!', '#ffd23a', 1); SFX.thud();
 }
 function updF(F, O, C, dt) {
+  if (F.bleedBy && F.arms === 0 && alive(F) && F.st !== 'held') {   // armless mortal: bleeding out from both shoulders
+    F.hp -= 2.2 * dt; if (Math.random() < dt * 10) blood(F.x, F.y - 150, pick([-1, 1]), 3, 0.6);
+    if (F.hp <= 0) { F.hp = 0; F.st = 'dead'; F.act = null; F.rot = 0; F.rotV = -1; F.deadT = 0; F.fallDir = -1; burst(F.x, F.y - 260, 'BLED OUT!', '#ff3b3b', 1.5); slowmo(); endMatch(F.bleedBy); }
+  }
   F.t += dt; if (F.cd > 0) F.cd -= dt; if (F.cd2 > 0) F.cd2 -= dt; if (F.sayCd > 0) F.sayCd -= dt; if (F.bubble) F.bubble.t += dt;
   if (alive(F) && scene === 'fight' && !endT) { F.chatT -= dt; if (F.chatT <= 0) { F.chatT = rnd(7, 12); say(F, 'idle', 0.7); } }
   if (F.kind === 'jason' && alive(F) && F.hp < F.def.hp) F.hp = Math.min(F.def.hp, F.hp + 1.2 * dt);   // slowly heals
@@ -1099,6 +1105,7 @@ function aiInput(F, O, dt) {
 }
 // close-range move tables for the human mobs: [move, weight]; 'back' = step away, 'wait' = do nothing
 function moveTable(F, big) {
+  if (F.arms === 0) return [['headbutt', 0.42], ['bite', 0.22], ['kick', F.legs === 2 ? 0.26 : 0], ['back', 0.04], ['wait', 0.06]];   // no arms: head, teeth, feet
   return moveTable0(F, big).filter(m => F.legs === 2 || m[0] !== 'kick');
 }
 function moveTable0(F, big) {
@@ -1112,7 +1119,7 @@ function moveTable0(F, big) {
 function plan(F, O, ad, dir) {
   if (O && O.st === 'down' && O.def.immortal && !O.kd && O.hp <= 0) {   // he'll get up again: go and take something off
     if (canCut(F)) return ad > 100 + (F.def.big ? 60 : 0) ? { mv: dir } : { act: 'finish' };
-    if (hum(F) && !F.weapon) { const it = nearItem(F, 450); if (it) { const d = it.x - F.x; return Math.abs(d) < 60 ? { act: 'pickup' } : { mv: Math.sign(d) }; } }
+    if (hum(F) && !F.weapon && F.arms > 0) { const it = nearItem(F, 450); if (it) { const d = it.x - F.x; return Math.abs(d) < 60 ? { act: 'pickup' } : { mv: Math.sign(d) }; } }
     return {};
   }
   if (!alive(O) || O.st === 'held') return {};
@@ -1120,11 +1127,12 @@ function plan(F, O, ad, dir) {
   if (F.lured > 0) return { mv: dir };                                   // walks toward the voice
   if (O.camo > 0 && ad > 200) return r < 0.5 ? { mv: pick([-1, 1]) } : {};   // can't find the pole-shaped thing
   if (k === 'siren') {
-    if (F.camo > 0) return ad < 230 ? { act: 'grab' } : {};
+    if (F.camo > 0) return ad < 230 && F.arms > 0 ? { act: 'grab' } : {};
     if (ad > 420 && F.cd2 <= 0 && r < 0.1) { F.cd2 = 9; return { act: pick(['mimic', 'camo']) }; }
     if (ad > 260 && ad < 760 && F.cd <= 0 && r < 0.12) return { act: 'siren' };
     if (ad > 240) return { mv: dir };
     if (ad < 180 && r < 0.25 && F.legs === 2) return { act: 'stomp' };
+    if (F.arms === 0) return F.cd <= 0 && r < 0.3 ? { act: 'siren' } : F.legs > 0 ? { act: 'stomp' } : {};   // no arms: stomp and scream
     if (r < 0.5) return { act: 'swipe' };
     if (r < 0.7) return { act: 'grab' };
     if (r < 0.76 && F.cd <= 0) return { act: 'siren' };
@@ -1132,7 +1140,7 @@ function plan(F, O, ad, dir) {
   }
   if (hum(F)) {
     const danger = O.kind === 'scp' && O.enraged > 0;
-    if (!F.weapon) {
+    if (!F.weapon && F.arms > 0) {
       let it = nearItem(F, 200);                                     // right next to me
       const far = nearItem(F, 700);                                  // or lying between me and the enemy
       if (!it && far && Math.sign(far.x - F.x) === dir && Math.abs(far.x - F.x) < ad) it = far;
@@ -1151,7 +1159,7 @@ function plan(F, O, ad, dir) {
       if (ad > 480 && r < 0.025) return { act: 'taunt' };
       return { mv: dir };
     }
-    if (F.lastAct === 'slash' && F.t - F.lastT < 0.75 && r < 0.65) return { act: 'slash2' };
+    if (F.lastAct === 'slash' && F.weapon && F.arms > 0 && F.t - F.lastT < 0.75 && r < 0.65) return { act: 'slash2' };
     const T = moveTable(F, big); let tot = 0; for (const m of T) tot += m[1];
     let u = Math.random() * tot;
     for (const [m, wt] of T) { u -= wt; if (u <= 0) return m === 'back' ? { mv: -dir } : m === 'wait' ? {} : { act: m }; }
