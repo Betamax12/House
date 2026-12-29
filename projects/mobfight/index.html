@@ -168,7 +168,7 @@ PB.goat = Object.assign({}, PB.jason, { lean: 0.18, crouch: 10, h1: [26, 40], h2
 PB.chara = Object.assign({}, PB.jason, { lean: 0.08, crouch: 6, h1: [24, 44], h2: [-6, 50], wa: 0.4, ht: 0.05 });
 PB.sans = Object.assign({}, PB.jason, { lean: -0.04, crouch: 2, h1: [6, 58], h2: [-10, 60], wa: 1.4, ht: 0 });
 PB.hero = Object.assign({}, PB.jason, { lean: 0.04, crouch: 4, h1: [20, 50], h2: [-8, 54], wa: 1.2, ht: 0 });
-PB.freddy = Object.assign({}, PB.jason, { lean: 0.15, crouch: 10, h1: [30, 30], h2: [-6, 48], wa: 0.1, ht: 0.1 });
+PB.freddy = Object.assign({}, PB.jason, { lean: 0.15, crouch: 10, h1: [30, 30], h2: [-6, 48], wa: 0.1, ht: 0.1, str: 1 });
 const mkB = k => o => Object.assign({}, PB[k], o);
 const J = mkB('jason'), S = mkB('scp'), Jf = mkB('jeff'), Tb = mkB('toby'), M = mkB('myers'), Sn = mkB('siren'), Sl = mkB('slender'), Rk = mkB('rake'), Wd = mkB('wendigo'), Sd = mkB('smile'), Cr = mkB('crawler'), Jk = mkB('jack'), Sk = mkB('skin'), Wf = mkB('wolf'), Wt = mkB('wt'), Mo = mkB('moth'), Gt = mkB('goat'), Ch = mkB('chara'), Sa = mkB('sans'), Hb = mkB('hero'), Fk = mkB('freddy');
 const SR = S({ lean: 0.6, crouch: 24, h1: [34, 112], h2: [6, 116], f1: [30, 0], f2: [-30, 0], ht: -0.45, mouth: 1 });
@@ -290,24 +290,162 @@ ACT.goat = Object.assign(humanSet(Gt), {
   scream: { dur: 1.0, at: 0.35, fn: goatScream, keys: [[0, GtI], [0.3, Gt({ lean: -0.25, ht: -0.6, h1: [30, -40], h2: [10, -30], wa: -1.4, mouth: 1 })], [0.85, Gt({ lean: -0.25, ht: -0.6, h1: [30, -40], h2: [10, -30], wa: -1.4, mouth: 1 })], [1.0, GtI]] }
 });
 ACT.chara = humanSet(Ch);
+// ----- Herobrine: blocky fists, and he bends the world: lightning, fire, blocks, fog, deleting things -----
+const HbUp = Hb({ h1: [20, -90], h2: [10, -88], wa: -1.6, ht: -0.3 }), HbPt = Hb({ h1: [86, -26], lean: 0.12 });
 ACT.hero = Object.assign(humanSet(Hb), {
-  lightning: { dur: 1.0, at: 0.4, fn: heroLightning, keys: [[0, HbI], [0.3, Hb({ h1: [20, -90], h2: [10, -88], wa: -1.6, ht: -0.3 })], [0.8, Hb({ h1: [20, -90], h2: [10, -88], wa: -1.6, ht: -0.3 })], [1.0, HbI]] },
+  combo: { dur: 0.72, hits: [[0.1, 0.17], [0.28, 0.35], [0.5, 0.58]], range: 108, kb: 150, lunge: 160, whoosh: 0.08, dmg: () => 8, words: ['PUNCH!', '*thwack*', 'BAM!'],
+    keys: [[0, HbI], [0.1, Hb({ h1: [80, -12], lean: 0.2, f1: [22, 0] })], [0.2, Hb({ h1: [18, 40] })], [0.28, Hb({ h2: [82, -8], h1: [10, 40], lean: 0.26 })], [0.4, Hb({ h2: [0, 50], crouch: 16 })],
+      [0.5, Hb({ h1: [70, -70], lean: 0.32, ht: -0.2, f1: [30, 0] })], [0.72, HbI]] },
+  lightning: { dur: 1.0, at: 0.4, fn: heroLightning, keys: [[0, HbI], [0.3, HbUp], [0.8, HbUp], [1.0, HbI]] },
+  storm: { dur: 1.5, at: 0.45, fn: heroStorm, keys: [[0, HbI], [0.35, Hb({ h1: [30, -95], h2: [-20, -92], wa: -1.6, ht: -0.4, jit: 1 })], [1.2, Hb({ h1: [30, -95], h2: [-20, -92], wa: -1.6, ht: -0.4, jit: 1 })], [1.5, HbI]] },
   fire: { dur: 0.8, at: 0.35, fn: heroFire, keys: [[0, HbI], [0.3, Hb({ h1: [80, -10], lean: 0.2 })], [0.8, HbI]] },
+  fireball: { dur: 0.6, at: 0.32, fn: heroFireball, keys: [[0, HbI], [0.25, Hb({ h1: [-30, -10], lean: -0.15 })], [0.35, Hb({ h1: [92, -20], lean: 0.28, f1: [26, 0] })], [0.6, HbI]] },
+  cage: { dur: 0.9, at: 0.4, fn: heroCage, keys: [[0, HbI], [0.35, HbPt], [0.7, HbPt], [0.9, HbI]] },
+  sand: { dur: 0.8, at: 0.3, fn: heroSand, keys: [[0, HbI], [0.3, HbUp], [0.6, HbPt], [0.8, HbI]] },
+  delete: { dur: 1.0, at: 0.5, fn: heroDelete, keys: [[0, HbI], [0.4, Hb({ h1: [88, -22], lean: 0.1, jit: 2 })], [0.8, Hb({ h1: [88, -22], lean: 0.1, jit: 2 })], [1.0, HbI]] },
+  fog: { dur: 0.6, at: 0.25, fn: heroFog, keys: [[0, HbI], [0.6, Hb({ ht: 0.2 })]] },
   shift: shiftMove(Hb)
 });
+delete ACT.hero.pickup; delete ACT.hero.throw; delete ACT.hero.disarm;   // he doesn't need your weapons
+// ----- Freddy: glove combos; in the dream he stretches, pulls you like a puppet, drags you under the floor -----
 ACT.freddy = Object.assign(humanSet(Fk), {
+  combo: { dur: 0.86, hits: [[0.12, 0.2], [0.34, 0.42], [0.6, 0.7]], range: 135, kb: 170, blade: true, whoosh: 0.1, lunge: 170, dmg: F => wd(F, 8), words: ['SLICE!', 'SHNK!', 'RIP!'],
+    keys: [[0, FkI], [0.1, Fk({ h1: [72, -24], wa: -0.5, lean: 0.25, f1: [24, 0] })], [0.2, Fk({ h1: [60, 34], wa: 0.9, lean: 0.3 })], [0.32, Fk({ h1: [76, -32], wa: -1, lean: 0.3 })],
+      [0.44, Fk({ h1: [48, 42], wa: 1.1, lean: 0.25 })], [0.56, Fk({ h1: [16, 10], wa: 0, lean: 0, crouch: 18 })], [0.66, Fk({ h1: [100, -4], wa: 0, lean: 0.45, f1: [36, 0] })], [0.86, FkI]] },
+  stretch: { dur: 0.95, hits: [[0.4, 0.6]], range: 390, kb: 260, blade: true, whoosh: 0.32, dmg: F => wd(F, 15), words: ['LONG ARMS!', 'SLASH!'],
+    keys: [[0, FkI], [0.3, Fk({ h1: [40, -40], wa: -0.8, str: 1.3, lean: -0.1 })], [0.46, Fk({ h1: [360, -6], wa: 0, str: 4.3, lean: 0.3 })], [0.68, Fk({ h1: [360, -6], wa: 0, str: 4.3, lean: 0.3 })], [0.95, FkI]] },
+  puppet: { dur: 2.4, at: 0.35, fn: freddyPuppet, keys: [[0, FkI], [0.3, Fk({ h1: [40, -90], h2: [20, -80], wa: -1.6, lean: -0.1 })], [0.7, Fk({ h1: [60, -60], h2: [40, -92], wa: -1.2 })], [1.1, Fk({ h1: [40, -90], h2: [20, -80], wa: -1.6 })],
+    [1.5, Fk({ h1: [60, -60], h2: [40, -92], wa: -1.2 })], [1.9, Fk({ h1: [40, -90], h2: [20, -80], wa: -1.6 })], [2.4, FkI]] },
+  sink: { dur: 1.6, at: 0.3, fn: freddySink, keys: [[0, FkI], [0.3, Fk({ crouch: 32, lean: 0.6, h1: [60, 74], wa: 1.3, mouth: 1 })], [1.3, Fk({ crouch: 32, lean: 0.6, h1: [60, 74], wa: 1.3, mouth: 1 })], [1.6, FkI]] },
+  furnace: { dur: 1.0, at: 0.45, fn: freddyFurnace, keys: [[0, FkI], [0.4, Fk({ h1: [64, -52], h2: [-44, -52], wa: -1, lean: -0.15, mouth: 1 })], [0.8, Fk({ h1: [64, -52], h2: [-44, -52], wa: -1, lean: -0.15, mouth: 1 })], [1.0, FkI]] },
+  scrape: { dur: 1.3, at: 0.62, fn: freddyScrape, keys: [[0, FkI], [0.3, Fk({ crouch: 22, lean: 0.45, h1: [92, 84], wa: 0.5 })], [0.9, Fk({ crouch: 22, lean: 0.45, h1: [-30, 84], wa: 0.9 })], [1.3, FkI]] },
   dream: { dur: 1.2, at: 0.5, fn: freddyDream, keys: [[0, FkI], [0.4, Fk({ lean: -0.2, ht: -0.4, h1: [50, -40], wa: -1.2, mouth: 1 })], [1.0, Fk({ lean: -0.2, ht: -0.4, h1: [50, -40], wa: -1.2, mouth: 1 })], [1.2, FkI]] },
   shift: shiftMove(Fk)
 });
+const rdy = (F, m) => !(F.cds && F.cds[m] > 0);
+function pickSpecial(F, list) {   // [move, weight, cooldown, allowed]
+  const ok = list.filter(x => x[3] && rdy(F, x[0]) && ACT[F.kind][x[0]]); if (!ok.length) return null;
+  let r = Math.random() * ok.reduce((a, x) => a + x[1], 0);
+  for (const x of ok) if ((r -= x[1]) <= 0) { (F.cds = F.cds || {})[x[0]] = x[2]; return { act: x[0] }; }
+  return null;
+}
+const FEARLESS = new Set(['jason', 'myers', 'slender', 'siren', 'scp', 'hero', 'sans']);
+function heroStorm(F, O) {
+  if (!O) return; burst(640, 110, 'LIGHTNING STORM!', '#fff7a0', 1.3); staticFlash = Math.max(staticFlash, 0.3);
+  [-150, 0, 150].forEach((dx, i) => sansFx.push({ type: 'bolt', x: clamp(O.x + dx, WL, WR), t: -i * 0.28, F, O, done: false }));
+}
+function heroFireball(F, O) {
+  F.face = O ? Math.sign(O.x - F.x) || F.face : F.face;
+  sansFx.push({ type: 'fireball', x: F.x + F.face * 60, y: F.y - 140, vx: F.face * 760, t: 0, F, O, done: false }); SFX.whoosh();
+}
+function heroCage(F, O) {
+  if (!O || !alive(O) || O.def.big) return; if (sansMiss(O, F)) return;
+  O.cage = O.def.noFlinch ? 1.2 : 2.3; O.act = null; burst(O.x, O.y - 270, 'TRAPPED IN BLOCKS!', '#bfbfbf', 1.1); SFX.thud(); shake(6, 0.2);
+}
+function heroSand(F, O) { if (!O) return; sansFx.push({ type: 'sand', x: O.x, t: 0, F, O, done: false }); burst(O.x, 140, pick(['SAND!', 'GRAVEL!', 'ANVIL!']), '#e6d38a', 0.9); }
+function heroDelete(F, O) {
+  staticFlash = Math.max(staticFlash, 0.5);
+  if (!O || !alive(O) || Math.abs(O.x - F.x) > 480) return;
+  for (let i = 0; i < 16; i++) parts.push({ x: O.x + rnd(-30, 30), y: O.y - rnd(40, 200), vx: rnd(-60, 60), vy: -rnd(40, 120), r: rnd(3, 6), life: 0.7, fire: true, glitch: true });
+  if (O.weapon) { burst(O.x, O.y - 250, 'REMOVED.', '#c08cff', 1.4); O.weapon = null; SFX.back(); return; }
+  if (sansMiss(O, F)) return;
+  O.hp -= 8; O.hitFlash = 0.1; if (!O.def.noFlinch) { O.act = null; O.st = 'hurt'; O.stun = 0.7; }
+  burst(O.x, O.y - 250, '*GLITCH*', '#c08cff', 1); if (O.hp <= 0) kill(O, F, {});
+}
+function heroFog(F, O) {
+  fogT = 2.4; F.camo = 1; F.fogShift = 0.7; burst(F.x, F.y - 220, '*fog rolls in*', '#d8dce6', 1);
+}
+function freddyPuppet(F, O) {
+  if (!O || !alive(O) || O.def.big || Math.abs(O.x - F.x) > 620) { burst(F.x, F.y - 220, 'Hehehe...', '#ff4040', 0.8); F.act = null; return; }
+  if (sansMiss(O, F)) { F.act = null; return; }
+  O.puppet = { t: 0, by: F, n: 0 }; O.act = null; burst(O.x, O.y - 280, 'PUPPET STRINGS!', '#ff4040', 1.2); SFX.rip();
+}
+function freddySink(F, O) {
+  if (!O || !alive(O) || O.def.big || Math.abs(O.x - F.x) > 160) { F.act = null; return; }
+  if (sansMiss(O, F)) { F.act = null; return; }
+  O.sink = { t: 0, by: F, deep: !O.def.immortal && O.hp < O.def.hp * 0.45 }; O.act = null; burst(O.x, O.y - 280, 'THE FLOOR GIVES WAY!', '#ff4040', 1.2); SFX.scream();
+}
+function freddyFurnace(F, O) {
+  F.face = O ? Math.sign(O.x - F.x) || F.face : F.face; burst(F.x, F.y - 240, 'THE BOILER ROOM!', '#ff8a2a', 1.1);
+  sansFx.push({ type: 'firewave', x: F.x + F.face * 40, vx: F.face * 560, t: 0, F, O, done: false }); SFX.whoosh();
+}
+function freddyScrape(F, O) {
+  burst(F.x, F.y - 230, '*SKREEEEE*', '#ffffff', 1.1); F.hp = Math.min(F.def.hp, F.hp + 15);   // fear feeds him
+  if (!O || !alive(O) || O.st === 'held' || FEARLESS.has(O.kind) || Math.abs(O.x - F.x) > 600) return;
+  O.act = null; O.st = 'hurt'; O.stun = 1.1; burst(O.x, O.y - 240, 'TERRIFIED!', '#b9a3ff', 1);
+}
+let fogT = 0;
+function updWorld(dt) {   // the extra per-frame effects for these moves
+  if (fogT > 0) fogT -= dt;
+  for (const F of everyone()) {
+    if (F.cds) for (const m in F.cds) F.cds[m] -= dt;
+    if (F.fogShift > 0 && (F.fogShift -= dt) <= 0) { F.camo = 0; const O = foeOf(F); if (O && alive(O) && alive(F) && !F.act) { shiftBehind(F, O); startAct(F, 'combo'); } }
+    if (F.cage > 0) { F.cage -= dt; F.stun = Math.max(F.stun, 0.05); F.vx = 0; if (F.cage <= 0) { for (let i = 0; i < 14; i++) parts.push({ x: F.x + rnd(-50, 50), y: F.y - rnd(0, 200), vx: rnd(-200, 200), vy: -rnd(200, 500), r: rnd(4, 7), life: 1 }); burst(F.x, F.y - 240, 'BROKE OUT!', '#bfbfbf', 0.9); SFX.thud(); } }
+    if (F.kind === 'freddy' && F.act && F.act.n === 'scrape' && F.act.t > 0.3 && F.act.t < 0.9 && Math.random() < dt * 40) {
+      const u = (F.act.t - 0.3) / 0.6; parts.push({ x: F.x + F.face * (90 - 120 * u), y: GY - 6, vx: rnd(-120, 120), vy: -rnd(120, 300), r: rnd(1.5, 3), life: 0.35, fire: true, spark: true }); if (Math.random() < 0.2) SFX.slice();
+    }
+    const pu = F.puppet;
+    if (pu) {
+      pu.t += dt; F.stun = Math.max(F.stun, 0.1); F.act = null; F.vx = 0;
+      const by = pu.by, ok = by && alive(by) && by.act && by.act.n === 'puppet';
+      const ph = (pu.t % 0.62) / 0.62; F.y = GY - (ph < 0.75 ? Math.sin(ph / 0.75 * Math.PI / 2) * 170 : 170 * (1 - (ph - 0.75) / 0.25)); F.rot = 0.4 * Math.sin(pu.t * 9);
+      if (Math.floor(pu.t / 0.62) > pu.n) { pu.n++; F.y = GY; F.hp -= 8; F.hitFlash = 0.08; blood(F.x, GY - 40, 1, 20, 0.7); shake(8, 0.2); SFX.thud(); burst(F.x, F.y - 200, pick(['SLAM!', '*crack*', 'SLAM!']), '#ff3b3b', 0.9); if (F.hp <= 0) { F.puppet = null; F.rot = 0; kill(F, by, {}); continue; } }
+      if (!ok || pu.n >= 3) { F.puppet = null; F.y = Math.min(F.y, GY); F.rot = 0; F.stun = 0.4; }
+    }
+    const sk = F.sink;
+    if (sk) {
+      sk.t += dt; F.stun = Math.max(F.stun, 0.1); F.act = null; F.vx = 0;
+      const depth = sk.deep ? Math.min(1, sk.t / 1.1) * 300 : Math.min(1, sk.t / 0.8) * 140 * (sk.t > 1.0 ? Math.max(0, 1 - (sk.t - 1.0) / 0.3) : 1);
+      F.y = GY + depth; if (Math.random() < dt * 20) blood(F.x + rnd(-30, 30), GY - 4, pick([-1, 1]), 4, 0.6);
+      if (sk.deep && sk.t >= 1.1) { F.sink = null; F.y = GY; F.hp = 0; F.eaten = true; F.st = 'dead'; F.deadT = 0; F.weapon = null; fountain(() => [[F.x, GY - 4], [0, -1]], 1.6, 4); burst(F.x, F.y - 200, 'DRAGGED INTO THE NIGHTMARE!', '#ff3b3b', 1.6); slowmo(); endMatch(sk.by); continue; }
+      if (!sk.deep && sk.t >= 1.3) { F.sink = null; F.y = GY; F.hp -= 30; F.hitFlash = 0.1; fountain(() => [[F.x, GY - 4], [0, -1]], 1.0, 3); burst(F.x, F.y - 220, 'SPAT BACK OUT!', '#ff3b3b', 1.2); if (F.hp <= 0) kill(F, sk.by, {}); }
+    }
+  }
+  for (const e of sansFx) {
+    if (e.type === 'fireball') { e.x += e.vx * dt; if (Math.random() < dt * 40) parts.push({ x: e.x, y: e.y + rnd(-8, 8), vx: -e.vx * 0.1, vy: -rnd(20, 80), r: rnd(3, 6), life: 0.4, fire: true }); }
+    if (e.type === 'firewave') { e.x += e.vx * dt; if (Math.random() < dt * 50) parts.push({ x: e.x + rnd(-20, 20), y: GY - rnd(0, 60), vx: 0, vy: -rnd(100, 220), r: rnd(4, 8), life: 0.5, fire: true }); }
+    const O = e.O; if (e.done || !alive(O)) continue;
+    if ((e.type === 'fireball' && Math.abs(O.x - e.x) < 40 && Math.abs(O.y - 130 - e.y) < 100) || (e.type === 'firewave' && O.ground && Math.abs(O.x - e.x) < 36)) {
+      e.done = true; if (hit(e.F, O, e.type === 'fireball' ? 12 : 9, 220, { words: ['FWOOSH!', 'BURN!'] })) { O.burn = Math.max(O.burn || 0, O.kind === 'wendigo' ? 6 : 3); O.burnBy = e.F; }
+    }
+    if (e.type === 'sand' && e.t > 0.75) { e.done = true; shake(10, 0.3); SFX.thud(); if (Math.abs(O.x - e.x) < 64) { if (hit(e.F, O, 20, 80, { words: ['CRUSHED!', 'THUD!'] }) && !O.def.noFlinch) O.stun = Math.max(O.stun, 1); } }
+  }
+  sansFx = sansFx.filter(e => !((e.type === 'fireball' || e.type === 'firewave') && (e.done || e.x < WL - 200 || e.x > WR + 200 || e.t > 3)) && !(e.type === 'sand' && e.t > 1.4));
+}
+function drawWorldFx() {
+  for (const F of everyone()) {
+    if (F.cage > 0) {   // cobblestone box around him
+      for (const [cx, cy] of [[-54, 0], [-54, 1], [-54, 2], [-54, 3], [54, 0], [54, 1], [54, 2], [54, 3], [-18, 4], [18, 4], [-54, 4], [54, 4]]) {
+        const x = F.x + cx - 18, y = GY - (cy + 1) * 40;
+        ctx.fillStyle = '#8c8c8c'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.fillRect(x, y, 36, 40); ctx.strokeRect(x, y, 36, 40);
+        ctx.fillStyle = '#6e6e6e'; ctx.fillRect(x + 6, y + 8, 10, 8); ctx.fillRect(x + 20, y + 22, 9, 10);
+      }
+    }
+    if (F.puppet && F.puppet.by) {   // veins from his fingers to every limb
+      const B = F.puppet.by, hx = B.x + B.face * 30, hy = B.y - 230;
+      ctx.strokeStyle = '#a3121d'; ctx.lineWidth = 3;
+      for (const [ox, oy] of [[-18, 150], [18, 150], [-12, 40], [12, 40], [0, 190]]) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + F.x) / 2, hy - 60, F.x + ox, F.y - oy); ctx.stroke(); }
+    }
+    if (F.sink) { ctx.fillStyle = '#050208'; ctx.beginPath(); ctx.ellipse(F.x, GY, 70, 14, 0, 0, 7); ctx.fill(); }
+  }
+  for (const e of sansFx) {
+    if (e.type === 'fireball') { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.t * 8); ctx.fillStyle = '#ff7a1a'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.fillRect(-14, -14, 28, 28); ctx.strokeRect(-14, -14, 28, 28); ctx.fillStyle = '#ffd23a'; ctx.fillRect(-6, -6, 12, 12); ctx.restore(); }
+    if (e.type === 'sand') {
+      if (e.t < 0.35) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(e.x, GY, 40, 7, 0, 0, 7); ctx.fill(); }
+      else { const y = Math.min(GY - 44, -100 + (e.t - 0.35) / 0.4 * (GY + 56)); ctx.fillStyle = '#d9c47a'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.fillRect(e.x - 30, y - 28, 60, 60); ctx.strokeRect(e.x - 30, y - 28, 60, 60); ctx.fillStyle = '#c4ad62'; ctx.fillRect(e.x - 18, y - 14, 10, 8); ctx.fillRect(e.x + 6, y + 8, 12, 8); }
+    }
+  }
+  if (fogT > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(200,205,215,${Math.min(0.55, fogT * 0.4)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
+}
 function heroLightning(F, O) {
-  F.cd = 6; if (!O) return; burst(O.x, 120, 'LIGHTNING!', '#fff7a0', 1); sansFx.push({ type: 'bolt', x: O.x, t: 0, F, O, done: false });
+  if (!O) return; burst(O.x, 120, 'LIGHTNING!', '#fff7a0', 1); sansFx.push({ type: 'bolt', x: O.x, t: 0, F, O, done: false });
 }
 function heroFire(F, O) {
-  F.cd2 = 7; if (!O || !alive(O) || Math.abs(O.x - F.x) > 320) { burst(F.x, F.y - 200, '*fire*', '#ff8a2a', 0.8); return; }
+  if (!O || !alive(O) || Math.abs(O.x - F.x) > 320) { burst(F.x, F.y - 200, '*fire*', '#ff8a2a', 0.8); return; }
   O.burn = O.kind === 'wendigo' ? 7 : 4; O.burnBy = F; burst(O.x, O.y - 240, O.kind === 'wendigo' ? 'FIRE! ITS ONE WEAKNESS!' : 'SET ON FIRE!', '#ff8a2a', 1.2); SFX.whoosh();
 }
 function freddyDream(F, O) {
-  F.cd2 = 12; F.dream = 10; staticFlash = Math.max(staticFlash, 0.4);
+  F.dream = 10; staticFlash = Math.max(staticFlash, 0.4);
   burst(640, 260, 'WELCOME TO MY NIGHTMARE!', '#ff4040', 1.6); SFX.scream(); shake(10, 0.6);
   if (O) { burst(O.x, O.y - 240, 'FELL ASLEEP...', '#b9a3ff', 1); say(O, 'hurt', 0.5, 0.6); }
 }
@@ -817,7 +955,7 @@ function rig(F, P) {
   const hip = [0, -hipH], neck = [s * D.T, -hipH - c * D.T], shp = [s * D.T * 0.86, -hipH - c * D.T * 0.86];
   const sh1 = [shp[0] + 3, shp[1]], sh2 = [shp[0] - 5, shp[1] + 1];
   const ha = P.lean + P.ht, head = [neck[0] + Math.sin(ha) * D.hr * 0.9, neck[1] - Math.cos(ha) * D.hr * 0.9];
-  const [el1, hd1] = ik(sh1[0], sh1[1], sh1[0] + P.h1[0] * k, sh1[1] + P.h1[1] * k, D.ua, D.la, 1);
+  const [el1, hd1] = ik(sh1[0], sh1[1], sh1[0] + P.h1[0] * k, sh1[1] + P.h1[1] * k, D.ua * (P.str || 1), D.la * (P.str || 1), 1);
   const [el2, hd2] = ik(sh2[0], sh2[1], sh2[0] + P.h2[0] * k, sh2[1] + P.h2[1] * k, D.ua, D.la, 1);
   const hf = [3, -hipH], hb = [-3, -hipH];
   const [kn1, ft1] = ik(hf[0], hf[1], P.f1[0] * k, -P.f1[1] * k, D.ul, D.ll, -1);
@@ -934,7 +1072,9 @@ function drawFighter(F, P) {
   if (F.act && F.act.n === 'shift') ctx.globalAlpha = clamp(Math.abs(F.act.t - 0.45) / 0.3, 0.02, 1);
   if (F.camo > 0) ctx.globalAlpha = F.kind === 'rake' ? 0.08 + 0.06 * Math.sin(F.t * 5) : 0.2 + 0.1 * Math.sin(F.t * 3);
   if (F.vanishT > 0) ctx.globalAlpha = clamp(1 - F.vanishT, 0.02, 1);
-  ctx.translate(F.x + (P.jit ? rnd(-P.jit, P.jit) : 0), F.y); ctx.scale(F.face, 1); ctx.rotate(P.rot);
+  if (F.sink) { ctx.beginPath(); ctx.rect(F.x - 400, -2000, 800, GY + 2000); ctx.clip(); }
+  const hov = F.kind === 'hero' && F.st !== 'dead' && !F.only ? (F.act && F.act.n === 'storm' ? 60 : 10) + 5 * Math.sin(F.t * 2) : 0;
+  ctx.translate(F.x + (P.jit ? rnd(-P.jit, P.jit) : 0), F.y - hov); ctx.scale(F.face, 1); ctx.rotate(P.rot);
   const legs = has(F, 'legF') || has(F, 'legB');
   if (F.kind === 'slender' && has(F, 'torso')) drawTentacles(F, P, Rg);
   if (F.kind === 'moth' && has(F, 'torso')) {   // big moth wings behind the body
@@ -1346,6 +1486,7 @@ function inRange(F, O, range) {
 }
 function hit(F, O, dmg, kb, o = {}) {
   if (F && F.dream > 0) dmg *= 1.6;   // his world, his rules
+  if (O.kind === 'freddy' && !(O.dream > 0)) dmg *= 1.25;   // out here he's just a burned old man
   if (!alive(O) || O.inv > 0) return false;
   if (O.kind === 'sans' && !(O.asleep > 0)) {   // * MISS
     O.x = clamp(O.x + (F.x > O.x ? -1 : 1) * rnd(90, 140), WL, WR); O.inv = 0.15;
@@ -1622,7 +1763,7 @@ function peek(F, O) {
 }
 
 // ================= fighter update =================
-const ARM_MOVES = new Set(['punch', 'choke', 'slash', 'slash2', 'chop', 'stab', 'spin', 'jab', 'sleep', 'lunge', 'overhand', 'disarm', 'throw', 'hthrow', 'pickup', 'impale', 'finish', 'swipe', 'grab', 'claw', 'flurry', 'rip']);
+const ARM_MOVES = new Set(['combo', 'stretch', 'puppet', 'scrape', 'fireball', 'cage', 'delete', 'sand', 'storm', 'punch', 'choke', 'slash', 'slash2', 'chop', 'stab', 'spin', 'jab', 'sleep', 'lunge', 'overhand', 'disarm', 'throw', 'hthrow', 'pickup', 'impale', 'finish', 'swipe', 'grab', 'claw', 'flurry', 'rip']);
 function startAct(F, name) {
   if (F.arms === 0 && ARM_MOVES.has(name)) return;   // no arms, no arm moves
   if (F.camo > 0 && name !== 'camo' && name !== 'lurk') F.camo = 0;   // attacking gives you away
@@ -1942,12 +2083,13 @@ function moveTable(F, big) {
 }
 function moveTable0(F, big) {
   const g = big ? 0 : 1, w = F.weapon;
+  if (F.kind === 'hero') return [['combo', 0.4], ['punch', 0.22], ['kick', 0.18], ['choke', 0.06 * g], ['wait', 0.14]];
   if (!w) return [['punch', 0.42], ['choke', 0.2 * g], ['kick', 0.18], ['disarm', 0], ['back', 0.06], ['wait', 0.08]];
   if (F.kind === 'jeff') return [['jab', 0.28], ['slash', 0.18], ['sleep', 0.16 * g], ['kick', 0.1], ['stab', 0.08], ['back', 0.1], ['wait', 0.1]];
   if (F.kind === 'toby') return [['spin', 0.25], ['slash', 0.22], ['chop', 0.2], ['kick', 0.1], ['back', 0.1], ['wait', 0.1]];
   if (F.kind === 'goat') return [['chop', 0.3], ['slash', 0.24], ['stab', 0.1], ['kick', 0.14], ['back', 0.08], ['wait', 0.12]];
   if (F.kind === 'saw') return [['chop', 0.4], ['slash', 0.2], ['kick', 0.14], ['back', 0.06], ['wait', 0.14]];
-  if (F.kind === 'freddy') return [['slash', 0.38], ['stab', 0.24], ['kick', 0.12], ['back', 0.1], ['wait', 0.1]];
+  if (F.kind === 'freddy') return [['combo', 0.32], ['slash', 0.24], ['stab', 0.16], ['kick', 0.1], ['back', 0.08], ['wait', 0.1]];
   if (F.kind === 'chara') return [['slash', 0.36], ['stab', 0.3], ['kick', 0.1], ['back', 0.08], ['wait', 0.06]];
   if (F.kind === 'wt') return [['chop', 0.28], ['slash', 0.26], ['stab', 0.12], ['kick', 0.12], ['back', 0.08], ['wait', 0.12]];
   if (F.kind === 'jack') return [['slash', 0.28], ['stab', 0.22], ['kidney', 0.3 * g], ['kick', 0.1], ['back', 0.08], ['wait', 0.1]];
@@ -2066,14 +2208,16 @@ function plan(F, O, ad, dir) {
   }
   if (hum(F)) {
     if (k === 'wt' && F.cd2 <= 0 && F.arms > 0 && r < 0.35) return { act: 'brothers' };
-    if (k === 'hero') {
-      if (ad > 420 && F.cd3 <= 0 && r < 0.12) { F.cd3 = 5; return { act: 'shift' }; }
-      if (ad > 200 && F.cd <= 0 && r < 0.2) return { act: 'lightning' };
-      if (ad < 300 && F.cd2 <= 0 && r < 0.2) return { act: 'fire' };
+    if (k === 'hero' && Math.random() < 0.45 && F.arms > 0) {
+      const sp = pickSpecial(F, [['storm', 2, 10, ad > 150], ['lightning', 2, 5, ad > 200], ['fireball', 3, 3.2, ad > 200], ['fire', 2, 7, ad < 300], ['cage', 2, 11, ad < 520 && !O.def.big],
+        ['sand', 2, 6, true], ['delete', 2, 9, (!!O.weapon && ad < 470) || ad < 300], ['fog', 1.5, 13, ad > 150], ['shift', 1, 5, ad > 420]]);
+      if (sp) return sp;
     }
-    if (k === 'freddy') {
-      if (F.cd2 <= 0 && r < 0.25) return { act: 'dream' };
-      if (F.dream > 0 && ad > 380 && (F.cd3 || 0) <= 0 && r < 0.2) { F.cd3 = 3; return { act: 'shift' }; }
+    if (k === 'freddy' && Math.random() < 0.32) {
+      const d = F.dream > 0, arm = F.arms > 0;
+      const sp = pickSpecial(F, [['dream', 6, 13, !d], ['stretch', 3, 2.6, d && arm && ad > 160 && ad < 400], ['puppet', 2, 9, d && arm && ad < 600 && !O.def.big], ['sink', 3, 11, d && ad < 150 && !O.def.big],
+        ['furnace', 1.5, 8, ad < 400], ['scrape', 1, 10, arm && ad > 220], ['shift', 2, 3, d && ad > 380]]);
+      if (sp) return sp;
     }
     if (k === 'goat' && F.legs === 2 && F.cd2 <= 0 && ad > 160 && ad < 480 && r < 0.3) { F.cd2 = 4; return { act: 'ram' }; }
     if (k === 'goat' && F.cd <= 0 && ad < 340 && r < 0.06) return { act: 'scream' };   // calls his brothers whenever he can
@@ -2082,7 +2226,7 @@ function plan(F, O, ad, dir) {
       let it = nearItem(F, 200);                                     // right next to me
       const far = nearItem(F, 700);                                  // or lying between me and the enemy
       if (!it && far && Math.sign(far.x - F.x) === dir && Math.abs(far.x - F.x) < ad) it = far;
-      if (it && !(danger && ad < 200)) { const d = it.x - F.x; if (Math.abs(d) < 60) return { act: 'pickup' }; return { mv: Math.sign(d) }; }
+      if (it && ACT[k].pickup && !(danger && ad < 200)) { const d = it.x - F.x; if (Math.abs(d) < 60) return { act: 'pickup' }; return { mv: Math.sign(d) }; }
       if (O.weapon && hum(O) && ad < 104 && r < 0.3 && F.arms > 0) return { act: 'disarm' };
     }
     if (O.kind === 'scp' && O.enraged <= 0 && O.rage > 62 && r < 0.45) return { block: 1 };
@@ -2169,7 +2313,7 @@ function startFight(a, b) {
   P1 = mkF(a, 110, 1, true); P2 = mkF(b, 1170, -1, true); if (a === b) P2.alt = true;
   P1.side = 1; P2.side = 2; K1 = a; K2 = b; allies = [];
   teams = { 1: { reserve: a === 'crawler' ? 6 : 0, bros: a === 'wt' ? ['saw', 'oneeye'] : [] }, 2: { reserve: b === 'crawler' ? 6 : 0, bros: b === 'wt' ? ['saw', 'oneeye'] : [] } };
-  items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; pack = []; sansFx = []; clearStains();
+  items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; pack = []; sansFx = []; fogT = 0; clearStains();
   dropT = 9; endT = 0; winner = null; staticFlash = 0; staticLvl = 0; drawT = 0; fightT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
   cam.x = W / 2; cam.z = 1;
 }
@@ -2202,7 +2346,7 @@ function update(dt) {
       allies.forEach((A, i) => { CA[i] = CA[i] || {}; if (A.st === 'walk' && !CA[i].left && !CA[i].right && A.ground && !A.act && alive(A)) A.st = 'idle'; updF(A, foeOf(A), CA[i], gdt); });
       for (const F of everyone()) placeHeld(F, foeOf(F));
       const E = everyone(); for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) if (E[i].side !== E[j].side) separate(E[i], E[j]);
-      updItems(gdt); updPack(gdt); updSans(gdt);
+      updItems(gdt); updPack(gdt); updSans(gdt); updWorld(gdt);
       if (scene === 'fight' && !endT) { dropT -= gdt; if (dropT <= 0) skyDrop(); }
       if (scene === 'fight' && !endT) { if (fightT > 180) { const a = P1.hp / P1.def.hp, b = P2.hp / P2.def.hp; endT = 3.2; winner = a === b ? null : a > b ? P1 : P2; burst(640, 300, 'TIME!', '#ffd23a', 2); if (winner) say(winner, 'win', 1, 1); } }
       if (scene === 'fight' && !endT && P1.def.regrow && P2.def.regrow && !([P1.kind, P2.kind].includes('hero') && [P1.kind, P2.kind].includes('wendigo'))) { drawT += gdt; if (drawT > 60) { endT = 3.2; winner = null; burst(640, 300, 'NEITHER CAN DIE', '#ff6bd0', 1.8); } }
@@ -2376,12 +2520,12 @@ function drawFight() {
   for (const F of fs) shadow(F);
   for (const F of fs) drawFighter(F, getPose(F));
   for (const p of pack) drawFighter(p.M, getPose(p.M));
-  drawSansFx();
+  drawSansFx(); drawWorldFx();
   if (everyone().some(m => m.dream > 0)) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(120,0,30,0.22)'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   for (const d of debris) { ctx.save(); ctx.translate(d.pvx + d.dx, d.pvy + d.dy); ctx.rotate(d.a); ctx.translate(-d.pvx, -d.pvy); drawFighter(d.snap, d.P); ctx.restore(); }
   for (const it of items) if (!it.ground) drawItem(it);
   ctx.fillStyle = '#a3121d';
-  for (const q of parts) { ctx.fillStyle = q.fire ? (Math.random() < 0.5 ? '#ff8a2a' : '#ffd23a') : '#a3121d'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); }
+  for (const q of parts) { ctx.fillStyle = q.glitch ? (Math.random() < 0.5 ? '#c08cff' : '#20101e') : q.spark ? '#fff6c0' : q.fire ? (Math.random() < 0.5 ? '#ff8a2a' : '#ffd23a') : '#a3121d'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); }
   for (const w of waves) {   // siren sound waves
     const F = w.F, P = getPose(F), Rg = rig(F, P), o = toW(F, P, [Rg.head[0] + 10, Rg.head[1] - 70]);
     ctx.lineWidth = 6; ctx.lineCap = 'round';
