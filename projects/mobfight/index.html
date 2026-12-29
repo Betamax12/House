@@ -225,6 +225,10 @@ ACT.myers.shift = shiftMove(M);
 const finishMove = B => ({ dur: 0.8, at: 0.42, fn: finishDowned, sfx: 'heavy',
   keys: [[0, B({})], [0.26, B({ h1: [0, -80], wa: -1.9, lean: -0.1 })], [0.42, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.65, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.8, B({})]] });
 for (const k of ['jason', 'jeff', 'toby', 'myers']) ACT[k].finish = finishMove(mkB(k));
+// bare hands: grab the enemy's weapon arm and yank the weapon away
+const disarmMove = B => ({ dur: 0.62, hits: [[0.14, 0.3]], range: 100, steal: true, whoosh: 0.1,
+  keys: [[0, B({})], [0.16, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.34, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.48, B({ h1: [-10, 30], wa: -1.2, lean: -0.2, ht: -0.15 })], [0.62, B({})]] });
+for (const k of ['jason', 'jeff', 'toby', 'myers']) ACT[k].disarm = disarmMove(mkB(k));
 // ----- Siren Head (poses are in SCP-096 units, scaled up by the rig) -----
 ACT.siren = {
   swipe: { dur: 0.7, hits: [[0.3, 0.42]], range: 260, kb: 650, claw: true, heavy: true, whoosh: 0.26, dmg: () => 12, words: ['SWAT!', 'WHAM!'],
@@ -702,7 +706,7 @@ function finishDowned(F, O) {
   cutLimb(O, F);
   if (O.st === 'down') O.downT = Math.max(O.downT, 0.9);
 }
-const canCut = F => (hum(F) && !!F.weapon) || F.kind === 'siren' || (F.kind === 'scp' && F.enraged > 0);
+const canCut = F => (hum(F) && (!!F.weapon || !!F.def.immortal)) || F.kind === 'siren' || (F.kind === 'scp' && F.enraged > 0);
 function impaleKill(O, F) {
   O.hp = 0; O.st = 'held'; O.impaled = true; O.heldBy = F; O.act = null; O.stun = 0;
   F.act = { n: 'impale', A: ACT[F.kind].impale, t: 0, hi: 0, done: false, w: false, holding: true, ht: 0 };
@@ -777,6 +781,14 @@ function takeItem(F) {
   const it = nearItem(F, 90); if (!it || F.weapon) return;
   items.splice(items.indexOf(it), 1); F.weapon = it.type; F.bloodyW = it.bloody ? 1 : 0; SFX.pick();
   burst(F.x, F.y - 230, 'GOT THE ' + it.type.toUpperCase() + '!', '#ffffff', 0.85);
+}
+function stealWeapon(F, O) {
+  if (F.weapon) return;
+  if (!O.weapon || O.st === 'block') { hit(F, O, 3, 120, { words: ['GRAB!'] }); return; }
+  F.weapon = O.weapon; F.bloodyW = O.bloodyW; O.weapon = null; O.bloodyW = 0;
+  O.stun = 0.35 * (O.def.tough || 1); O.st = 'hurt'; O.act = null; O.vx = F.face * 160; O.hitFlash = 0.06;
+  SFX.pick(); SFX.hit(); shake(6, 0.15);
+  burst(F.x, F.y - 240, 'STOLE THE ' + F.weapon.toUpperCase() + '!', '#ffd23a', 1.1);
 }
 function throwSpare(F) {
   if (F.ammo <= 0) return;
@@ -873,6 +885,7 @@ function updF(F, O, C, dt) {
   if (F.kind === 'scp') rageUpdate(F, O, dt);
   if (F.st === 'scream') { F.sc -= dt; if (F.sc <= 0) { F.st = 'idle'; F.enraged = 11; F.inv = 0; } F.vx *= Math.exp(-8 * dt); phys(F, dt); return; }
   if (F.stun > 0) { F.stun -= dt; F.st = 'hurt'; F.vx *= Math.exp(-6 * dt); phys(F, dt); return; } else if (F.st === 'hurt') F.st = 'idle';
+  if (F.kind === 'toby' && !F.weapon && F.ammo > 0 && F.arms > 0 && !F.act) { F.ammo--; F.weapon = 'hatchet'; burst(F.x, F.y - 230, 'DRAWS A SPARE!', '#ffffff', 0.85); SFX.pick(); }
   if (F.bloodyW > 0 && Math.random() < dt * 2) parts.push({ x: F.x + F.face * 70, y: F.y - 60, vx: 0, vy: 0, r: 2, life: 2 });
   if (F.act) { actUpdate(F, O, dt); if (!(F.act && F.act.A.jump && !F.ground)) F.vx *= Math.exp(-7 * dt); phys(F, dt); return; }
   if (O && Math.abs(O.x - F.x) > 4) F.face = O.x > F.x ? 1 : -1;
@@ -921,6 +934,7 @@ function actUpdate(F, O, dt) {
     if (a.t >= h0 && a.t <= h1 && inRange(F, O, A.range)) {
       a.hi |= 1 << i;
       if (A.grab) { beginHold(F, O, a); return; }
+      if (A.steal) { stealWeapon(F, O); continue; }
       const ok = hit(F, O, A.dmg(F), A.kb, { blade: !!(A.blade && F.weapon), heavy: A.heavy, claw: A.claw, words: A.words, impale: A.impale && !!F.weapon });
       if (ok && A.knock && alive(O)) knockDown(O, F);
       if (!F.act) return;
@@ -1029,7 +1043,7 @@ function moveTable(F, big) {
 }
 function moveTable0(F, big) {
   const g = big ? 0 : 1, w = F.weapon;
-  if (!w) return [['punch', 0.42], ['choke', 0.2 * g], ['kick', 0.18], ['back', 0.08], ['wait', 0.12]];
+  if (!w) return [['punch', 0.42], ['choke', 0.2 * g], ['kick', 0.18], ['disarm', 0], ['back', 0.06], ['wait', 0.08]];
   if (F.kind === 'jeff') return [['jab', 0.28], ['slash', 0.18], ['sleep', 0.16 * g], ['kick', 0.1], ['stab', 0.08], ['back', 0.1], ['wait', 0.1]];
   if (F.kind === 'toby') return [['spin', 0.25], ['slash', 0.22], ['chop', 0.2], ['kick', 0.1], ['back', 0.1], ['wait', 0.1]];
   if (F.kind === 'myers') return [['overhand', 0.26], ['stab', 0.22], ['slash', 0.2], ['choke', 0.1 * g], ['kick', 0.08], ['wait', 0.14]];
@@ -1038,7 +1052,7 @@ function moveTable0(F, big) {
 function plan(F, O, ad, dir) {
   if (O && O.st === 'down' && O.def.immortal && !O.kd && O.hp <= 0) {   // he'll get up again: go and take something off
     if (canCut(F)) return ad > 100 + (F.def.big ? 60 : 0) ? { mv: dir } : { act: 'finish' };
-    if (hum(F) && !F.weapon) { const it = nearItem(F, 900); if (it) { const d = it.x - F.x; return Math.abs(d) < 60 ? { act: 'pickup' } : { mv: Math.sign(d) }; } }
+    if (hum(F) && !F.weapon) { const it = nearItem(F, 450); if (it) { const d = it.x - F.x; return Math.abs(d) < 60 ? { act: 'pickup' } : { mv: Math.sign(d) }; } }
     return {};
   }
   if (!alive(O) || O.st === 'held') return {};
@@ -1059,8 +1073,11 @@ function plan(F, O, ad, dir) {
   if (hum(F)) {
     const danger = O.kind === 'scp' && O.enraged > 0;
     if (!F.weapon) {
-      const it = nearItem(F, 650);
+      let it = nearItem(F, 200);                                     // right next to me
+      const far = nearItem(F, 700);                                  // or lying between me and the enemy
+      if (!it && far && Math.sign(far.x - F.x) === dir && Math.abs(far.x - F.x) < ad) it = far;
       if (it && !(danger && ad < 200)) { const d = it.x - F.x; if (Math.abs(d) < 60) return { act: 'pickup' }; return { mv: Math.sign(d) }; }
+      if (O.weapon && hum(O) && ad < 104 && r < 0.3 && F.arms > 0) return { act: 'disarm' };
     }
     if (O.kind === 'scp' && O.enraged <= 0 && O.rage > 62 && r < 0.45) return { block: 1 };
     if (danger && ad < 200 && r < 0.22) return { block: 1 };
