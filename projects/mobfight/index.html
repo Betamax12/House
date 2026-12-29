@@ -117,9 +117,13 @@ const DEF = {
   wendigo: { name: 'WENDIGO', body: 'thin', hp: 320, spd: 290, jump: 900, T: 110, ua: 76, la: 80, ul: 84, ll: 84, hr: 22, tw: 26, k: 1.4, lw: 10, wstep: 8,
     immortal: true, regrow: true, regen: 4, lore: ['Only FIRE kills it. No fire here.', 'Eats you to feed its hunger.', 'Mimics voices. Inhumanly fast.'] },
   smile: { name: 'SMILE DOG', body: 'thin', hp: 190, spd: 300, jump: 850, T: 70, ua: 40, la: 42, ul: 44, ll: 44, hr: 20, tw: 30, k: 1, lw: 11, wstep: 13,
-    lore: ['"Spread the word": drives you MAD.', 'Huge human grin. Savage bite.', 'Beaten = back into the picture.'] }
+    lore: ['"Spread the word": drives you MAD.', 'Huge human grin. Savage bite.', 'Beaten = back into the picture.'] },
+  crawler: { name: 'CRAWLER', body: 'thin', hp: 170, spd: 360, jump: 950, T: 82, ua: 60, la: 62, ul: 60, ll: 60, hr: 18, tw: 22, k: 1, lw: 8, wstep: 13,
+    lore: ["The Rake's cousin. Hunts in PACKS.", 'Mimics voices. Insanely fast.', 'Gaping jaw. Pale and starving.'] },
+  jack: { name: 'EYELESS JACK', body: 'human', hp: 240, spd: 260, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'scalpel', pow: 1.3, tough: 0.7, wstep: 9,
+    lore: ['No eyes. Black ooze. Scalpel.', 'Cuts out your KIDNEY and eats it.', 'Eating heals him.'] }
 };
-const KINDS = ['jason', 'scp', 'jeff', 'toby', 'myers', 'siren', 'slender', 'rake', 'wendigo', 'smile'];
+const KINDS = ['jason', 'scp', 'jeff', 'toby', 'myers', 'siren', 'slender', 'rake', 'wendigo', 'smile', 'crawler', 'jack'];
 const hum = F => F.def.body === 'human';
 const PB = {
   jason: { lean: 0.06, crouch: 0, h1: [16, 62], h2: [-8, 64], f1: [13, 0], f2: [-13, 0], wa: 1.25, ht: 0.04, rot: 0, mouth: 0, jit: 0 },
@@ -133,12 +137,14 @@ PB.slender = Object.assign({}, PB.scp, { lean: 0.04, crouch: 0, h1: [12, 110], h
 PB.rake = Object.assign({}, PB.scp, { lean: 1.15, crouch: 46, h1: [70, 120], h2: [40, 122], f1: [6, 0], f2: [-22, 0], ht: -1.0 });
 PB.wendigo = Object.assign({}, PB.scp, { lean: 0.45, crouch: 14, h1: [30, 90], h2: [10, 96], f1: [14, 0], f2: [-16, 0], ht: -0.3 });
 PB.smile = Object.assign({}, PB.scp, { lean: 1.4, crouch: 20, h1: [12, 80], h2: [-8, 80], f1: [8, 0], f2: [-14, 0], ht: -1.3 });
+PB.crawler = Object.assign({}, PB.scp, { lean: 1.25, crouch: 50, h1: [80, 124], h2: [46, 126], f1: [4, 0], f2: [-24, 0], ht: -1.15, mouth: 0.4 });
+PB.jack = Object.assign({}, PB.jason, { lean: 0.12, crouch: 6, h1: [26, 44], h2: [-2, 52], wa: 0.4, ht: 0.08 });
 const mkB = k => o => Object.assign({}, PB[k], o);
-const J = mkB('jason'), S = mkB('scp'), Jf = mkB('jeff'), Tb = mkB('toby'), M = mkB('myers'), Sn = mkB('siren'), Sl = mkB('slender'), Rk = mkB('rake'), Wd = mkB('wendigo'), Sd = mkB('smile');
+const J = mkB('jason'), S = mkB('scp'), Jf = mkB('jeff'), Tb = mkB('toby'), M = mkB('myers'), Sn = mkB('siren'), Sl = mkB('slender'), Rk = mkB('rake'), Wd = mkB('wendigo'), Sd = mkB('smile'), Cr = mkB('crawler'), Jk = mkB('jack');
 const SR = S({ lean: 0.6, crouch: 24, h1: [34, 112], h2: [6, 116], f1: [30, 0], f2: [-30, 0], ht: -0.45, mouth: 1 });
 const R = o => Object.assign({}, SR, o);
-const JI = J({}), SI = S({}), JfI = Jf({}), TbI = Tb({}), MI = M({}), SnI = Sn({}), SlI = Sl({}), RkI = Rk({}), WdI = Wd({}), SdI = Sd({});
-const WM = { axe: 1.27, machete: 1, hatchet: 1.05, knife: 0.92 };
+const JI = J({}), SI = S({}), JfI = Jf({}), TbI = Tb({}), MI = M({}), SnI = Sn({}), SlI = Sl({}), RkI = Rk({}), WdI = Wd({}), SdI = Sd({}), CrI = Cr({}), JkI = Jk({});
+const WM = { axe: 1.27, machete: 1, hatchet: 1.05, knife: 0.92, scalpel: 1 };
 const wd = (F, b) => b * (WM[F.weapon] || 0.8) * (F.def.pow || 1);
 
 function lp(a, b, u) {
@@ -238,13 +244,19 @@ ACT.myers = Object.assign(humanSet(M), {
     keys: [[0, MI], [0.36, M({ h1: [10, -86], wa: 1.7, lean: -0.12, ht: -0.1 })], [0.48, M({ h1: [60, 30], wa: 1.3, lean: 0.3, crouch: 8, f1: [24, 0] })], [0.65, M({ h1: [60, 30], wa: 1.3, lean: 0.3, crouch: 8, f1: [24, 0] })], [0.8, MI]] }
 });
 ACT.myers.shift = shiftMove(M);
+// ----- Eyeless Jack -----
+ACT.jack = Object.assign(humanSet(Jk), {
+  kidney: { dur: 0.42, hits: [[0.14, 0.3]], range: 96, grab: true, kidney: true, holdDur: 1.5, grabWord: 'YOUR KIDNEY...',
+    keys: [[0, JkI], [0.18, Jk({ h1: [70, -30], h2: [50, 20], lean: 0.2, f1: [22, 0] })], [0.42, JkI]],
+    hold: [[0, Jk({ h1: [62, -36], h2: [44, 30], lean: 0.15 })], [0.7, Jk({ h1: [62, -36], h2: [58, 30], lean: 0.3, wa: 0.2 })], [0.95, Jk({ h1: [62, -36], h2: [10, -30], lean: -0.05, ht: -0.15 })], [1.5, Jk({ h1: [62, -36], h2: [16, -40], lean: 0, ht: 0.1 })]] }
+});
 const finishMove = B => ({ dur: 0.8, at: 0.42, fn: finishDowned, sfx: 'heavy',
   keys: [[0, B({})], [0.26, B({ h1: [0, -80], wa: -1.9, lean: -0.1 })], [0.42, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.65, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.8, B({})]] });
-for (const k of ['jason', 'jeff', 'toby', 'myers']) ACT[k].finish = finishMove(mkB(k));
+for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack']) ACT[k].finish = finishMove(mkB(k));
 // bare hands: grab the enemy's weapon arm and yank the weapon away
 const disarmMove = B => ({ dur: 0.62, hits: [[0.14, 0.3]], range: 100, steal: true, whoosh: 0.1,
   keys: [[0, B({})], [0.16, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.34, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.48, B({ h1: [-10, 30], wa: -1.2, lean: -0.2, ht: -0.15 })], [0.62, B({})]] });
-for (const k of ['jason', 'jeff', 'toby', 'myers']) ACT[k].disarm = disarmMove(mkB(k));
+for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack']) ACT[k].disarm = disarmMove(mkB(k));
 // ----- Siren Head (poses are in SCP-096 units, scaled up by the rig) -----
 ACT.siren = {
   swipe: { dur: 0.7, hits: [[0.3, 0.42]], range: 260, kb: 650, claw: true, heavy: true, whoosh: 0.26, dmg: () => 12, words: ['SWAT!', 'WHAM!'],
@@ -324,6 +336,42 @@ function spreadWord(F, O) {
   if (!O || !alive(O) || O.st === 'held' || Math.abs(O.x - F.x) > 600) return;
   if (O.def.noFall || O.kind === 'slender') { burst(O.x, O.y - 240, 'NO MIND TO BREAK', '#ffffff', 0.9); return; }
   O.mad = 3.2; O.act = null; burst(O.x, O.y - 240, 'GOING MAD!', '#ff4d6d', 1);
+}
+// ----- Crawlers -----
+ACT.crawler = {
+  claw: Object.assign({}, ACT.scp.claw, { dmg: () => 8 }),
+  flurry: Object.assign({}, ACT.scp.flurry, { dmg: () => 5 }),
+  pounce: ACT.scp.pounce,
+  mimic: { dur: 1.2, at: 0.3, fn: mimicVoice, keys: [[0, CrI], [0.3, Cr({ ht: -1.5, mouth: 1 })], [0.9, Cr({ ht: -1.5, mouth: 1 })], [1.2, CrI]] },
+  pack: { dur: 1.0, at: 0.35, fn: packCall, keys: [[0, CrI], [0.3, Cr({ ht: -1.7, mouth: 1, jit: 3, lean: 0.8 })], [0.8, Cr({ ht: -1.7, mouth: 1, jit: 3, lean: 0.8 })], [1.0, CrI]] },
+  finish: ACT.scp.finish
+};
+let pack = [];   // the rest of the pack, rushing through
+function packCall(F, O) {
+  F.cd2 = 12; SFX.scream(); burst(F.x, F.y - 200, 'THE PACK IS COMING', '#ffffff', 1.1);
+  if (!O) return;
+  for (let i = 0; i < 2; i++) {
+    const fromL = i === 0 ? O.x > 640 : O.x <= 640, M = mkF('crawler', fromL ? WL - 140 - i * 120 : WR + 140 + i * 120, fromL ? 1 : -1, false);
+    M.st = 'walk'; M.alt = 1; pack.push({ M, owner: F, target: O, done: false, t: 0 });
+  }
+}
+function updPack(dt) {
+  for (const p of pack) {
+    const M = p.M; p.t += dt; M.x += M.face * 900 * dt; M.wp += dt * 22; M.t += dt; M.ground = true;
+    if (!p.done && alive(p.target) && Math.abs(M.x - p.target.x) < 70) { p.done = true; const sf = p.owner.face; p.owner.face = M.face; hit(p.owner, p.target, 9, 260, { claw: true, words: ['SLASH!', 'RAKE!'] }); p.owner.face = sf; }
+  }
+  pack = pack.filter(p => p.t < 3 && p.M.x > WL - 400 && p.M.x < WR + 400);
+}
+// Eyeless Jack: cuts out your kidney and eats it
+function kidneyTake(F, O) {
+  O.hitFlash = 0.1; splat(O); splat(O); SFX.slice(); SFX.splat(); shake(12, 0.35); hitstop = 0.14; F.bloodyW = 1;
+  const pt = hitPoint(O); blood(pt[0], pt[1], F.face, 70, 1.1);
+  F.hp = Math.min(F.def.hp, F.hp + 50);
+  burst(F.x, F.y - 260, pick(['*CRUNCH*', 'EATS IT...', '*CHEWING*']), '#ff3b3b', 1.1);
+  if (!O.def.immortal && O.hp < O.def.hp * 0.5) { O.hp = 0; O.heldBy = null; burst(O.x, O.y - 300, 'KIDNEY TAKEN!', '#ff3b3b', 1.6); kill(O, F, {}); return true; }
+  O.hp -= 30; burst(pt[0], pt[1] - 60, 'KIDNEY TAKEN!', '#ff3b3b', 1.3);
+  if (O.hp <= 0) { O.heldBy = null; kill(O, F, {}); return true; }
+  return false;
 }
 let staticFlash = 0, staticLvl = 0;
 function mkF(kind, x, face, cpu) {
@@ -420,6 +468,14 @@ function getPose0(F) {
     if (F.st === 'walk') return walkPose(F, Rk({}), 30, 14, 34);
     return Rk({ crouch: 46 + 2 * Math.sin(t * 6), ht: -1.0 + 0.1 * Math.sin(t * 1.7) });
   }
+  if (F.kind === 'crawler' && F.st !== 'scream') {
+    if (F.st === 'hurt') return Cr({ lean: 0.9, ht: -0.6, crouch: 32 });
+    if (F.st === 'block') return Cr({ crouch: 58, h1: [56, 40], h2: [40, 50] });
+    if (F.st === 'win') return Cr({ ht: -1.6, mouth: 1, crouch: 44 + 2 * Math.sin(t * 9), jit: 1 });
+    if (!F.ground) return Cr({ lean: 0.95, crouch: 22, f1: [30, 30], f2: [-20, 30], h1: [116, -10], h2: [104, 10], mouth: 1 });
+    if (F.st === 'walk') return walkPose(F, Cr({}), 34, 16, 40);
+    return Cr({ crouch: 50 + 2 * Math.sin(t * 8), ht: -1.15 + 0.12 * Math.sin(t * 2.6), mouth: 0.4 + 0.2 * Math.sin(t * 5) });
+  }
   if (F.kind === 'smile' && F.st !== 'scream') {
     if (F.st === 'hurt') return Sd({ crouch: 30, ht: -0.9, lean: 1.2 });
     if (F.st === 'block') return Sd({ crouch: 34, ht: -1.0 });
@@ -515,7 +571,10 @@ const PAL = {
   slender: [{ body: '#1a1a20', bodyD: '#0e0e12' }, { body: '#25252c', bodyD: '#16161b' }],
   rake: [{ body: '#dcd6cc', bodyD: '#b7afa4' }, { body: '#cfc8bd', bodyD: '#aaa297' }],
   wendigo: [{ body: '#7d7468', bodyD: '#5f574d' }, { body: '#6e6a62', bodyD: '#55524b' }],
-  smile: [{ body: '#9ba1a9', bodyD: '#787e86' }, { body: '#8f877d', bodyD: '#6e675f' }]
+  smile: [{ body: '#9ba1a9', bodyD: '#787e86' }, { body: '#8f877d', bodyD: '#6e675f' }],
+  crawler: [{ body: '#e8e4de', bodyD: '#c4beb5' }, { body: '#dcd8d2', bodyD: '#bab4ab' }],
+  jack: [{ shirt: '#1f2026', shirtD: '#15161a', jeans: '#2d3039', jeansD: '#22242b', skin: '#8e959c', skinD: '#737a81', boot: '#141414', mask: '#2e6db3', hair: '#141414' },
+         { shirt: '#2a2630', shirtD: '#1d1a22', jeans: '#2d3039', jeansD: '#22242b', skin: '#8e959c', skinD: '#737a81', boot: '#141414', mask: '#2e6db3', hair: '#141414' }]
 };
 function cols(F) {
   if (F.hitFlash > 0) return { shirt: '#fff', shirtD: '#fff', jeans: '#fff', jeansD: '#fff', skin: '#fff', skinD: '#fff', boot: '#fff', mask: '#fff', hair: '#fff', body: '#fff', bodyD: '#fff' };
@@ -531,6 +590,12 @@ function drawWeapon(type, x, y, ang, bloody) {
     ctx.fillStyle = '#e4e8ee'; ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#a0a7b1'; ctx.lineWidth = 1.6; poly([[12, -2], [54, -3]]);
     if (bloody) { ctx.fillStyle = '#a3121d'; ctx.beginPath(); ctx.moveTo(36, 4); ctx.lineTo(67, 2); ctx.quadraticCurveTo(64, -3, 54, -5); ctx.quadraticCurveTo(48, 0, 36, 4); ctx.fill(); }
+  } else if (type === 'scalpel') {
+    ctx.fillStyle = '#b9c0c8'; ctx.strokeStyle = OL; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(-12, -3, 30, 6, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(17, -3); ctx.lineTo(34, -5); ctx.quadraticCurveTo(40, -2, 36, 3); ctx.lineTo(17, 3); ctx.closePath();
+    ctx.fillStyle = '#eef2f6'; ctx.fill(); ctx.stroke();
+    if (bloody) { ctx.fillStyle = '#a3121d'; ctx.beginPath(); ctx.moveTo(24, 3); ctx.lineTo(36, 3); ctx.quadraticCurveTo(39, -2, 33, -4); ctx.closePath(); ctx.fill(); }
   } else if (type === 'hatchet') {
     ctx.fillStyle = '#7a5230'; ctx.strokeStyle = OL; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(-14, -4, 64, 8, 4); ctx.fill(); ctx.stroke();
@@ -625,7 +690,7 @@ function drawArm(F, sh, el, hd, C, back) {
     limb([sh, el, hd], F.def.lw, [col, col], 5);
     drawScratchesLimb(F, back ? 'armB' : 'armF', sh, el, hd, 9);
     const a = Math.atan2(hd[1] - el[1], hd[0] - el[0]);
-    const fc = F.kind === 'slender' ? (F.hitFlash > 0 ? '#fff' : '#efedf0') : col, fl = F.kind === 'rake' ? 1.6 : F.kind === 'wendigo' ? 1.5 : F.kind === 'smile' ? 0.45 : F.kind === 'slender' ? 1.25 : 1;
+    const fc = F.kind === 'slender' ? (F.hitFlash > 0 ? '#fff' : '#efedf0') : col, fl = F.kind === 'rake' || F.kind === 'crawler' ? 1.6 : F.kind === 'wendigo' ? 1.5 : F.kind === 'smile' ? 0.45 : F.kind === 'slender' ? 1.25 : 1;
     ctx.lineCap = 'round';
     for (const pass of [0, 1]) for (let i = 0; i < 4; i++) {
       const fa = a + (i - 1.5) * 0.24, L = (22 - Math.abs(i - 1.5) * 3) * k * fl;
@@ -658,6 +723,9 @@ function drawTorso(F, P, Rg, C) {
       if (F.hitFlash <= 0) { ell(...at(0.62, 9), 6, 5, '#a3121d', 0); ell(...at(0.76, -7), 4, 3.5, '#a3121d', 0); circ(...at(0.5, 2), 2.5, '#a3121d', 0); }
     } else if (F.kind === 'toby') {
       ctx.strokeStyle = C.shirtD; ctx.lineWidth = 2.5; poly([at(0.16, 7), at(0.95, 7)]); poly([at(0.95, 2), at(0.76, 4)]); poly([at(0.95, 12), at(0.78, 14)]);
+    } else if (F.kind === 'jack') {   // hoodie: pocket and drawstrings
+      ctx.strokeStyle = C.shirtD; ctx.lineWidth = 3; poly([at(0.22, -12), at(0.42, -14), at(0.42, 14), at(0.22, 12)]);
+      ctx.strokeStyle = '#9aa0a8'; ctx.lineWidth = 2; poly([at(0.95, 3), at(0.72, 4)]); poly([at(0.95, 9), at(0.74, 10)]);
     } else if (F.kind === 'myers') {
       ctx.strokeStyle = '#161c2a'; ctx.lineWidth = 2.5; poly([at(0.14, 5), at(0.98, 5)]); poly([at(0.98, -10), at(0.88, 5), at(0.98, 16)]);
       ctx.lineWidth = 2; poly([at(0.6, -16), at(0.6, -4)]);
@@ -760,6 +828,19 @@ function drawHead(F, P, Rg, C) {
     ctx.beginPath(); ctx.moveTo(-8, 4); ctx.quadraticCurveTo(14, 16 + 8 * m, 34, 6); ctx.quadraticCurveTo(14, 26 + 12 * m, -8, 4); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#8a1a24'; ctx.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const x = -4 + i * 4.2, y1 = 6 + Math.sin((i / 8) * Math.PI) * (9 + 4 * m); poly([[x, y1], [x, y1 + 5 + 6 * m]]); }
     ctx.restore();
+  } else if (F.kind === 'crawler') {   // long pale head, tiny eyes, a jaw that opens far too wide
+    const m = Math.max(0.35, P.mouth);
+    ell(4, -4, 15, 22, C.body, 4);
+    circ(-1, -10, 2.4, OL, 0); circ(10, -11, 2.4, OL, 0);
+    ell(6, 10 + 6 * m, 9, 6 + 12 * m, OL, 3); ell(6, 12 + 6 * m, 6, 3 + 9 * m, '#3a0a10', 0);
+    ctx.fillStyle = '#efe9de'; for (let i = 0; i < 4; i++) { tri([[0 + i * 3.5, 4 + 2 * m], [3 + i * 3.5, 4 + 2 * m], [1.5 + i * 3.5, 9 + 2 * m]], '#efe9de'); tri([[0 + i * 3.5, 18 + 18 * m], [3 + i * 3.5, 18 + 18 * m], [1.5 + i * 3.5, 13 + 18 * m]], '#efe9de'); }
+  } else if (F.kind === 'jack') {   // hood, blue mask, empty eye holes oozing black
+    ell(-4, -2, 25, 29, C.shirt, 4);
+    ell(4, 2, 17, 23, C.mask, 3);
+    ell(-1, -6, 4.5, 5.5, OL, 0); ell(12, -6, 4.5, 5.5, OL, 0);
+    ctx.strokeStyle = '#08080a'; ctx.lineCap = 'round';
+    for (const [x, L, w] of [[-2, 12 + 3 * Math.sin(F.t * 2), 3], [0.5, 7, 2], [11, 14 + 3 * Math.sin(F.t * 2 + 1), 3], [13.5, 8, 2]]) { ctx.lineWidth = w; poly([[x, -3], [x, -3 + L]]); circ(x, -3 + L, w * 0.75, '#08080a', 0); }
+    ctx.strokeStyle = '#1d4f86'; ctx.lineWidth = 1.5; poly([[2, 12], [12, 12]]);
   } else if (F.kind === 'rake') {
     ell(4, 0, 17, 21, C.body, 4);
     for (const ex of [0, 13]) { ell(ex, -6, 6, 7.5, OL, 0); circ(ex + 1.5, -8, 1.6, '#ffffff', 0); }
@@ -808,6 +889,8 @@ const LINES = {
   slender: { intro: ['*static*'], idle: ['*static*', '...', '*static intensifies*'], hurt: ['*static*'], limb: ['*static*'], hit: ['*static*'], win: ['...', '*static*'] },
   wendigo: { intro: ['"...help me..."', '*hungry growl*'], idle: ['"...over here..."', '*hungry growl*', '*bones clicking*'], hurt: ['*SHRIEK*', '*growl*'], limb: ['*SHRIEK*'], hit: ['*HUNGRY*', '*snarl*'], win: ['*feeding*', '"...help me..."'] },
   smile: { intro: ['*grins*', 'spread the word...'], idle: ['spread the word...', '*grins wider*', '*panting*'], hurt: ['*yelp*', '*snarl*'], limb: ['*YELP*'], hit: ['*growl*', 'smile...'], win: ['spread the word.', '*grins*'] },
+  crawler: { intro: ['"...is someone there?..."', '*raspy breathing*'], idle: ['"...help..."', '*skittering*', '*raspy breathing*'], hurt: ['*SCREECH*', '*hiss*'], limb: ['*SCREECH*'], hit: ['*hiss*'], win: ['*feeding*', '"...help..."'] },
+  jack: { intro: ['...', '*black ooze drips*'], idle: ['*sniffs*', 'Kidneys...', '...'], hurt: ['*hiss*', '...'], limb: ['*growl*'], hit: ['...'], win: ['*chewing*', '*crunch*'] },
   rake: { intro: ['*clicking*', '*low hiss*'], idle: ['*clicking*', '*hiss*', '*whispers*'], hurt: ['*SHRIEK*', '*hiss*'], limb: ['*SHRIEK*'], hit: ['*hiss*'], win: ['*clicking*', '*shriek*'] },
   siren: { intro: ['"...HELLO?..."', '*static*'], idle: ['"IS ANYONE THERE?"', '*static*', '"COME HERE..."'], hurt: ['"STOP IT"', '*static*'], limb: ['*static SCREECH*'], hit: ['"GOTCHA"', '*siren wail*'], win: ['"...GOODBYE..."', '*static*'] }
 };
@@ -880,7 +963,7 @@ function hit(F, O, dmg, kb, o = {}) {
   if (O.hp <= 0) { kill(O, F, o); return true; }
   if (!blk && (o.blade || o.claw) && O.st !== 'dead' && O.st !== 'held') {   // any blade or claw hit can take something off
     const w = o.blade ? (F.weapon || 'machete') : 'claw';
-    const base = { axe: 0.14, machete: 0.12, hatchet: 0.1, claw: 0.06, knife: 0.03 }[w] || 0.06;
+    const base = { axe: 0.14, machete: 0.12, hatchet: 0.1, claw: 0.06, knife: 0.03, scalpel: 0.03 }[w] || 0.06;
     const hurt = 1 - clamp(O.hp / O.def.hp, 0, 1);
     let ch = base * (o.heavy ? 2 : 1) * (1 + hurt) * (O.def.big ? 0.5 : 1) * (O.def.immortal ? 0.45 : 1);
     if (o.heavy && (w === 'axe' || w === 'machete' || w === 'hatchet') && O.hp < O.def.hp * 0.25 && !O.def.big && Math.random() < 0.05) {
@@ -960,7 +1043,7 @@ function finishDowned(F, O) {
   cutLimb(O, F);
   if (O.st === 'down') O.downT = Math.max(O.downT, 0.9);
 }
-const canCut = F => F.arms > 0 && ((hum(F) && (!!F.weapon || !!F.def.immortal)) || ['siren', 'rake', 'slender', 'wendigo', 'smile'].includes(F.kind)) || (F.kind === 'scp' && F.enraged > 0);
+const canCut = F => F.arms > 0 && ((hum(F) && (!!F.weapon || !!F.def.immortal)) || ['siren', 'rake', 'slender', 'wendigo', 'smile', 'crawler'].includes(F.kind)) || (F.kind === 'scp' && F.enraged > 0);
 function impaleKill(O, F) {
   O.hp = 0; O.st = 'held'; O.impaled = true; O.heldBy = F; O.act = null; O.stun = 0;
   F.act = { n: 'impale', A: ACT[F.kind].impale, t: 0, hi: 0, done: false, w: false, holding: true, ht: 0 };
@@ -1110,7 +1193,7 @@ function struggle(F, O, dt) {
   F.sg = (F.sg === undefined ? 0.3 : F.sg) - dt;
   if (F.sg > 0) return;
   F.sg = rnd(0.32, 0.48); F.strikeT = 0.16;
-  const blade = hum(F) && !!F.weapon, claw = ['scp', 'siren', 'rake', 'slender', 'wendigo', 'smile'].includes(F.kind);
+  const blade = hum(F) && !!F.weapon, claw = ['scp', 'siren', 'rake', 'slender', 'wendigo', 'smile', 'crawler'].includes(F.kind);
   let d = blade ? wd(F, 6) : claw ? 5 : 4; if (F.kind === 'scp' && F.enraged > 0) d = 8;
   const pt = hitPoint(O); O.hp -= d; O.hitFlash = 0.07; splat(O); if (claw || blade) addScratch(O, 1);
   blood(pt[0], pt[1], -O.face, 8, 0.6); (blade ? SFX.slice : SFX.hit)(); shake(4, 0.1);
@@ -1274,6 +1357,11 @@ function holdUpdate(F, O, a, dt) {
     if (a.ht >= A.holdDur) { release(F, O, 1); F.act = null; }
     return;
   }
+  if (A.kidney) {
+    if (!a.took && a.ht >= 0.9) { a.took = true; if (kidneyTake(F, O)) { F.act = null; return; } }
+    if (a.ht >= A.holdDur) { release(F, O, 1); F.act = null; }
+    return;
+  }
   if (A.feed) {   // Wendigo: eats you while you're still alive, healing itself
     a.tick = (a.tick || 0) - dt;
     if (a.tick <= 0) {
@@ -1377,6 +1465,7 @@ function moveTable0(F, big) {
   if (!w) return [['punch', 0.42], ['choke', 0.2 * g], ['kick', 0.18], ['disarm', 0], ['back', 0.06], ['wait', 0.08]];
   if (F.kind === 'jeff') return [['jab', 0.28], ['slash', 0.18], ['sleep', 0.16 * g], ['kick', 0.1], ['stab', 0.08], ['back', 0.1], ['wait', 0.1]];
   if (F.kind === 'toby') return [['spin', 0.25], ['slash', 0.22], ['chop', 0.2], ['kick', 0.1], ['back', 0.1], ['wait', 0.1]];
+  if (F.kind === 'jack') return [['slash', 0.28], ['stab', 0.22], ['kidney', 0.3 * g], ['kick', 0.1], ['back', 0.08], ['wait', 0.1]];
   if (F.kind === 'myers') return [['overhand', 0.26], ['stab', 0.22], ['slash', 0.2], ['choke', 0.1 * g], ['kick', 0.08], ['wait', 0.14]];
   return [['slash', 0.34], ['chop', 0.2], ['stab', 0.14], ['kick', 0.12], ['back', 0.08], ['wait', 0.12]];
 }
@@ -1411,6 +1500,13 @@ function plan(F, O, ad, dir) {
     if (ad > 140) return { mv: dir };
     if (r < 0.45) return { act: 'claw' }; if (r < 0.8) return { act: 'flurry' }; if (r < 0.9) return { mv: -dir };
     return {};
+  }
+  if (k === 'crawler') {   // pack hunter
+    if (ad > 300 && F.cd2 <= 0 && r < 0.12) return { act: 'pack' };
+    if (ad > 420 && F.cd <= 0 && r < 0.05) { F.cd = 9; return { act: 'mimic' }; }
+    if (ad > 220 && ad < 440 && F.legs === 2 && r < 0.18) return { act: 'pounce' };
+    if (ad > 140) return { mv: dir };
+    return r < 0.45 ? { act: 'claw' } : r < 0.82 ? { act: 'flurry' } : r < 0.92 ? { mv: -dir } : {};
   }
   if (k === 'wendigo') {
     if (ad > 400 && F.cd2 <= 0 && r < 0.08) { F.cd2 = 8; return { act: 'mimic' }; }
@@ -1522,7 +1618,7 @@ function playerInput() {
 // ================= flow =================
 function startFight(a, b) {
   P1 = mkF(a, 110, 1, true); P2 = mkF(b, 1170, -1, true); if (a === b) P2.alt = true;
-  items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; clearStains();
+  items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; pack = []; clearStains();
   dropT = 9; endT = 0; winner = null; staticFlash = 0; staticLvl = 0; drawT = 0; fightT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
   cam.x = W / 2; cam.z = 1;
 }
@@ -1552,7 +1648,7 @@ function update(dt) {
       staticLvl = 0; updF(P1, P2, C1, gdt); updF(P2, P1, C2, gdt);
       placeHeld(P1, P2); placeHeld(P2, P1);
       separate(P1, P2);
-      updItems(gdt);
+      updItems(gdt); updPack(gdt);
       if (scene === 'fight' && !endT) { dropT -= gdt; if (dropT <= 0) skyDrop(); }
       if (scene === 'fight' && !endT) { fightT += gdt; if (fightT > 180) { const a = P1.hp / P1.def.hp, b = P2.hp / P2.def.hp; endT = 3.2; winner = a === b ? null : a > b ? P1 : P2; burst(640, 300, 'TIME!', '#ffd23a', 2); if (winner) say(winner, 'win', 1, 1); } }
       if (scene === 'fight' && !endT && P1.def.regrow && P2.def.regrow) { drawT += gdt; if (drawT > 60) { endT = 3.2; winner = null; burst(640, 300, 'NEITHER CAN DIE', '#ff6bd0', 1.8); } }
@@ -1690,6 +1786,7 @@ function bar(x, y, w, F, right, tag) {
   if (F.kind === 'wendigo') sub = "ONLY FIRE KILLS IT  ·  REGENERATES";
   if (F.kind === 'smile') sub = F.cd <= 0 ? 'GRIN READY' : 'SMILING...';
   if (F.kind !== 'smile' && F.mad > 0) sub = 'GOING MAD...';
+  if (F.kind === 'crawler') sub = F.cd2 <= 0 ? 'PACK READY' : 'PACK HUNTING...';
   if (F.kind === 'rake') sub = F.camo > 0 ? 'HIDING IN THE DARK...' : 'CLAWS OUT';
   if (F.kind === 'siren') sub = F.camo > 0 ? 'HIDING AS A POLE...' : F.cd <= 0 ? 'SIREN BLAST READY' : 'SIREN CHARGING...';
   if (F.kind === 'scp') {
@@ -1713,6 +1810,7 @@ function drawFight() {
   const fs = [P1, P2].sort((a, b) => (b.def.big ? 1 : 0) - (a.def.big ? 1 : 0)).sort((a, b) => (a.act ? 1 : 0) - (b.act ? 1 : 0) || (a.st === 'held' ? -1 : 0));
   for (const F of fs) shadow(F);
   for (const F of fs) drawFighter(F, getPose(F));
+  for (const p of pack) drawFighter(p.M, getPose(p.M));
   for (const d of debris) { ctx.save(); ctx.translate(d.pvx + d.dx, d.pvy + d.dy); ctx.rotate(d.a); ctx.translate(-d.pvx, -d.pvy); drawFighter(d.snap, d.P); ctx.restore(); }
   for (const it of items) if (!it.ground) drawItem(it);
   ctx.fillStyle = '#a3121d';
