@@ -101,7 +101,7 @@ const DEF = {
   jason: { name: 'JASON', body: 'human', hp: 230, spd: 190, jump: 640, T: 72, ua: 37, la: 37, ul: 47, ll: 47, hr: 27, tw: 46, weapon: 'machete', immortal: true, noFlinch: true, noFall: true, pow: 1, wstep: 7,
     lore: ['Never flinches. Never falls.', 'Only stops in pieces or armless.', 'Machete. SHIFTS behind you.'] },
   scp: { name: 'SCP-096', body: 'thin', hp: 200, spd: 105, rspd: 560, jump: 940, T: 92, ua: 60, la: 62, ul: 64, ll: 64, hr: 20, tw: 26, k: 1, lw: 10, wstep: 6,
-    immortal: true, lore: ['See his face: he SCREAMS.', 'CAN\'T DIE. Regenerates.', 'Rips you in half.'], rageArmor: true },
+    immortal: true, regrow: true, lore: ['Regrows anything INSTANTLY.', 'Only explosives can kill it.', 'Nobody here has any: DOOMED.'], rageArmor: true },
   jeff: { name: 'JEFF THE KILLER', body: 'human', hp: 175, spd: 270, jump: 700, T: 68, ua: 35, la: 35, ul: 46, ll: 46, hr: 25, tw: 40, weapon: 'knife', pow: 0.9, wstep: 11,
     dodge: 0.28, lore: ['Never blinks. Dodges hits.', 'Knife jabs and a lunge stab.', 'Finisher: GO TO SLEEP.'] },
   toby: { name: 'TICCI TOBY', body: 'human', hp: 195, spd: 215, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'hatchet', ammo: 2, tough: 0.5, pow: 0.95, wstep: 9,
@@ -612,7 +612,7 @@ let scene = 'menu', P1 = null, P2 = null;
 let items = [], parts = [], debris = [], bursts = [], founts = [], waves = [];
 const cam = { x: W / 2, z: 1 };
 let NOAI = false, slowT = 0, SPEED = 1;
-let hitstop = 0, shakeT = 0, shakeM = 0, dropT = 10, endT = 0, winner = null, introT = 0, sceneT = 0;
+let drawT = 0, hitstop = 0, shakeT = 0, shakeM = 0, dropT = 10, endT = 0, winner = null, introT = 0, sceneT = 0;
 const stainC = document.createElement('canvas'); stainC.width = W; stainC.height = H; const sctx = stainC.getContext('2d');
 function clearStains() { sctx.clearRect(0, 0, W, H); }
 
@@ -738,7 +738,17 @@ function goDown(O) {
   O.hp = 0; O.st = 'down'; O.kd = false; O.downs++; O.downT = 2.6; O.rot = 0; O.rotV = -1; O.fallDir = -1; O.inv = 99; O.heldBy = null; O.act = null; O.stun = 0;
   burst(O.x, O.y - 200, 'DOWN...', '#ffffff', 0.9); SFX.thud();
 }
+// SCP-096: whatever comes off grows straight back. Only an explosion could end it, and nobody here has one
+function regrowSoon(O, t = 0.35) { if (O.def.regrow) O.regrowT = O.regrowT > 0 ? Math.min(O.regrowT, t) : t; }
+function regrowNow(O) {
+  O.regrowT = 0; O.removed = {}; O.arms = 2; O.legs = 2;
+  if (O.st === 'dead') { O.st = 'idle'; O.rot = 0; O.rotV = 0; O.vy = 0; O.y = GY; O.hp = Math.max(O.hp, O.def.hp * 0.75); O.inv = 0.5; }
+  O.pinned = false; O.impaled = false;
+  burst(O.x, O.y - 270, pick(['IT REGROWS!', 'GROWS RIGHT BACK!', "IT WON'T DIE!"]), '#ff6bd0', 1.3); SFX.back(); shake(6, 0.25);
+  say(O, 'rage', 0.6);
+}
 function defeat(O, F, word) {
+  if (O.def.regrow) { burst(O.x, O.y - 280, word, '#ff3b3b', 1.3); O.act = null; O.heldBy = null; regrowSoon(O, 0.6); if (O.st !== 'dead') { O.st = 'hurt'; O.stun = 0.5; } return; }
   O.hp = 0; O.st = 'dead'; O.act = null; O.heldBy = null; O.pinned = false; O.impaled = false; O.deadT = 0; O.fallDir = -1;
   if (Math.abs(O.rot) < 0.5) { O.rot = 0; O.rotV = -1; }
   burst(O.x, O.y - 280, word, '#ff3b3b', 1.5); slowmo(); endMatch(F);
@@ -780,6 +790,7 @@ function decap(O, F) {
   fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, R2.neck), dirW(O, P2, [Math.sin(P2.lean), -Math.cos(P2.lean)])]; }, 2.0, 4);
   burst(O.x, O.y - 240, 'HEAD OFF!', '#ff3b3b', 1.5); SFX.slice(); SFX.splat(); shake(16, 0.4); hitstop = 0.18;
   blood(O.x, O.y - 170, F.face, 60, 1.2);
+  regrowSoon(O, 0.7);
 }
 function armRip(O, F) {
   say(O, 'limb', 0.8, 0.3);
@@ -790,6 +801,7 @@ function armRip(O, F) {
   fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, last ? R2.sh1 : R2.sh2), dirW(O, P2, [0.6, -0.8])]; }, 1.4, 3);
   burst(O.x, O.y - 230, last ? 'BOTH ARMS OFF!' : 'ARM OFF!', '#ff3b3b', 1.4); SFX.rip(); shake(14, 0.35); hitstop = 0.15;
   blood(O.x, O.y - 150, F.face, 50);
+  regrowSoon(O);
 }
 function legRip(O, F) {
   if (O.legs <= 0) return;
@@ -801,6 +813,7 @@ function legRip(O, F) {
   fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, front ? R2.hf : R2.hb), dirW(O, P2, [0.4, 0.5])]; }, 1.2, 3);
   burst(O.x, O.y - 200, O.legs ? 'LEG OFF!' : 'BOTH LEGS OFF!', '#ff3b3b', 1.4); SFX.rip(); shake(12, 0.3); hitstop = 0.12;
   blood(O.x, O.y - 60, F.face, 40);
+  regrowSoon(O);
 }
 // cut an arm or a leg (whatever is left). No arms left = can't fight
 function cutLimb(O, F) {
@@ -816,6 +829,7 @@ function ripKill(O, F) {
   fountain(() => { const c = Math.cos(d.a), s = Math.sin(d.a); return [[d.pvx + d.dx, d.pvy + d.dy], [-s, c]]; }, 1.6, 3);
   burst(O.x, O.y - 260, 'RIPPED IN HALF!', '#ff3b3b', 1.6); SFX.rip(); SFX.splat(); shake(20, 0.6); hitstop = 0.2;
   blood(O.x, O.y - 150, F.face, 140, 1.3);
+  if (O.def.regrow) { regrowSoon(O, 0.9); return; }
   endMatch(F);
 }
 function dropWeapon(F) {
@@ -929,6 +943,7 @@ function updF(F, O, C, dt) {
     F.hp -= 2.2 * dt; if (Math.random() < dt * 10) blood(F.x, F.y - 150, pick([-1, 1]), 3, 0.6);
     if (F.hp <= 0) { F.hp = 0; F.st = 'dead'; F.act = null; F.rot = 0; F.rotV = -1; F.deadT = 0; F.fallDir = -1; burst(F.x, F.y - 260, 'BLED OUT!', '#ff3b3b', 1.5); slowmo(); endMatch(F.bleedBy); }
   }
+  if (F.regrowT > 0) { F.regrowT -= dt; if (F.regrowT <= 0) regrowNow(F); }
   F.t += dt; if (F.cd > 0) F.cd -= dt; if (F.cd2 > 0) F.cd2 -= dt; if (F.sayCd > 0) F.sayCd -= dt; if (F.bubble) F.bubble.t += dt;
   if (alive(F) && scene === 'fight' && !endT) { F.chatT -= dt; if (F.chatT <= 0) { F.chatT = rnd(7, 12); say(F, 'idle', 0.7); } }
   if (F.kind === 'jason' && alive(F) && F.hp < F.def.hp) F.hp = Math.min(F.def.hp, F.hp + 1.2 * dt);   // slowly heals
@@ -1230,7 +1245,7 @@ function playerInput() {
 function startFight(a, b) {
   P1 = mkF(a, 110, 1, true); P2 = mkF(b, 1170, -1, true); if (a === b) P2.alt = true;
   items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; clearStains();
-  dropT = 9; endT = 0; winner = null; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
+  dropT = 9; endT = 0; winner = null; drawT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
   cam.x = W / 2; cam.z = 1;
 }
 function toMenu() { scene = 'menu'; active = 1; touches.clear(); }
@@ -1261,6 +1276,7 @@ function update(dt) {
       separate(P1, P2);
       updItems(gdt);
       if (scene === 'fight' && !endT) { dropT -= gdt; if (dropT <= 0) skyDrop(); }
+      if (scene === 'fight' && !endT && P1.def.regrow && P2.def.regrow) { drawT += gdt; if (drawT > 60) { endT = 3.2; winner = null; burst(640, 300, 'NEITHER CAN DIE', '#ff6bd0', 1.8); } }
     }
     if (endT) { endT -= dt; if (endT <= 0 && scene === 'fight') { scene = 'end'; sceneT = 0; if (alive(winner)) { winner.st = 'win'; winner.act = null; } } }
     if (scene === 'end' && winner && alive(winner) && winner.st !== 'win' && !winner.act) winner.st = 'win';
@@ -1442,9 +1458,10 @@ function drawEnd() {
   ctx.fillStyle = `rgba(5,8,25,${0.45 * u})`; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(W / 2, 250); ctx.scale(lerp(0.6, 1, ease(u)), lerp(0.6, 1, ease(u))); ctx.rotate(-0.03);
   ctx.fillStyle = '#fff'; ctx.strokeStyle = OL; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(-250, -95, 500, 190, 22); ctx.fill(); ctx.stroke();
-  txt('WINNER:', 0, -40, 58, '#16131b', 'center', 0); txt(winner.def.name, 0, 34, 72, '#d8282c', 'center', 0);
+  if (winner) { txt('WINNER:', 0, -40, 58, '#16131b', 'center', 0); txt(winner.def.name, 0, 34, 72, '#d8282c', 'center', 0); }
+  else { txt('DRAW', 0, -30, 72, '#16131b', 'center', 0); txt('NO EXPLOSIVES', 0, 44, 46, '#d8282c', 'center', 0); }
   ctx.restore();
-  txt(winner === P1 ? 'MOB 1 WINS' : 'MOB 2 WINS', W / 2, 390, 36, '#ffd23a');
+  txt(!winner ? 'ONLY AN EXPLOSION COULD END THIS' : winner === P1 ? 'MOB 1 WINS' : 'MOB 2 WINS', W / 2, 390, 36, '#ffd23a');
   uiBtns = [];
   button(W / 2 - 260, 440, 240, 70, 'REMATCH', () => startFight(P1.kind, P2.kind));
   button(W / 2 + 20, 440, 240, 70, 'PICK AGAIN', toMenu);
