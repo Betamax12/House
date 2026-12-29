@@ -98,8 +98,8 @@ const SFX = {
 
 // ================= characters =================
 const DEF = {
-  jason: { name: 'JASON', body: 'human', hp: 230, spd: 190, jump: 640, T: 72, ua: 37, la: 37, ul: 47, ll: 47, hr: 27, tw: 46, weapon: 'machete', immortal: true, pow: 1, wstep: 7,
-    lore: ['CAN\'T DIE: always gets back up.', 'Only stops in pieces or armless.', 'Machete. SHIFTS behind you.'] },
+  jason: { name: 'JASON', body: 'human', hp: 230, spd: 190, jump: 640, T: 72, ua: 37, la: 37, ul: 47, ll: 47, hr: 27, tw: 46, weapon: 'machete', immortal: true, noFlinch: true, noFall: true, pow: 1, wstep: 7,
+    lore: ['Never flinches. Never falls.', 'Only stops in pieces or armless.', 'Machete. SHIFTS behind you.'] },
   scp: { name: 'SCP-096', body: 'thin', hp: 200, spd: 105, rspd: 560, jump: 940, T: 92, ua: 60, la: 62, ul: 64, ll: 64, hr: 20, tw: 26, k: 1, lw: 10, wstep: 6,
     immortal: true, lore: ['See his face: he SCREAMS.', 'CAN\'T DIE. Regenerates.', 'Rips you in half.'], rageArmor: true },
   jeff: { name: 'JEFF THE KILLER', body: 'human', hp: 175, spd: 270, jump: 700, T: 68, ua: 35, la: 35, ul: 46, ll: 46, hr: 25, tw: 40, weapon: 'knife', pow: 0.9, wstep: 11,
@@ -650,9 +650,9 @@ function hit(F, O, dmg, kb, o = {}) {
     (o.blade ? SFX.slice : SFX.hit)();
     if (o.words) burst(pt[0] + F.face * 20, pt[1] - 30, pick(o.words), o.blade || o.claw ? '#ff3b3b' : '#ffd23a', o.heavy ? 1.2 : 1);
   }
-  const armor = (O.def.armor && !o.heavy) || (O.kind === 'scp' && O.enraged > 0);
-  O.hp -= d; O.hitFlash = 0.09; O.vx = F.face * kb * (O.def.big ? 0.35 : O.def.armor ? 0.5 : 1);
-  if (armor && O.act && !O.act.holding) { if (Math.random() < 0.3) burst(O.x, O.y - 250, O.kind === 'toby' ? "DOESN'T FEEL IT" : O.kind === 'scp' ? 'UNSTOPPABLE' : 'NO REACTION', '#ffffff', 0.75); }
+  const armor = O.def.noFlinch || (O.def.armor && !o.heavy) || (O.kind === 'scp' && O.enraged > 0);
+  O.hp -= d; O.hitFlash = 0.09; O.vx = F.face * kb * (O.def.noFlinch ? 0.12 : O.def.big ? 0.35 : O.def.armor ? 0.5 : 1);
+  if (armor && O.act && !O.act.holding) { if (Math.random() < 0.3) burst(O.x, O.y - 250, O.kind === 'jason' ? "DOESN'T FLINCH" : O.kind === 'toby' ? "DOESN'T FEEL IT" : O.kind === 'scp' ? 'UNSTOPPABLE' : 'NO REACTION', '#ffffff', 0.75); }
   else if (!armor) { O.stun = (o.heavy ? 0.5 : 0.26) * (O.def.tough || 1); O.act = null; }
   hitstop = o.heavy ? 0.13 : 0.06; shake(o.heavy ? 12 : 6, 0.18);
   if (F.weapon && o.blade) F.bloodyW = 1;
@@ -693,6 +693,12 @@ function kill(O, F, o) {
 }
 function slowmo() { slowT = 1.3; }
 function goDown(O) {
+  if (O.def.noFall) {   // Jason never goes down: straight back into the fight
+    O.hp = O.def.hp * 0.6; O.downs++; O.st = 'idle'; O.act = null; O.stun = 0; O.heldBy = null; O.pinned = false; O.impaled = false;
+    O.rot = 0; O.rotV = 0; O.inv = 0.4;
+    burst(O.x, O.y - 250, pick(["HE DOESN'T FALL", 'STILL COMING', 'NOT EVEN SLOWED']), '#ff3b3b', 1.2); SFX.back(); shake(6, 0.3);
+    return;
+  }
   O.hp = 0; O.st = 'down'; O.kd = false; O.downs++; O.downT = 2.6; O.rot = 0; O.rotV = -1; O.fallDir = -1; O.inv = 99; O.heldBy = null; O.act = null; O.stun = 0;
   burst(O.x, O.y - 200, 'DOWN...', '#ffffff', 0.9); SFX.thud();
 }
@@ -794,7 +800,7 @@ function stealWeapon(F, O) {
   if (F.weapon) return;
   if (!O.weapon || O.st === 'block') { hit(F, O, 3, 120, { words: ['GRAB!'] }); return; }
   F.weapon = O.weapon; F.bloodyW = O.bloodyW; O.weapon = null; O.bloodyW = 0;
-  O.stun = 0.35 * (O.def.tough || 1); O.st = 'hurt'; O.act = null; O.vx = F.face * 160; O.hitFlash = 0.06;
+  if (!O.def.noFlinch) { O.stun = 0.35 * (O.def.tough || 1); O.st = 'hurt'; O.act = null; O.vx = F.face * 160; } O.hitFlash = 0.06;
   SFX.pick(); SFX.hit(); shake(6, 0.15);
   burst(F.x, F.y - 240, 'STOLE THE ' + F.weapon.toUpperCase() + '!', '#ffd23a', 1.1);
 }
@@ -817,7 +823,9 @@ function sirenBlast(F, O) {
   F.cd = 7; waves.push({ F, t: 0 }); SFX.siren(); shake(10, 1.1); burst(F.x, F.y - 500, 'WOOOOOO!', '#ffffff', 1.2);
   if (!O || !alive(O) || O.st === 'held') return;
   const dx = (O.x - F.x) * F.face; if (dx < -40 || dx > 800) return;
-  O.act = null; O.st = 'hurt'; O.stun = 1.4 * (O.def.tough || 1); O.hp -= 7; O.vx = F.face * 320; O.hitFlash = 0.09;
+  O.hp -= 7; O.hitFlash = 0.09;
+  if (O.def.noFlinch) { burst(O.x, O.y - 240, 'UNFAZED', '#ffffff', 1); if (O.hp <= 0) kill(O, F, {}); return; }
+  O.act = null; O.st = 'hurt'; O.stun = 1.4 * (O.def.tough || 1); O.vx = F.face * 320;
   burst(O.x, O.y - 240, 'STUNNED!', '#ffd23a', 1);
   if (O.kind === 'scp' && O.enraged <= 0) O.rage = Math.min(100, O.rage + 20);
   if (O.hp <= 0) kill(O, F, {});
@@ -863,11 +871,12 @@ function struggle(F, O, dt) {
   if (O.def.big) esc *= 0.6;
   if (Math.random() < esc) {   // breaks the hold
     const G = O; G.act = null; release(G, F, 0.6); F.fought = false;
-    G.st = 'hurt'; G.stun = 0.55; G.vx = -G.face * 260;
+    if (!G.def.noFlinch) { G.st = 'hurt'; G.stun = 0.55; G.vx = -G.face * 260; }
     burst(F.x, F.y - 260, 'BROKE FREE!', '#9fd0ff', 1.2); SFX.block(); shake(8, 0.25);
   }
 }
 function knockDown(O, F) {
+  if (O.def.noFlinch && !F.def.big) { burst(O.x, O.y - 230, "DOESN'T BUDGE", '#ffffff', 0.9); return; }
   if (!alive(O) || O.st === 'held') return;
   O.st = 'down'; O.kd = true; O.downT = 0.7; O.rot = 0; O.rotV = -2; O.fallDir = -1; O.inv = 99; O.act = null; O.stun = 0; O.vx = F.face * 380; O.vy = -260;
   burst(O.x, O.y - 200, 'DOWN!', '#ffd23a', 1); SFX.thud();
@@ -961,8 +970,9 @@ function beginHold(F, O, a) {
 }
 function release(F, O, power) {
   if (O.st !== 'held') return;
+  if (O.pinned && O.def.noFall) { O.pinned = false; O.heldBy = null; O.st = 'idle'; O.rot = 0; O.inv = 0.3; return; }
   if (O.pinned) { O.pinned = false; O.st = 'down'; O.kd = true; O.downT = 0.35; O.rot = -1.5; O.rotV = 0; O.fallDir = -1; O.inv = 99; O.heldBy = null; return; }
-  O.st = 'hurt'; O.heldBy = null; O.stun = 0.55; O.vx = F.face * 420 * power; O.vy = -320 * power;
+  O.st = 'hurt'; O.heldBy = null; O.stun = O.def.noFlinch ? 0.05 : 0.55; O.vx = F.face * 420 * power; O.vy = -320 * power;
 }
 function holdUpdate(F, O, a, dt) {
   const A = a.A;
