@@ -246,7 +246,7 @@ ACT.siren = {
 
 function mkF(kind, x, face, cpu) {
   return { kind, def: DEF[kind], x, y: GY, vx: 0, vy: 0, face, hp: DEF[kind].hp, st: 'idle', t: rnd(0, 5), act: null, stun: 0,
-    weapon: DEF[kind].weapon || null, ammo: DEF[kind].ammo || 0, cd: 2, cd2: 3, arms: 2, downs: 0, lured: 0, camo: 0, strikeT: 0, rage: 0, enraged: 0, sc: 0, cpu, ai: { t: 0, plan: null, fired: true },
+    weapon: DEF[kind].weapon || null, ammo: DEF[kind].ammo || 0, cd: 2, cd2: 3, arms: 2, legs: 2, downs: 0, lured: 0, camo: 0, strikeT: 0, rage: 0, enraged: 0, sc: 0, cpu, ai: { t: 0, plan: null, fired: true },
     revived: false, splats: [], scratches: kind === 'scp' ? selfScratches() : [], fallDir: -1, deadT: 0, kd: false, pinned: false, impaled: false, removed: {}, bloodyW: 0, hitFlash: 0, wp: 0, inv: 0, ground: true, rot: 0, rotV: 0, alt: false, downT: 0, rt: 0 };
 }
 function selfScratches() {   // SCP-096 claws at himself: old pale scratch marks
@@ -286,6 +286,8 @@ function walkPose(F, b, S_, Lf, arm) {
   const ph = F.wp, s = Math.sin(ph), c = Math.cos(ph), p = Object.assign({}, b);
   p.f1 = [b.f1[0] + S_ * s, Math.max(0, c) * Lf]; p.f2 = [b.f2[0] - S_ * s, Math.max(0, -c) * Lf];
   p.h1 = [b.h1[0] - arm * s, b.h1[1]]; p.h2 = [b.h2[0] + arm * s, b.h2[1]]; p.crouch = b.crouch + 3 * Math.abs(c);
+  if (F.legs === 1) { const f = F.removed.legF ? 'f2' : 'f1'; p[f] = [b[f][0] * 0.3, 0]; p.crouch = b.crouch + 12 * Math.abs(s); }
+  if (F.legs === 0) { p.lean = b.lean + 0.3; p.h1 = [40 + 25 * s, 70]; p.h2 = [40 - 25 * s, 70]; }
   return p;
 }
 function getPose(F) {
@@ -360,7 +362,7 @@ function ik(ax, ay, bx, by, la, lb, bend) {
   return [[ax + Math.cos(t) * la, ay + Math.sin(t) * la], [ax + dx, ay + dy]];
 }
 function rig(F, P) {
-  const D = F.def, k = D.k || 1, hipH = (D.ul + D.ll) * 0.96 - P.crouch * k, s = Math.sin(P.lean), c = Math.cos(P.lean);
+  const D = F.def, k = D.k || 1, hipH = F.legs === 0 ? 12 * k : (D.ul + D.ll) * 0.96 - P.crouch * k, s = Math.sin(P.lean), c = Math.cos(P.lean);
   const hip = [0, -hipH], neck = [s * D.T, -hipH - c * D.T], shp = [s * D.T * 0.86, -hipH - c * D.T * 0.86];
   const sh1 = [shp[0] + 3, shp[1]], sh2 = [shp[0] - 5, shp[1] + 1];
   const ha = P.lean + P.ht, head = [neck[0] + Math.sin(ha) * D.hr * 0.9, neck[1] - Math.cos(ha) * D.hr * 0.9];
@@ -455,6 +457,8 @@ function drawFighter(F, P) {
     if (!legs) stump(Rg.hip[0], Rg.hip[1] + 4, j ? 20 : 12 * k);
     if (!has(F, 'head')) stump(Rg.neck[0], Rg.neck[1], j ? 13 : 9 * k);
     if (!has(F, 'armF') && F.removed.armF) stump(Rg.sh1[0], Rg.sh1[1], j ? 9 : 6 * k);
+    if (legs && F.removed.legB) stump(Rg.hb[0], Rg.hb[1] + 4, j ? 10 : 6 * k);
+    if (legs && F.removed.legF) stump(Rg.hf[0], Rg.hf[1] + 4, j ? 10 : 6 * k);
     if (!has(F, 'armB') && F.removed.armB) stump(Rg.sh2[0], Rg.sh2[1], j ? 8 : 5 * k);
   } else if (legs) stump(Rg.hip[0], Rg.hip[1], j ? 20 : 12 * k);
   if (has(F, 'head')) { drawHead(F, P, Rg, C); if (!has(F, 'torso')) stump(Rg.neck[0], Rg.neck[1] + 2, j ? 11 : 8 * k); }
@@ -629,7 +633,7 @@ function inRange(F, O, range) {
 }
 function hit(F, O, dmg, kb, o = {}) {
   if (!alive(O) || O.inv > 0) return false;
-  if (O.def.dodge && O.ground && !O.act && O.st !== 'block' && Math.random() < O.def.dodge) {   // Jeff: too fast, he just isn't there
+  if (O.def.dodge && O.legs === 2 && O.ground && !O.act && O.st !== 'block' && Math.random() < O.def.dodge) {   // Jeff: too fast, he just isn't there
     O.face = F.x > O.x ? 1 : -1; startAct(O, 'dodge'); O.inv = 0.45; burst(O.x, O.y - 230, 'DODGED!', '#ffffff', 0.9); SFX.whoosh(); return false;
   }
   if (O.kind === 'scp' && O.enraged > 0) { dmg *= 0.5; kb *= 0.4; }
@@ -651,27 +655,27 @@ function hit(F, O, dmg, kb, o = {}) {
   if (O.kind === 'scp' && O.enraged <= 0 && O.st !== 'scream') O.rage = Math.min(100, O.rage + 14);
   if (O.weapon && !blk && d >= 9 && Math.random() < 0.3) dropWeapon(O);
   if (O.hp <= 0) { kill(O, F, o); return true; }
-  if (!blk && o.heavy && (o.blade || o.claw) && O.arms > 0 && O.hp < O.def.hp * 0.35 && !O.def.big && Math.random() < (O.def.immortal ? 0.07 : 0.12)) cutArm(O, F);
+  if (!blk && o.heavy && (o.blade || o.claw) && O.arms > 0 && O.hp < O.def.hp * 0.35 && !O.def.big && Math.random() < (O.def.immortal ? 0.07 : 0.12)) cutLimb(O, F);
   return true;
 }
 function kill(O, F, o) {
   O.hp = 0; O.act = null; O.stun = 0;
   if (o.rip) { ripKill(O, F); return; }
   if (o.impale && hum(F) && F.weapon && !O.def.big) { impaleKill(O, F); return; }
-  if (O.pinned && O.def.immortal) { O.pinned = false; O.heldBy = null; cutArm(O, F); if (O.arms > 0) goDown(O); return; }
+  if (O.pinned && O.def.immortal) { O.pinned = false; O.heldBy = null; cutLimb(O, F); if (O.st !== 'dead') goDown(O); return; }
   if (O.pinned) { O.st = 'dead'; O.pinned = false; O.heldBy = null; O.rot = -1.5; O.rotV = 0; O.fallDir = -1; burst(O.x, O.y - 120, 'MAULED!', '#ff3b3b', 1.5); SFX.rip(); slowmo(); endMatch(F); return; }
   if (O.def.immortal) {   // can't be killed: a cut limb or a knockdown, never death
     O.heldBy = null; O.pinned = false;
     if (o.blade && o.heavy && Math.random() < 0.3) { decap(O, F); defeat(O, F, 'IN PIECES!'); return; }
-    if (o.blade || o.claw) { cutArm(O, F); if (O.arms > 0) goDown(O); return; }
+    if (o.blade || o.claw) { cutLimb(O, F); if (O.st !== 'dead') goDown(O); return; }
     goDown(O); return;
   }
   let fin = 'fall';
-  if (o.blade && (o.heavy || Math.random() < 0.5)) fin = 'decap'; else if (o.claw) fin = 'arm';
+  if (o.blade && (o.heavy || Math.random() < 0.5)) fin = 'decap'; else if (o.claw) fin = Math.random() < 0.7 ? 'arm' : 'leg'; else if (o.blade) fin = 'leg';
   O.st = 'dead'; O.rot = 0; O.rotV = -1; O.heldBy = null; O.deadT = 0;
   O.fallDir = fin === 'fall' && Math.random() < 0.5 ? 1 : -1;
   slowmo();
-  if (fin === 'decap') decap(O, F); else if (fin === 'arm') armRip(O, F);
+  if (fin === 'decap') decap(O, F); else if (fin === 'arm') armRip(O, F); else if (fin === 'leg') legRip(O, F);
   else { burst(O.x, O.y - 220, 'K.O.!', '#ff3b3b', 1.4); SFX.thud(); }
   endMatch(F);
 }
@@ -695,7 +699,7 @@ function cutArm(O, F) {
 function finishDowned(F, O) {
   if (!O || O.st !== 'down' || !O.def.immortal || Math.abs(O.x - F.x) > 170) return;
   if (hum(F) && F.weapon && F.weapon !== 'knife' && Math.random() < 0.3) { decap(O, F); defeat(O, F, 'IN PIECES!'); return; }
-  cutArm(O, F);
+  cutLimb(O, F);
   if (O.st === 'down') O.downT = Math.max(O.downT, 0.9);
 }
 const canCut = F => (hum(F) && !!F.weapon) || F.kind === 'siren' || (F.kind === 'scp' && F.enraged > 0);
@@ -728,6 +732,21 @@ function armRip(O, F) {
   fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, last ? R2.sh1 : R2.sh2), dirW(O, P2, [0.6, -0.8])]; }, 1.4, 3);
   burst(O.x, O.y - 230, last ? 'BOTH ARMS OFF!' : 'ARM OFF!', '#ff3b3b', 1.4); SFX.rip(); shake(14, 0.35); hitstop = 0.15;
   blood(O.x, O.y - 150, F.face, 50);
+}
+function legRip(O, F) {
+  if (O.legs <= 0) return;
+  const P = getPose(O), Rg = rig(O, P), front = O.removed.legB || O.legs <= 1;
+  const part = front ? 'legF' : 'legB';
+  mkDebris(O, P, [part], front ? Rg.kn1 : Rg.kn2, [F.face * rnd(200, 380), -rnd(380, 560), rnd(-12, 12)], 12 * (O.def.k || 1));
+  O.removed[part] = true; O.legs--;
+  fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, front ? R2.hf : R2.hb), dirW(O, P2, [0.4, 0.5])]; }, 1.2, 3);
+  burst(O.x, O.y - 200, O.legs ? 'LEG OFF!' : 'BOTH LEGS OFF!', '#ff3b3b', 1.4); SFX.rip(); shake(12, 0.3); hitstop = 0.12;
+  blood(O.x, O.y - 60, F.face, 40);
+}
+// cut an arm or a leg (whatever is left). No arms left = can't fight
+function cutLimb(O, F) {
+  const leg = O.legs > 0 && (O.arms <= 0 || Math.random() < 0.4);
+  if (leg) legRip(O, F); else cutArm(O, F);
 }
 function ripKill(O, F) {
   const P = getPose(O), Rg = rig(O, P);
@@ -792,7 +811,7 @@ function peek(F, O) {
 function startAct(F, name) {
   const A = ACT[F.kind][name]; F.act = { n: name, A, t: 0, hi: 0, done: false, w: false, holding: false, ht: 0 };
   if (A.lunge) F.vx = A.lunge * F.face; if (A.sfx) SFX[A.sfx]();
-  if (A.jump) { F.vx = A.jump[0] * F.face; F.vy = -A.jump[1]; F.ground = false; SFX.whoosh(); }
+  if (A.jump && F.legs === 2) { F.vx = A.jump[0] * F.face; F.vy = -A.jump[1]; F.ground = false; SFX.whoosh(); }
 }
 function phys(F, dt) {
   F.vy += 2300 * dt; F.x += F.vx * dt; F.y += F.vy * dt;
@@ -817,7 +836,7 @@ function struggle(F, O, dt) {
   let d = blade ? wd(F, 6) : claw ? 5 : 4; if (F.kind === 'scp' && F.enraged > 0) d = 8;
   const pt = hitPoint(O); O.hp -= d; O.hitFlash = 0.07; splat(O); if (claw || blade) addScratch(O, 1);
   blood(pt[0], pt[1], -O.face, 8, 0.6); (blade ? SFX.slice : SFX.hit)(); shake(4, 0.1);
-  burst(pt[0], pt[1] - 30, pick(blade ? ['STAB!', 'HACK!', 'SLASH!'] : claw ? ['SCRATCH!', 'CLAW!'] : ['PUNCH!', 'KICK!', 'ELBOW!']), '#ffd23a', 0.8);
+  burst(pt[0], pt[1] - 30, pick(blade ? ['STAB!', 'HACK!', 'SLASH!'] : claw ? ['SCRATCH!', 'CLAW!'] : (F.legs === 2 ? ['PUNCH!', 'KICK!', 'ELBOW!'] : ['PUNCH!', 'ELBOW!', 'HEADBUTT!'])), '#ffd23a', 0.8);
   if (!F.fought) { F.fought = true; burst(F.x, F.y - 290, 'FIGHTS BACK!', '#ffffff', 0.9); }
   if (O.hp <= 0) { const G = O; G.act = null; release(G, F, 0.5); kill(G, F, { blade }); return; }
   let esc = 0.18 + (blade ? 0.1 : 0) + (F.kind === 'scp' && F.enraged > 0 ? 0.25 : 0) + (F.def.big ? 0.2 : 0) + (F.kind === 'toby' ? 0.08 : 0);
@@ -869,9 +888,9 @@ function updF(F, O, C, dt) {
     else if (ok && ACT[F.kind][m]) { startAct(F, m); F.lastAct = m; F.lastT = F.t; }
     if (F.act) { phys(F, dt); return; }
   }
-  const mv = (C.right ? 1 : 0) - (C.left ? 1 : 0), sp = rg ? F.def.rspd : F.def.spd;
+  const mv = (C.right ? 1 : 0) - (C.left ? 1 : 0), sp = (rg ? F.def.rspd : F.def.spd) * [0.22, 0.45, 1][F.legs];
   if (F.ground) F.vx = mv * sp; else F.vx = lerp(F.vx, mv * sp, 1 - Math.exp(-4 * dt));
-  if (C.upP && F.ground) { F.vy = -F.def.jump * (rg ? 1 : 0.8); F.ground = false; }
+  if (C.upP && F.ground && F.legs === 2) { F.vy = -F.def.jump * (rg ? 1 : 0.8); F.ground = false; }
   F.st = mv ? 'walk' : 'idle';
   if (mv) F.wp += dt * (rg ? 17 : F.def.wstep) * (mv * F.face);
   phys(F, dt);
@@ -1006,6 +1025,9 @@ function aiInput(F, O, dt) {
 }
 // close-range move tables for the human mobs: [move, weight]; 'back' = step away, 'wait' = do nothing
 function moveTable(F, big) {
+  return moveTable0(F, big).filter(m => F.legs === 2 || m[0] !== 'kick');
+}
+function moveTable0(F, big) {
   const g = big ? 0 : 1, w = F.weapon;
   if (!w) return [['punch', 0.42], ['choke', 0.2 * g], ['kick', 0.18], ['back', 0.08], ['wait', 0.12]];
   if (F.kind === 'jeff') return [['jab', 0.28], ['slash', 0.18], ['sleep', 0.16 * g], ['kick', 0.1], ['stab', 0.08], ['back', 0.1], ['wait', 0.1]];
@@ -1028,7 +1050,7 @@ function plan(F, O, ad, dir) {
     if (ad > 420 && F.cd2 <= 0 && r < 0.1) { F.cd2 = 9; return { act: pick(['mimic', 'camo']) }; }
     if (ad > 260 && ad < 760 && F.cd <= 0 && r < 0.12) return { act: 'siren' };
     if (ad > 240) return { mv: dir };
-    if (ad < 180 && r < 0.25) return { act: 'stomp' };
+    if (ad < 180 && r < 0.25 && F.legs === 2) return { act: 'stomp' };
     if (r < 0.5) return { act: 'swipe' };
     if (r < 0.7) return { act: 'grab' };
     if (r < 0.76 && F.cd <= 0) return { act: 'siren' };
@@ -1060,7 +1082,7 @@ function plan(F, O, ad, dir) {
   }
   if (F.st === 'scream') return {};
   if (F.enraged > 0) {
-    if (ad > 260 && ad < 520 && r < 0.14) return { act: 'pounce' };
+    if (ad > 260 && ad < 520 && r < 0.14 && F.legs === 2) return { act: 'pounce' };
     if (ad > 140) return { mv: dir, jump: ad > 320 && r > 0.97 ? 1 : 0 };
     if (r < 0.34) return { act: 'rip' }; if (r < 0.64) return { act: 'flurry' }; return { act: 'claw' };
   }
@@ -1282,14 +1304,14 @@ function bar(x, y, w, F, right, tag) {
   txt(F.def.name, right ? x + w : x, y - 20, 30, '#fff', right ? 'right' : 'left', 6);
   txt(tag, right ? x : x + w, y - 18, 20, '#9fb4ff', right ? 'left' : 'right', 5);
   let sub = '';
-  if (hum(F)) sub = (F.weapon ? F.weapon.toUpperCase() : 'BARE HANDS') + (F.kind === 'toby' ? '  ·  SPARES ×' + F.ammo : '') + (F.def.immortal ? "  ·  CAN'T DIE  ·  ARMS " + F.arms + '/2' : '');
+  if (hum(F)) sub = (F.weapon ? F.weapon.toUpperCase() : 'BARE HANDS') + (F.kind === 'toby' ? '  ·  SPARES ×' + F.ammo : '') + (F.def.immortal ? "  ·  CAN'T DIE  ·  ARMS " + F.arms + '/2  ·  LEGS ' + F.legs + '/2' : '');
   if (F.kind === 'siren') sub = F.camo > 0 ? 'HIDING AS A POLE...' : F.cd <= 0 ? 'SIREN BLAST READY' : 'SIREN CHARGING...';
   if (F.kind === 'scp') {
     const rf = F.enraged > 0 ? F.enraged / 11 : F.rage / 100, rx = right ? x + w - 260 : x;
     ctx.fillStyle = OL; ctx.fillRect(rx - 3, y + 33, 266, 16); ctx.fillStyle = '#2a1030'; ctx.fillRect(rx, y + 36, 260, 10);
     ctx.fillStyle = F.enraged > 0 ? (Math.sin(sceneT * 18) > 0 ? '#ff2a2a' : '#ffffff') : '#d44bd8';
     if (right) ctx.fillRect(rx + 260 * (1 - rf), y + 36, 260 * rf, 10); else ctx.fillRect(rx, y + 36, 260 * rf, 10);
-    txt((F.enraged > 0 ? 'ENRAGED' : 'RAGE') + '  ·  ARMS ' + F.arms + '/2', right ? rx - 10 : rx + 270, y + 41, 18, F.enraged > 0 ? '#ff4040' : '#e9b8ff', right ? 'right' : 'left', 4);
+    txt((F.enraged > 0 ? 'ENRAGED' : 'RAGE') + '  ·  ARMS ' + F.arms + '  LEGS ' + F.legs, right ? rx - 10 : rx + 270, y + 41, 18, F.enraged > 0 ? '#ff4040' : '#e9b8ff', right ? 'right' : 'left', 4);
   } else txt(sub, right ? x + w : x, y + 46, 18, '#cfd6ff', right ? 'right' : 'left', 4);
 }
 
