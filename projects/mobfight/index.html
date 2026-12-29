@@ -98,16 +98,16 @@ const SFX = {
 
 // ================= characters =================
 const DEF = {
-  jason: { name: 'JASON', body: 'human', hp: 230, spd: 190, jump: 640, T: 72, ua: 37, la: 37, ul: 47, ll: 47, hr: 27, tw: 46, weapon: 'machete', revive: true, pow: 1, wstep: 7,
-    lore: ['Slow, but SHIFTS behind you.', 'Machete & axe. Throws them.', 'Gets back up once.'] },
+  jason: { name: 'JASON', body: 'human', hp: 230, spd: 190, jump: 640, T: 72, ua: 37, la: 37, ul: 47, ll: 47, hr: 27, tw: 46, weapon: 'machete', immortal: true, pow: 1, wstep: 7,
+    lore: ['CAN\'T DIE: always gets back up.', 'Only stops in pieces or armless.', 'Machete. SHIFTS behind you.'] },
   scp: { name: 'SCP-096', body: 'thin', hp: 200, spd: 105, rspd: 560, jump: 940, T: 92, ua: 60, la: 62, ul: 64, ll: 64, hr: 20, tw: 26, k: 1, lw: 10, wstep: 6,
-    lore: ['See his face: he SCREAMS.', 'Enraged: half damage, no flinch.', 'Then he rips you apart.'], rageArmor: true },
+    immortal: true, lore: ['See his face: he SCREAMS.', 'CAN\'T DIE. Regenerates.', 'Rips you in half.'], rageArmor: true },
   jeff: { name: 'JEFF THE KILLER', body: 'human', hp: 175, spd: 270, jump: 700, T: 68, ua: 35, la: 35, ul: 46, ll: 46, hr: 25, tw: 40, weapon: 'knife', pow: 0.9, wstep: 11,
     dodge: 0.28, lore: ['Never blinks. Dodges hits.', 'Knife jabs and a lunge stab.', 'Finisher: GO TO SLEEP.'] },
   toby: { name: 'TICCI TOBY', body: 'human', hp: 195, spd: 215, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'hatchet', ammo: 2, tough: 0.5, pow: 0.95, wstep: 9,
     armor: true, lore: ['Feels no pain: hits don\'t stop him.', 'Two hatchets. Throws spares.', 'Spinning hatchet combo.'] },
-  myers: { name: 'MICHAEL MYERS', body: 'human', hp: 240, spd: 125, jump: 600, T: 74, ua: 38, la: 38, ul: 48, ll: 48, hr: 26, tw: 46, weapon: 'knife', revive: true, pow: 1.15, wstep: 5.5,
-    armor: true, lore: ['Walks. Vanishes. Reappears.', 'Kitchen knife. Lifts you on it.', 'Shrugs off hits. Gets back up.'] },
+  myers: { name: 'MICHAEL MYERS', body: 'human', hp: 240, spd: 125, jump: 600, T: 74, ua: 38, la: 38, ul: 48, ll: 48, hr: 26, tw: 46, weapon: 'knife', immortal: true, pow: 1.15, wstep: 5.5,
+    armor: true, lore: ['CAN\'T DIE: he always sits up.', 'Only stops in pieces or armless.', 'Knife. Vanishes. Reappears.'] },
   siren: { name: 'SIREN HEAD', body: 'thin', hp: 300, spd: 125, jump: 0, T: 150, ua: 105, la: 108, ul: 112, ll: 112, hr: 22, tw: 34, k: 1.75, lw: 15, big: true, wstep: 4,
     lore: ['Mimics voices to lure you.', 'Hides as a pole. Siren blast.', 'Grabs you and SLAMS.'] }
 };
@@ -183,6 +183,8 @@ const ACT = {
     sulk: { dur: 2.6, keys: [[0, SI], [0.5, S({ crouch: 64, lean: 0.75, ht: 0.5, f1: [30, 0], f2: [-6, 0] })], [2.2, S({ crouch: 64, lean: 0.75, ht: 0.5, f1: [30, 0], f2: [-6, 0] })], [2.6, SI]] },
     claw: { dur: 0.3, hits: [[0.1, 0.18]], range: 155, kb: 320, claw: true, whoosh: 0.08, lunge: 320, dmg: () => 9, words: ['RAKE!', 'SHRED!', 'SLASH!'],
       keys: [[0, SR], [0.09, R({ h1: [-30, -80], lean: 0.35 })], [0.16, R({ h1: [128, 20], lean: 0.75, f1: [44, 0] })], [0.3, SR]] },
+    finish: { dur: 0.75, at: 0.35, fn: finishDowned, sfx: 'rip',
+      keys: [[0, SR], [0.2, R({ h1: [60, -60], lean: 0.6 })], [0.35, R({ h1: [110, 92], h2: [90, 100], lean: 1.0, crouch: 40 })], [0.6, R({ h1: [80, 40], h2: [70, 60], lean: 0.8, crouch: 30, mouth: 1 })], [0.75, SR]] },
     rip: { dur: 0.46, hits: [[0.14, 0.32]], range: 145, grab: true, lunge: 540, whoosh: 0.1, holdDur: 1.5,
       keys: [[0, SR], [0.15, R({ h1: [118, -30], h2: [112, 0], lean: 0.55, f1: [40, 0] })], [0.46, SR]],
       hold: [[0, R({ h1: [92, -60], h2: [92, -10], lean: 0.2, crouch: 10 })], [0.5, R({ h1: [88, -76], h2: [94, 8], lean: 0.1 })], [1.1, R({ h1: [82, -98], h2: [102, 34], lean: 0, mouth: 1 })], [1.5, R({ h1: [70, -120], h2: [112, 60] })]] }
@@ -220,6 +222,9 @@ ACT.myers = Object.assign(humanSet(M), {
     keys: [[0, MI], [0.36, M({ h1: [10, -86], wa: 1.7, lean: -0.12, ht: -0.1 })], [0.48, M({ h1: [60, 30], wa: 1.3, lean: 0.3, crouch: 8, f1: [24, 0] })], [0.65, M({ h1: [60, 30], wa: 1.3, lean: 0.3, crouch: 8, f1: [24, 0] })], [0.8, MI]] }
 });
 ACT.myers.shift = shiftMove(M);
+const finishMove = B => ({ dur: 0.8, at: 0.42, fn: finishDowned, sfx: 'heavy',
+  keys: [[0, B({})], [0.26, B({ h1: [0, -80], wa: -1.9, lean: -0.1 })], [0.42, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.65, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.8, B({})]] });
+for (const k of ['jason', 'jeff', 'toby', 'myers']) ACT[k].finish = finishMove(mkB(k));
 // ----- Siren Head (poses are in SCP-096 units, scaled up by the rig) -----
 ACT.siren = {
   swipe: { dur: 0.7, hits: [[0.3, 0.42]], range: 260, kb: 650, claw: true, heavy: true, whoosh: 0.26, dmg: () => 12, words: ['SWAT!', 'WHAM!'],
@@ -230,6 +235,8 @@ ACT.siren = {
     keys: [[0, SnI], [0.3, Sn({ lean: -0.25, ht: -0.35, h1: [30, 40], h2: [-10, 50], jit: 2 })], [1.3, Sn({ lean: -0.25, ht: -0.35, h1: [30, 40], h2: [-10, 50], jit: 2 })], [1.6, SnI]] },
   mimic: { dur: 1.3, at: 0.3, fn: mimicVoice,
     keys: [[0, SnI], [0.3, Sn({ ht: 0.25, lean: 0.12, h1: [40, 70] })], [1.0, Sn({ ht: 0.25, lean: 0.12, h1: [40, 70] })], [1.3, SnI]] },
+  finish: { dur: 1.0, at: 0.5, fn: finishDowned,
+    keys: [[0, SnI], [0.3, Sn({ h1: [30, -80] })], [0.5, Sn({ h1: [100, 112], lean: 0.6, crouch: 24 })], [0.8, Sn({ h1: [70, 60], lean: 0.4, crouch: 14 })], [1.0, SnI]] },
   camo: { dur: 0.6, at: 0.3, fn: F => { F.camo = 4; burst(F.x, F.y - 300, '...', '#ffffff', 0.8); },
     keys: [[0, SnI], [0.4, Sn({ lean: 0, crouch: 0, h1: [2, 118], h2: [0, 118], f1: [3, 0], f2: [-3, 0], ht: 0 })], [0.6, Sn({ lean: 0, crouch: 0, h1: [2, 118], h2: [0, 118], f1: [3, 0], f2: [-3, 0], ht: 0 })]] },
   grab: { dur: 0.6, hits: [[0.22, 0.4]], range: 220, grab: true, slam: true, slamAt: 1.3, holdDur: 1.75, grabWord: 'GRABBED!', whoosh: 0.2,
@@ -239,7 +246,7 @@ ACT.siren = {
 
 function mkF(kind, x, face, cpu) {
   return { kind, def: DEF[kind], x, y: GY, vx: 0, vy: 0, face, hp: DEF[kind].hp, st: 'idle', t: rnd(0, 5), act: null, stun: 0,
-    weapon: DEF[kind].weapon || null, ammo: DEF[kind].ammo || 0, cd: 2, cd2: 3, lured: 0, camo: 0, strikeT: 0, rage: 0, enraged: 0, sc: 0, cpu, ai: { t: 0, plan: null, fired: true },
+    weapon: DEF[kind].weapon || null, ammo: DEF[kind].ammo || 0, cd: 2, cd2: 3, arms: 2, downs: 0, lured: 0, camo: 0, strikeT: 0, rage: 0, enraged: 0, sc: 0, cpu, ai: { t: 0, plan: null, fired: true },
     revived: false, splats: [], scratches: kind === 'scp' ? selfScratches() : [], fallDir: -1, deadT: 0, kd: false, pinned: false, impaled: false, removed: {}, bloodyW: 0, hitFlash: 0, wp: 0, inv: 0, ground: true, rot: 0, rotV: 0, alt: false, downT: 0, rt: 0 };
 }
 function selfScratches() {   // SCP-096 claws at himself: old pale scratch marks
@@ -448,6 +455,7 @@ function drawFighter(F, P) {
     if (!legs) stump(Rg.hip[0], Rg.hip[1] + 4, j ? 20 : 12 * k);
     if (!has(F, 'head')) stump(Rg.neck[0], Rg.neck[1], j ? 13 : 9 * k);
     if (!has(F, 'armF') && F.removed.armF) stump(Rg.sh1[0], Rg.sh1[1], j ? 9 : 6 * k);
+    if (!has(F, 'armB') && F.removed.armB) stump(Rg.sh2[0], Rg.sh2[1], j ? 8 : 5 * k);
   } else if (legs) stump(Rg.hip[0], Rg.hip[1], j ? 20 : 12 * k);
   if (has(F, 'head')) { drawHead(F, P, Rg, C); if (!has(F, 'torso')) stump(Rg.neck[0], Rg.neck[1] + 2, j ? 11 : 8 * k); }
   if (has(F, 'armF')) {
@@ -642,20 +650,24 @@ function hit(F, O, dmg, kb, o = {}) {
   if (F.weapon && o.blade) F.bloodyW = 1;
   if (O.kind === 'scp' && O.enraged <= 0 && O.st !== 'scream') O.rage = Math.min(100, O.rage + 14);
   if (O.weapon && !blk && d >= 9 && Math.random() < 0.3) dropWeapon(O);
-  if (O.hp <= 0) kill(O, F, o);
+  if (O.hp <= 0) { kill(O, F, o); return true; }
+  if (!blk && o.heavy && (o.blade || o.claw) && O.arms > 0 && O.hp < O.def.hp * 0.35 && !O.def.big && Math.random() < (O.def.immortal ? 0.07 : 0.12)) cutArm(O, F);
   return true;
 }
 function kill(O, F, o) {
   O.hp = 0; O.act = null; O.stun = 0;
   if (o.rip) { ripKill(O, F); return; }
   if (o.impale && hum(F) && F.weapon && !O.def.big) { impaleKill(O, F); return; }
+  if (O.pinned && O.def.immortal) { O.pinned = false; O.heldBy = null; cutArm(O, F); if (O.arms > 0) goDown(O); return; }
   if (O.pinned) { O.st = 'dead'; O.pinned = false; O.heldBy = null; O.rot = -1.5; O.rotV = 0; O.fallDir = -1; burst(O.x, O.y - 120, 'MAULED!', '#ff3b3b', 1.5); SFX.rip(); slowmo(); endMatch(F); return; }
+  if (O.def.immortal) {   // can't be killed: a cut limb or a knockdown, never death
+    O.heldBy = null; O.pinned = false;
+    if (o.blade && o.heavy && Math.random() < 0.3) { decap(O, F); defeat(O, F, 'IN PIECES!'); return; }
+    if (o.blade || o.claw) { cutArm(O, F); if (O.arms > 0) goDown(O); return; }
+    goDown(O); return;
+  }
   let fin = 'fall';
   if (o.blade && (o.heavy || Math.random() < 0.5)) fin = 'decap'; else if (o.claw) fin = 'arm';
-  if (O.def.revive && !O.revived && fin === 'fall') {
-    O.st = 'down'; O.kd = false; O.downT = 2.6; O.rot = 0; O.rotV = -1; O.fallDir = -1; O.inv = 99; O.heldBy = null;
-    burst(O.x, O.y - 200, 'DOWN...', '#ffffff', 0.9); SFX.thud(); return;
-  }
   O.st = 'dead'; O.rot = 0; O.rotV = -1; O.heldBy = null; O.deadT = 0;
   O.fallDir = fin === 'fall' && Math.random() < 0.5 ? 1 : -1;
   slowmo();
@@ -664,6 +676,29 @@ function kill(O, F, o) {
   endMatch(F);
 }
 function slowmo() { slowT = 1.3; }
+function goDown(O) {
+  O.hp = 0; O.st = 'down'; O.kd = false; O.downs++; O.downT = 2.6; O.rot = 0; O.rotV = -1; O.fallDir = -1; O.inv = 99; O.heldBy = null; O.act = null; O.stun = 0;
+  burst(O.x, O.y - 200, 'DOWN...', '#ffffff', 0.9); SFX.thud();
+}
+function defeat(O, F, word) {
+  O.hp = 0; O.st = 'dead'; O.act = null; O.heldBy = null; O.pinned = false; O.impaled = false; O.deadT = 0; O.fallDir = -1;
+  if (Math.abs(O.rot) < 0.5) { O.rot = 0; O.rotV = -1; }
+  burst(O.x, O.y - 280, word, '#ff3b3b', 1.5); slowmo(); endMatch(F);
+}
+// takes an arm off: the off-hand arm goes first, the weapon arm last. No arms left = can't fight
+function cutArm(O, F) {
+  if (O.arms <= 0) return;
+  armRip(O, F);
+  if (O.arms <= 0) defeat(O, F, "CAN'T FIGHT!");
+}
+// walk up to a downed immortal and take something off
+function finishDowned(F, O) {
+  if (!O || O.st !== 'down' || !O.def.immortal || Math.abs(O.x - F.x) > 170) return;
+  if (hum(F) && F.weapon && F.weapon !== 'knife' && Math.random() < 0.3) { decap(O, F); defeat(O, F, 'IN PIECES!'); return; }
+  cutArm(O, F);
+  if (O.st === 'down') O.downT = Math.max(O.downT, 0.9);
+}
+const canCut = F => (hum(F) && !!F.weapon) || F.kind === 'siren' || (F.kind === 'scp' && F.enraged > 0);
 function impaleKill(O, F) {
   O.hp = 0; O.st = 'held'; O.impaled = true; O.heldBy = F; O.act = null; O.stun = 0;
   F.act = { n: 'impale', A: ACT[F.kind].impale, t: 0, hi: 0, done: false, w: false, holding: true, ht: 0 };
@@ -686,11 +721,12 @@ function decap(O, F) {
   blood(O.x, O.y - 170, F.face, 60, 1.2);
 }
 function armRip(O, F) {
-  const P = getPose(O), Rg = rig(O, P);
-  mkDebris(O, P, ['armF', 'weapon'], Rg.sh1, [F.face * rnd(250, 450), -rnd(450, 650), rnd(-14, 14)], 10);
-  O.removed.armF = true; O.weapon = null;
-  fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, R2.sh1), dirW(O, P2, [0.6, -0.8])]; }, 1.4, 3);
-  burst(O.x, O.y - 230, 'ARM OFF!', '#ff3b3b', 1.4); SFX.rip(); shake(14, 0.35); hitstop = 0.15;
+  const P = getPose(O), Rg = rig(O, P), last = O.removed.armB || O.arms <= 1;
+  if (last) { mkDebris(O, P, ['armF', 'weapon'], Rg.sh1, [F.face * rnd(250, 450), -rnd(450, 650), rnd(-14, 14)], 10); O.removed.armF = true; O.weapon = null; }
+  else { mkDebris(O, P, ['armB'], Rg.sh2, [F.face * rnd(250, 450), -rnd(450, 650), rnd(-14, 14)], 10); O.removed.armB = true; O.ammo = 0; }
+  O.arms = last ? 0 : 1;
+  fountain(() => { const P2 = getPose(O), R2 = rig(O, P2); return [toW(O, P2, last ? R2.sh1 : R2.sh2), dirW(O, P2, [0.6, -0.8])]; }, 1.4, 3);
+  burst(O.x, O.y - 230, last ? 'BOTH ARMS OFF!' : 'ARM OFF!', '#ff3b3b', 1.4); SFX.rip(); shake(14, 0.35); hitstop = 0.15;
   blood(O.x, O.y - 150, F.face, 50);
 }
 function ripKill(O, F) {
@@ -804,13 +840,13 @@ function updF(F, O, C, dt) {
   if (F.st === 'dead') { F.deadT += dt; fall(F, dt); phys(F, dt); return; }
   if (F.st === 'down') {
     fall(F, dt); phys(F, dt); F.downT -= dt;
-    if (F.downT <= 0) { F.st = 'rise'; F.rt = 0; if (!F.kd) { SFX.back(); burst(F.x, F.y - 200, "HE'S BACK!", '#ff3b3b', 1.4); shake(8, 0.5); } }
+    if (F.downT <= 0) { F.st = 'rise'; F.rt = 0; if (!F.kd) { SFX.back(); burst(F.x, F.y - 200, F.kind === 'myers' ? 'HE SAT UP!' : F.kind === 'scp' ? 'REGENERATED' : "HE'S BACK!", '#ff3b3b', 1.4); shake(8, 0.5); } }
     return;
   }
   if (F.st === 'rise') {
     const rd = F.kd ? 0.6 : 1.0;
     F.rt += dt; F.rot = -1.5 * (1 - ease(clamp(F.rt / rd, 0, 1)));
-    if (F.rt >= rd + 0.1) { F.st = 'idle'; F.rot = 0; F.inv = 0.5; if (!F.kd) { F.hp = 80; F.revived = true; F.inv = 0.8; } F.kd = false; }
+    if (F.rt >= rd + 0.1) { F.st = 'idle'; F.rot = 0; F.inv = 0.5; if (!F.kd) { F.hp = F.def.hp * (F.kind === 'scp' ? 0.75 : 0.6); F.inv = 0.8; } F.kd = false; }
     phys(F, dt); return;
   }
   if (F.st === 'held') { struggle(F, O, dt); return; }
@@ -825,7 +861,7 @@ function updF(F, O, C, dt) {
   if (C.down && F.ground) { F.st = 'block'; F.vx *= Math.exp(-10 * dt); phys(F, dt); return; }
   if (F.st === 'block') F.st = 'idle';
   if (C.act) {
-    const m = C.act, rage = ['claw', 'rip', 'flurry', 'pounce'], calm = ['shove', 'peek', 'sulk'];
+    const m = C.act, rage = ['claw', 'rip', 'flurry', 'pounce', 'finish'], calm = ['shove', 'peek', 'sulk'];
     const ok = F.kind !== 'scp' || (rg ? !calm.includes(m) : !rage.includes(m));
     if (m === 'swat') { const it = nearItem(F, 100); if (it) { it.vx = F.face * 720; it.vy = -420; it.va = 22; it.ground = false; burst(it.x, it.y - 60, 'SWAT!', '#ffffff', 0.8); SFX.whoosh(); } }
     else if (m === 'pickup') { if (!F.weapon && nearItem(F, 90)) startAct(F, 'pickup'); }
@@ -893,7 +929,11 @@ function holdUpdate(F, O, a, dt) {
   if (O.st !== 'held') { F.act = null; return; }
   if (A.impale) {
     if (Math.random() < dt * 20) parts.push({ x: O.x + rnd(-10, 10), y: O.y - 90, vx: rnd(-30, 30), vy: 0, r: rnd(2, 4), life: 2 });
-    if (a.ht >= A.holdDur) { O.st = 'dead'; O.impaled = false; O.heldBy = null; O.vx = F.face * 420; O.vy = -260; O.rot = 0; O.rotV = -3; O.fallDir = -1; O.deadT = 1; F.act = null; F.bloodyW = 1; endMatch(F); }
+    if (a.ht >= A.holdDur) {
+      O.impaled = false; O.heldBy = null; O.vx = F.face * 420; O.vy = -260; F.act = null; F.bloodyW = 1;
+      if (O.def.immortal) { goDown(O); O.rotV = -3; return; }
+      O.st = 'dead'; O.rot = 0; O.rotV = -3; O.fallDir = -1; O.deadT = 1; endMatch(F);
+    }
     return;
   }
   if (A.maul) {
@@ -974,6 +1014,11 @@ function moveTable(F, big) {
   return [['slash', 0.34], ['chop', 0.2], ['stab', 0.14], ['kick', 0.12], ['back', 0.08], ['wait', 0.12]];
 }
 function plan(F, O, ad, dir) {
+  if (O && O.st === 'down' && O.def.immortal && !O.kd && O.hp <= 0) {   // he'll get up again: go and take something off
+    if (canCut(F)) return ad > 100 + (F.def.big ? 60 : 0) ? { mv: dir } : { act: 'finish' };
+    if (hum(F) && !F.weapon) { const it = nearItem(F, 900); if (it) { const d = it.x - F.x; return Math.abs(d) < 60 ? { act: 'pickup' } : { mv: Math.sign(d) }; } }
+    return {};
+  }
   if (!alive(O) || O.st === 'held') return {};
   const r = Math.random(), k = F.kind, big = !!O.def.big;
   if (F.lured > 0) return { mv: dir };                                   // walks toward the voice
@@ -1237,14 +1282,14 @@ function bar(x, y, w, F, right, tag) {
   txt(F.def.name, right ? x + w : x, y - 20, 30, '#fff', right ? 'right' : 'left', 6);
   txt(tag, right ? x : x + w, y - 18, 20, '#9fb4ff', right ? 'left' : 'right', 5);
   let sub = '';
-  if (hum(F)) sub = (F.weapon ? F.weapon.toUpperCase() : 'BARE HANDS') + (F.kind === 'toby' ? '  ·  SPARES ×' + F.ammo : '') + (F.def.revive && !F.revived ? '  ·  COMES BACK ×1' : '');
+  if (hum(F)) sub = (F.weapon ? F.weapon.toUpperCase() : 'BARE HANDS') + (F.kind === 'toby' ? '  ·  SPARES ×' + F.ammo : '') + (F.def.immortal ? "  ·  CAN'T DIE  ·  ARMS " + F.arms + '/2' : '');
   if (F.kind === 'siren') sub = F.camo > 0 ? 'HIDING AS A POLE...' : F.cd <= 0 ? 'SIREN BLAST READY' : 'SIREN CHARGING...';
   if (F.kind === 'scp') {
     const rf = F.enraged > 0 ? F.enraged / 11 : F.rage / 100, rx = right ? x + w - 260 : x;
     ctx.fillStyle = OL; ctx.fillRect(rx - 3, y + 33, 266, 16); ctx.fillStyle = '#2a1030'; ctx.fillRect(rx, y + 36, 260, 10);
     ctx.fillStyle = F.enraged > 0 ? (Math.sin(sceneT * 18) > 0 ? '#ff2a2a' : '#ffffff') : '#d44bd8';
     if (right) ctx.fillRect(rx + 260 * (1 - rf), y + 36, 260 * rf, 10); else ctx.fillRect(rx, y + 36, 260 * rf, 10);
-    txt(F.enraged > 0 ? 'ENRAGED' : 'RAGE', right ? rx - 10 : rx + 270, y + 41, 18, F.enraged > 0 ? '#ff4040' : '#e9b8ff', right ? 'right' : 'left', 4);
+    txt((F.enraged > 0 ? 'ENRAGED' : 'RAGE') + '  ·  ARMS ' + F.arms + '/2', right ? rx - 10 : rx + 270, y + 41, 18, F.enraged > 0 ? '#ff4040' : '#e9b8ff', right ? 'right' : 'left', 4);
   } else txt(sub, right ? x + w : x, y + 46, 18, '#cfd6ff', right ? 'right' : 'left', 4);
 }
 
