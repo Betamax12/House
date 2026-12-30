@@ -153,8 +153,8 @@ const DEF = {
 const KINDS = ['jason', 'scp', 'jeff', 'toby', 'myers', 'siren', 'slender', 'rake', 'wendigo', 'smile', 'crawler', 'jack', 'skin', 'wt', 'moth', 'goat', 'chara', 'sans', 'hero', 'freddy', 'ghost', 'leather', 'chucky', 'penny'];
 const hum = F => F.def.body === 'human';
 const PB = {
-  jason: { lean: 0.06, crouch: 0, h1: [16, 62], h2: [-8, 64], f1: [13, 0], f2: [-13, 0], wa: 1.25, ht: 0.04, rot: 0, mouth: 0, jit: 0 },
-  scp: { lean: 0.28, crouch: 8, h1: [16, -30], h2: [9, -25], f1: [10, 0], f2: [-14, 0], wa: 0, ht: 0.35, rot: 0, mouth: 0, jit: 0 }
+  jason: { spin: 0, lean: 0.06, crouch: 0, h1: [16, 62], h2: [-8, 64], f1: [13, 0], f2: [-13, 0], wa: 1.25, ht: 0.04, rot: 0, mouth: 0, jit: 0 },
+  scp: { spin: 0, lean: 0.28, crouch: 8, h1: [16, -30], h2: [9, -25], f1: [10, 0], f2: [-14, 0], wa: 0, ht: 0.35, rot: 0, mouth: 0, jit: 0 }
 };
 PB.jeff = Object.assign({}, PB.jason, { lean: 0.16, crouch: 10, h1: [28, 38], h2: [-4, 50], wa: 0.15, ht: 0.12, f1: [18, 0], f2: [-16, 0] });
 PB.toby = Object.assign({}, PB.jason, { lean: 0.1, crouch: 6, h1: [22, 46], h2: [-2, 52], wa: 0.9 });
@@ -414,11 +414,13 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     }
   }
   if (eraseT > 0) eraseT -= dt;
+  if (jumpT > 0) jumpT -= dt;
   for (const F of everyone()) {
     if (F.buffT > 0) { F.buffT -= dt; if (Math.random() < dt * 10) parts.push({ x: F.x + rnd(-30, 30), y: F.y - rnd(40, 200), vx: 0, vy: -rnd(40, 90), r: rnd(2, 4), life: 0.4, fire: true }); }
     const dot = (key, rate, by, fx) => { if (!(F[key] > 0)) return; F[key] -= dt; if (!alive(F) || F.st === 'held') return; F.hp -= rate * dt; fx(); if (F.hp <= 0) { F[key] = 0; kill(F, F[by] || foeOf(F), {}); } };
     dot('cutT', 2.5, 'cutBy', () => { if (Math.random() < dt * 8) blood(F.x, F.y - 120, pick([-1, 1]), 3, 0.5); });
     dot('sick', 3, 'sickBy', () => { if (Math.random() < dt * 1.2) { burst(F.x, F.y - 230, pick(['*cough*', '*COUGH*']), '#9db36a', 0.7); blood(F.x + F.face * 20, F.y - 190, F.face, 6, 0.5); } });
+    if (F.disgT > 0) { F.disgT -= dt; if (F.disgT <= 0 || !alive(F)) { F.disgT = 0; F.disg = null; if (alive(F)) { burst(F.x, F.y - 260, '*back to the clown*', '#ffffff', 0.9); SFX.laugh(); } } }
     if (F.spider > 0) { F.spider -= dt; if (F.spider <= 0) burst(F.x, F.y - 240, '*back to the clown*', '#ffffff', 0.9); }
     if (F.lev > 0) {   // held in the air by the deadlights
       F.lev -= dt; if (alive(F) && F.st !== 'held') { F.act = null; F.stun = Math.max(F.stun, 0.1); F.vx = 0; F.vy = 0; F.ground = false; F.y += ((GY - 170) - F.y) * Math.min(1, dt * 3); F.hp -= 7 * dt; if (Math.random() < dt * 8) parts.push({ x: F.x + rnd(-30, 30), y: F.y - rnd(40, 200), vx: 0, vy: -rnd(20, 60), r: rnd(2, 4), life: 0.6, fire: true, spark: true }); if (F.hp <= 0) { F.lev = 0; kill(F, F.levBy || foeOf(F), {}); } }
@@ -907,6 +909,12 @@ function walkPose(F, b, S_, Lf, arm) {
 }
 function getPose(F) {
   const p = getPose0(F);
+  if (F.kind === 'penny' && F.st !== 'dead' && F.st !== 'held' && F.st !== 'down' && !F.px) {   // unnatural head jerks and twitches
+    const q = Object.assign({}, p), tw = Math.sin(F.t * 5.1) * Math.sin(F.t * 1.9 + 1);
+    if (tw > 0.8) { q.ht = (q.ht || 0) + 0.7 * Math.sign(Math.sin(F.t * 31)); q.jit = Math.max(q.jit || 0, 3); }
+    else if (!F.act && F.st === 'idle') { q.ht = (q.ht || 0) + 0.35 * Math.sin(F.t * 0.9); q.lean = (q.lean || 0) + 0.12 * Math.sin(F.t * 1.3); }
+    return q;
+  }
   if (F.kind === 'toby' && F.st !== 'dead' && F.st !== 'held' && F.st !== 'down') {   // the tics
     const tw = Math.sin(F.t * 7.3) * Math.sin(F.t * 3.1);
     if (tw > 0.72) { const q = Object.assign({}, p); q.ht = (q.ht || 0) + 0.45; q.jit = Math.max(q.jit || 0, 2); return q; }
@@ -1163,7 +1171,13 @@ function drawWeapon(type, x, y, ang, bloody) {
 
 const has = (F, p) => !(F.removed && F.removed[p]) && (!F.only || F.only.has(p));
 function drawFighter(F, P) {
-  if (F.eaten) return;   // nothing left: Siren Head ate it
+  if (F.eaten) return;
+  if (F.disgT > 0 && F.disg && !F.px) {   // Pennywise wearing your worst fear
+    const dk = F.disg.kind, A = F.act && F.act.A, CA = ACT[dk].claw || ACT[dk].swipe || ACT[dk].bite;
+    const pa = F.act && CA ? (F.act.holding ? { n: 'claw', A: CA, t: CA.dur * 0.45, holding: false } : { n: 'claw', A: CA, t: Math.min(1, F.act.t / ((A && A.dur) || 1)) * CA.dur }) : null;
+    const X = Object.assign({}, F, { kind: dk, def: DEF[dk], form: F.disg.form, weapon: null, px: true, act: pa, alt: 0, enraged: 0 });
+    return drawFighter(X, getPose(X));
+  }   // nothing left: Siren Head ate it
   const Rg = rig(F, P), D = F.def, C = cols(F), j = hum(F), k = D.k || 1;
   ctx.save();
   if (F.act && F.act.n === 'shift') ctx.globalAlpha = clamp(Math.abs(F.act.t - 0.45) / 0.3, 0.02, 1);
@@ -1172,6 +1186,7 @@ function drawFighter(F, P) {
   if (F.sink) { ctx.beginPath(); ctx.rect(F.x - 400, -2000, 800, GY + 2000); ctx.clip(); }
   const hov = F.kind === 'hero' && F.st !== 'dead' && !F.only ? (F.act && F.act.n === 'storm' ? 60 : 10) + 5 * Math.sin(F.t * 2) : 0;
   ctx.translate(F.x + (P.jit ? rnd(-P.jit, P.jit) : 0), F.y - hov); ctx.scale(F.face, 1); ctx.rotate(P.rot);
+  if (P.spin) { const sy = (D.ul + D.ll) * 0.8 + D.T * 0.4; ctx.translate(0, -sy); ctx.rotate(P.spin); ctx.translate(0, sy); }
   const legs = has(F, 'legF') || has(F, 'legB');
   if (F.kind === 'slender' && has(F, 'torso')) drawTentacles(F, P, Rg);
   if (F.kind === 'moth' && has(F, 'torso')) {   // big moth wings behind the body
@@ -1479,7 +1494,9 @@ function drawHead(F, P, Rg, C) {
     ell(4, -2, 21, 28, C.skin, 4); ell(4, -18, 14, 10, '#ffffff', 0);
     ctx.strokeStyle = '#d1202a'; ctx.lineWidth = 2.5; poly([[0, 4], [-2, -22]]); poly([[14, 4], [16, -22]]);
     const lit = F.act && F.act.n === 'deadlights';
-    for (const ex of [0, 14]) { circ(ex, -2, 4, lit ? '#ffb02a' : '#f2c230', 2); circ(ex + 1, -2, 1.5, OL, 0); }
+    ctx.save(); ctx.shadowColor = '#ffcc33'; ctx.shadowBlur = lit ? 26 : 12; for (const ex of [0, 14]) circ(ex, -2, 4.2, lit ? '#ffb02a' : '#f2c230', 2); ctx.restore();
+    circ(1.5, -2, 1.5, OL, 0); circ(14 + 1.6 * Math.sin(F.t * 2.3), -2 - 1.2 * Math.cos(F.t * 1.7), 1.5, OL, 0);   // one eye wanders off on its own
+    if (Math.sin(F.t * 0.7) > 0.3) { ctx.strokeStyle = 'rgba(230,240,255,0.8)'; ctx.lineWidth = 2; const dl = 6 + 6 * Math.sin(F.t * 1.4); poly([[5, 15], [5.5, 15 + dl]]); circ(5.5, 15 + dl, 1.6, 'rgba(230,240,255,0.8)', 0); }   // drool
     circ(8, 8, 3, '#d1202a', 0);
     if (P.mouth > 0.45) {   // the huge mouth full of teeth
       ctx.save(); if (lit) { ctx.shadowColor = '#ffb02a'; ctx.shadowBlur = 30; } ell(8, 22, 14, 6 + 12 * P.mouth, lit ? '#ffb02a' : '#2a0a0a', 3); ctx.restore();
@@ -1644,6 +1661,7 @@ function hit(F, O, dmg, kb, o = {}) {
   if (O.kind === 'freddy' && !(O.dream > 0)) dmg *= 1.25;
   if (O.kind === 'penny' && F) dmg *= FEARLESS.has(F.kind) ? 1.15 : 0.5;   // it feeds on fear: scared mobs can barely hurt it
   if (F && F.spider > 0) dmg *= 1.5;
+  if (F && F.disgT > 0) dmg *= 1.3;
   if (O.kind === 'chucky' && alive(O) && !(O.inv > 0) && O.st !== 'held' && !O.lev && Math.random() < 0.2) { O.inv = 0.12; burst(O.x, O.y - 120, 'TOO SMALL!', '#cfcfcf', 0.8); SFX.whoosh(); return false; }   // out here he's just a burned old man
   if (!alive(O) || O.inv > 0) return false;
   if (O.kind === 'sans' && !(O.asleep > 0)) {   // * MISS
@@ -2124,11 +2142,38 @@ Object.assign(ACT.penny, {
   shift: shiftMove(Pw)
 });
 delete ACT.penny.pickup; delete ACT.penny.throw;
+// ----- acrobatics: backflips out of danger, front flips over you with a strike on the way down -----
+const TAU = Math.PI * 2;
+const backflipMove = B => ({ dur: 0.8, at: 0.01, jump: [-420, 760], fn: F => { F.inv = Math.max(F.inv, 0.55); burst(F.x, F.y - 220, pick(['BACKFLIP!', '*flips away*']), '#ffffff', 0.9); },
+  keys: [[0, B({ crouch: 30, h1: [20, -40], h2: [0, -40] })], [0.12, B({ spin: -1.2, crouch: 40, lean: 0.2, h1: [30, 60], h2: [20, 60], f1: [16, -40], f2: [4, -40] })], [0.45, B({ spin: -4.4, crouch: 44, lean: 0.2, h1: [30, 60], h2: [20, 60], f1: [16, -40], f2: [4, -40] })], [0.7, B({ spin: -TAU, crouch: 20 })], [0.8, B({})]] });
+const flipStrike = (B, dmg, blade) => ({ dur: 0.95, jump: [560, 800], hits: [[0.5, 0.85]], range: 150, kb: 320, blade, claw: !blade, heavy: true, whoosh: 0.45, dmg: F => blade ? wd(F, dmg) : dmg, words: ['FROM ABOVE!', 'FLIP KICK!', 'HACK!'],
+  keys: [[0, B({ crouch: 34 })], [0.12, B({ spin: 1.4, crouch: 44, h1: [20, -80], h2: [10, -70], wa: -2.2, f1: [16, -40], f2: [4, -40] })], [0.42, B({ spin: 5.0, crouch: 40, h1: [10, -90], wa: -2.4, f1: [16, -40], f2: [4, -40] })], [0.6, B({ spin: TAU, h1: [84, 40], wa: 1.0, lean: 0.5, crouch: 18 })], [0.95, B({})]] });
+const FLIPPERS = { toby: [Tb, 15, true], jeff: [Jf, 13, true], chucky: [Ck, 11, true], chara: [Ch, 14, true], jack: [Jk, 13, true], penny: [Pw, 16, false], ghost: [Gf, 12, true], skin: [Sk, 14, false], crawler: [Cr, 13, false], hero: [Hb, 14, false] };
+for (const k in FLIPPERS) { const [B, d, bl] = FLIPPERS[k]; ACT[k].backflip = backflipMove(B); ACT[k].flipstrike = flipStrike(B, d, bl); }
+// ----- Pennywise becomes what you fear most -----
+const FEARS = [['skin', 'THE WEREWOLF', 'wolf'], ['crawler', 'THE LEPER'], ['rake', 'THE PALE THING'], ['wendigo', 'THE WALKING CORPSE'], ['siren', 'A GIANT'], ['smile', 'THE DOG FROM YOUR NIGHTMARES']];
+Object.assign(ACT.penny, {
+  transform: { dur: 1.1, at: 0.55, fn: (F, O) => { const f = pick(FEARS); F.disg = { kind: f[0], form: f[2] || null }; F.disgT = 8; staticFlash = 0.8; shake(12, 0.6); SFX.scream(); burst(640, 240, 'IT BECOMES YOUR WORST FEAR: ' + f[1] + '!', '#ff3b3b', 1.5);
+      for (let i = 0; i < 30; i++) parts.push({ x: F.x + rnd(-60, 60), y: F.y - rnd(0, 240), vx: rnd(-160, 160), vy: -rnd(40, 220), r: rnd(3, 7), life: 0.8, fire: true, dust: true }); fear(F, O, 1.2, 'TERRIFIED!'); },
+    keys: [[0, PwI], [0.3, Pw({ crouch: 30, jit: 6, mouth: 1, ht: -0.6, h1: [40, -60], h2: [10, -60] })], [1.0, Pw({ crouch: 30, jit: 8, mouth: 1, ht: -0.6, h1: [40, -60], h2: [10, -60] })], [1.1, PwI]] },
+  jumpscare: { dur: 0.9, at: 0.25, fn: (F, O) => { jumpT = 0.85; jumpBy = F; SFX.scream(); shake(18, 0.5); fear(F, O, 1.6, 'TERRIFIED!'); if (O && !FEARLESS.has(O.kind)) { F.hp = Math.min(F.def.hp, F.hp + 25); } },
+    keys: [[0, PwI], [0.2, Pw({ lean: 0.6, mouth: 1, h1: [90, -40], h2: [80, -40], jit: 4 })], [0.9, PwI]] }
+});
+let jumpT = 0, jumpBy = null;
+function drawJumpscare() {   // his face fills the whole screen
+  const F = jumpBy; if (!F) return; const u = 1 - jumpT / 0.85;
+  ctx.save(); ctx.fillStyle = `rgba(40,0,0,${0.75 * Math.min(1, jumpT * 3)})`; ctx.fillRect(0, 0, W, H);
+  const Fp = Object.assign({}, F, { act: { n: 'deadlights', t: 0 }, face: 1, x: 0, y: 0, hitFlash: 0 }), P = Pw({ mouth: 1, ht: 0, lean: 0 }), Rg = rig(Fp, P);
+  const sc = 4 + u * 5;
+  ctx.globalAlpha = Math.min(1, jumpT * 4); ctx.translate(W / 2 + rnd(-8, 8), H / 2 + 40 + rnd(-8, 8)); ctx.scale(sc, sc); ctx.translate(-Rg.head[0], -Rg.head[1]);
+  drawHead(Fp, P, Rg, cols(Fp)); ctx.restore();
+}
+const SPIDERY = null;
 Object.assign(SPECIAL, {
   ghost: (F, O, ad, big) => [['phone', 1.5, 12, ad > 200], ['frenzy', 3, 4, ad < 135], ['tackle', 2, 8, ad > 130 && ad < 450 && !big], ['vanish', 1.5, 7, ad > 260]],
   leather: (F, O, ad, big) => [['rev', 2.5, 7, ad < 150 && !!F.weapon], ['dance', 2, 6, ad < 170], ['rush', 2, 5, ad > 180 && ad < 600]],
   chucky: (F, O, ad, big) => [['ankle', 3, 3.5, ad < 120], ['leap', 2, 8, ad > 150 && ad < 420 && !big], ['voodoo', 2, 14, F.hp < F.def.hp * 0.65]],
-  penny: (F, O, ad, big) => [['deadlights', 2.5, 9, ad < 520 && !big && !O.lev], ['devour', 5, 2, O.lev > 0 && ad < 160], ['balloon', 1.5, 5, ad > 200], ['devour', 2.5, 6, ad < 125 && !big], ['georgie', 2.5, 8, ad < 125 && !big && O.arms > 0], ['drain', 2, 10, ad < 150 && !big], ['spider', 3, 22, !(F.spider > 0) && F.hp < F.def.hp * 0.75], ['shift', 1.5, 5, ad > 250], ['fearform', 1.2, 10, ad < 600]]
+  penny: (F, O, ad, big) => [['deadlights', 2.5, 9, ad < 520 && !big && !O.lev], ['devour', 5, 2, O.lev > 0 && ad < 160], ['balloon', 1.5, 5, ad > 200], ['devour', 2.5, 6, ad < 125 && !big], ['georgie', 2.5, 8, ad < 125 && !big && O.arms > 0], ['drain', 2, 10, ad < 150 && !big], ['spider', 3, 22, !(F.spider > 0) && F.hp < F.def.hp * 0.75], ['shift', 1.5, 5, ad > 250], ['fearform', 1.2, 10, ad < 600], ['transform', 2.5, 18, !(F.disgT > 0) && !(F.spider > 0)], ['jumpscare', 2, 12, ad < 400 && !FEARLESS.has(O.kind)]]
 });
 function pennyLights(F, O) {
   burst(F.x, F.y - 300, 'THE DEADLIGHTS!', '#ffb02a', 1.4); SFX.siren(); shake(6, 0.8);
@@ -2583,6 +2628,10 @@ function plan(F, O, ad, dir) {
   if (!alive(O) || O.st === 'held') return {};
   const r = Math.random(), k = F.kind, big = !!O.def.big;
   if (F.mad > 0) return r < 0.6 ? { mv: pick([-1, 1]) } : {};   // mad: stumbles around, forgets the fight
+  if (FLIPPERS[k] && F.legs === 2 && F.ground && !F.disgT) {
+    if (O.act && !O.act.holding && O.act.A && O.act.A.hits && ad < 170 && Math.random() < 0.22 && rdy(F, 'backflip')) { (F.cds = F.cds || {}).backflip = 3; return { act: 'backflip' }; }
+    if (ad > 220 && ad < 430 && Math.random() < 0.06 && rdy(F, 'flipstrike')) { (F.cds = F.cds || {}).flipstrike = 5; return { act: 'flipstrike' }; }
+  }
   if (SPECIAL[k] && Math.random() < (k === 'penny' ? 0.5 : 0.3) && !F.climb) { const sp = pickSpecial(F, SPECIAL[k](F, O, ad, big)); if (sp) return sp; }
   if (F.lured > 0) return { mv: dir };                                   // walks toward the voice
   if (O.camo > 0 && ad > 200) return r < 0.5 ? { mv: pick([-1, 1]) } : {};   // can't find the pole-shaped thing
@@ -2772,7 +2821,7 @@ function startFight(a, b) {
   P1 = mkF(a, 110, 1, true); P2 = mkF(b, 1170, -1, true); if (a === b) P2.alt = true;
   P1.side = 1; P2.side = 2; K1 = a; K2 = b; allies = [];
   teams = { 1: { reserve: a === 'crawler' ? 6 : 0, bros: a === 'wt' ? ['saw', 'oneeye'] : [] }, 2: { reserve: b === 'crawler' ? 6 : 0, bros: b === 'wt' ? ['saw', 'oneeye'] : [] } };
-  items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; pack = []; sansFx = []; fogT = 0; eraseT = 0; clearStains();
+  items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; pack = []; sansFx = []; fogT = 0; eraseT = 0; jumpT = 0; clearStains();
   dropT = 9; endT = 0; winner = null; staticFlash = 0; staticLvl = 0; drawT = 0; fightT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
   cam.x = W / 2; cam.z = 1;
 }
@@ -3098,7 +3147,7 @@ function drawMenu() {
 function render() {
   ctx.setTransform(SC * DPR, 0, 0, SC * DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  if (scene === 'menu') drawMenu(); else drawFight();
+  if (scene === 'menu') drawMenu(); else { drawFight(); if (jumpT > 0) drawJumpscare(); }
 }
 
 let last = performance.now();
