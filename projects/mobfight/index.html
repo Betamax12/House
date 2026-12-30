@@ -148,8 +148,8 @@ const DEF = {
     lore: ['FEEDS ON FEAR. Scared mobs barely hurt it.', 'Comes back from death unless you\'re NOT afraid.', 'Deadlights, spider form, bites arms off.'] },
   mask: { name: 'THE MASK', body: 'human', hp: 260, spd: 370, jump: 1000, T: 70, ua: 36, la: 36, ul: 48, ll: 48, hr: 26, tw: 46, pow: 1.2, tough: 0.75, regrow: true, wstep: 11,
     lore: ['A living cartoon. "SSSMOKIN\'!"', 'Giant mallet, tornado spin, cartoon bombs.', 'Makes you DANCE. Limbs pop right back on.'] },
-  dp: { name: 'DEADPOOL', body: 'human', hp: 300, spd: 340, jump: 1050, T: 70, ua: 36, la: 36, ul: 48, ll: 48, hr: 25, tw: 44, weapon: 'katana', pow: 1.1, tough: 0.8, regrow: true, regen: 13, wstep: 10,
-    lore: ['Healing factor: heals fast, limbs grow back, gets back up twice.', 'Twin katanas, pistols, grenades, chimichangas.', 'Breaks the fourth wall to confuse you.'] },
+  dp: { name: 'DEADPOOL', body: 'human', hp: 360, spd: 340, jump: 1050, T: 70, ua: 36, la: 36, ul: 48, ll: 48, hr: 25, tw: 44, weapon: 'katana', pow: 1.25, tough: 0.75, regen: 0.8, wstep: 10,
+    lore: ['Healing factor is SLOW: lost limbs take days to grow back.', 'Twin katanas, pistols, grenades, chimichangas.', 'Breaks the fourth wall to confuse you.'] },
   spidey: { name: 'SPIDER-MAN', body: 'human', hp: 285, spd: 380, jump: 1250, T: 68, ua: 35, la: 35, ul: 47, ll: 47, hr: 24, tw: 42, pow: 1.15, tough: 0.8, wstep: 11,
     lore: ['Spider-sense: dodges hits before they land.', 'Web shots stick you in place. Web-pull, web-swing.', 'Wraps you in a cocoon. Super agile.'] },
   hulk: { name: 'HULK', body: 'human', hp: 520, spd: 300, jump: 1100, T: 92, ua: 50, la: 48, ul: 56, ll: 54, hr: 30, tw: 74, pow: 1.8, tough: 0.5, armor: true, regen: 2, wstep: 6,
@@ -441,9 +441,6 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     if (F.dance > 0) { F.dance -= dt; if (alive(F) && F.st !== 'held') { F.act = null; F.stun = Math.max(F.stun, 0.05); F.vx = 0; } }
     if (F.soot > 0) F.soot -= dt;
     if (F.webT > 0 && F.webT < 90) F.webT -= dt;
-    if (F.kind === 'dp' && alive(F) && (F.hp < F.def.hp || F.dpRev > 0) && Math.random() < 0.35) parts.push({ x: F.x + rnd(-26, 26), y: F.y - rnd(30, 220), vx: 0, vy: -rnd(40, 90), r: rnd(2, 3.5), life: 0.45, heal: true });   // healing factor at work
-    if (F.dpRev > 0) { F.dpRev -= dt; F.hp = Math.max(F.hp, 1);
-      if (F.dpRev <= 0 && F.st !== 'dead' && !F.eaten) { regrowNow(F); F.hp = F.def.hp * 0.6; F.st = 'idle'; F.rot = 0; F.rotV = 0; F.inv = 0.6; F.kd = false; burst(F.x, F.y - 260, pick(['"I GOT BETTER!"', '"Healing factor, baby!"', '"Miss me?"']), '#7be05a', 1.3); SFX.heavy(); } }
     if (F.fatal) updFatal(F, dt);
     if (F.rageT > 0) { F.rageT -= dt; if (Math.random() < 0.4) parts.push({ x: F.x + rnd(-30, 30), y: F.y - rnd(20, 230), vx: rnd(-20, 20), vy: -rnd(80, 200), r: rnd(2, 4), life: 0.4, fire: true }); }
     if (!F.raged && scene === 'fight' && !endT && alive(F) && F.hp < F.def.hp * 0.3 && F.hp > 0 && F.kind !== 'sans' && !F.fatalBy && F.st !== 'held') {   // comeback: one burst of rage per fight
@@ -1854,7 +1851,7 @@ const LINES = {
   skin: { intro: ['"...hello? are you lost?..."', '*coyote howl*'], idle: ['"...come outside..."', '"...help me..."', '*knocking*'], hurt: ['*SCREECH*', '*laughs in your voice*'], limb: ['*SCREECH*'], hit: ['*growl*'], win: ['*howls*', '"...thank you..."'] },
   wt: { intro: ['Hehehe! Fresh meat!', '*cackles*'], idle: ['Hehehehe!', 'Dinner time!', '*cackles*'], hurt: ['ARGH!', 'Hehe... that hurt!'], limb: ['MY ARM! Hehe...'], hit: ['Hehehe!', 'Gotcha!'], win: ['Supper\'s ready, brothers!', 'Hehehehe!'] },
   hero: { intro: ['*white eyes stare*', '...'], idle: ['...', '*stares*', '*cave noises*'], hurt: ['...'], limb: ['...'], hit: ['...'], win: ['*vanishes into the fog*', '...'] },
-  dp: { intro: ['"Maximum effort!"', '"Oh, hi! Is this thing recording?"'], idle: ['"Chimichangas, anyone?"', '"Hey, you, reading the text!"', '*hums*'], hurt: ['"OW! Not the face!"', '"That\'ll grow back."'], limb: ['"Baby hand! Look at my tiny baby hand!"', '*limb grows right back*', '"It\'ll grow back. It always does."'], hit: ['"Bullseye!"', '"Did you see that?!"'], win: ['"Fourth wall: BROKEN."', '"Roll credits!"'] },
+  dp: { intro: ['"Maximum effort!"', '"Oh, hi! Is this thing recording?"'], idle: ['"Chimichangas, anyone?"', '"Hey, you, reading the text!"', '*hums*'], hurt: ['"OW! Not the face!"', '"That\'ll grow back."'], limb: ['"It\'ll grow back... in like a week."', '"Great. Now I get a tiny baby hand for a month."', '"OW! That takes DAYS to grow back!"'], die: ['*will regenerate in a few hours*', '"Wake me when I\'ve grown back..."'], hit: ['"Bullseye!"', '"Did you see that?!"'], win: ['"Fourth wall: BROKEN."', '"Roll credits!"'] },
   spidey: { intro: ['"Your friendly neighborhood... wait, which neighborhood is this?"', '"Okay, Spidey, don\'t panic."'], idle: ['"Is it just me or is everyone here a monster?"', '*thwip*'], hurt: ['"Ow! Spider-sense, where were you?!"', '"That\'s gonna bruise."'], limb: ['"That is NOT okay!"'], hit: ['"Thwip!"', '"Hang in there!"'], win: ['"Just doing my job!"', '"Webbed up and ready for pickup!"'] },
   hulk: { intro: ['"HULK SMASH!"', '*ROOOOAR*'], idle: ['*growls*', '"HULK STRONGEST THERE IS!"'], hurt: ['"RAAAGH!"', '"HULK ANGRY!"'], limb: ['"RAAAAAGH!!"'], hit: ['"PUNY!"', '"HULK SMASH!"'], win: ['"PUNY MONSTER."', '*ROOOAR*'] },
   mask: { intro: ['"SSSMOKIN\'!"', '"It\'s party time! P-A-R-T-Y? Because I gotta!"'], idle: ['"Somebody stop me!"', '"Ooh, I\'m gonna get you!"', '*whistles*'], hurt: ['"OW! That\'s gonna leave a mark!"', '"Hey! I\'m a cartoon!"'], limb: ['*pops it back on* "Ta-da!"'], hit: ['"Ha HA!"', '"Ssssmokin\'!"'], win: ['"Thank you, you\'ve been a wonderful audience!"', '"SSSMOKIN\'!"'] },
@@ -1986,12 +1983,7 @@ function hit(F, O, dmg, kb, o = {}) {
   return true;
 }
 function kill(O, F, o) {
-  if (O.kind === 'dp' && !O.eaten && (O.lives ?? 2) > 0 && !O.fatalBy && O.st !== 'dead') {   // healing factor: Deadpool doesn't stay dead
-    O.lives = (O.lives ?? 2) - 1; O.hp = 1; O.act = null; O.heldBy = null; O.pinned = false; O.impaled = false; O.stun = 0;
-    O.st = 'down'; O.kd = true; O.downT = 2.4; O.rot = 0; O.rotV = -2; O.fallDir = -1; O.inv = 99; O.vx = (F ? F.face : 1) * 300; O.vy = -240; O.dpRev = 2.4;
-    blood(O.x, O.y - 140, F ? F.face : 1, 60, 1); SFX.splat(); burst(O.x, O.y - 250, pick(['*DEAD...?*', '"Ow. Okay. Give me a sec."', '"Not again..."']), '#ff6060', 1.2);
-    return;
-  }
+  if (O.kind === 'dp' && O.st !== 'dead') say(O, 'die', 1, 0.4);
   if (O.dream > 0) { O.hp = O.def.hp * 0.5; O.st = 'idle'; O.act = null; burst(O.x, O.y - 260, "CAN'T KILL HIM IN HIS DREAM!", '#ff4040', 1.3); return; }
   if (O.kind === 'wendigo' && O.burn > 0) {   // fire: the one thing that kills a Wendigo
     O.hp = 0; O.st = 'dead'; O.act = null; O.heldBy = null; O.deadT = 0; O.rotV = -1; O.burn = 2;
