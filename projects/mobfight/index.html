@@ -1785,7 +1785,7 @@ function hit(F, O, dmg, kb, o = {}) {
   if (!blk) { say(O, 'hurt', 0.14); say(F, 'hit', 0.06); }
   if (F.kind === 'myers' && o.impale && !blk && !O.def.immortal && !O.def.big && O.st !== 'held' && O.hp - d < O.def.hp * 0.5) { impaleKill(O, F); return true; }   // The Shape lifts you on the knife
   if (O.def.hide) d *= o.heavy && o.blade ? Math.min(1, O.def.hide + 0.25) : O.def.hide;   // Siren Head's hide shrugs most of it off
-  const armor = O.def.noFlinch || (O.def.armor && !o.heavy) || (O.kind === 'scp' && O.enraged > 0);
+  const armor = O.def.noFlinch || (O.def.armor && !o.heavy) || (O.kind === 'scp' && O.enraged > 0) || (O.kind === 'freddy' && O.act && O.act.n === 'dream');   // nothing stops him pulling you into the dream
   O.hp -= d; O.hitFlash = 0.09; O.vx = F.face * kb * (O.def.noFlinch ? 0.12 : O.def.big ? 0.35 : O.def.armor ? 0.5 : 1);
   if (armor && O.act && !O.act.holding) { if (Math.random() < 0.3) burst(O.x, O.y - 250, O.kind === 'jason' || O.kind === 'myers' ? "DOESN'T FLINCH" : O.kind === 'toby' ? "DOESN'T FEEL IT" : O.kind === 'scp' ? 'UNSTOPPABLE' : 'NO REACTION', '#ffffff', 0.75); }
   else if (!armor) { O.stun = (o.heavy ? 0.5 : 0.26) * (O.def.tough || 1); O.act = null; }
@@ -2306,14 +2306,35 @@ Object.assign(SPECIAL, {
   mask: (F, O, ad, big) => [['guns', 2.5, 7, ad > 180], ['zoom', 2, 7, ad > 140], ['tongue', 1, 14, true], ['mallet', 3, 4, ad < 170], ['tornado', 2, 7, ad < 400], ['cuban', 2, 13, ad < 600 && !big], ['bomb', 2, 5, ad > 200], ['anvil', 1.5, 7, ad > 150], ['awooga', 1.5, 12, F.hp < F.def.hp * 0.7], ['shift', 1, 6, ad > 300]],
   ghost: (F, O, ad, big) => [['phone', 1.5, 12, ad > 200], ['frenzy', 3, 4, ad < 135], ['tackle', 2, 8, ad > 130 && ad < 450 && !big], ['vanish', 1.5, 7, ad > 260]],
   leather: (F, O, ad, big) => [['rev', 2.5, 7, ad < 150 && !!F.weapon], ['dance', 2, 6, ad < 170], ['rush', 2, 5, ad > 180 && ad < 600]],
-  chucky: (F, O, ad, big) => [['ankle', 3, 3.5, ad < 120], ['leap', 2, 8, ad > 150 && ad < 420 && !big], ['voodoo', 2, 14, F.hp < F.def.hp * 0.65]],
-  penny: (F, O, ad, big) => [['deadlights', 2.5, 9, ad < 520 && !big && !O.lev], ['devour', 5, 2, O.lev > 0 && ad < 160], ['balloon', 1.5, 5, ad > 200], ['devour', 2.5, 6, ad < 125 && !big], ['georgie', 2.5, 8, ad < 125 && !big && O.arms > 0], ['drain', 2, 10, ad < 150 && !big], ['spider', 3, 22, !(F.spider > 0) && F.hp < F.def.hp * 0.75], ['shift', 1.5, 5, ad > 250], ['fearform', 1.2, 10, ad < 600], ['transform', 2.5, 18, !(F.disgT > 0) && !(F.spider > 0)], ['jumpscare', 2, 12, ad < 400 && !FEARLESS.has(O.kind)]]
+  chucky: (F, O, ad, big) => [['ankle', 3, 3.5, ad < 120], ['leap', 2, 8, ad > 150 && ad < 420 && !big], ['voodoo', 2, 14, F.hp < F.def.hp * 0.85]],
+  penny: (F, O, ad, big) => [['deadlights', 2.5, 9, ad < 520 && !big && !O.lev], ['devour', 5, 2, O.lev > 0 && ad < 160], ['balloon', 1.5, 5, ad > 200], ['devour', 2.5, 6, ad < 125 && !big], ['georgie', 2.5, 8, ad < 125 && !big && O.arms > 0], ['drain', 2, 10, ad < 150 && !big], ['spider', 3, 20, !(F.spider > 0) && F.hp < F.def.hp * 0.92], ['shift', 1.5, 5, ad > 250], ['fearform', 1.2, 10, ad < 600], ['transform', 2.5, 18, !(F.disgT > 0) && !(F.spider > 0)], ['jumpscare', 2, 12, ad < 400 && !FEARLESS.has(O.kind)]]
 });
 function pennyLights(F, O) {
   burst(F.x, F.y - 300, 'THE DEADLIGHTS!', '#ffb02a', 1.4); SFX.siren(); shake(6, 0.8);
   if (!O || !alive(O) || O.st === 'held' || O.def.big || Math.abs(O.x - F.x) > 540 || ['hero', 'sans', 'slender'].includes(O.kind)) return; if (sansMiss(O, F)) return;
   O.lev = 3.0; O.levBy = F; O.act = null; burst(O.x, O.y - 250, 'WE ALL FLOAT...', '#ffb02a', 1.1);
 }
+// skills that used to need a long distance (which almost never happens): usable at normal fighting range now
+const EXTRA = {
+  jason: (F, O, ad) => [['shift', 1.5, 9, ad > 240]],
+  myers: (F, O, ad) => [['shift', 1.5, 9, ad > 240]],
+  slender: (F, O, ad) => [['shift', 1.5, 7, ad > 220]],
+  hero: (F, O, ad) => [['shift', 1.5, 7, ad > 220]],
+  freddy: (F, O, ad) => [['shift', 1.5, 7, ad > 220]],
+  mask: (F, O, ad) => [['shift', 1.2, 7, ad > 220]],
+  siren: (F, O, ad) => [['mimic', 1.5, 12, ad > 240], ['camo', 1.2, 16, ad > 200]],
+  rake: (F, O, ad) => [['lurk', 1.5, 10, ad > 220], ['pounce', 2, 4, ad > 170 && ad < 470 && F.legs === 2]],
+  scp: (F, O, ad, big) => [['pounce', 2, 4, F.enraged > 0 && ad > 170 && ad < 470 && F.legs === 2], ['sulk', 1, 16, !(F.enraged > 0) && ad > 200], ['charge', 2.5, 4, F.enraged > 0 && ad > 140 && ad < 750]],
+  wendigo: (F, O, ad) => [['mimic', 1.5, 12, ad > 240], ['frenzy', 2, 16, true]],
+  crawler: (F, O, ad) => [['mimic', 1.5, 12, ad > 240]],
+  skin: (F, O, ad) => [['mimic', 1.5, 12, ad > 240], ['pounce', 1.5, 5, ad > 170 && ad < 470 && F.legs === 2]],
+  smile: (F, O, ad) => [['pounce', 2, 5, ad > 170 && ad < 470 && F.legs === 2]],
+  jeff: (F, O, ad, big) => [['carve', 2, 8, ad < 135 && !big]],
+  toby: (F, O, ad) => [['hthrow', 2, 6, F.ammo > 0 && ad > 200 && F.arms > 0]],
+  moth: (F, O, ad) => [['swoop', 2, 5, ad > 180 && ad < 560]],
+  chucky: (F, O, ad, big) => [['leap', 2, 6, ad > 130 && ad < 450 && !big]],
+  chara: (F, O, ad) => [['erase', 5, 999, O.hp < O.def.hp * 0.38 && ad < 650]]
+};
 function fear(F, O, t, word) {
   if (!O || !alive(O) || O.st === 'held' || FEARLESS.has(O.kind) || O.def.noFlinch || Math.abs(O.x - F.x) > 650) return;
   O.act = null; O.st = 'hurt'; O.stun = Math.max(O.stun, t); burst(O.x, O.y - 240, word, '#b9a3ff', 1);
@@ -2766,9 +2787,9 @@ function plan(F, O, ad, dir) {
   if (F.mad > 0) return r < 0.6 ? { mv: pick([-1, 1]) } : {};   // mad: stumbles around, forgets the fight
   if (FLIPPERS[k] && F.legs === 2 && F.ground && !F.disgT) {
     if (O.act && !O.act.holding && O.act.A && O.act.A.hits && ad < 170 && Math.random() < 0.22 && rdy(F, 'backflip')) { (F.cds = F.cds || {}).backflip = 3; return { act: 'backflip' }; }
-    if (ad > 220 && ad < 430 && Math.random() < 0.06 && rdy(F, 'flipstrike')) { (F.cds = F.cds || {}).flipstrike = 5; return { act: 'flipstrike' }; }
+    if (ad > 170 && ad < 480 && Math.random() < 0.16 && rdy(F, 'flipstrike')) { (F.cds = F.cds || {}).flipstrike = 5; return { act: 'flipstrike' }; }
   }
-  if (SPECIAL[k] && Math.random() < (k === 'penny' ? 0.5 : 0.3) && !F.climb) { const sp = pickSpecial(F, SPECIAL[k](F, O, ad, big)); if (sp) return sp; }
+  if ((SPECIAL[k] || EXTRA[k]) && Math.random() < (k === 'penny' ? 0.5 : 0.3) && !F.climb) { const sp = pickSpecial(F, (SPECIAL[k] ? SPECIAL[k](F, O, ad, big) : []).concat(EXTRA[k] ? EXTRA[k](F, O, ad, big) : [])); if (sp) return sp; }
   if (F.lured > 0) return { mv: dir };                                   // walks toward the voice
   if (O.camo > 0 && ad > 200) return r < 0.5 ? { mv: pick([-1, 1]) } : {};   // can't find the pole-shaped thing
   if (k === 'siren') {
@@ -2853,13 +2874,13 @@ function plan(F, O, ad, dir) {
   if (hum(F)) {
     if (k === 'wt' && F.cd2 <= 0 && F.arms > 0 && r < 0.35) return { act: 'brothers' };
     if (k === 'hero' && Math.random() < 0.45 && F.arms > 0) {
-      const sp = pickSpecial(F, [['storm', 2, 10, ad > 150], ['lightning', 2, 5, ad > 200], ['fireball', 3, 3.2, ad > 200], ['fire', 2, 7, ad < 300], ['cage', 2, 11, ad < 520 && !O.def.big],
+      const sp = pickSpecial(F, [['storm', 2, 10, ad > 150], ['lightning', 2, 5, ad > 130], ['fireball', 3, 3.2, ad > 130], ['fire', 2, 7, ad < 300], ['cage', 2, 11, ad < 520 && !O.def.big],
         ['sand', 2, 6, true], ['delete', 2, 9, (!!O.weapon && ad < 470) || ad < 300], ['fog', 1.5, 13, ad > 150], ['shift', 1, 5, ad > 420]]);
       if (sp) return sp;
     }
-    if (k === 'freddy' && Math.random() < 0.32) {
+    if (k === 'freddy' && Math.random() < 0.45) {
       const d = F.dream > 0, arm = F.arms > 0;
-      const sp = pickSpecial(F, [['dream', 6, 13, !d], ['stretch', 3, 2.6, d && arm && ad > 160 && ad < 400], ['puppet', 2, 9, d && arm && ad < 600 && !O.def.big], ['sink', 3, 11, d && ad < 150 && !O.def.big],
+      const sp = pickSpecial(F, [['dream', 6, 13, !d], ['stretch', 3, 2.6, d && arm && ad > 160 && ad < 400], ['puppet', 6, 8, d && arm && ad < 600 && !O.def.big], ['sink', 3, 11, d && ad < 150 && !O.def.big],
         ['furnace', 1.5, 8, ad < 400], ['scrape', 1, 10, arm && ad > 220], ['shift', 2, 3, d && ad > 380]]);
       if (sp) return sp;
     }
