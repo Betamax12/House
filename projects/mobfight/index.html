@@ -430,6 +430,11 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     if (F.dance > 0) { F.dance -= dt; if (alive(F) && F.st !== 'held') { F.act = null; F.stun = Math.max(F.stun, 0.05); F.vx = 0; } }
     if (F.soot > 0) F.soot -= dt;
     if (F.fatal) updFatal(F, dt);
+    if (F.rageT > 0) { F.rageT -= dt; if (Math.random() < 0.4) parts.push({ x: F.x + rnd(-30, 30), y: F.y - rnd(20, 230), vx: rnd(-20, 20), vy: -rnd(80, 200), r: rnd(2, 4), life: 0.4, fire: true }); }
+    if (!F.raged && scene === 'fight' && !endT && alive(F) && F.hp < F.def.hp * 0.3 && F.hp > 0 && F.kind !== 'sans' && !F.fatalBy && F.st !== 'held') {   // comeback: one burst of rage per fight
+      F.raged = true; F.rageT = 7; F.hp = Math.min(F.def.hp, F.hp + F.def.hp * 0.08); F.stun = 0;
+      burst(F.x, F.y - 300, 'RAGE MODE!', '#ff2a2a', 1.6); shake(14, 0.4); camKick = Math.max(camKick, 0.15); SFX.heavy(); hitstop = Math.max(hitstop, 0.1);
+    }
     if (F.fatalBy && (!F.fatalBy.fatal || F.fatalBy.fatal.O !== F)) F.fatalBy = null;
     if (F === P1 && flashT > 0) flashT -= dt;
     if (F.spider > 0) { F.spider -= dt; if (F.spider <= 0) burst(F.x, F.y - 240, '*back to the clown*', '#ffffff', 0.9); }
@@ -476,6 +481,8 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
       const B = e.O; if (B && alive(B) && Math.abs(B.x - e.x) < 150) { if (hit(e.F, B, 24, 380, { heavy: true, words: ['BOOM!'] })) { B.soot = 3; if (!B.def.noFlinch) knockDown(B, e.F); } }
     }
   }
+  updClash();
+  if (!suddenD && scene === 'fight' && !endT && fightT > 50) { suddenD = true; burst(640, 260, 'SUDDEN DEATH!', '#ff2a2a', 2); shake(16, 0.5); SFX.heavy(); flashT = 0.15; }
   for (const e of sansFx) if (e.type === 'dyn' && !e.done) {   // lit dynamite stuck in the victim's hands
     if (Math.random() < 0.7) parts.push({ x: e.O.x + 14, y: e.O.y - 200, vx: rnd(-40, 40), vy: -rnd(40, 120), r: rnd(1.5, 2.5), life: 0.3, fire: true, spark: true });
     if (e.t > 1.6 || !alive(e.O)) { e.done = true; if (alive(e.O)) boom(e.O.x, e.O.y - 150, e.F, 26, 120, 1.1); }
@@ -597,6 +604,8 @@ function drawWorldFx() {
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(e.x - 5, e.y - 5, 4, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(e.x + 8, e.y - 12); ctx.quadraticCurveTo(e.x + 16, e.y - 24, e.x + 10, e.y - 28); ctx.stroke();
   }
   for (const F of everyone()) if (F.sick > 0 && Math.random() < 0.3) { ctx.fillStyle = 'rgba(157,179,106,0.5)'; ctx.beginPath(); ctx.arc(F.x + rnd(-30, 30), F.y - rnd(60, 220), rnd(3, 7), 0, 7); ctx.fill(); }
+  for (const F of everyone()) if (F.rageT > 0 && alive(F)) { ctx.save(); ctx.globalAlpha = 0.25 + 0.15 * Math.sin(fightT * 12); ctx.fillStyle = '#ff2020'; ctx.beginPath(); ctx.ellipse(F.x, F.y - 125, 60, 145, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  if (suddenD && scene === 'fight' && !endT) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(120,0,0,${0.1 + 0.05 * Math.sin(fightT * 4)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if (everyone().some(m => m.fatal && !m.fatal.done)) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * 0.25, cv.width / 2, cv.height / 2, cv.width * 0.6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height * 0.08); ctx.fillRect(0, cv.height * 0.92, cv.width, cv.height * 0.08); ctx.restore(); }
   if (flashT > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,250,225,${Math.min(0.8, flashT * 5)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if (scene === 'fight' && !endT && [P1, P2].some(m => alive(m) && m.hp < m.def.hp * 0.25)) {   // somebody is about to go down: the screen edges pulse red
@@ -1737,7 +1746,7 @@ function drawHead(F, P, Rg, C) {
 let scene = 'menu', P1 = null, P2 = null;
 let items = [], parts = [], debris = [], bursts = [], founts = [], waves = [];
 const cam = { x: W / 2, z: 1 };
-let NOAI = false, slowT = 0, SPEED = 1, flashT = 0, camKick = 0;
+let NOAI = false, slowT = 0, SPEED = 1, flashT = 0, camKick = 0, suddenD = false;
 let drawT = 0, fightT = 0, hitstop = 0, shakeT = 0, shakeM = 0, dropT = 10, endT = 0, winner = null, introT = 0, sceneT = 0;
 const stainC = document.createElement('canvas'); stainC.width = W; stainC.height = H; const sctx = stainC.getContext('2d');
 function clearStains() { sctx.clearRect(0, 0, W, H); }
@@ -1824,8 +1833,9 @@ function hit(F, O, dmg, kb, o = {}) {
   if (O.kind === 'penny' && F) dmg *= FEARLESS.has(F.kind) ? 1.15 : 0.5;   // it feeds on fear: scared mobs can barely hurt it
   if (F && F.spider > 0) dmg *= 1.5;
   if (F && F.disgT > 0) dmg *= 1.3;
+  if (F) dmg *= 1.15 * (F.rageT > 0 ? 1.35 : 1) * (suddenD ? 1.7 : 1);
   if (F && dmg >= 5 && alive(O) && O.st !== 'held' && Math.random() < 0.07) { dmg *= 1.6; o = Object.assign({}, o, { heavy: true }); burst(O.x, O.y - 300, 'CRITICAL!', '#ffe14a', 1.4); }
-  if (O.kind === 'mask' && alive(O) && !(O.inv > 0) && O.st !== 'held' && !O.flat && Math.random() < (o.blade ? 0.45 : 0.3)) {   // he's a cartoon
+  if (O.kind === 'mask' && alive(O) && !(O.inv > 0) && O.st !== 'held' && !O.flat && Math.random() < (o.blade ? 0.3 : 0.2)) {   // he's a cartoon
     const ty = pick(o.blade ? ['bend', 'split', 'split', 'accordion', 'hole'] : ['bend', 'accordion', 'hole', 'stretch']);
     O.toon = { type: ty, t: 0, dur: ty === 'split' ? 1.0 : 0.8, dir: F ? Math.sign(O.x - F.x) || 1 : 1 }; O.act = null; O.inv = O.toon.dur * 0.9; SFX.whoosh();
     burst(O.x, O.y - 250, { bend: pick(['*bends like rubber*', '"MISSED ME!"']), split: '*SLICED IN HALF*... "Hey, I\'m not done yet!"', accordion: '*SQUEEEZE* ♪', hole: '*BIG HOLE* "Huh. Breezy."', stretch: '*BOING!*' }[ty], '#7fe08a', 1);
@@ -1860,6 +1870,10 @@ function hit(F, O, dmg, kb, o = {}) {
   else if (!armor) { O.stun = (o.heavy ? 0.5 : 0.26) * (O.def.tough || 1); O.act = null; }
   hitstop = o.heavy ? 0.13 : 0.06; shake(o.heavy ? 12 : 6, 0.18);
   O.lastBy = F; if (o.heavy) camKick = Math.max(camKick, 0.09);
+  if (!armor && O.hp > 0 && !O.def.big && O.st !== 'held' && !O.fatalBy) {
+    if (O.ground && o.heavy && Math.random() < 0.3) { O.vy = -680; O.ground = false; O.y -= 2; burst(O.x, O.y - 260, pick(['LAUNCHED!', 'UPPERCUT!', 'SKY HIGH!']), '#ffb02a', 1.2); }
+    else if (!O.ground && O.y < GY - 40) { O.vy = Math.min(O.vy, -380); if (F.cmb >= 1) burst(O.x, O.y - 240, 'AIR COMBO!', '#ffb02a', 1.1); }
+  }
   sansFx.push({ type: 'impact', x: O.x - F.face * 10, y: O.y - rnd(110, 190), t: 0, s: o.heavy ? 1.4 : 0.9 });
   if (fightT - (F.cmbT ?? -9) < 1.4 && F.cmbO === O) F.cmb++; else F.cmb = 1; F.cmbT = fightT; F.cmbO = O;
   if (F.cmb >= 3) { burst(F.x, F.y - 330, F.cmb + ' HIT COMBO!', F.cmb >= 6 ? '#ff3bd0' : '#4ad6ff', Math.min(1.7, 0.9 + F.cmb * 0.1)); if (F.cmb >= 5) camKick = Math.max(camKick, 0.12); }
@@ -2612,7 +2626,7 @@ function updF(F, O, C, dt) {
     else if (ok && ACT[F.kind][m]) { startAct(F, m); F.lastAct = m; F.lastT = F.t; }
     if (F.act) { phys(F, dt); return; }
   }
-  const mv = (C.right ? 1 : 0) - (C.left ? 1 : 0), sp = (rg ? F.def.rspd : F.def.spd) * (F.form === 'wolf' ? 1.5 : 1) * (O && O.dream > 0 ? 0.6 : 1) * (F.buffT > 0 ? 1.3 : 1) * (F.spider > 0 ? 1.4 : 1) * [0.22, 0.45, 1][F.legs];
+  const mv = (C.right ? 1 : 0) - (C.left ? 1 : 0), sp = (rg ? F.def.rspd : F.def.spd) * (F.form === 'wolf' ? 1.5 : 1) * (O && O.dream > 0 ? 0.6 : 1) * (F.buffT > 0 ? 1.3 : 1) * (F.rageT > 0 ? 1.25 : 1) * (F.spider > 0 ? 1.4 : 1) * [0.22, 0.45, 1][F.legs];
   if (F.ground) F.vx = mv * sp; else F.vx = lerp(F.vx, mv * sp, 1 - Math.exp(-4 * dt));
   if (C.upP && F.ground && F.legs === 2) { F.vy = -F.def.jump * (rg ? 1 : 0.8); F.ground = false; }
   F.st = mv ? 'walk' : 'idle';
@@ -2828,7 +2842,14 @@ function aiInput(F, O, dt) {
   if (F.asleep > 0) return C;
   ai.t -= dt;
   const dx = O.x - F.x, ad = Math.abs(dx), dir = Math.sign(dx) || 1;
-  if (ai.t <= 0) { ai.t = rnd(0.12, 0.3); ai.plan = plan(F, O, ad, dir); ai.fired = false; }
+  if (ai.t <= 0) {
+    ai.t = rnd(0.08, 0.2); ai.plan = plan(F, O, ad, dir); ai.fired = false;
+    const empty = p => !p || (!p.mv && !p.act && !p.block && !p.jump);
+    if (empty(ai.plan) && alive(O) && O.st !== 'held' && !F.act && !(F.stun > 0) && F.st !== 'held' && scene === 'fight') {
+      for (let i = 0; i < 2 && empty(ai.plan); i++) ai.plan = plan(F, O, ad, dir);
+      if (empty(ai.plan) && !F.fatal) ai.plan = ad > 100 ? { mv: dir, jump: F.legs === 2 && ad > 260 && Math.random() < 0.08 ? 1 : 0 } : Math.random() < 0.3 ? { mv: -dir } : {};
+    }
+  }
   const p = ai.plan || {};
   if (p.mv > 0) C.right = 1; if (p.mv < 0) C.left = 1; if (p.block) C.down = 1;
   if (!ai.fired) { if (p.act) C.act = p.act; if (p.jump) C.upP = 1; ai.fired = true; }
@@ -2957,6 +2978,18 @@ function fatalKO(O, F, word) {   // the finisher always ends it: no regrowing, n
   O.hp = 0; O.st = 'dead'; O.act = null; O.heldBy = null; O.pinned = false; O.impaled = false; O.deadT = 0; O.fallDir = -1; O.asleep = 0; O.fatalBy = null; O.regrowT = 0;
   if (Math.abs(O.rot) < 0.5) { O.rot = 0; O.rotV = -1; }
   burst(O.x, O.y - 280, word, '#ff3b3b', 1.7); slowmo(); camKick = 0.35; endMatch(F);
+}
+function updClash() {   // both swing at the same moment: weapons/claws meet, sparks, both thrown back
+  if (scene !== 'fight' || endT) return;
+  const A = P1, B = P2; if (!A.act || !B.act || !alive(A) || !alive(B) || A.fatal || B.fatal) return;
+  const a = A.act, b = B.act; if (!a.A.hits || !b.A.hits || a.holding || b.holding || a.clashed || b.clashed) return;
+  if (Math.abs(A.x - B.x) > 160 || Math.sign(B.x - A.x) !== A.face || Math.sign(A.x - B.x) !== B.face) return;
+  if (a.t > a.A.hits[0][0] || b.t > b.A.hits[0][0] || a.t < a.A.hits[0][0] - 0.12 || b.t < b.A.hits[0][0] - 0.12) return;
+  a.clashed = b.clashed = true; if (Math.random() > 0.55) return;
+  A.act = null; B.act = null; A.vx = -A.face * 520; B.vx = -B.face * 520; A.stun = B.stun = 0.25;
+  const x = (A.x + B.x) / 2, y = Math.min(A.y, B.y) - 160;
+  sansFx.push({ type: 'impact', x, y, t: 0, s: 2 }); for (let i = 0; i < 22; i++) parts.push({ x, y, vx: rnd(-500, 500), vy: rnd(-500, 200), r: rnd(1.5, 3), life: 0.35, spark: true });
+  burst(x, y - 90, pick(['CLASH!', 'CLANG!', 'PARRY!']), '#9be7ff', 1.5); SFX.hit(); SFX.heavy(); hitstop = 0.16; shake(12, 0.25); camKick = Math.max(camKick, 0.16); flashT = Math.max(flashT, 0.05);
 }
 function updFatal(F, dt) {
   const fa = F.fatal; if (!fa) return;
@@ -3135,7 +3168,7 @@ function plan(F, O, ad, dir) {
     if (F.lastAct === 'slash' && F.weapon && F.arms > 0 && F.t - F.lastT < 0.75 && r < 0.65) return { act: 'slash2' };
     const T = moveTable(F, big); let tot = 0; for (const m of T) tot += m[1];
     let u = Math.random() * tot;
-    for (const [m, wt] of T) { u -= wt; if (u <= 0) return m === 'back' ? { mv: -dir } : m === 'wait' ? {} : { act: m }; }
+    for (const [m, wt] of T) { u -= wt; if (u <= 0) return m === 'back' ? { mv: -dir } : m === 'wait' ? (Math.random() < 0.7 ? { mv: dir } : {}) : { act: m }; }
     return {};
   }
   if (F.st === 'scream') return {};
@@ -3205,7 +3238,7 @@ function startFight(a, b) {
   P1.side = 1; P2.side = 2; K1 = a; K2 = b; allies = [];
   teams = { 1: { reserve: a === 'crawler' ? 6 : 0, bros: a === 'wt' ? ['saw', 'oneeye'] : [] }, 2: { reserve: b === 'crawler' ? 6 : 0, bros: b === 'wt' ? ['saw', 'oneeye'] : [] } };
   items = []; parts = []; debris = []; bursts = []; founts = []; waves = []; pack = []; sansFx = []; fogT = 0; eraseT = 0; jumpT = 0; clearStains();
-  dropT = 9; endT = 0; winner = null; staticFlash = 0; staticLvl = 0; drawT = 0; fightT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
+  suddenD = false; dropT = 9; endT = 0; winner = null; staticFlash = 0; staticLvl = 0; drawT = 0; fightT = 0; scene = 'intro'; introT = 2.6; hitstop = 0; slowT = 0;
   cam.x = W / 2; cam.z = 1;
 }
 function toMenu() { scene = 'menu'; active = 1; touches.clear(); }
