@@ -100,35 +100,35 @@ const SFX = {
 const DEF = {
   jason: { name: 'JASON', body: 'human', hp: 230, spd: 190, jump: 640, T: 72, ua: 37, la: 37, ul: 47, ll: 47, hr: 27, tw: 46, weapon: 'machete', immortal: true, noFlinch: true, noFall: true, pow: 1, wstep: 7,
     lore: ['Never falls. Regenerates. Crushes skulls.', 'No arms? Still coming.', 'ONLY stops if his HEAD comes off.'] },
-  scp: { name: 'SCP-096', body: 'thin', hp: 200, spd: 105, rspd: 560, jump: 940, T: 92, ua: 60, la: 62, ul: 64, ll: 64, hr: 20, tw: 26, k: 1, lw: 10, wstep: 6,
+  scp: { name: 'SCP-096', body: 'thin', hp: 200, spd: 105, rspd: 820, jump: 940, T: 92, ua: 60, la: 62, ul: 64, ll: 64, hr: 20, tw: 26, k: 1, lw: 10, wstep: 6,
     immortal: true, regrow: true, lore: ['Regrows anything INSTANTLY.', 'Only explosives can kill it.', 'Nobody here has any: DOOMED.'], rageArmor: true },
   jeff: { name: 'JEFF THE KILLER', body: 'human', hp: 175, spd: 300, jump: 700, T: 68, ua: 35, la: 35, ul: 46, ll: 46, hr: 25, tw: 40, weapon: 'knife', pow: 0.9, wstep: 11,
     dodge: 0.4, lore: ['Never blinks. Dodges almost anything.', 'Knife jabs and a lunge stab.', 'Finisher: GO TO SLEEP.'] },
-  toby: { name: 'TICCI TOBY', body: 'human', hp: 195, spd: 215, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'hatchet', ammo: 2, tough: 0.5, noFlinch: true, pow: 0.95, wstep: 9,
+  toby: { name: 'TICCI TOBY', body: 'human', hp: 195, spd: 300, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'hatchet', ammo: 2, tough: 0.5, noFlinch: true, pow: 0.95, wstep: 9,
     armor: true, lore: ['CIPA: feels NO pain. Never flinches.', 'Two hatchets. Throws spares.', 'Spinning hatchet combo.'] },
   myers: { name: 'MICHAEL MYERS', body: 'human', hp: 240, spd: 125, jump: 600, T: 74, ua: 38, la: 38, ul: 48, ll: 48, hr: 26, tw: 46, weapon: 'knife', immortal: true, noFlinch: true, noFall: true, pow: 1.15, wstep: 5.5,
     armor: true, lore: ['Never falls. Lifts you on his knife.', 'No arms? Still coming.', 'ONLY stops if his HEAD comes off.'] },
-  siren: { name: 'SIREN HEAD', body: 'thin', hp: 520, spd: 170, hide: 0.55, jump: 0, T: 150, ua: 105, la: 108, ul: 112, ll: 112, hr: 22, tw: 34, k: 1.75, lw: 15, big: true, wstep: 4,
+  siren: { name: 'SIREN HEAD', body: 'thin', hp: 520, spd: 300, hide: 0.55, jump: 0, T: 150, ua: 105, la: 108, ul: 112, ll: 112, hr: 22, tw: 34, k: 1.75, lw: 15, big: true, wstep: 4,
     lore: ['40 ft tall. Bullets barely hurt it.', 'Mimics voices. Hides as a pole.', 'Grabs you and EATS you.'] },
   slender: { name: 'SLENDERMAN', body: 'thin', hp: 300, spd: 150, jump: 0, T: 112, ua: 78, la: 80, ul: 86, ll: 86, hr: 22, tw: 30, k: 1.3, lw: 10, wstep: 5,
     immortal: true, regrow: true, vanish: true, noFlinch: true, lore: ['Faceless. CAN\'T be killed.', 'Static sickness drains you.', 'Tentacles impale and lift you.'] },
-  rake: { name: 'THE RAKE', body: 'thin', hp: 200, spd: 330, jump: 900, T: 80, ua: 56, la: 58, ul: 58, ll: 58, hr: 19, tw: 24, k: 1, lw: 9, wstep: 12,
+  rake: { name: 'THE RAKE', body: 'thin', hp: 200, spd: 390, jump: 900, T: 80, ua: 56, la: 58, ul: 58, ll: 58, hr: 19, tw: 24, k: 1, lw: 9, wstep: 12,
     lore: ['Crawls on all fours. FAST.', 'Hides in the dark, then pounces.', 'Long claws. Shrieks.'] },
-  wendigo: { name: 'WENDIGO', body: 'thin', hp: 320, spd: 290, jump: 900, T: 110, ua: 76, la: 80, ul: 84, ll: 84, hr: 22, tw: 26, k: 1.4, lw: 10, wstep: 8,
+  wendigo: { name: 'WENDIGO', body: 'thin', hp: 320, spd: 390, jump: 900, T: 110, ua: 76, la: 80, ul: 84, ll: 84, hr: 22, tw: 26, k: 1.4, lw: 10, wstep: 8,
     immortal: true, regrow: true, regen: 4, lore: ['Only FIRE kills it. No fire here.', 'Eats you to feed its hunger.', 'Mimics voices. Inhumanly fast.'] },
-  smile: { name: 'SMILE DOG', body: 'thin', hp: 190, spd: 300, jump: 850, T: 70, ua: 40, la: 42, ul: 44, ll: 44, hr: 20, tw: 30, k: 1, lw: 11, wstep: 13,
+  smile: { name: 'SMILE DOG', body: 'thin', hp: 190, spd: 380, jump: 850, T: 70, ua: 40, la: 42, ul: 44, ll: 44, hr: 20, tw: 30, k: 1, lw: 11, wstep: 13,
     lore: ['"Spread the word": drives you MAD.', 'Huge human grin. Savage bite.', 'Beaten = back into the picture.'] },
-  crawler: { name: 'CRAWLER', body: 'thin', hp: 170, spd: 360, jump: 950, T: 82, ua: 60, la: 62, ul: 60, ll: 60, hr: 18, tw: 22, k: 1, lw: 8, wstep: 13,
+  crawler: { name: 'CRAWLER', body: 'thin', hp: 170, spd: 440, jump: 950, T: 82, ua: 60, la: 62, ul: 60, ll: 60, hr: 18, tw: 22, k: 1, lw: 8, wstep: 13,
     lore: ["The Rake's cousin. Hunts in PACKS.", 'Mimics voices. Insanely fast.', 'Gaping jaw. Pale and starving.'] },
-  jack: { name: 'EYELESS JACK', body: 'human', hp: 240, spd: 260, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'scalpel', pow: 1.3, tough: 0.7, wstep: 9,
+  jack: { name: 'EYELESS JACK', body: 'human', hp: 240, spd: 300, jump: 680, T: 70, ua: 36, la: 36, ul: 47, ll: 47, hr: 25, tw: 42, weapon: 'scalpel', pow: 1.3, tough: 0.7, wstep: 9,
     lore: ['No eyes. Black ooze. Scalpel.', 'Cuts out your KIDNEY and eats it.', 'Eating heals him.'] },
-  skin: { name: 'SKINWALKER', body: 'thin', hp: 300, spd: 270, jump: 900, T: 95, ua: 64, la: 66, ul: 66, ll: 66, hr: 21, tw: 26, k: 1.15, lw: 10, wstep: 9,
+  skin: { name: 'SKINWALKER', body: 'thin', hp: 300, spd: 400, jump: 900, T: 95, ua: 64, la: 66, ul: 66, ll: 66, hr: 21, tw: 26, k: 1.15, lw: 10, wstep: 9,
     immortal: true, regrow: true, reattach: true, lore: ['Wolf form. Mimics voices. Eye lock.', 'Picks up cut limbs and PUTS THEM BACK.', 'Only white-ash bullets kill it. None here.'] },
-  wt: { name: 'WRONG TURN BROS', body: 'human', hp: 270, spd: 210, jump: 660, T: 70, ua: 36, la: 36, ul: 46, ll: 46, hr: 26, tw: 46, weapon: 'axe', pow: 1.1, tough: 0.8, wstep: 8,
+  wt: { name: 'WRONG TURN BROS', body: 'human', hp: 270, spd: 290, jump: 660, T: 70, ua: 36, la: 36, ul: 46, ll: 46, hr: 26, tw: 46, weapon: 'axe', pow: 1.1, tough: 0.8, wstep: 8,
     lore: ['Three Finger, Saw-Tooth, One-Eye.', 'Calls his brothers to join in.', 'Inbred cannibals. Axe.'] },
-  moth: { name: 'MOTHMAN', body: 'thin', hp: 290, spd: 240, jump: 1100, T: 96, ua: 58, la: 60, ul: 62, ll: 62, hr: 18, tw: 34, k: 1.1, lw: 11, wstep: 7, dodge: 0.22,
+  moth: { name: 'MOTHMAN', body: 'thin', hp: 290, spd: 320, jump: 1100, T: 96, ua: 58, la: 60, ul: 62, ll: 62, hr: 18, tw: 34, k: 1.1, lw: 11, wstep: 7, dodge: 0.22,
     lore: ['FLIES. Swoops down from the sky.', 'Carries you up and DROPS you.', 'Red eyes: frozen with fear.'] },
-  goat: { name: 'GOATMAN', body: 'human', hp: 310, spd: 250, jump: 820, T: 74, ua: 38, la: 38, ul: 50, ll: 50, hr: 24, tw: 48, weapon: 'axe', pow: 1.25, tough: 0.8, wstep: 9,
+  goat: { name: 'GOATMAN', body: 'human', hp: 310, spd: 320, jump: 820, T: 74, ua: 38, la: 38, ul: 50, ll: 50, hr: 24, tw: 48, weapon: 'axe', pow: 1.25, tough: 0.8, wstep: 9,
     lore: ['Half man, half goat. Axe.', 'RAMS you with his horns.', 'His scream freezes you.'] },
   chara: { name: 'CHARA', body: 'human', hp: 170, spd: 280, jump: 760, T: 60, ua: 30, la: 30, ul: 38, ll: 38, hr: 24, tw: 36, weapon: 'knife', pow: 1.7, wstep: 9,
     lore: ['The REAL KNIFE. Huge damage.', 'DETERMINATION: dies, LOADS a save.', '3 saves. Then it\'s over.'] },
@@ -140,15 +140,15 @@ const DEF = {
     immortal: true, lore: ['Bladed glove. Burned face.', 'Pulls you into his DREAM world:', 'there he can\'t die and hits harder.'] },
   ghost: { name: 'GHOSTFACE', body: 'human', hp: 200, spd: 290, jump: 800, T: 68, ua: 35, la: 35, ul: 47, ll: 47, hr: 24, tw: 40, weapon: 'knife', pow: 1.15, wstep: 9,
     lore: ['Black robe, white mask, hunting knife.', 'Calls you first: "Do you like scary movies?"', 'Tackles you and stabs, again and again.'] },
-  leather: { name: 'LEATHERFACE', body: 'human', hp: 340, spd: 215, jump: 640, T: 78, ua: 40, la: 40, ul: 52, ll: 52, hr: 27, tw: 56, weapon: 'chainsaw', pow: 1.2, tough: 0.85, wstep: 7,
+  leather: { name: 'LEATHERFACE', body: 'human', hp: 340, spd: 250, jump: 640, T: 78, ua: 40, la: 40, ul: 52, ll: 52, hr: 27, tw: 56, weapon: 'chainsaw', pow: 1.2, tough: 0.85, wstep: 7,
     lore: ['Wears a mask of human skin.', 'CHAINSAW: cuts through anything.', 'The chainsaw dance when he wins.'] },
-  chucky: { name: 'CHUCKY', body: 'human', hp: 150, spd: 300, jump: 760, T: 40, ua: 20, la: 20, ul: 24, ll: 24, hr: 19, tw: 28, weapon: 'knife', pow: 1.1, wstep: 10,
+  chucky: { name: 'CHUCKY', body: 'human', hp: 150, spd: 330, jump: 760, T: 40, ua: 20, la: 20, ul: 24, ll: 24, hr: 19, tw: 28, weapon: 'knife', pow: 1.1, wstep: 10,
     lore: ['A killer\'s soul in a Good Guy doll.', 'So small he\'s hard to hit. Ankle stabs!', 'Voodoo chant heals him and makes him stronger.'] },
   penny: { name: 'PENNYWISE', body: 'human', hp: 400, spd: 280, jump: 860, T: 72, ua: 38, la: 38, ul: 48, ll: 48, hr: 26, tw: 44, pow: 1.5, regen: 5, tough: 0.85, wstep: 8,
     lore: ['FEEDS ON FEAR. Scared mobs barely hurt it.', 'Comes back from death unless you\'re NOT afraid.', 'Deadlights, spider form, bites arms off.'] },
   // the other two brothers (they only rush in when Three Finger calls them)
-  saw: { name: 'SAW-TOOTH', body: 'human', hp: 200, spd: 200, jump: 600, T: 76, ua: 39, la: 39, ul: 49, ll: 49, hr: 28, tw: 52, weapon: 'axe', wstep: 7, lore: [] },
-  oneeye: { name: 'ONE-EYE', body: 'human', hp: 160, spd: 220, jump: 600, T: 66, ua: 34, la: 34, ul: 44, ll: 44, hr: 24, tw: 40, weapon: 'knife', wstep: 9, lore: [] }
+  saw: { name: 'SAW-TOOTH', body: 'human', hp: 200, spd: 260, jump: 600, T: 76, ua: 39, la: 39, ul: 49, ll: 49, hr: 28, tw: 52, weapon: 'axe', wstep: 7, lore: [] },
+  oneeye: { name: 'ONE-EYE', body: 'human', hp: 160, spd: 290, jump: 600, T: 66, ua: 34, la: 34, ul: 44, ll: 44, hr: 24, tw: 40, weapon: 'knife', wstep: 9, lore: [] }
 };
 const KINDS = ['jason', 'scp', 'jeff', 'toby', 'myers', 'siren', 'slender', 'rake', 'wendigo', 'smile', 'crawler', 'jack', 'skin', 'wt', 'moth', 'goat', 'chara', 'sans', 'hero', 'freddy', 'ghost', 'leather', 'chucky', 'penny'];
 const hum = F => F.def.body === 'human';
@@ -2313,7 +2313,8 @@ function updF(F, O, C, dt) {
   if (F.ground) F.vx = mv * sp; else F.vx = lerp(F.vx, mv * sp, 1 - Math.exp(-4 * dt));
   if (C.upP && F.ground && F.legs === 2) { F.vy = -F.def.jump * (rg ? 1 : 0.8); F.ground = false; }
   F.st = mv ? 'walk' : 'idle';
-  if (mv) F.wp += dt * (rg ? 17 : F.def.wstep) * (mv * F.face);
+  if (mv) F.wp += dt * (rg ? 17 : F.def.wstep * Math.max(1, sp / 300)) * (mv * F.face);
+  if (mv && F.ground && sp > 330 && Math.random() < dt * 30) parts.push({ x: F.x - mv * 26, y: GY - 4, vx: -mv * rnd(60, 180), vy: -rnd(30, 110), r: rnd(2, 4.5), life: 0.45, fire: true, dust: true });   // kicking up dust at a sprint
   phys(F, dt);
 }
 function rageUpdate(F, O, dt) {
