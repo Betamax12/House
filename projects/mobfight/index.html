@@ -148,11 +148,17 @@ const DEF = {
     lore: ['FEEDS ON FEAR. Scared mobs barely hurt it.', 'Comes back from death unless you\'re NOT afraid.', 'Deadlights, spider form, bites arms off.'] },
   mask: { name: 'THE MASK', body: 'human', hp: 260, spd: 370, jump: 1000, T: 70, ua: 36, la: 36, ul: 48, ll: 48, hr: 26, tw: 46, pow: 1.2, tough: 0.75, regrow: true, wstep: 11,
     lore: ['A living cartoon. "SSSMOKIN\'!"', 'Giant mallet, tornado spin, cartoon bombs.', 'Makes you DANCE. Limbs pop right back on.'] },
+  dp: { name: 'DEADPOOL', body: 'human', hp: 300, spd: 340, jump: 1050, T: 70, ua: 36, la: 36, ul: 48, ll: 48, hr: 25, tw: 44, weapon: 'katana', pow: 1.1, tough: 0.8, regrow: true, regen: 6, wstep: 10,
+    lore: ['Merc with a mouth. Healing factor: limbs grow back.', 'Twin katanas, pistols, grenades, chimichangas.', 'Breaks the fourth wall to confuse you.'] },
+  spidey: { name: 'SPIDER-MAN', body: 'human', hp: 285, spd: 380, jump: 1250, T: 68, ua: 35, la: 35, ul: 47, ll: 47, hr: 24, tw: 42, pow: 1.15, tough: 0.8, wstep: 11,
+    lore: ['Spider-sense: dodges hits before they land.', 'Web shots stick you in place. Web-pull, web-swing.', 'Wraps you in a cocoon. Super agile.'] },
+  hulk: { name: 'HULK', body: 'human', hp: 520, spd: 300, jump: 1100, T: 92, ua: 50, la: 48, ul: 56, ll: 54, hr: 30, tw: 74, pow: 1.8, tough: 0.5, armor: true, regen: 2, wstep: 6,
+    lore: ['The madder he gets, the stronger he gets.', 'HULK SMASH ground-pound, thunderclap, giant leaps.', 'Throws boulders. Slams you like a toy.'] },
   // the other two brothers (they only rush in when Three Finger calls them)
   saw: { name: 'SAW-TOOTH', body: 'human', hp: 200, spd: 260, jump: 600, T: 76, ua: 39, la: 39, ul: 49, ll: 49, hr: 28, tw: 52, weapon: 'axe', wstep: 7, lore: [] },
   oneeye: { name: 'ONE-EYE', body: 'human', hp: 160, spd: 290, jump: 600, T: 66, ua: 34, la: 34, ul: 44, ll: 44, hr: 24, tw: 40, weapon: 'knife', wstep: 9, lore: [] }
 };
-const KINDS = ['jason', 'scp', 'jeff', 'toby', 'myers', 'siren', 'slender', 'rake', 'wendigo', 'smile', 'crawler', 'jack', 'skin', 'wt', 'moth', 'goat', 'chara', 'sans', 'hero', 'freddy', 'ghost', 'leather', 'chucky', 'penny', 'mask'];
+const KINDS = ['jason', 'scp', 'jeff', 'toby', 'myers', 'siren', 'slender', 'rake', 'wendigo', 'smile', 'crawler', 'jack', 'skin', 'wt', 'moth', 'goat', 'chara', 'sans', 'hero', 'freddy', 'ghost', 'leather', 'chucky', 'penny', 'mask', 'dp', 'spidey', 'hulk'];
 const hum = F => F.def.body === 'human';
 const PB = {
   jason: { spin: 0, lean: 0.06, crouch: 0, h1: [16, 62], h2: [-8, 64], f1: [13, 0], f2: [-13, 0], wa: 1.25, ht: 0.04, rot: 0, mouth: 0, jit: 0 },
@@ -184,12 +190,16 @@ PB.leather = Object.assign({}, PB.jason, { lean: 0.12, crouch: 6, h1: [34, 30], 
 PB.chucky = Object.assign({}, PB.jason, { lean: 0.1, crouch: 4, h1: [14, 30], h2: [-4, 34], f1: [9, 0], f2: [-9, 0], wa: 0.4, ht: 0.05 });
 PB.mask = Object.assign({}, PB.jason, { lean: 0.08, crouch: 6, h1: [30, 40], h2: [-12, 44], wa: 0.4, ht: 0.1 });
 PB.penny = Object.assign({}, PB.jason, { lean: 0.1, crouch: 6, h1: [30, 44], h2: [-10, 50], wa: 0.6, ht: 0.25 });
+PB.dp = Object.assign({}, PB.jason, { lean: 0.1, crouch: 6, h1: [26, 40], h2: [-8, 48], wa: 0.9, ht: 0.08 });
+PB.spidey = Object.assign({}, PB.jason, { lean: 0.22, crouch: 16, h1: [30, 20], h2: [10, 28], f1: [17, 0], f2: [-17, 0], wa: 0, ht: 0.1 });
+PB.hulk = Object.assign({}, PB.jason, { lean: 0.2, crouch: 8, h1: [26, 56], h2: [-2, 60], f1: [18, 0], f2: [-18, 0], wa: 0, ht: 0.25 });
 const mkB = k => o => Object.assign({}, PB[k], o);
 const J = mkB('jason'), S = mkB('scp'), Jf = mkB('jeff'), Tb = mkB('toby'), M = mkB('myers'), Sn = mkB('siren'), Sl = mkB('slender'), Rk = mkB('rake'), Wd = mkB('wendigo'), Sd = mkB('smile'), Cr = mkB('crawler'), Jk = mkB('jack'), Sk = mkB('skin'), Wf = mkB('wolf'), Wt = mkB('wt'), Mo = mkB('moth'), Gt = mkB('goat'), Ch = mkB('chara'), Sa = mkB('sans'), Hb = mkB('hero'), Fk = mkB('freddy'), Gf = mkB('ghost'), Lf = mkB('leather'), Ck = mkB('chucky'), Pw = mkB('penny'), Mk = mkB('mask');
 const SR = S({ lean: 0.6, crouch: 24, h1: [34, 112], h2: [6, 116], f1: [30, 0], f2: [-30, 0], ht: -0.45, mouth: 1 });
 const R = o => Object.assign({}, SR, o);
 const JI = J({}), SI = S({}), JfI = Jf({}), TbI = Tb({}), MI = M({}), SnI = Sn({}), SlI = Sl({}), RkI = Rk({}), WdI = Wd({}), SdI = Sd({}), CrI = Cr({}), JkI = Jk({}), SkI = Sk({}), WfI = Wf({}), WtI = Wt({}), MoI = Mo({}), GtI = Gt({}), ChI = Ch({}), SaI = Sa({}), HbI = Hb({}), FkI = Fk({}), GfI = Gf({}), LfI = Lf({}), CkI = Ck({}), PwI = Pw({}), MkI = Mk({});
-const WM = { axe: 1.27, machete: 1, hatchet: 1.05, knife: 0.92, scalpel: 1, glove: 1.1, chainsaw: 1.4 };
+const Dp = mkB('dp'), Sp = mkB('spidey'), Hk = mkB('hulk'), DpI = Dp({}), SpI = Sp({}), HkI = Hk({});
+const WM = { katana: 1.15, axe: 1.27, machete: 1, hatchet: 1.05, knife: 0.92, scalpel: 1, glove: 1.1, chainsaw: 1.4 };
 const wd = (F, b) => b * (WM[F.weapon] || 0.8) * (F.def.pow || 1);
 
 function lp(a, b, u) {
@@ -417,6 +427,7 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     }
   }
   if (eraseT > 0) eraseT -= dt;
+  if (crackT > 0) crackT -= dt;
   if (jumpT > 0) jumpT -= dt;
   for (const F of everyone()) {
     if (F.buffT > 0) { F.buffT -= dt; if (Math.random() < dt * 10) parts.push({ x: F.x + rnd(-30, 30), y: F.y - rnd(40, 200), vx: 0, vy: -rnd(40, 90), r: rnd(2, 4), life: 0.4, fire: true }); }
@@ -429,6 +440,7 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     if (F.flat > 0) { F.flat -= dt; F.stun = Math.max(F.stun, 0.05); F.vx = 0; if (F.flat <= 0) { burst(F.x, F.y - 200, '*peels off the floor*', '#ffffff', 0.8); SFX.pick(); } }
     if (F.dance > 0) { F.dance -= dt; if (alive(F) && F.st !== 'held') { F.act = null; F.stun = Math.max(F.stun, 0.05); F.vx = 0; } }
     if (F.soot > 0) F.soot -= dt;
+    if (F.webT > 0 && F.webT < 90) F.webT -= dt;
     if (F.fatal) updFatal(F, dt);
     if (F.rageT > 0) { F.rageT -= dt; if (Math.random() < 0.4) parts.push({ x: F.x + rnd(-30, 30), y: F.y - rnd(20, 230), vx: rnd(-20, 20), vy: -rnd(80, 200), r: rnd(2, 4), life: 0.4, fire: true }); }
     if (!F.raged && scene === 'fight' && !endT && alive(F) && F.hp < F.def.hp * 0.3 && F.hp > 0 && F.kind !== 'sans' && !F.fatalBy && F.st !== 'held') {   // comeback: one burst of rage per fight
@@ -463,6 +475,7 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
       e.done = true; const o = e.o;
       if (hit(e.F, PO, o.dmg, 200, { blade: o.blade, words: o.words })) {
         if (o.eff === 'cut') { PO.cutT = 4; PO.cutBy = e.F; }
+        if (o.eff === 'web' && alive(PO) && PO.st !== 'held') { PO.snare = 2.2; PO.webT = 2.2; PO.act = null; burst(PO.x, PO.y - 250, 'STUCK!', '#ffffff', 1); }
         if (o.eff === 'blind' && !PO.def.noFlinch) { PO.stun = Math.max(PO.stun, 1.2); burst(PO.x, PO.y - 250, 'BLINDED!', '#333', 1); }
       }
     }
@@ -545,6 +558,8 @@ function drawWorldFx() {
       if (e.sprite === 'knife') { ctx.rotate(e.t * 20); drawWeapon('knife', 0, 0, 0, false); }
       else if (e.sprite === 'arrow') { ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(20, 0); ctx.stroke(); ctx.fillStyle = '#bfc6cc'; ctx.beginPath(); ctx.moveTo(20, -6); ctx.lineTo(34, 0); ctx.lineTo(20, 6); ctx.fill(); ctx.fillStyle = '#d8282c'; ctx.fillRect(-42, -6, 10, 12); }
       else if (e.sprite === 'ooze') { ctx.fillStyle = '#0c0c10'; ctx.strokeStyle = OL; ctx.beginPath(); ctx.ellipse(0, 0, 16, 11, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-16, 2, 8, 5, 0, 0, 7); ctx.fill(); }
+      else if (e.sprite === 'web') { ctx.strokeStyle = '#ffffff'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill(); for (let i = 0; i < 6; i++) { const a = i / 6 * 7; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 20, Math.sin(a) * 20); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-60, 0); ctx.stroke(); }
+      else if (e.sprite === 'rock') { ctx.rotate(e.t * 8); drawWeapon('rock', 0, 0, 0, false); }
       else if (e.sprite === 'bullet') { if (e.t < (e.delay || 0)) { ctx.restore(); continue; } ctx.fillStyle = '#e8c33a'; ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-10, -4, 20, 8, 4); ctx.fill(); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-50, 0); ctx.stroke(); }
       else if (e.sprite === 'balloon') { const b = Math.sin(e.t * 6) * 8; ctx.strokeStyle = '#eee'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 20 + b); ctx.quadraticCurveTo(-8, 40 + b, 2, 60 + b); ctx.stroke(); ctx.fillStyle = '#d8282c'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, b, 17, 21, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-6, b - 8, 4, 6, -0.4, 0, 7); ctx.fill(); }
       else if (e.sprite === 'redslash') { ctx.save(); ctx.shadowColor = '#ff2020'; ctx.shadowBlur = 20; ctx.strokeStyle = '#ff2020'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(-30, 0, 70, -1.1, 1.1); ctx.stroke(); ctx.strokeStyle = '#ffd0d0'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); }
@@ -563,6 +578,11 @@ function drawWorldFx() {
     }
     if (F.soot > 0 && alive(F)) { ctx.fillStyle = 'rgba(30,30,30,0.35)'; ctx.beginPath(); ctx.ellipse(F.x, F.y - 120, 40, 110, 0, 0, 7); ctx.fill(); if (Math.random() < 0.2) parts.push({ x: F.x + rnd(-20, 20), y: F.y - rnd(150, 240), vx: 0, vy: -rnd(20, 50), r: rnd(3, 5), life: 0.6, fire: true, dust: true }); }
     if (F.dance > 0 && alive(F) && Math.random() < 0.08) burst(F.x + rnd(-40, 40), F.y - rnd(200, 260), pick(['♪', '♫']), '#ffd23a', 0.7);
+  }
+  for (const F of everyone()) if (F.webT > 0 && !F.eaten) {   // white web strands wrapped around a stuck victim
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(F.x, F.y - 120, 46, 125, F.st === 'dead' ? 1.5 : 0, 0, 7); ctx.fill();
+    for (let i = 0; i < 9; i++) { const y = F.y - 20 - i * 26; ctx.beginPath(); ctx.moveTo(F.x - 44, y + 10); ctx.quadraticCurveTo(F.x, y - 8, F.x + 44, y + 10); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(F.x - 30, F.y - 230); ctx.lineTo(F.x + 30, F.y - 10); ctx.moveTo(F.x + 30, F.y - 230); ctx.lineTo(F.x - 30, F.y - 10); ctx.stroke(); ctx.restore();
   }
   for (const e of sansFx) if (e.type === 'puff') {   // dust cloud left in his shape when he zooms off
     const a = Math.max(0, 1 - e.t / 1.1); ctx.fillStyle = `rgba(210,205,190,${0.85 * a})`;
@@ -587,6 +607,14 @@ function drawWorldFx() {
       if (e.y > -200) { ctx.fillStyle = '#1a1a1e'; ctx.strokeStyle = OL; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(e.x, e.y, 70, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(e.x - 24, e.y - 24, 16, 0, 7); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = '900 22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('10 TON', e.x, e.y + 8); ctx.fillStyle = '#3a3a40'; ctx.fillRect(e.x - 14, e.y - 84, 28, 18); ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(e.x, e.y - 84); ctx.quadraticCurveTo(e.x + 18, e.y - 104, e.x + 8, e.y - 116); ctx.stroke(); ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(e.x + 8, e.y - 116, 6 + Math.random() * 4, 0, 7); ctx.fill(); }
     }
+    if (e.type === 'webline' && e.t < e.dur && e.F) {   // a web strand from his wrist to the target (or the sky)
+      const h = [e.F.x + e.F.face * 40, e.F.y - 170], tp = e.T ? [e.T.x, e.T.y - 150] : e.pt; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(h[0], h[1]); ctx.lineTo(tp[0], tp[1]); ctx.stroke();
+    }
+    if (e.type === 'quake' && e.t < 0.9) {   // ground cracks and a dust ring
+      const a = 1 - e.t / 0.9; ctx.strokeStyle = `rgba(40,30,20,${a})`; ctx.lineWidth = 4; for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(e.x, GY); let x = e.x; for (let i = 0; i < 5; i++) { x += d * 40; ctx.lineTo(x, GY - (i % 2 ? 8 : -4)); } ctx.stroke(); }
+      ctx.strokeStyle = `rgba(210,200,180,${a * 0.8})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(e.x, GY - 10, 40 + e.t * 320, 14 + e.t * 30, 0, Math.PI, 0); ctx.stroke();
+    }
+    if (e.type === 'clapwave' && e.t < 0.6) { const a = 1 - e.t / 0.6; ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 6; for (let i = 0; i < 3; i++) { const r = 30 + e.t * 700 - i * 50; if (r < 10) continue; ctx.beginPath(); if (e.face > 0) ctx.arc(e.x, e.y, r, -0.7, 0.7); else ctx.arc(e.x, e.y, r, Math.PI - 0.7, Math.PI + 0.7); ctx.stroke(); } }
     if (e.type === 'impact' && e.t < 0.16) {   // comic impact star at the point of contact
       const r = (30 + e.t * 260) * e.s; ctx.save(); ctx.translate(e.x, e.y); ctx.globalAlpha = 1 - e.t / 0.16; ctx.fillStyle = '#fffbe0'; ctx.strokeStyle = OL; ctx.lineWidth = 2;
       ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = r * (i % 2 ? 0.35 : 1); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -607,6 +635,11 @@ function drawWorldFx() {
   for (const F of everyone()) if (F.rageT > 0 && alive(F)) { ctx.save(); ctx.globalAlpha = 0.25 + 0.15 * Math.sin(fightT * 12); ctx.fillStyle = '#ff2020'; ctx.beginPath(); ctx.ellipse(F.x, F.y - 125, 60, 145, 0, 0, 7); ctx.fill(); ctx.restore(); }
   if (suddenD && scene === 'fight' && !endT) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(120,0,0,${0.1 + 0.05 * Math.sin(fightT * 4)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if (everyone().some(m => m.fatal && !m.fatal.done)) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * 0.25, cv.width / 2, cv.height / 2, cv.width * 0.6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height * 0.08); ctx.fillRect(0, cv.height * 0.92, cv.width, cv.height * 0.08); ctx.restore(); }
+  if (crackT > 0) {   // Deadpool knocked on the screen: the glass cracks
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = cv.width / 1280; ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.9, crackT)})`; ctx.lineWidth = 3 * k; const cx = 1000 * k, cy = 160 * k;
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 7 + 0.3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * 60 * k, cy + Math.sin(a) * 60 * k); ctx.lineTo(cx + Math.cos(a + 0.15) * 150 * k, cy + Math.sin(a + 0.15) * 150 * k); ctx.stroke(); }
+    for (const r of [30, 80]) { ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, 7); ctx.stroke(); } ctx.restore();
+  }
   if (flashT > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,250,225,${Math.min(0.8, flashT * 5)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if (scene === 'fight' && !endT && [P1, P2].some(m => alive(m) && m.hp < m.def.hp * 0.25)) {   // somebody is about to go down: the screen edges pulse red
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * 0.35, cv.width / 2, cv.height / 2, cv.width * 0.62);
@@ -686,7 +719,7 @@ function updSans(dt) {
       if ((O.x - e.x) * e.dir > 0 && Math.abs((O.y - 120) - e.y) < 110) { e.done = true; if (hit(e.F, O, 14, 340, { words: ['BLASTED!', 'ZZZAP!'] })) karma(O, 12); }
     }
   }
-  sansFx = sansFx.filter(e => (e.type === 'puff' && e.t < 1.1) || ['dyn', 'rocket', 'tnt', 'mega', 'proj', 'bonewall', 'trap', 'bomb', 'fireball', 'firewave', 'sand'].includes(e.type) || e.t < (e.type === 'bones' ? 0.9 : e.type === 'bolt' ? 0.75 : 1.2));   // those clean themselves up
+  sansFx = sansFx.filter(e => (e.type === 'webline' && e.t < e.dur) || ['dyn', 'rocket', 'tnt', 'mega', 'proj', 'bonewall', 'trap', 'bomb', 'fireball', 'firewave', 'sand'].includes(e.type) || e.t < (e.type === 'bones' ? 0.9 : e.type === 'bolt' ? 0.75 : 1.2));   // those clean themselves up
 }
 function drawSansFx() {
   for (const e of sansFx) {
@@ -723,14 +756,14 @@ function drawSansFx() {
 ACT.saw = humanSet(mkB('saw')); ACT.oneeye = humanSet(mkB('oneeye'));
 const finishMove = B => ({ dur: 0.8, at: 0.42, fn: finishDowned, sfx: 'heavy',
   keys: [[0, B({})], [0.26, B({ h1: [0, -80], wa: -1.9, lean: -0.1 })], [0.42, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.65, B({ h1: [60, 72], h2: [20, 60], wa: 1.3, lean: 0.65, crouch: 36, f1: [30, 0] })], [0.8, B({})]] });
-ACT.mask = humanSet(Mk); ACT.ghost = humanSet(Gf); ACT.leather = humanSet(Lf); ACT.chucky = humanSet(Ck); ACT.penny = humanSet(Pw);
+ACT.dp = humanSet(Dp); ACT.spidey = humanSet(Sp); ACT.hulk = humanSet(Hk); ACT.mask = humanSet(Mk); ACT.ghost = humanSet(Gf); ACT.leather = humanSet(Lf); ACT.chucky = humanSet(Ck); ACT.penny = humanSet(Pw);
 ACT.penny.clawcombo = { dur: 0.8, hits: [[0.14, 0.22], [0.36, 0.44], [0.6, 0.68]], range: 130, kb: 160, claw: true, whoosh: 0.1, lunge: 160, dmg: () => 8, words: ['CLAW!', 'RIP!', 'SLASH!'],
   keys: [[0, PwI], [0.1, Pw({ h1: [-20, -60], lean: -0.1 })], [0.2, Pw({ h1: [86, 10], lean: 0.35, crouch: 10, mouth: 0.5 })], [0.32, Pw({ h2: [-30, -60], lean: -0.05 })], [0.42, Pw({ h2: [86, 0], h1: [20, 40], lean: 0.35 })], [0.54, Pw({ h1: [10, -80], h2: [0, -80], ht: -0.2 })], [0.66, Pw({ h1: [80, 30], h2: [70, 40], lean: 0.45, crouch: 14, mouth: 1 })], [0.8, PwI]] };
 for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack', 'wt', 'saw', 'oneeye', 'goat', 'chara', 'freddy', 'hero', 'ghost', 'leather', 'chucky']) ACT[k].finish = finishMove(mkB(k));
 // bare hands: grab the enemy's weapon arm and yank the weapon away
 const disarmMove = B => ({ dur: 0.62, hits: [[0.14, 0.3]], range: 100, steal: true, whoosh: 0.1,
   keys: [[0, B({})], [0.16, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.34, B({ h1: [74, -10], h2: [60, 0], lean: 0.25, f1: [26, 0] })], [0.48, B({ h1: [-10, 30], wa: -1.2, lean: -0.2, ht: -0.15 })], [0.62, B({})]] });
-for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack', 'wt', 'saw', 'oneeye', 'goat', 'chara', 'freddy', 'hero', 'ghost', 'leather', 'chucky', 'penny', 'mask']) ACT[k].disarm = disarmMove(mkB(k));
+for (const k of ['jason', 'jeff', 'toby', 'myers', 'jack', 'wt', 'saw', 'oneeye', 'goat', 'chara', 'freddy', 'hero', 'ghost', 'leather', 'chucky', 'penny', 'mask', 'dp', 'spidey', 'hulk']) ACT[k].disarm = disarmMove(mkB(k));
 // ----- Siren Head (poses are in SCP-096 units, scaled up by the rig) -----
 ACT.siren = {
   swipe: { dur: 0.7, hits: [[0.3, 0.42]], range: 260, kb: 650, claw: true, heavy: true, whoosh: 0.26, dmg: () => 12, words: ['SWAT!', 'WHAM!'],
@@ -1194,6 +1227,12 @@ const PAL = {
   rake: [{ body: '#dcd6cc', bodyD: '#b7afa4' }, { body: '#cfc8bd', bodyD: '#aaa297' }],
   wendigo: [{ body: '#7d7468', bodyD: '#5f574d' }, { body: '#6e6a62', bodyD: '#55524b' }],
   smile: [{ body: '#9ba1a9', bodyD: '#787e86' }, { body: '#8f877d', bodyD: '#6e675f' }],
+  dp: [{ shirt: '#b81f26', shirtD: '#8e161c', jeans: '#b81f26', jeansD: '#8e161c', skin: '#b81f26', skinD: '#8e161c', boot: '#1d1d22', mask: '#b81f26', hair: '#1d1d22' },
+       { shirt: '#a81c22', shirtD: '#80141a', jeans: '#a81c22', jeansD: '#80141a', skin: '#a81c22', skinD: '#80141a', boot: '#1d1d22', mask: '#a81c22', hair: '#1d1d22' }],
+  spidey: [{ shirt: '#d42a2f', shirtD: '#a81f24', jeans: '#2a4fb0', jeansD: '#1f3c88', skin: '#d42a2f', skinD: '#a81f24', boot: '#d42a2f', mask: '#d42a2f', hair: '#2a4fb0' },
+           { shirt: '#c8262b', shirtD: '#9c1b20', jeans: '#2648a4', jeansD: '#1c377e', skin: '#c8262b', skinD: '#9c1b20', boot: '#c8262b', mask: '#c8262b', hair: '#2648a4' }],
+  hulk: [{ shirt: '#5aa83a', shirtD: '#468a2c', jeans: '#6a3a9a', jeansD: '#522c78', skin: '#5aa83a', skinD: '#468a2c', boot: '#5aa83a', mask: '#5aa83a', hair: '#1a1a1e' },
+         { shirt: '#4f9a34', shirtD: '#3d7c28', jeans: '#5e3290', jeansD: '#48266e', skin: '#4f9a34', skinD: '#3d7c28', boot: '#4f9a34', mask: '#4f9a34', hair: '#1a1a1e' }],
   mask: [{ shirt: '#f2c230', shirtD: '#d1a420', jeans: '#f2c230', jeansD: '#d1a420', skin: '#5bc236', skinD: '#46a028', boot: '#2a2420', mask: '#5bc236', hair: '#f2c230' },
          { shirt: '#f2c230', shirtD: '#d1a420', jeans: '#e8b828', jeansD: '#c89a18', skin: '#5bc236', skinD: '#46a028', boot: '#2a2420', mask: '#5bc236', hair: '#e8b828' }],
   ghost: [{ shirt: '#17171c', shirtD: '#0c0c10', jeans: '#17171c', jeansD: '#0c0c10', skin: '#1f1f26', skinD: '#141419', boot: '#0c0c10', mask: '#f4f4f0', hair: '#0c0c10' },
@@ -1246,6 +1285,16 @@ function drawWeapon(type, x, y, ang, bloody) {
       const y0 = -7 + i * 4.6; ctx.strokeStyle = OL; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(6, y0); ctx.quadraticCurveTo(26, y0 - 2, 40, y0 + 3 - i); ctx.stroke();
       ctx.strokeStyle = bloody && i % 2 ? '#a3121d' : '#dfe4ea'; ctx.lineWidth = 2.5; ctx.stroke();
     }
+  } else if (type === 'katana') {   // long thin curved blade, round guard, wrapped hilt
+    ctx.fillStyle = '#1d1d22'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-18, -4, 26, 8, 3); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#b81f26'; ctx.lineWidth = 1.5; for (let x = -14; x < 6; x += 5) { ctx.beginPath(); ctx.moveTo(x, -4); ctx.lineTo(x + 3, 4); ctx.stroke(); }
+    ctx.fillStyle = '#c9a24a'; ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(9, 0, 3, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = bloody ? '#d8c4c4' : '#e4e8ee'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(12, -3.5); ctx.quadraticCurveTo(60, -7, 104, -3); ctx.lineTo(108, 0); ctx.quadraticCurveTo(60, 2, 12, 3.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (bloody) { ctx.fillStyle = '#a3121d'; ctx.fillRect(60, -5, 30, 4); }
+  } else if (type === 'pistol') {
+    ctx.fillStyle = '#3a3d44'; ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-4, -10, 46, 13, 3); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-6, 0, 13, 20, 3); ctx.fill(); ctx.stroke();
+  } else if (type === 'rock') {
+    ctx.fillStyle = '#7a6a58'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-20, -30); ctx.lineTo(14, -36); ctx.lineTo(36, -10); ctx.lineTo(28, 22); ctx.lineTo(-10, 28); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5e5040'; ctx.beginPath(); ctx.arc(-4, -6, 7, 0, 7); ctx.fill();
   } else if (type === 'bazooka') {   // tube on his shoulder, longer than he is wide
     ctx.fillStyle = '#5d6b3a'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-110, -32, 250, 34, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#3e4826'; ctx.beginPath(); ctx.roundRect(126, -38, 26, 46, 6); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-124, -38, 22, 46, 6); ctx.fill(); ctx.stroke();
@@ -1379,6 +1428,10 @@ function drawFighter(F, P) {
     drawArm(F, Rg.sh1, Rg.el1, Rg.hd1, C, false);
     if (F.kind === 'mask' && F.act && (F.act.n === 'mallet' || F.act.n === 'fatal')) drawWeapon('mallet', Rg.hd1[0], Rg.hd1[1], P.wa, false);
     if (F.kind === 'mask' && F.act && F.act.n === 'guns' && F.act.t > 0.3) drawWeapon('biggun', Rg.hd1[0], Rg.hd1[1], 0, false);
+    if (F.kind === 'dp' && F.act && (F.act.n === 'katanas' || F.act.n === 'fatal') && F.weapon) drawWeapon('katana', Rg.hd2[0], Rg.hd2[1], P.wa - 0.4, F.bloodyW > 0);
+    if (F.kind === 'dp' && F.act && F.act.n === 'pistols' && F.act.t > 0.25) { drawWeapon('pistol', Rg.hd1[0], Rg.hd1[1], 0, false); drawWeapon('pistol', Rg.hd2[0], Rg.hd2[1], 0, false); }
+    if (F.kind === 'dp' && F.act && F.act.n === 'chimichanga' && F.act.t > 0.2) { ctx.fillStyle = '#d9a440'; ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(Rg.hd1[0] + 8, Rg.hd1[1] - 4, 16, 8, -0.3, 0, 7); ctx.fill(); ctx.stroke(); }
+    if (F.kind === 'hulk' && F.act && F.act.n === 'rock' && F.act.t > 0.3 && F.act.t < 0.76) drawWeapon('rock', (Rg.hd1[0] + Rg.hd2[0]) / 2, (Rg.hd1[1] + Rg.hd2[1]) / 2 - 20, 0, false);
     if (F.kind === 'mask' && F.act && F.act.n === 'bazooka' && F.act.t > 0.25) drawWeapon('bazooka', Rg.hd1[0], Rg.hd1[1], 0, false);
     if (F.kind === 'mask' && F.act && F.act.n === 'plunger' && F.act.t > 0.25) drawWeapon('plunger', Rg.hd1[0], Rg.hd1[1], 0, false);
     if (F.kind === 'mask' && F.act && F.act.n === 'dynamite' && F.act.t > 0.2 && F.act.t < 0.45) drawWeapon('dynhand', Rg.hd1[0], Rg.hd1[1], 0, false);
@@ -1452,6 +1505,17 @@ function drawTorso(F, P, Rg, C) {
       if (F.hitFlash <= 0) { ell(...at(0.62, 9), 6, 5, '#a3121d', 0); ell(...at(0.76, -7), 4, 3.5, '#a3121d', 0); circ(...at(0.5, 2), 2.5, '#a3121d', 0); }
     } else if (F.kind === 'toby') {
       ctx.strokeStyle = C.shirtD; ctx.lineWidth = 2.5; poly([at(0.16, 7), at(0.95, 7)]); poly([at(0.95, 2), at(0.76, 4)]); poly([at(0.95, 12), at(0.78, 14)]);
+    } else if (F.kind === 'dp') {   // red suit, black side panels, belt with pouches, two katana hilts over the shoulders
+      ctx.fillStyle = '#1d1d22'; ctx.strokeStyle = OL; ctx.lineWidth = 2; polyF([at(0.1, -20), at(0.85, -22), at(0.85, -13), at(0.1, -12)]);
+      ctx.fillStyle = '#3a3a40'; polyF([at(0.04, -20), at(0.16, -20), at(0.16, 20), at(0.04, 20)]); circ(...at(0.1, 0), 5, '#c9a24a', 2); circ(...at(0.1, -12), 3.5, '#2a2a30', 1.5); circ(...at(0.1, 12), 3.5, '#2a2a30', 1.5);
+      ctx.strokeStyle = '#1d1d22'; ctx.lineWidth = 5; poly([at(0.95, -14), at(1.32, -28)]); poly([at(0.95, -4), at(1.32, -14)]);
+    } else if (F.kind === 'spidey') {   // red center, blue sides, black spider on the chest, web lines
+      ctx.fillStyle = C.jeans; ctx.strokeStyle = OL; ctx.lineWidth = 2; polyF([at(0.05, -22), at(0.8, -24), at(0.8, -12), at(0.05, -10)]); polyF([at(0.05, 22), at(0.8, 24), at(0.8, 12), at(0.05, 10)]);
+      ctx.strokeStyle = '#7a1518'; ctx.lineWidth = 1.2; for (let u = 0.25; u < 1; u += 0.18) poly([at(u, -12), at(u, 12)]); poly([at(0.05, 0), at(0.98, 0)]);
+      const c = at(0.72, 1); ell(c[0], c[1], 4, 6, OL, 0); ctx.strokeStyle = OL; ctx.lineWidth = 2; for (const [dx, dy] of [[-10, -8], [10, -8], [-11, 2], [11, 2], [-9, 10], [9, 10]]) poly([c, [c[0] + dx, c[1] + dy]]);
+    } else if (F.kind === 'hulk') {   // bare green chest: pecs and abs
+      ctx.strokeStyle = C.shirtD; ctx.lineWidth = 3; poly([at(0.92, -22), at(0.7, -6), at(0.7, 6), at(0.92, 22)]); poly([at(0.7, 0), at(0.2, 0)]);
+      for (const u of [0.55, 0.4, 0.25]) poly([at(u, -12), at(u, 12)]);
     } else if (F.kind === 'mask') {   // yellow zoot suit: orange shirt, striped tie, wide lapels
       ctx.fillStyle = '#e8782a'; ctx.strokeStyle = OL; ctx.lineWidth = 2.5; polyF([at(0.98, -9), at(0.55, -4), at(0.55, 8), at(0.98, 11)]);
       ctx.fillStyle = '#2a6ad8'; polyF([at(0.95, 1), at(0.4, -2), at(0.35, 2), at(0.4, 6), at(0.95, 3)]);
@@ -1627,6 +1691,24 @@ function drawHead(F, P, Rg, C) {
     ctx.fillStyle = C.hair; ctx.fillRect(-16, -20, 36, 10); ctx.fillRect(-16, -20, 8, 20); ctx.strokeRect(-16, -20, 36, 38);
     ctx.save(); ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 16; ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, -4, 8, 5); ctx.fillRect(10, -4, 8, 5); ctx.restore();
     ctx.fillStyle = '#7a4a34'; ctx.fillRect(2, 8, 12, 4);
+  } else if (F.kind === 'dp') {   // full red mask, big black eye patches with small white eyes
+    ell(4, 2, 21, 25, C.skin, 4);
+    ctx.fillStyle = '#1d1d22'; ctx.strokeStyle = OL; ctx.lineWidth = 2.5; for (const [ex, a] of [[-1, 0.35], [15, -0.35]]) { ctx.beginPath(); ctx.ellipse(ex, -5, 9.5, 7, a, 0, 7); ctx.fill(); ctx.stroke(); }
+    const sq = P.mouth > 0.5 ? 1.6 : 3; ell(0, -5, 3.6, sq, '#ffffff', 0); ell(14, -5, 3.6, sq, '#ffffff', 0);
+    ctx.strokeStyle = C.skinD; ctx.lineWidth = 2; poly([[6, -26], [7, 26]]);
+  } else if (F.kind === 'spidey') {   // red mask with web lines and big white eyes
+    ell(4, 2, 20, 25, C.skin, 4);
+    ctx.strokeStyle = '#6e1215'; ctx.lineWidth = 1.2; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; poly([[6, 6], [6 + Math.cos(a) * 24, 6 + Math.sin(a) * 28]]); }
+    for (const r of [8, 15]) { ctx.beginPath(); ctx.ellipse(6, 6, r, r * 1.15, 0, 0, 7); ctx.stroke(); }
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = OL; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-8, -12); ctx.quadraticCurveTo(-12, 0, 3, 2); ctx.quadraticCurveTo(4, -8, -8, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(24, -12); ctx.quadraticCurveTo(26, 0, 11, 2); ctx.quadraticCurveTo(10, -8, 24, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (F.kind === 'hulk') {   // wide green head, messy black hair, heavy angry brow, gritted teeth
+    ell(5, 3, 23, 25, C.skin, 4);
+    ctx.fillStyle = C.hair; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-18, -4); ctx.lineTo(-20, -18); ctx.lineTo(-12, -16); ctx.lineTo(-10, -28); ctx.lineTo(0, -22); ctx.lineTo(6, -30); ctx.lineTo(12, -22); ctx.lineTo(22, -26); ctx.lineTo(24, -14); ctx.quadraticCurveTo(6, -20, -18, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = C.skinD; ctx.lineWidth = 5; poly([[-6, -10], [6, -5]]); poly([[10, -5], [24, -11]]);
+    ell(1, -2, 3.5, 2.5, '#ffffff', 1.5); ell(16, -2, 3.5, 2.5, '#ffffff', 1.5); circ(2, -2, 1.4, OL, 0); circ(17, -2, 1.4, OL, 0);
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-4, 10, 26, 8 + 5 * P.mouth, 3); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.2; for (let x = 1; x < 22; x += 5) poly([[x, 10], [x, 18 + 5 * P.mouth]]); poly([[-4, 14 + 2.5 * P.mouth], [22, 14 + 2.5 * P.mouth]]);
   } else if (F.kind === 'mask') {   // bald green cartoon head, giant toothy grin, yellow fedora
     ell(4, 2, 21, 25, C.skin, 4);
     const pop = F.act && F.act.n === 'awooga' ? 10 + 6 * Math.sin(F.t * 30) : 0;   // eyes pop out of his head
@@ -1769,6 +1851,9 @@ const LINES = {
   skin: { intro: ['"...hello? are you lost?..."', '*coyote howl*'], idle: ['"...come outside..."', '"...help me..."', '*knocking*'], hurt: ['*SCREECH*', '*laughs in your voice*'], limb: ['*SCREECH*'], hit: ['*growl*'], win: ['*howls*', '"...thank you..."'] },
   wt: { intro: ['Hehehe! Fresh meat!', '*cackles*'], idle: ['Hehehehe!', 'Dinner time!', '*cackles*'], hurt: ['ARGH!', 'Hehe... that hurt!'], limb: ['MY ARM! Hehe...'], hit: ['Hehehe!', 'Gotcha!'], win: ['Supper\'s ready, brothers!', 'Hehehehe!'] },
   hero: { intro: ['*white eyes stare*', '...'], idle: ['...', '*stares*', '*cave noises*'], hurt: ['...'], limb: ['...'], hit: ['...'], win: ['*vanishes into the fog*', '...'] },
+  dp: { intro: ['"Maximum effort!"', '"Oh, hi! Is this thing recording?"'], idle: ['"Chimichangas, anyone?"', '"Hey, you, reading the text!"', '*hums*'], hurt: ['"OW! Not the face!"', '"That\'ll grow back."'], limb: ['"Baby hand! Look at my tiny baby hand!"', '*limb grows back*'], hit: ['"Bullseye!"', '"Did you see that?!"'], win: ['"Fourth wall: BROKEN."', '"Roll credits!"'] },
+  spidey: { intro: ['"Your friendly neighborhood... wait, which neighborhood is this?"', '"Okay, Spidey, don\'t panic."'], idle: ['"Is it just me or is everyone here a monster?"', '*thwip*'], hurt: ['"Ow! Spider-sense, where were you?!"', '"That\'s gonna bruise."'], limb: ['"That is NOT okay!"'], hit: ['"Thwip!"', '"Hang in there!"'], win: ['"Just doing my job!"', '"Webbed up and ready for pickup!"'] },
+  hulk: { intro: ['"HULK SMASH!"', '*ROOOOAR*'], idle: ['*growls*', '"HULK STRONGEST THERE IS!"'], hurt: ['"RAAAGH!"', '"HULK ANGRY!"'], limb: ['"RAAAAAGH!!"'], hit: ['"PUNY!"', '"HULK SMASH!"'], win: ['"PUNY MONSTER."', '*ROOOAR*'] },
   mask: { intro: ['"SSSMOKIN\'!"', '"It\'s party time! P-A-R-T-Y? Because I gotta!"'], idle: ['"Somebody stop me!"', '"Ooh, I\'m gonna get you!"', '*whistles*'], hurt: ['"OW! That\'s gonna leave a mark!"', '"Hey! I\'m a cartoon!"'], limb: ['*pops it back on* "Ta-da!"'], hit: ['"Ha HA!"', '"Ssssmokin\'!"'], win: ['"Thank you, you\'ve been a wonderful audience!"', '"SSSMOKIN\'!"'] },
   ghost: { intro: ['"Hello..."', '"Do you like scary movies?"'], idle: ['"What\'s your favorite scary movie?"', '*breathing on the phone*', '"Guess who?"'], hurt: ['ARGH!', '*stumbles*'], limb: ['AAAH!'], hit: ['*wipes the knife*'], win: ['*wipes the blood off the knife*', '"Movies don\'t create psychos..."'] },
   leather: { intro: ['*BRRRRRRRRRRR!*', '*squeals*'], idle: ['*chainsaw revs*', '*squeals*', '*grunts*'], hurt: ['*SQUEALS*', '*grunts*'], limb: ['*SQUEEEAL*'], hit: ['*BRRRRR*'], win: ['*the chainsaw dance*', '*BRRRRRRRRRRR!*'] },
@@ -1835,6 +1920,11 @@ function hit(F, O, dmg, kb, o = {}) {
   if (F && F.disgT > 0) dmg *= 1.3;
   if (F) dmg *= 1.15 * (F.rageT > 0 ? 1.35 : 1) * (suddenD ? 1.7 : 1);
   if (F && dmg >= 5 && alive(O) && O.st !== 'held' && Math.random() < 0.07) { dmg *= 1.6; o = Object.assign({}, o, { heavy: true }); burst(O.x, O.y - 300, 'CRITICAL!', '#ffe14a', 1.4); }
+  if (F && F.kind === 'hulk') dmg *= 1 + 0.7 * (1 - clamp(F.hp / F.def.hp, 0, 1));   // the madder Hulk gets, the stronger Hulk gets
+  if (O.kind === 'spidey' && alive(O) && !(O.inv > 0) && O.st !== 'held' && !(O.snare > 0) && !O.fatalBy && Math.random() < 0.33) {   // spider-sense
+    O.inv = 0.45; O.act = null; O.vx = (F ? Math.sign(O.x - F.x) || 1 : 1) * 520; O.vy = -560; O.ground = false;
+    burst(O.x, O.y - 260, pick(['*SPIDER-SENSE*', '*TINGLE* "Whoa!"', '"Nope!"']), '#ff6060', 1); SFX.whoosh(); return false;
+  }
   if (O.kind === 'mask' && alive(O) && !(O.inv > 0) && O.st !== 'held' && !O.flat && Math.random() < (o.blade ? 0.3 : 0.2)) {   // he's a cartoon
     const ty = pick(o.blade ? ['bend', 'split', 'split', 'accordion', 'hole'] : ['bend', 'accordion', 'hole', 'stretch']);
     O.toon = { type: ty, t: 0, dur: ty === 'split' ? 1.0 : 0.8, dir: F ? Math.sign(O.x - F.x) || 1 : 1 }; O.act = null; O.inv = O.toon.dur * 0.9; SFX.whoosh();
@@ -2495,13 +2585,75 @@ function goatStomp(F, O) {
   shake(12, 0.4); SFX.thud(); burst(F.x, F.y - 120, 'STOMP!', '#ffd23a', 1); for (let i = 0; i < 10; i++) parts.push({ x: F.x + rnd(-80, 80), y: GY - 4, vx: rnd(-200, 200), vy: -rnd(100, 300), r: rnd(2, 4), life: 0.5, fire: true, dust: true });
   if (!O || !alive(O) || !O.ground || Math.abs(O.x - F.x) > 300) return; if (hit(F, O, 8, 120, { words: ['QUAKE!'] })) knockDown(O, F);
 }
-let eraseT = 0;
+let eraseT = 0, crackT = 0;
 function charaErase(F, O) {
   if (!O || !alive(O)) return; eraseT = 1.4; SFX.heavy(); shake(20, 1); burst(640, 330, '* ERASE.', '#ff3b3b', 1.8);
   if (sansMiss(O, F)) return; O.hp -= 40; O.hitFlash = 0.2; if (O.hp <= 0) kill(O, F, {});
 }
 
-const ARM_MOVES = new Set(['dynamite', 'bazooka', 'plunger', 'megabomb', 'guns', 'zoom', 'mallet', 'bomb', 'anvil', 'georgie', 'drain', 'phone', 'frenzy', 'tackle', 'rev', 'dance', 'rush', 'ankle', 'leap', 'voodoo', 'balloon', 'clawcombo', 'devour', 'mcombo', 'bagslam', 'facerip', 'carve', 'knifethrow', 'pouncestab', 'overhead', 'stabcombo', 'throatslam', 'toss', 'gut', 'surgery', 'bow', 'trap', 'axecombo', 'knifedance', 'redslash', 'curse', 'combo', 'stretch', 'puppet', 'scrape', 'fireball', 'cage', 'delete', 'sand', 'storm', 'punch', 'choke', 'slash', 'slash2', 'chop', 'stab', 'spin', 'jab', 'sleep', 'lunge', 'overhand', 'disarm', 'throw', 'hthrow', 'pickup', 'impale', 'finish', 'swipe', 'grab', 'claw', 'flurry', 'rip']);
+// ----- Deadpool, Spider-Man, Hulk -----
+for (const [k, B] of [['dp', Dp], ['spidey', Sp]]) { ACT[k].backflip = backflipMove(B); ACT[k].flipstrike = flipStrike(B, 13, k === 'dp'); FLIPPERS[k] = [B, 13, k === 'dp']; }
+delete ACT.spidey.pickup; delete ACT.spidey.throw; delete ACT.hulk.pickup; delete ACT.hulk.throw;
+function areaHit(F, x, R, dmg, words, knock) {
+  for (const m of everyone()) { if (!alive(m) || m === F || m.side === F.side || Math.abs(m.x - x) > R || m.y < GY - 60) continue;
+    hit(F, m, dmg, 0, { heavy: true, words }); if (alive(m) && knock && !m.def.noFlinch && !m.def.big && m.st !== 'held') { m.vx = (Math.sign(m.x - x) || F.face) * 420; m.vy = -520; m.ground = false; m.stun = Math.max(m.stun || 0, 0.6); } }
+}
+function hulkSmash(F) {
+  sansFx.push({ type: 'quake', x: F.x + F.face * 40, t: 0 }); shake(24, 0.6); hitstop = Math.max(hitstop, 0.1); camKick = Math.max(camKick, 0.14); SFX.heavy(); SFX.thud();
+  for (let i = 0; i < 30; i++) parts.push({ x: F.x + F.face * 40 + rnd(-60, 60), y: GY - 4, vx: rnd(-420, 420), vy: -rnd(150, 520), r: rnd(3, 8), life: 0.7, dust: true });
+  burst(F.x, F.y - 330, 'HULK SMASH!', '#7be05a', 1.6); areaHit(F, F.x + F.face * 40, 250, 22, ['SMASH!', 'CRUNCH!'], true);
+}
+function dpGuns(F, O) {
+  F.face = O ? Math.sign(O.x - F.x) || F.face : F.face; burst(F.x, F.y - 290, pick(['"Bang bang!"', '"Pew pew!"', '"Say hello to my little friends!"']), '#ffffff', 1);
+  for (let i = 0; i < 6; i++) sansFx.push({ type: 'proj', sprite: 'bullet', x: F.x + F.face * 90, y: F.y - 160 + (i % 2) * 14, vx: F.face * 1600, t: 0, delay: 0.1 + i * 0.12, F, O, done: false, o: { dmg: 4, spd: 1600, h: 160 - (i % 2) * 14, words: ['BANG!', 'BLAM!'] } });
+}
+Object.assign(ACT.dp, {
+  shift: Object.assign(shiftMove(Dp), { fn: (F, O) => { burst(F.x, F.y - 230, '*BAMF* (teleport belt)', '#ffffff', 0.8); shiftBehind(F, O); } }),
+  katanas: { dur: 0.95, hits: [[0.16, 0.24], [0.38, 0.46], [0.62, 0.72]], range: 145, kb: 200, blade: true, whoosh: 0.12, lunge: 180, dmg: () => 10, words: ['SLICE!', 'DICE!', 'SHING!'],
+    keys: [[0, DpI], [0.12, Dp({ h1: [-30, -60], h2: [-40, -50], wa: -2.2, lean: -0.1 })], [0.2, Dp({ h1: [90, 10], h2: [70, 30], wa: 0.9, lean: 0.4 })], [0.34, Dp({ h1: [-10, -70], h2: [80, -20], wa: -2, lean: 0.1 })], [0.42, Dp({ h1: [86, 40], h2: [-30, -50], wa: 1.2, lean: 0.35 })], [0.58, Dp({ h1: [20, -90], h2: [10, -90], wa: -2.6, crouch: 14 })], [0.68, Dp({ h1: [96, 30], h2: [90, 40], wa: 0.8, lean: 0.5, crouch: 16 })], [0.95, DpI]] },
+  pistols: { dur: 1.3, at: 0.35, fn: dpGuns, keys: [[0, DpI], [0.3, Dp({ h1: [84, -20], h2: [78, -6], wa: 0, mouth: 1 })], [1.1, Dp({ h1: [84, -20], h2: [78, -6], wa: 0, mouth: 1, jit: 2 })], [1.3, DpI]] },
+  grenade: { dur: 0.75, at: 0.4, fn: (F, O) => { F.face = O ? Math.sign(O.x - F.x) || F.face : F.face; sansFx.push({ type: 'bomb', x: F.x + F.face * 40, y: F.y - 150, vx: F.face * clamp(O ? Math.abs(O.x - F.x) * 1.1 : 400, 200, 700), vy: -520, t: 0.3, F, O, done: false }); burst(F.x, F.y - 240, pick(['"Catch!"', '"Fire in the hole!"']), '#ffffff', 1); },
+    keys: [[0, DpI], [0.25, Dp({ h1: [-40, -70], lean: -0.2 })], [0.42, Dp({ h1: [90, -40], lean: 0.3, f1: [24, 0] })], [0.75, DpI]] },
+  chimichanga: { dur: 1.3, at: 0.6, fn: F => { F.hp = Math.min(F.def.hp, F.hp + 35); burst(F.x, F.y - 260, pick(['"CHIMICHANGAS!"', '*nom nom* "Mmm, chimichanga."']), '#ffd23a', 1.2); },
+    keys: [[0, DpI], [0.3, Dp({ h1: [30, -40], ht: -0.2, mouth: 1 })], [0.6, Dp({ h1: [24, -56], ht: -0.3, mouth: 1, jit: 1 })], [1.1, Dp({ h1: [24, -56], ht: -0.3, mouth: 1, jit: 1 })], [1.3, DpI]] },
+  fourthwall: { dur: 1.4, at: 0.5, fn: (F, O) => { crackT = 2; burst(640, 200, pick(['"Hey, you! Yeah, YOU, watching this!"', '"Is the player even paying attention?"', '"Fourth wall? What fourth wall?"']), '#ffffff', 1.1); SFX.hit(); if (O && alive(O) && O.st !== 'held' && !O.def.noFlinch) { O.confT = fightT + 3; O.act = null; burst(O.x, O.y - 240, '??? CONFUSED ???', '#cfe3ff', 1); } },
+    keys: [[0, DpI], [0.3, Dp({ h1: [60, -80], ht: -0.4, lean: -0.15, mouth: 1 })], [0.5, Dp({ h1: [70, -86], ht: -0.5, mouth: 1, jit: 2 })], [1.2, Dp({ h1: [40, -20], h2: [-20, -20], ht: -0.3, mouth: 1 })], [1.4, DpI]] }
+});
+const webLine = (F, T, dur, pt) => sansFx.push({ type: 'webline', F, T, dur, pt, t: 0 });
+Object.assign(ACT.spidey, {
+  webshot: { dur: 0.7, at: 0.3, fn: (F, O) => { shoot(F, O, 'web', { dmg: 4, spd: 1150, h: 150, eff: 'web', words: ['THWIP!', 'WEBBED!'] }); burst(F.x, F.y - 240, '*THWIP*', '#ffffff', 0.8); },
+    keys: [[0, SpI], [0.22, Sp({ h1: [60, -30], h2: [-10, 10], lean: 0.1 })], [0.32, Sp({ h1: [96, -30], lean: 0.25 })], [0.7, SpI]] },
+  webpull: { dur: 1.0, at: 0.3, fn: (F, O) => { if (!O || !alive(O) || O.st === 'held' || O.def.big || Math.abs(O.x - F.x) > 650) return; webLine(F, O, 0.3); O.vx = Math.sign(F.x - O.x) * 1050; O.vy = -260; O.ground = false; O.act = null; O.stun = Math.max(O.stun || 0, 0.4); burst(O.x, O.y - 240, 'GET OVER HERE!', '#ffffff', 1); SFX.whoosh(); },
+    hits: [[0.6, 0.75]], range: 150, kb: 420, heavy: true, dmg: () => 13, words: ['POW!', 'YANKED!', 'WHAM!'],
+    keys: [[0, SpI], [0.25, Sp({ h1: [96, -30], lean: 0.2 })], [0.4, Sp({ h1: [10, -10], lean: -0.3 })], [0.62, Sp({ h1: [104, -40], lean: 0.5, f1: [26, 0] })], [1.0, SpI]] },
+  webswing: { dur: 1.1, at: 0.02, fn: (F, O) => { webLine(F, null, 0.6, [F.x + F.face * 120, -40]); burst(F.x, F.y - 240, pick(['*THWIP* WHEEE!', '"Swing time!"']), '#ffffff', 0.9); }, jump: [700, 950],
+    hits: [[0.55, 0.9]], range: 150, kb: 480, heavy: true, knock: true, dmg: () => 16, words: ['DROPKICK!', 'SWING KICK!'],
+    keys: [[0, Sp({ crouch: 30 })], [0.15, Sp({ h1: [20, -110], h2: [0, -100], crouch: 20, f1: [10, -20], f2: [-10, -30] })], [0.5, Sp({ h1: [10, -100], lean: -0.4, f1: [40, -40], f2: [30, -30] })], [0.62, Sp({ h1: [-30, -40], lean: -0.6, f1: [60, -50], f2: [50, -40] })], [1.1, SpI]] },
+  webball: { dur: 0.9, at: 0.4, fn: (F, O) => { if (!O || !alive(O) || Math.abs(O.x - F.x) > 170 || O.st === 'held') return; O.snare = 3.2; O.webT = 3.2; O.act = null; burst(O.x, O.y - 250, 'COCOONED!', '#ffffff', 1.2); SFX.whoosh(); },
+    keys: [[0, SpI], [0.2, Sp({ h1: [50, -40], h2: [40, -30], mouth: 1 })], [0.4, Sp({ h1: [96, -10], h2: [92, 0], lean: 0.3 })], [0.9, SpI]] },
+  kickcombo: { dur: 0.95, hits: [[0.12, 0.18], [0.32, 0.38], [0.52, 0.58], [0.74, 0.82]], range: 125, kb: 140, whoosh: 0.1, lunge: 150, dmg: () => 6, words: ['KICK!', 'POW!', 'THWACK!', 'BAM!'],
+    keys: [[0, SpI], [0.12, Sp({ f1: [60, -60], lean: -0.3 })], [0.24, Sp({ f1: [10, 0] })], [0.32, Sp({ f2: [60, -70], lean: -0.35 })], [0.44, Sp({})], [0.52, Sp({ f1: [64, -90], lean: -0.45, crouch: 4 })], [0.64, Sp({ crouch: 26 })], [0.76, Sp({ spin: 3.2, f1: [60, -30], f2: [50, -40], crouch: 20 })], [0.95, SpI]] }
+});
+Object.assign(ACT.hulk, {
+  smash: { dur: 1.1, at: 0.6, fn: hulkSmash, keys: [[0, HkI], [0.35, Hk({ h1: [10, -130], h2: [-10, -128], lean: -0.2, ht: -0.3, mouth: 1 })], [0.58, Hk({ h1: [70, 70], h2: [60, 72], lean: 0.6, crouch: 34, mouth: 1 })], [0.9, Hk({ h1: [70, 72], h2: [60, 74], lean: 0.55, crouch: 32, mouth: 1 })], [1.1, HkI]] },
+  clap: { dur: 1.0, at: 0.5, fn: (F, O) => { sansFx.push({ type: 'clapwave', x: F.x + F.face * 70, y: F.y - 160, face: F.face, t: 0 }); shake(18, 0.4); SFX.heavy(); flashT = Math.max(flashT, 0.06); burst(F.x + F.face * 80, F.y - 280, 'THUNDERCLAP!', '#ffffff', 1.4);
+      for (const m of everyone()) { if (!alive(m) || m.side === F.side || Math.sign(m.x - F.x) !== F.face || Math.abs(m.x - F.x) > 400) continue; hit(F, m, 11, 0, { heavy: true, words: ['BOOM!'] }); if (alive(m) && !m.def.noFlinch && !m.def.big && m.st !== 'held') { m.vx = F.face * 900; m.vy = -300; m.ground = false; m.stun = Math.max(m.stun || 0, 0.9); } } },
+    keys: [[0, HkI], [0.3, Hk({ h1: [40, -40], h2: [-60, -40], lean: -0.2, mouth: 1 })], [0.48, Hk({ h1: [90, -30], h2: [86, -28], lean: 0.3, mouth: 1 })], [0.8, Hk({ h1: [92, -30], h2: [88, -28], lean: 0.3, mouth: 1 })], [1.0, HkI]] },
+  leap: { dur: 1.25, at: 1.08, fn: F => hulkSmash(F), jump: [620, 1250], keys: [[0, Hk({ crouch: 40 })], [0.2, Hk({ h1: [20, -120], h2: [0, -120], f1: [20, -30], f2: [-20, -30] })], [0.8, Hk({ h1: [20, -130], h2: [0, -130], crouch: 10, f1: [24, -40], f2: [-10, -40] })], [1.05, Hk({ h1: [70, 70], h2: [60, 72], lean: 0.6, crouch: 36 })], [1.25, HkI]] },
+  grabslam: { dur: 1.1, at: 0.4, fn: (F, O) => { if (!O || !alive(O) || O.def.big || O.st === 'held' || Math.abs(O.x - F.x) > 140 || O.fatalBy) return; hit(F, O, 8, 0, { heavy: true, words: ['GRAB!'] }); if (!alive(O)) return;
+      O.act = null; O.vy = -1150; O.vx = -F.face * 160; O.ground = false; O.dropDmg = 20; O.dropBy = F; O.stun = Math.max(O.stun || 0, 1); burst(O.x, O.y - 260, pick(['"PUNY!"', 'TOSSED LIKE A TOY!']), '#7be05a', 1.3); SFX.whoosh(); },
+    keys: [[0, HkI], [0.3, Hk({ h1: [96, -10], h2: [90, 0], lean: 0.4, crouch: 10 })], [0.45, Hk({ h1: [20, -130], h2: [0, -128], lean: -0.4, mouth: 1 })], [0.8, Hk({ h1: [-40, -90], h2: [-50, -80], lean: -0.6, mouth: 1 })], [1.1, HkI]] },
+  rock: { dur: 1.2, at: 0.75, fn: (F, O) => { shoot(F, O, 'rock', { dmg: 18, spd: 900, h: 190, words: ['CRASH!', 'BOULDER!', 'KRAK!'] }); burst(F.x, F.y - 280, '"HULK THROW!"', '#7be05a', 1); },
+    keys: [[0, HkI], [0.3, Hk({ h1: [60, 70], h2: [50, 72], crouch: 34, lean: 0.5 })], [0.55, Hk({ h1: [0, -130], h2: [-20, -128], lean: -0.3, mouth: 1 })], [0.78, Hk({ h1: [100, -40], h2: [90, -30], lean: 0.5 })], [1.2, HkI]] },
+  roar: { dur: 1.3, at: 0.4, fn: (F, O) => { F.buffT = 4; SFX.scream(); shake(14, 0.6); burst(F.x, F.y - 300, 'ROOOOOAAAR!!', '#7be05a', 1.5); fear(F, O, 1.2, 'TERRIFIED!'); },
+    keys: [[0, HkI], [0.35, Hk({ h1: [70, -60], h2: [-50, -60], ht: -0.5, mouth: 1, lean: -0.15, jit: 3 })], [1.1, Hk({ h1: [70, -60], h2: [-50, -60], ht: -0.5, mouth: 1, jit: 3 })], [1.3, HkI]] }
+});
+Object.assign(SPECIAL, {
+  dp: (F, O, ad, big) => [['katanas', 3, 4, ad < 150], ['pistols', 2.5, 6, ad > 180], ['grenade', 2, 7, ad > 200], ['chimichanga', 2, 14, F.hp < F.def.hp * 0.6], ['fourthwall', 1.5, 14, ad < 500], ['shift', 1, 7, ad > 220]],
+  spidey: (F, O, ad, big) => [['webshot', 3, 4, ad > 160], ['webpull', 2.5, 6, ad > 180 && ad < 600 && !big], ['webswing', 2, 6, ad > 260 && ad < 800], ['webball', 2, 9, ad < 170], ['kickcombo', 3, 3, ad < 140]],
+  hulk: (F, O, ad, big) => [['smash', 3, 5, ad < 230], ['clap', 2.5, 6, ad < 380], ['leap', 2, 7, ad > 280 && ad < 760], ['grabslam', 2.5, 6, ad < 130 && !big], ['rock', 2, 7, ad > 250], ['roar', 1, 14, true]]
+});
+const ARM_MOVES = new Set(['katanas', 'pistols', 'grenade', 'chimichanga', 'webshot', 'webpull', 'webswing', 'webball', 'smash', 'clap', 'grabslam', 'rock', 'dynamite', 'bazooka', 'plunger', 'megabomb', 'guns', 'zoom', 'mallet', 'bomb', 'anvil', 'georgie', 'drain', 'phone', 'frenzy', 'tackle', 'rev', 'dance', 'rush', 'ankle', 'leap', 'voodoo', 'balloon', 'clawcombo', 'devour', 'mcombo', 'bagslam', 'facerip', 'carve', 'knifethrow', 'pouncestab', 'overhead', 'stabcombo', 'throatslam', 'toss', 'gut', 'surgery', 'bow', 'trap', 'axecombo', 'knifedance', 'redslash', 'curse', 'combo', 'stretch', 'puppet', 'scrape', 'fireball', 'cage', 'delete', 'sand', 'storm', 'punch', 'choke', 'slash', 'slash2', 'chop', 'stab', 'spin', 'jab', 'sleep', 'lunge', 'overhand', 'disarm', 'throw', 'hthrow', 'pickup', 'impale', 'finish', 'swipe', 'grab', 'claw', 'flurry', 'rip']);
 function startAct(F, name) {
   if (F.arms === 0 && ARM_MOVES.has(name)) return;   // no arms, no arm moves
   if (F.camo > 0 && name !== 'camo' && name !== 'lurk') F.camo = 0;   // attacking gives you away
@@ -2863,6 +3015,8 @@ function moveTable(F, big) {
 function moveTable0(F, big) {
   const g = big ? 0 : 1, w = F.weapon;
   if (F.kind === 'hero') return [['combo', 0.4], ['punch', 0.22], ['kick', 0.18], ['choke', 0.06 * g], ['wait', 0.14]];
+  if (F.kind === 'spidey') return [['punch', 0.34], ['kick', 0.38], ['back', 0.1], ['wait', 0.04]];
+  if (F.kind === 'hulk') return [['punch', 0.5], ['kick', 0.2], ['headbutt', 0.14], ['wait', 0.04]];
   if (F.kind === 'mask') return [['punch', 0.36], ['kick', 0.3], ['choke', 0.08 * g], ['back', 0.1], ['wait', 0.16]];
   if (F.kind === 'penny') return [['clawcombo', 0.34], ['punch', 0.2], ['kick', 0.14], ['choke', 0.12 * g], ['back', 0.08], ['wait', 0.12]];
   if (!w) return [['punch', 0.42], ['choke', 0.2 * g], ['kick', 0.18], ['disarm', 0], ['back', 0.06], ['wait', 0.08]];
@@ -2922,6 +3076,9 @@ const FIN = {
   leather: ['CHAINSAWED IN HALF', ['rev', 'dance', 'chop'], 'rip', ['VRRRRRM!', '*CHAINSAW DANCE*', 'BZZZZT!']],
   chucky: ["PLAYTIME'S OVER", ['taunt', 'ankle', 'stab'], 'stab', ['*LAUGHS*', 'ANKLES!', 'STAB!']],
   penny: ["YOU'LL FLOAT TOO", ['deadlights', 'clawcombo', 'devour'], 'eat', ['*DEADLIGHTS*', 'CLAW!', 'CHOMP!']],
+  dp: ['MAXIMUM EFFORT', ['fourthwall', 'katanas', 'pistols'], 'decap', ['"Hi, Mom!"', 'SLICE!', 'BANG BANG!']],
+  spidey: ['WEB-SLINGER', ['webball', 'kickcombo', 'webpull'], 'web', ['THWIP!', 'KICK!', 'YANK!']],
+  hulk: ['PUNY!', ['roar', 'grabslam', 'smash'], 'rip', ['ROOOAR!', 'SLAM!', 'HULK SMASH!']],
   mask: ['SSSMOKIN\' FINALE', ['cuban', 'mallet', 'megabomb'], 'blast', ['♪ CUBAN PETE ♪', 'BONK!', 'KA-BOOM!']]
 };
 // mobs whose skills need room back off (or flip away) to get it, then cast as soon as they're far enough
@@ -3001,7 +3158,7 @@ function updFatal(F, dt) {
   while (fa.i < fa.ev.length && F.act.t >= fa.ev[fa.i]) {
     const w = fa.f[3][Math.min(fa.i, fa.f[3].length - 1)]; fa.i++;
     O.hitFlash = 0.1; shake(9, 0.15); hitstop = Math.max(hitstop, 0.05); SFX.hit();
-    if (!['blast', 'bolt', 'erase', 'taken'].includes(fa.f[2]) || fa.i > 1) { blood(O.x, O.y - rnd(90, 170), F.face, 26, 0.8); SFX.splat(); }
+    if (!['blast', 'bolt', 'erase', 'taken', 'web'].includes(fa.f[2]) || fa.i > 1) { blood(O.x, O.y - rnd(90, 170), F.face, 26, 0.8); SFX.splat(); }
     if (!O.def.immortal && O.kind !== 'sans') O.hp = Math.max(1, O.hp - 3);
     sansFx.push({ type: 'impact', x: O.x - F.face * 10, y: O.y - rnd(110, 190), t: 0, s: 1.3 });
     burst(O.x + rnd(-30, 30), O.y - 230 - fa.i * 18, w, '#ffffff', 1.1);
@@ -3017,6 +3174,7 @@ function updFatal(F, dt) {
       if (stump) { O.removed.head = true; O.eaten = true; } else { O.vx = F.face * 500; O.vy = -900; O.ground = false; }
       fatalKO(O, F, name); return;
     }
+    if (type === 'web' && !stump) { O.webT = 99; O.snare = 0; fatalKO(O, F, name + ': WRAPPED UP FOR THE POLICE!'); return; }
     if (type === 'erase') { eraseT = 1.4; O.eaten = true; O.removed.head = true; fatalKO(O, F, name); return; }
     if (type === 'taken') { staticFlash = Math.max(staticFlash, 1); O.eaten = true; O.removed.head = true; fatalKO(O, F, name); return; }
     if (type === 'rip' && !stump && !O.def.regrow && O.kind !== 'sans') { O.hp = 0; ripKill(O, F); burst(F.x, F.y - 330, name + '!', '#ffe14a', 1.3); return; }
@@ -3025,9 +3183,9 @@ function updFatal(F, dt) {
   }
 }
 function plan(F, O, ad, dir) {
-  if (helpless(O) && F.st !== 'held' && !F.heldBy && F.ground && FIN[F.kind] && F.arms + F.legs > 0 && !everyone().some(m => m !== F && m.fatal && m.fatal.O === O)) {   // go and finish them
+  if (helpless(O) && F.st !== 'held' && !F.heldBy && FIN[F.kind] && F.arms + F.legs > 0 && !everyone().some(m => m !== F && m.fatal && m.fatal.O === O)) {   // go and finish them
     if (ad > 100 + (F.def.big ? 50 : 0)) return { mv: dir };
-    if (F.act) return {};
+    if (F.act || !F.ground) return {};
     if (startFatal(F, O)) return {};
     if (isStump(O)) { finishStump(F, O); return {}; }
   }
@@ -3042,7 +3200,8 @@ function plan(F, O, ad, dir) {
   }
   if (!alive(O) || O.st === 'held') return {};
   const r = Math.random(), k = F.kind, big = !!O.def.big;
-  if (F.mad > 0) return r < 0.6 ? { mv: pick([-1, 1]) } : {};   // mad: stumbles around, forgets the fight
+  if (F.mad > 0) return r < 0.6 ? { mv: pick([-1, 1]) } : {};
+  if (F.confT > fightT) { if (r < 0.04) burst(F.x, F.y - 230, pick(['"Who is he talking to?"', '"What player?!"', '???']), '#cfe3ff', 0.8); return r < 0.6 ? { mv: pick([-1, 1]) } : {}; }   // mad: stumbles around, forgets the fight
   if (FLIPPERS[k] && F.legs === 2 && F.ground && !F.disgT) {
     if (O.act && !O.act.holding && O.act.A && O.act.A.hits && ad < 170 && Math.random() < 0.22 && rdy(F, 'backflip')) { (F.cds = F.cds || {}).backflip = 3; return { act: 'backflip' }; }
     if (ad > 170 && ad < 480 && Math.random() < 0.16 && rdy(F, 'flipstrike')) { (F.cds = F.cds || {}).flipstrike = 5; return { act: 'flipstrike' }; }
