@@ -150,9 +150,9 @@ const DEF = {
     lore: ['A living cartoon. "SSSMOKIN\'!"', 'Giant mallet, tornado spin, cartoon bombs.', 'Makes you DANCE. Limbs pop right back on.'] },
   dp: { name: 'DEADPOOL', body: 'human', hp: 360, spd: 340, jump: 1050, T: 70, ua: 36, la: 36, ul: 48, ll: 48, hr: 25, tw: 44, weapon: 'katana', pow: 1.25, tough: 0.75, regen: 0.8, wstep: 10,
     lore: ['Healing factor is SLOW: lost limbs take days to grow back.', 'Twin katanas, pistols, grenades, chimichangas.', 'Breaks the fourth wall to confuse you.'] },
-  spidey: { name: 'SPIDER-MAN', body: 'human', hp: 285, spd: 380, jump: 1250, T: 68, ua: 35, la: 35, ul: 47, ll: 47, hr: 24, tw: 42, pow: 1.15, tough: 0.8, wstep: 11,
+  spidey: { name: 'SPIDER-MAN', body: 'human', hp: 285, spd: 380, jump: 1250, T: 68, ua: 35, la: 35, ul: 47, ll: 47, hr: 24, tw: 42, pow: 1.35, tough: 0.8, wstep: 11,
     lore: ['Spider-sense: dodges hits before they land.', 'Web shots stick you in place. Web-pull, web-swing.', 'Wraps you in a cocoon. Super agile.'] },
-  hulk: { name: 'HULK', body: 'human', hp: 560, spd: 300, jump: 1100, sc: 1.4, bulk: 1.6, T: 68, ua: 36, la: 34, ul: 42, ll: 40, hr: 25, tw: 66, pow: 1.8, tough: 0.5, armor: true, regen: 2, wstep: 6,
+  hulk: { name: 'HULK', body: 'human', hp: 560, spd: 300, jump: 1100, sc: 1.4, bulk: 1.6, T: 68, ua: 36, la: 34, ul: 42, ll: 40, hr: 25, tw: 66, pow: 1.8, tough: 0.5, armor: true, regen: 5, wstep: 6,
     lore: ['The madder he gets, the stronger he gets.', 'HULK SMASH ground-pound, thunderclap, giant leaps.', 'Throws boulders. Slams you like a toy.'] },
   bat: { name: 'BATMAN', body: 'human', hp: 350, spd: 340, jump: 1050, T: 72, ua: 37, la: 37, ul: 49, ll: 49, hr: 25, tw: 48, pow: 1.4, tough: 0.62, wstep: 9,
     lore: ['Counters any attack he sees coming.', 'Batarangs, grapple kick, smoke bomb, explosive gel.', 'Never kills... he just knocks you out.'] },
@@ -364,6 +364,23 @@ function pickSpecial(F, list) {   // [move, weight, cooldown, allowed]
   for (const x of ok) if ((r -= x[1]) <= 0) { (F.cds = F.cds || {})[x[0]] = x[2]; return { act: x[0] }; }
   return null;
 }
+// ----- lore rules -----
+const MAGIC = new Set(['freddy', 'penny', 'hero', 'sans', 'chara', 'skin', 'slender', 'chucky', 'mask']);   // magic: Superman's real weakness
+const SUPERSTR = new Set(['hulk', 'supes', 'siren', 'venom', 'scp']);   // strong enough to actually hurt Hulk / Superman
+const SOUND = new Set(['siren', 'scream', 'static', 'shriek', 'howl', 'clap', 'roar']);   // Venom's weakness
+const hardSkin = (O, F) => (O.kind === 'hulk' || O.kind === 'supes') && !(F && (SUPERSTR.has(F.kind) || MAGIC.has(F.kind) || F.dream > 0));
+const massOf = O => (O.def.sc || 1) * (O.def.sc || 1) * (O.kind === 'hulk' ? 1.5 : O.kind === 'supes' ? 1.4 : O.kind === 'chucky' ? 0.6 : 1);
+function blowApart(O, F) {   // explosions blow bodies into pieces
+  const P = getPose(O), Rg = rig(O, P), dir = Math.sign(O.x - (F ? F.x : O.x)) || (Math.random() < 0.5 ? -1 : 1);
+  for (const [p, pv] of [['head', Rg.head], ['torso', Rg.neck], ['armF', Rg.sh1], ['armB', Rg.sh2], ['legF', Rg.hip], ['legB', Rg.hip]]) {
+    if (O.removed[p]) continue;
+    const d = mkDebris(O, P, p === 'torso' ? ['torso', 'weapon'] : [p], pv, [dir * rnd(80, 650) + rnd(-260, 260), -rnd(520, 1150), rnd(-16, 16)], 16); d.bleed = 2.4;
+  }
+  for (const k of ['head', 'torso', 'armF', 'armB', 'legF', 'legB']) O.removed[k] = true;
+  O.eaten = true; O.hp = 0; O.st = 'dead'; O.act = null; O.heldBy = null; O.pinned = false; O.weapon = null; O.deadT = 0; O.arms = 0; O.legs = 0; O.stun = 0;
+  blood(O.x, O.y - 140, dir, 170, 1.6); for (let i = 0; i < 18; i++) parts.push({ x: O.x + rnd(-30, 30), y: O.y - rnd(60, 200), vx: rnd(-600, 600), vy: -rnd(200, 800), r: rnd(3, 7), life: rnd(0.6, 1.1), fire: true });
+  burst(O.x, O.y - 290, 'BLOWN TO PIECES!', '#ff3b3b', 1.8); SFX.splat(); SFX.rip(); shake(22, 0.6); hitstop = 0.18; slowmo(); endMatch(F);
+}
 const FEARLESS = new Set(['jason', 'myers', 'slender', 'siren', 'scp', 'hero', 'sans']);
 function heroStorm(F, O) {
   if (!O) return; burst(640, 110, 'LIGHTNING STORM!', '#fff7a0', 1.3); staticFlash = Math.max(staticFlash, 0.3);
@@ -485,7 +502,7 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     if (e.type === 'proj' && e.t >= (e.delay || 0) && PO.kind === 'mask' && !e.done && Math.abs(PO.x - e.x) < 42 && Math.random() < 0.5 && !PO.flat) { e.done = true; burst(PO.x, PO.y - 240, pick(['*catches it in his teeth*', '*catches it* "Nice try!"', '*eats it* "Mmm, crunchy."']), '#7fe08a', 1); continue; }
     if (e.type === 'proj' && e.t >= (e.delay || 0) && Math.abs(PO.x - e.x) < 42 && Math.abs(PO.y - 130 - e.y) < 110) {
       e.done = true; const o = e.o;
-      if (hit(e.F, PO, o.dmg, 200, { blade: o.blade, words: o.words })) {
+      if (hit(e.F, PO, o.dmg, 200, { blade: o.blade, proj: e.sprite === 'bullet' || e.sprite === 'knife' || e.sprite === 'arrow' || e.sprite === 'batarang', words: o.words })) {
         if (o.eff === 'cut') { PO.cutT = 4; PO.cutBy = e.F; }
         if (o.eff === 'web' && alive(PO) && PO.st !== 'held' && PO.kind !== 'supes') { PO.snare = 2.2; PO.webT = 2.2; PO.act = null; burst(PO.x, PO.y - 250, 'STUCK!', '#ffffff', 1); }
         if (o.eff === 'blind' && !PO.def.noFlinch) { PO.stun = Math.max(PO.stun, 1.2); burst(PO.x, PO.y - 250, 'BLINDED!', '#333', 1); }
@@ -510,7 +527,7 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
   if (!suddenD && scene === 'fight' && !endT && fightT > 50) { suddenD = true; burst(640, 260, 'SUDDEN DEATH!', '#ff2a2a', 2); shake(16, 0.5); SFX.heavy(); flashT = 0.15; }
   for (const e of sansFx) if (e.type === 'beam' && e.t < e.dur) {   // heat vision: burns whoever is in front of him
     const F = e.F, O = e.O; if (!alive(F) || !F.act || F.act.n !== 'heatvision') { e.t = e.dur; continue; } e.tick -= dt;
-    if (O && alive(O) && Math.sign(O.x - F.x) === F.face && Math.abs(O.x - F.x) < 760 && e.tick <= 0) { e.tick = 0.16; hit(F, O, 3.2, 40, { words: ['BURN!', 'SIZZLE!'] }); for (let i = 0; i < 4; i++) parts.push({ x: O.x, y: O.y - 160, vx: rnd(-80, 80), vy: -rnd(40, 160), r: rnd(2, 4), life: 0.3, fire: true }); }
+    if (O && alive(O) && Math.sign(O.x - F.x) === F.face && Math.abs(O.x - F.x) < 760 && e.tick <= 0) { e.tick = 0.16; hit(F, O, 3.2, 40, { fire: true, words: ['BURN!', 'SIZZLE!'] }); for (let i = 0; i < 4; i++) parts.push({ x: O.x, y: O.y - 160, vx: rnd(-80, 80), vy: -rnd(40, 160), r: rnd(2, 4), life: 0.3, fire: true }); }
   }
   for (const e of sansFx) if (e.type === 'gel' && !e.done && e.t > 1.0) { e.done = true; boom(e.x, GY - 20, e.F, 20, 150, 1.1); }
   for (const e of sansFx) if (e.type === 'dyn' && !e.done) {   // lit dynamite stuck in the victim's hands
@@ -538,7 +555,7 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     if (e.type === 'firewave') { e.x += e.vx * dt; if (Math.random() < dt * 50) parts.push({ x: e.x + rnd(-20, 20), y: GY - rnd(0, 60), vx: 0, vy: -rnd(100, 220), r: rnd(4, 8), life: 0.5, fire: true }); }
     const O = e.O; if (e.done || !alive(O)) continue;
     if ((e.type === 'fireball' && Math.abs(O.x - e.x) < 40 && Math.abs(O.y - 130 - e.y) < 100) || (e.type === 'firewave' && O.ground && Math.abs(O.x - e.x) < 36)) {
-      e.done = true; if (hit(e.F, O, e.type === 'fireball' ? 12 : 9, 220, { words: ['FWOOSH!', 'BURN!'] })) { O.burn = Math.max(O.burn || 0, O.kind === 'wendigo' ? 6 : 3); O.burnBy = e.F; }
+      e.done = true; if (hit(e.F, O, e.type === 'fireball' ? 12 : 9, 220, { fire: true, words: ['FWOOSH!', 'BURN!'] })) { O.burn = Math.max(O.burn || 0, O.kind === 'wendigo' ? 6 : 3); O.burnBy = e.F; }
     }
     if (e.type === 'sand' && e.t > 0.75) { e.done = true; shake(10, 0.3); SFX.thud(); if (Math.abs(O.x - e.x) < 64) { if (hit(e.F, O, 20, 80, { words: ['CRUSHED!', 'THUD!'] }) && !O.def.noFlinch) O.stun = Math.max(O.stun, 1); } }
   }
@@ -729,7 +746,7 @@ function updSans(dt) {
       if (F.hp <= 0 && !F.def.immortal) { F.kr = 0; kill(F, foeOf(F), {}); } else if (F.hp <= 0) { F.hp = 0.5; F.kr = 0; }
     }
     if (F.burn > 0) {   // on fire
-      F.burn -= dt; if (alive(F)) { F.hp -= (F.kind === 'wendigo' ? 22 : 4) * dt; if (F.hp <= 0) { F.burn = 0; kill(F, F.burnBy || foeOf(F), {}); } }
+      F.burn -= dt; if (alive(F)) { F.hp -= (F.kind === 'wendigo' ? 22 : F.kind === 'venom' ? 12 : F.kind === 'hulk' || F.kind === 'supes' ? 0.5 : 4) * dt; if (F.hp <= 0) { F.burn = 0; kill(F, F.burnBy || foeOf(F), {}); } }
       if (Math.random() < dt * 30) parts.push({ x: F.x + rnd(-24, 24), y: F.y - rnd(20, 170), vx: rnd(-20, 20), vy: -rnd(80, 160), r: rnd(3, 6), life: 0.5, fire: true });
     }
     if (F.dream > 0) { F.dream -= dt; if (alive(F)) F.hp = Math.min(F.def.hp, F.hp + 8 * dt); if (F.dream <= 0) burst(F.x, F.y - 240, 'WAKE UP!', '#b9a3ff', 1); }
@@ -1997,6 +2014,22 @@ function hit(F, O, dmg, kb, o = {}) {
   if (F) dmg *= 1.15 * (F.rageT > 0 ? 1.35 : 1) * (suddenD ? 1.7 : 1);
   if (F && dmg >= 5 && alive(O) && O.st !== 'held' && Math.random() < 0.07) { dmg *= 1.6; o = Object.assign({}, o, { heavy: true }); burst(O.x, O.y - 300, 'CRITICAL!', '#ffe14a', 1.4); }
   if (F && F.kind === 'hulk') dmg *= 1 + 0.7 * (1 - clamp(F.hp / F.def.hp, 0, 1));   // the madder Hulk gets, the stronger Hulk gets
+  if (F && alive(O) && !(O.inv > 0) && (O.kind === 'hulk' || O.kind === 'supes')) {
+    if (O.kind === 'supes' && (MAGIC.has(F.kind) || F.dream > 0)) { dmg *= 1.4; if (Math.random() < 0.3) burst(O.x, O.y - 270, pick(['MAGIC HURTS HIM!', 'HIS ONE WEAKNESS!']), '#c86bff', 1.1); }
+    else if (O.kind === 'supes' && F.act && SOUND.has(F.act.n)) { if (Math.random() < 0.4) burst(O.x, O.y - 270, 'SUPER-HEARING! IT HURTS!', '#c86bff', 1); }
+    else if (hardSkin(O, F)) {   // Hulk's skin / the Man of Steel: normal weapons barely do anything
+      const hurt = 1 - clamp(O.hp / O.def.hp, 0, 1), sharp = o.blade || o.proj || o.impale;
+      dmg *= O.kind === 'supes' ? (sharp ? 0.08 : o.blast ? 0.15 : 0.3) : (sharp ? 0.15 : o.blast ? 0.3 : o.claw ? 0.35 : 0.55) * (1 - 0.4 * hurt);   // angrier Hulk = tougher Hulk
+      if (o.blade && F.weapon && Math.random() < 0.22) { const w = F.weapon; F.weapon = null; F.bloodyW = 0; burst(O.x, O.y - 280, w.toUpperCase() + (O.kind === 'hulk' ? ' SNAPPED ON HIS SKIN!' : ' BENT ON HIS CHEST!'), '#cfd4dc', 1.2); SFX.block(); }
+      else if (Math.random() < 0.25) burst(O.x, O.y - 260, O.kind === 'hulk' ? pick(['*CLANG*', "DOESN'T EVEN SCRATCH!", 'SKIN TOO HARD!']) : pick(['*PING*', 'MAN OF STEEL!', '"Was that supposed to hurt?"']), '#cfd4dc', 1);
+      o = Object.assign({}, o, { blade: false, claw: false, impale: false, rip: false });
+    }
+  }
+  if (O.kind === 'venom' && F && alive(O) && !(O.inv > 0) && (o.fire || o.blast || (F.act && SOUND.has(F.act.n)))) {   // the symbiote can't stand fire or loud noise
+    dmg *= 2; o = Object.assign({}, o, { heavy: true }); if (O.st !== 'held') { O.act = null; O.stun = Math.max(O.stun || 0, 0.9); }
+    burst(O.x, O.y - 280, o.fire || o.blast ? 'FIRE! SYMBIOTE BURNS!' : 'SOUND! SYMBIOTE RECOILS!', '#ff8a2a', 1.3);
+  }
+  if (O.kind === 'bat' && F && (o.proj || o.blade) && Math.random() < 0.6) { dmg *= 0.55; if (Math.random() < 0.3) burst(O.x, O.y - 250, '*KEVLAR ARMOR*', '#cfd4dc', 0.9); }
   if (O.kind === 'bat' && F && O.act && O.act.n === 'counter' && alive(O) && alive(F) && Math.abs(O.x - F.x) < 220) {   // saw it coming
     O.act = null; O.face = Math.sign(F.x - O.x) || O.face; burst(O.x, O.y - 270, 'COUNTERED!', '#9be7ff', 1.3); SFX.hit(); camKick = Math.max(camKick, 0.12);
     hit(O, F, 12, 380, { heavy: true, words: ['REVERSAL!', 'COUNTER!'] }); return false;
@@ -2035,7 +2068,7 @@ function hit(F, O, dmg, kb, o = {}) {
   if (F.kind === 'myers' && o.impale && !blk && !O.def.immortal && !O.def.big && O.st !== 'held' && O.hp - d < O.def.hp * 0.5) { impaleKill(O, F); return true; }   // The Shape lifts you on the knife
   if (O.def.hide) d *= o.heavy && o.blade ? Math.min(1, O.def.hide + 0.25) : O.def.hide;   // Siren Head's hide shrugs most of it off
   const armor = O.def.noFlinch || (O.def.armor && !o.heavy) || (O.kind === 'scp' && O.enraged > 0) || (O.kind === 'freddy' && O.act && O.act.n === 'dream');   // nothing stops him pulling you into the dream
-  O.hp -= d; O.hitFlash = 0.09; O.vx = F.face * kb * (O.def.noFlinch ? 0.12 : O.def.big ? 0.35 : O.def.armor ? 0.5 : 1);
+  O.hp -= d; O.hitFlash = 0.09; O.vx = F.face * kb * (O.def.noFlinch ? 0.12 : O.def.big ? 0.35 : O.def.armor ? 0.5 : 1) / massOf(O);
   if (armor && O.act && !O.act.holding) { if (Math.random() < 0.3) burst(O.x, O.y - 250, O.kind === 'jason' || O.kind === 'myers' ? "DOESN'T FLINCH" : O.kind === 'toby' ? "DOESN'T FEEL IT" : O.kind === 'scp' ? 'UNSTOPPABLE' : 'NO REACTION', '#ffffff', 0.75); }
   else if (!armor) { O.stun = (o.heavy ? 0.5 : 0.26) * (O.def.tough || 1); O.act = null; }
   hitstop = o.heavy ? 0.13 : 0.06; shake(o.heavy ? 12 : 6, 0.18);
@@ -2072,6 +2105,7 @@ function kill(O, F, o) {
   if (O.kind === 'sans' && !(O.asleep > 0)) { O.hp = O.def.hp; O.st = 'idle'; return; }   // nothing touches him while he's awake
   if (O.kind === 'sans') say(O, 'die', 1, 0.3);
   O.hp = 0; O.act = null; O.stun = 0;
+  if (o.blast && !O.def.big && !O.def.regrow && !O.def.reattach && O.kind !== 'hulk' && O.kind !== 'supes') { blowApart(O, F); return; }
   if (o.rip) { ripKill(O, F); return; }
   if (o.impale && hum(F) && F.weapon && !O.def.big) { impaleKill(O, F); return; }
   if (O.pinned && O.def.immortal) { O.pinned = false; O.heldBy = null; cutLimb(O, F); if (O.st !== 'dead') goDown(O); return; }
@@ -2227,6 +2261,7 @@ function cutLimb(O, F) {
 }
 function ripKill(O, F) {
   if (sansMiss(O, F)) return;
+  if (hardSkin(O, F)) { O.hp = 0; O.st = 'dead'; O.heldBy = null; O.act = null; O.rot = 0; O.rotV = -1; O.deadT = 0; burst(O.x, O.y - 260, 'TOO TOUGH TO RIP!', '#cfd4dc', 1.2); slowmo(); endMatch(F); return; }
   if (O.def.noFall) { O.hp = 0; O.heldBy = null; decap(O, F); defeat(O, F, 'HEAD TORN OFF!'); return; }   // only losing the head stops Jason/Michael
   const P = getPose(O), Rg = rig(O, P);
   const d = mkDebris(O, P, ['head', 'torso', 'armF', 'armB', 'weapon'], Rg.hip, [F.face * rnd(-60, 120), -rnd(620, 760), rnd(-9, 9)], 24);
@@ -2545,8 +2580,10 @@ function boom(x, y, F, dmg, R, size = 1) {
   for (let i = 0; i < 26 * size; i++) parts.push({ x: x + rnd(-20, 20), y: y - rnd(0, 40), vx: rnd(-500, 500) * size, vy: -rnd(150, 650) * size, r: rnd(3, 8), life: rnd(0.4, 0.8), fire: true });
   for (const m of everyone()) {
     if (!alive(m) || m === F || m.side === F.side || Math.abs(m.x - x) > R || m.y < y - 400) continue;
-    hit(F, m, dmg, 0, { heavy: true, words: ['KA-BOOM!', 'BOOM!', 'KABLAM!'] }); if (alive(m) && !m.toon) {
-      m.soot = 3.5; if (!m.def.noFlinch && !m.def.big && m.st !== 'held') { m.vx = (Math.sign(m.x - x) || F.face) * 520 * size; m.vy = -620 * size; m.ground = false; m.stun = Math.max(m.stun || 0, 0.7); }
+    const near = 1 - Math.abs(m.x - x) / R * 0.6;   // closer = harder
+    hit(F, m, dmg * near, 0, { heavy: true, blast: true, fire: true, words: ['KA-BOOM!', 'BOOM!', 'KABLAM!'] }); if (alive(m) && !m.toon) {
+      if (dmg * near >= 12 && !hardSkin(m, F) && m.kind !== 'mask' && !m.def.big && (m.arms > 0 || m.legs > 0) && Math.random() < 0.3) { cutLimb(m, F); burst(m.x, m.y - 300, 'BLOWN OFF!', '#ff3b3b', 1.3); }
+      m.soot = 3.5; if (alive(m) && !m.def.noFlinch && !m.def.big && m.st !== 'held') { m.vx = (Math.sign(m.x - x) || F.face) * 560 * size * near / massOf(m); m.vy = -660 * size * near / Math.sqrt(massOf(m)); m.ground = false; m.stun = Math.max(m.stun || 0, 0.7); }
     }
   }
   if (F.kind === 'mask' && alive(F) && Math.abs(F.x - x) < R * 0.6) { F.soot = 2.5; burst(F.x, F.y - 260, pick(['*cough* "Ow."', '*charred* "Smokin\'..."', '"Mommy..."']), '#ffffff', 0.9); }
@@ -2868,7 +2905,11 @@ function updF(F, O, C, dt) {
   updReattach(F, dt);
   if (F.vanishT > 0) F.vanishT -= dt;
   if (F.form && (F.formT -= dt) <= 0 && !F.act) { F.form = null; burst(F.x, F.y - 220, 'SHEDS THE SKIN', '#c9a46a', 0.9); }
-  if (F.def.regen && !(F.burn > 0) && alive(F) && F.hp < F.def.hp) F.hp = Math.min(F.def.hp, F.hp + F.def.regen * dt);
+  if (F.def.regen && !(F.burn > 0) && alive(F) && F.hp < F.def.hp) F.hp = Math.min(F.def.hp, F.hp + F.def.regen * (F.kind === 'hulk' ? 1 + 1.5 * (1 - F.hp / F.def.hp) : 1) * dt);
+  if ((F.kind === 'venom' || F.kind === 'hulk') && alive(F) && (F.arms < 2 || F.legs < 2) && !(F.burn > 0)) {
+    F.limbT = (F.limbT || 0) + dt;
+    if (F.limbT > (F.kind === 'venom' ? 2.5 : 4)) { F.limbT = 0; for (const k of ['armF', 'armB', 'legF', 'legB']) F.removed[k] = false; F.arms = 2; F.legs = 2; burst(F.x, F.y - 280, F.kind === 'venom' ? '*SYMBIOTE REGROWS IT*' : 'HEALING FACTOR! IT GREW BACK!', F.kind === 'venom' ? '#e8e8f0' : '#7fe08a', 1.2); SFX.back(); }
+  } else F.limbT = 0;
   if (F.mad > 0) { F.mad -= dt; if (alive(F)) { F.hp -= 2 * dt; if (Math.random() < dt * 1.2) burst(F.x, F.y - 230, pick(['SPREAD THE WORD', 'SMILE...', 'IT WANTS YOU TO SMILE']), '#ff4d6d', 0.8); if (F.hp <= 0) kill(F, foeOf(F), {}); } }
   if (F.kind === 'slender' && alive(F) && O && alive(O) && scene === 'fight' && !endT) {   // slender sickness: just being near him hurts
     const dd = Math.abs(O.x - F.x);
@@ -3885,7 +3926,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // test hooks
-window.MOB = { get fx() { return sansFx; }, set noai(v) { NOAI = v; }, startFight, KINDS, ACT, get P1() { return P1; }, get P2() { return P2; }, get allies() { return allies; }, get teams() { return teams; }, startAct, kill, get scene() { return scene; }, update, render, items: () => items };
+window.MOB = { get fx() { return sansFx; }, set noai(v) { NOAI = v; }, startFight, KINDS, ACT, get P1() { return P1; }, get P2() { return P2; }, get allies() { return allies; }, get teams() { return teams; }, startAct, kill, hit, get scene() { return scene; }, update, render, items: () => items };
 }
 </script>
 </body>
