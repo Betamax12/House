@@ -429,6 +429,8 @@ function updWorld(dt) {   // the extra per-frame effects for these moves
     if (F.flat > 0) { F.flat -= dt; F.stun = Math.max(F.stun, 0.05); F.vx = 0; if (F.flat <= 0) { burst(F.x, F.y - 200, '*peels off the floor*', '#ffffff', 0.8); SFX.pick(); } }
     if (F.dance > 0) { F.dance -= dt; if (alive(F) && F.st !== 'held') { F.act = null; F.stun = Math.max(F.stun, 0.05); F.vx = 0; } }
     if (F.soot > 0) F.soot -= dt;
+    if (F.fatal) updFatal(F, dt);
+    if (F.fatalBy && (!F.fatalBy.fatal || F.fatalBy.fatal.O !== F)) F.fatalBy = null;
     if (F === P1 && flashT > 0) flashT -= dt;
     if (F.spider > 0) { F.spider -= dt; if (F.spider <= 0) burst(F.x, F.y - 240, '*back to the clown*', '#ffffff', 0.9); }
     if (F.lev > 0) {   // held in the air by the deadlights
@@ -595,6 +597,7 @@ function drawWorldFx() {
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(e.x - 5, e.y - 5, 4, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(e.x + 8, e.y - 12); ctx.quadraticCurveTo(e.x + 16, e.y - 24, e.x + 10, e.y - 28); ctx.stroke();
   }
   for (const F of everyone()) if (F.sick > 0 && Math.random() < 0.3) { ctx.fillStyle = 'rgba(157,179,106,0.5)'; ctx.beginPath(); ctx.arc(F.x + rnd(-30, 30), F.y - rnd(60, 220), rnd(3, 7), 0, 7); ctx.fill(); }
+  if (everyone().some(m => m.fatal && !m.fatal.done)) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * 0.25, cv.width / 2, cv.height / 2, cv.width * 0.6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height * 0.08); ctx.fillRect(0, cv.height * 0.92, cv.width, cv.height * 0.08); ctx.restore(); }
   if (flashT > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,250,225,${Math.min(0.8, flashT * 5)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if (scene === 'fight' && !endT && [P1, P2].some(m => alive(m) && m.hp < m.def.hp * 0.25)) {   // somebody is about to go down: the screen edges pulse red
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * 0.35, cv.width / 2, cv.height / 2, cv.width * 0.62);
@@ -1365,7 +1368,7 @@ function drawFighter(F, P) {
   if (has(F, 'head')) { drawHead(F, P, Rg, C); if (!has(F, 'torso')) stump(Rg.neck[0], Rg.neck[1] + 2, j ? 11 : 8 * k); }
   if (has(F, 'armF')) {
     drawArm(F, Rg.sh1, Rg.el1, Rg.hd1, C, false);
-    if (F.kind === 'mask' && F.act && F.act.n === 'mallet') drawWeapon('mallet', Rg.hd1[0], Rg.hd1[1], P.wa, false);
+    if (F.kind === 'mask' && F.act && (F.act.n === 'mallet' || F.act.n === 'fatal')) drawWeapon('mallet', Rg.hd1[0], Rg.hd1[1], P.wa, false);
     if (F.kind === 'mask' && F.act && F.act.n === 'guns' && F.act.t > 0.3) drawWeapon('biggun', Rg.hd1[0], Rg.hd1[1], 0, false);
     if (F.kind === 'mask' && F.act && F.act.n === 'bazooka' && F.act.t > 0.25) drawWeapon('bazooka', Rg.hd1[0], Rg.hd1[1], 0, false);
     if (F.kind === 'mask' && F.act && F.act.n === 'plunger' && F.act.t > 0.25) drawWeapon('plunger', Rg.hd1[0], Rg.hd1[1], 0, false);
@@ -2872,8 +2875,130 @@ function finishStump(F, O) {
   const word = F.arms === 0 ? 'BITES HIS HEAD OFF!' : F.weapon ? 'CHOPS HIS HEAD OFF!' : 'RIPS HIS HEAD OFF!';
   defeat(O, F, word);
 }
+// ---- FINISHERS: when the enemy can't fight back (asleep, only a head and body, down and nearly dead), every mob has its own execution ----
+const FIN = {
+  jason: ['MACHETE EXECUTION', ['taunt', 'mcombo', 'chop'], 'decap', ['CHOP!', 'HACK!', 'CHOP!']],
+  myers: ['THE SHAPE', ['headtilt', 'stabcombo', 'overhand'], 'stab', ['STAB!', 'STAB!', 'STAB!']],
+  jeff: ['GO TO SLEEP', ['sleep', 'jab', 'carve'], 'stab', ['"Shhh..."', 'STAB!', 'CARVED!']],
+  toby: ['HATCHET FRENZY', ['tic', 'spin', 'overhead'], 'decap', ['*TIC*', 'CHOP!', 'THUNK!']],
+  scp: ['FACE TORN OFF', ['screech', 'flurry', 'facerip'], 'rip', ['AAAAAAH!', 'RIP!', 'TEAR!']],
+  siren: ['SWALLOWED WHOLE', ['siren', 'swipe', 'stomp'], 'eat', ['*SIREN BLARES*', 'SWAT!', 'STOMP!']],
+  slender: ['TAKEN', ['static', 'tentflurry', 'tendril'], 'taken', ['*STATIC*', 'IMPALED!', 'WRAPPED!']],
+  rake: ['DRAGGED INTO THE DARK', ['shriek', 'flurry', 'gut'], 'eat', ['SHRIEK!', 'SHRED!', 'GUTTED!']],
+  wendigo: ['DEVOURED', ['howl', 'flurry', 'gore'], 'eat', ['*HOWL*', 'CLAW!', 'GORE!']],
+  smile: ['SMILE...', ['stare', 'triplebite', 'shake'], 'eat', ['*STARES*', 'CHOMP!', 'THRASH!']],
+  crawler: ['TORN APART', ['screech', 'flurry', 'gut'], 'eat', ['SCREECH!', 'CLAW!', 'GUTTED!']],
+  jack: ['KIDNEY HARVEST', ['surgery', 'kidney', 'slash'], 'eat', ['*SCALPEL*', 'KIDNEY!', 'SLICE!']],
+  skin: ['SKIN TAKEN', ['gaze', 'rend', 'flurry'], 'rip', ['*GLOWING EYES*', 'REND!', 'SHRED!']],
+  wt: ['BACKWOODS BUTCHERY', ['taunt', 'chop', 'slash2'], 'decap', ['*CACKLES*', 'CHOP!', 'HACK!']],
+  moth: ['TORN BY THE MOTHMAN', ['glare', 'flurry', 'swoop'], 'rip', ['*RED EYES*', 'CLAW!', 'SWOOP!']],
+  goat: ["GOATMAN'S SACRIFICE", ['scream', 'axecombo', 'gore'], 'decap', ['*SCREAMS*', 'CHOP!', 'GORED!']],
+  chara: ['* ERASED', ['knifedance', 'slash2', 'stab'], 'erase', ['* LV UP', 'SLASH!', 'STAB!']],
+  sans: ['BAD TIME.', ['gravity', 'slamspam', 'blaster'], 'blast', ['*BLUE EYE*', 'SLAM!', 'BLASTER!']],
+  hero: ['STRUCK DOWN', ['fire', 'combo', 'lightning'], 'bolt', ['*WHITE EYES*', 'POW!', 'KRAKOOM!']],
+  freddy: ['NIGHTMARE OVER', ['furnace', 'combo', 'stretch'], 'stab', ['*SCRAPE*', 'SLASH!', 'SHRED!']],
+  ghost: ['WRONG ANSWER', ['phone', 'frenzy', 'stab'], 'stab', ['"Wrong answer."', 'STAB!', 'STAB!']],
+  leather: ['CHAINSAWED IN HALF', ['rev', 'dance', 'chop'], 'rip', ['VRRRRRM!', '*CHAINSAW DANCE*', 'BZZZZT!']],
+  chucky: ["PLAYTIME'S OVER", ['taunt', 'ankle', 'stab'], 'stab', ['*LAUGHS*', 'ANKLES!', 'STAB!']],
+  penny: ["YOU'LL FLOAT TOO", ['deadlights', 'clawcombo', 'devour'], 'eat', ['*DEADLIGHTS*', 'CLAW!', 'CHOMP!']],
+  mask: ['SSSMOKIN\' FINALE', ['cuban', 'mallet', 'megabomb'], 'blast', ['♪ CUBAN PETE ♪', 'BONK!', 'KA-BOOM!']]
+};
+// mobs whose skills need room back off (or flip away) to get it, then cast as soon as they're far enough
+const HARD_RANGED = {
+  hero: (F, ad) => [['lightning', ad > 130], ['fireball', ad > 130], ['storm', ad > 150], ['fog', ad > 150]],
+  freddy: (F, ad) => [['scrape', F.arms > 0 && ad > 220]],
+  siren: (F, ad) => [['siren', ad > 260 && F.cd <= 0]]
+};
+function rangedList(F, O, d, big) {
+  const k = F.kind;
+  return (SPECIAL[k] ? SPECIAL[k](F, O, d, big) : []).concat(EXTRA[k] ? EXTRA[k](F, O, d, big) : []).map(x => [x[0], x[3]]).concat(HARD_RANGED[k] ? HARD_RANGED[k](F, d) : []);
+}
+function kitePlan(F, O, ad, dir, big) {
+  if (F.legs < 1 || F.climb || F.st === 'held' || O.st === 'held' || isStump(O)) return null;
+  if (F.kiteUntil > fightT) {   // backing off
+    if (ad >= F.kiteWant) { F.kiteUntil = 0; F.kiteGo = fightT + 0.8; F.face = dir; return null; }
+    const away = -dir, wall = (away < 0 && F.x < WL + 40) || (away > 0 && F.x > WR - 40);
+    if (wall) { F.kiteUntil = 0; if (F.legs === 2 && F.ground && Math.random() < 0.5) return { mv: dir, jump: true }; return null; }   // cornered: jump over them instead
+    if (FLIPPERS[F.kind] && F.legs === 2 && F.ground && rdy(F, 'backflip') && Math.random() < 0.35) { (F.cds = F.cds || {}).backflip = 3; return { act: 'backflip' }; }
+    return { mv: away };
+  }
+  if (ad > 230 || (F.kiteCd || 0) > fightT || Math.random() > 0.12) return null;
+  const near = new Set(rangedList(F, O, ad, big).filter(x => x[1]).map(x => x[0]));
+  for (const d of [200, 260, 320, 400, 480]) {
+    const m = rangedList(F, O, d, big).find(x => x[1] && !near.has(x[0]) && rdy(F, x[0]) && ACT[F.kind][x[0]] && !(F.arms === 0 && ARM_MOVES.has(x[0])));
+    if (m) { F.kiteWant = d + 20; F.kiteUntil = fightT + 1.8; F.kiteCd = fightT + rnd(3, 5); burst(F.x, F.y - 230, pick(['*backs off*', '*retreats*', '*leaps back*']), '#cfe3ff', 0.7); return { mv: -dir }; }
+  }
+  F.kiteCd = fightT + 1.5; return null;
+}
+function helpless(O) {
+  if (!O || O.eaten || O.st === 'dead' || O.fatalBy || O.heldBy) return false;
+  if (isStump(O)) return true;
+  if (O.kind === 'sans') return O.asleep > 0;
+  if (O.def.immortal || O.def.vanish || O.dream > 0 || O.def.big) return false;
+  return alive(O) && O.hp < O.def.hp * 0.22 && (O.st === 'down' || O.flat > 0 || O.snare > 0 || O.cage > 0 || O.dance > 0 || O.toon || O.stun > 0.4);
+}
+function startFatal(F, O) {
+  const f = FIN[F.kind]; if (!f) return false;
+  const keys = [], ev = []; let t0 = 0;
+  for (const m of f[1]) {
+    const A = ACT[F.kind][m]; if (!A || !A.keys) continue; const d = Math.min(A.dur, 1.3);
+    for (const [t, p] of A.keys) if (t <= d) keys.push([t0 + t, p]);
+    ev.push(t0 + Math.min(d * 0.9, A.hits ? A.hits[0][0] : A.at != null ? A.at : d * 0.5)); if (A.hits && A.hits.length > 1) for (const h of A.hits.slice(1)) if (h[0] < d) ev.push(t0 + h[0]);
+    t0 += d;
+  }
+  if (!keys.length) return false;
+  F.face = Math.sign(O.x - F.x) || F.face; F.vx = 0;
+  F.act = { n: 'fatal', A: { dur: t0 + 0.35, keys: keys.concat([[t0 + 0.35, keys[keys.length - 1][1]]]) }, t: 0, hi: 0, done: false, w: false, holding: false, ht: 0 };
+  F.fatal = { O, ev, i: 0, end: t0, done: false, f }; O.fatalBy = F; O.act = null;
+  burst(O.x, O.y - 340, 'FINISHER!', '#ff3b3b', 1.6); burst(F.x, F.y - 290, f[0], '#ffe14a', 1.3); SFX.heavy(); slowT = 0.9; camKick = 0.3;
+  return true;
+}
+function fatalKO(O, F, word) {   // the finisher always ends it: no regrowing, no dodging
+  O.hp = 0; O.st = 'dead'; O.act = null; O.heldBy = null; O.pinned = false; O.impaled = false; O.deadT = 0; O.fallDir = -1; O.asleep = 0; O.fatalBy = null; O.regrowT = 0;
+  if (Math.abs(O.rot) < 0.5) { O.rot = 0; O.rotV = -1; }
+  burst(O.x, O.y - 280, word, '#ff3b3b', 1.7); slowmo(); camKick = 0.35; endMatch(F);
+}
+function updFatal(F, dt) {
+  const fa = F.fatal; if (!fa) return;
+  const O = fa.O;
+  if (!F.act || F.act.n !== 'fatal' || !alive(F) || O.st === 'dead' || O.eaten) { if (!fa.done) O.fatalBy = null; F.fatal = null; return; }
+  if (O.kind === 'sans') O.asleep = Math.max(O.asleep, 0.3);
+  O.stun = Math.max(O.stun || 0, 0.15); O.vx = 0; O.act = null; camKick = Math.max(camKick, 0.22); F.vx = 0;
+  if (Math.abs(O.x - F.x) > 110) F.x = O.x - F.face * 95;
+  while (fa.i < fa.ev.length && F.act.t >= fa.ev[fa.i]) {
+    const w = fa.f[3][Math.min(fa.i, fa.f[3].length - 1)]; fa.i++;
+    O.hitFlash = 0.1; shake(9, 0.15); hitstop = Math.max(hitstop, 0.05); SFX.hit();
+    if (!['blast', 'bolt', 'erase', 'taken'].includes(fa.f[2]) || fa.i > 1) { blood(O.x, O.y - rnd(90, 170), F.face, 26, 0.8); SFX.splat(); }
+    if (!O.def.immortal && O.kind !== 'sans') O.hp = Math.max(1, O.hp - 3);
+    sansFx.push({ type: 'impact', x: O.x - F.face * 10, y: O.y - rnd(110, 190), t: 0, s: 1.3 });
+    burst(O.x + rnd(-30, 30), O.y - 230 - fa.i * 18, w, '#ffffff', 1.1);
+  }
+  if (!fa.done && F.act.t >= fa.end) {
+    fa.done = true; const type = fa.f[2], stump = isStump(O), name = fa.f[0];
+    O.fatalBy = null;
+    if (type === 'eat') { blood(O.x, O.y - 120, F.face, 120, 1.3); SFX.rip(); O.removed.head = true; O.eaten = true; O.weapon = null; if (F.def.regen) F.hp = Math.min(F.def.hp, F.hp + F.def.hp * 0.3); fatalKO(O, F, name + '!'); return; }
+    if (type === 'blast' || type === 'bolt') {
+      if (type === 'bolt') sansFx.push({ type: 'bolt', x: O.x, t: 0.2, F, O, done: true });
+      sansFx.push({ type: 'blast', x: O.x, y: O.y - 120, t: 0, s: 1.6 }); flashT = 0.25; shake(22, 0.6); SFX.heavy(); SFX.thud(); O.soot = 9;
+      for (let i = 0; i < 40; i++) parts.push({ x: O.x, y: O.y - 120, vx: rnd(-600, 600), vy: -rnd(200, 700), r: rnd(3, 8), life: 0.8, fire: true });
+      if (stump) { O.removed.head = true; O.eaten = true; } else { O.vx = F.face * 500; O.vy = -900; O.ground = false; }
+      fatalKO(O, F, name); return;
+    }
+    if (type === 'erase') { eraseT = 1.4; O.eaten = true; O.removed.head = true; fatalKO(O, F, name); return; }
+    if (type === 'taken') { staticFlash = Math.max(staticFlash, 1); O.eaten = true; O.removed.head = true; fatalKO(O, F, name); return; }
+    if (type === 'rip' && !stump && !O.def.regrow && O.kind !== 'sans') { O.hp = 0; ripKill(O, F); burst(F.x, F.y - 330, name + '!', '#ffe14a', 1.3); return; }
+    if (type === 'decap' || stump || type === 'rip') { decap(O, F); blood(O.x, O.y - 150, F.face, 140, 1.3); fatalKO(O, F, name + '!'); return; }
+    blood(O.x, O.y - 130, F.face, 100, 1.2); SFX.slice(); fatalKO(O, F, name + '!');
+  }
+}
 function plan(F, O, ad, dir) {
-  if (isStump(O) && F.st !== 'held' && !O.heldBy) {   // go and finish him off
+  if (helpless(O) && F.st !== 'held' && !F.heldBy && F.ground && FIN[F.kind] && F.arms + F.legs > 0 && !everyone().some(m => m !== F && m.fatal && m.fatal.O === O)) {   // go and finish them
+    if (ad > 100 + (F.def.big ? 50 : 0)) return { mv: dir };
+    if (F.act) return {};
+    if (startFatal(F, O)) return {};
+    if (isStump(O)) { finishStump(F, O); return {}; }
+  }
+  if (isStump(O) && F.st !== 'held' && !O.heldBy && !O.fatalBy) {   // fallback: no finisher available
     if (ad > 95 + (F.def.big ? 50 : 0)) return { mv: dir };
     finishStump(F, O); return {};
   }
@@ -2889,7 +3014,8 @@ function plan(F, O, ad, dir) {
     if (O.act && !O.act.holding && O.act.A && O.act.A.hits && ad < 170 && Math.random() < 0.22 && rdy(F, 'backflip')) { (F.cds = F.cds || {}).backflip = 3; return { act: 'backflip' }; }
     if (ad > 170 && ad < 480 && Math.random() < 0.16 && rdy(F, 'flipstrike')) { (F.cds = F.cds || {}).flipstrike = 5; return { act: 'flipstrike' }; }
   }
-  if ((SPECIAL[k] || EXTRA[k]) && Math.random() < (k === 'penny' ? 0.5 : 0.3) && !F.climb) { const sp = pickSpecial(F, (SPECIAL[k] ? SPECIAL[k](F, O, ad, big) : []).concat(EXTRA[k] ? EXTRA[k](F, O, ad, big) : [])); if (sp) return sp; }
+  const kite = kitePlan(F, O, ad, dir, big); if (kite) return kite;
+  if ((SPECIAL[k] || EXTRA[k]) && Math.random() < (fightT < (F.kiteGo || 0) ? 1 : k === 'penny' ? 0.5 : 0.3) && !F.climb) { const sp = pickSpecial(F, (SPECIAL[k] ? SPECIAL[k](F, O, ad, big) : []).concat(EXTRA[k] ? EXTRA[k](F, O, ad, big) : [])); if (sp) return sp; }
   if (F.lured > 0) return { mv: dir };                                   // walks toward the voice
   if (O.camo > 0 && ad > 200) return r < 0.5 ? { mv: pick([-1, 1]) } : {};   // can't find the pole-shaped thing
   if (k === 'siren') {
@@ -2973,12 +3099,12 @@ function plan(F, O, ad, dir) {
   }
   if (hum(F)) {
     if (k === 'wt' && F.cd2 <= 0 && F.arms > 0 && r < 0.35) return { act: 'brothers' };
-    if (k === 'hero' && Math.random() < 0.45 && F.arms > 0) {
+    if (k === 'hero' && (fightT < (F.kiteGo || 0) || Math.random() < 0.45) && F.arms > 0) {
       const sp = pickSpecial(F, [['storm', 2, 10, ad > 150], ['lightning', 2, 5, ad > 130], ['fireball', 3, 3.2, ad > 130], ['fire', 2, 7, ad < 300], ['cage', 2, 11, ad < 520 && !O.def.big],
         ['sand', 2, 6, true], ['delete', 2, 9, (!!O.weapon && ad < 470) || ad < 300], ['fog', 1.5, 13, ad > 150], ['shift', 1, 5, ad > 420]]);
       if (sp) return sp;
     }
-    if (k === 'freddy' && Math.random() < 0.45) {
+    if (k === 'freddy' && (fightT < (F.kiteGo || 0) || Math.random() < 0.45)) {
       const d = F.dream > 0, arm = F.arms > 0;
       const sp = pickSpecial(F, [['dream', 6, 13, !d], ['stretch', 3, 2.6, d && arm && ad > 160 && ad < 400], ['puppet', 6, 8, d && arm && ad < 600 && !O.def.big], ['sink', 3, 11, d && ad < 150 && !O.def.big],
         ['furnace', 1.5, 8, ad < 400], ['scrape', 1, 10, arm && ad > 220], ['shift', 2, 3, d && ad > 380]]);
