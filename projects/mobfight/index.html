@@ -152,7 +152,7 @@ const DEF = {
     lore: ['Healing factor is SLOW: lost limbs take days to grow back.', 'Twin katanas, pistols, grenades, chimichangas.', 'Breaks the fourth wall to confuse you.'] },
   spidey: { name: 'SPIDER-MAN', body: 'human', hp: 285, spd: 380, jump: 1250, T: 68, ua: 35, la: 35, ul: 47, ll: 47, hr: 24, tw: 42, pow: 1.15, tough: 0.8, wstep: 11,
     lore: ['Spider-sense: dodges hits before they land.', 'Web shots stick you in place. Web-pull, web-swing.', 'Wraps you in a cocoon. Super agile.'] },
-  hulk: { name: 'HULK', body: 'human', hp: 520, spd: 300, jump: 1100, T: 92, ua: 50, la: 48, ul: 56, ll: 54, hr: 30, tw: 74, pow: 1.8, tough: 0.5, armor: true, regen: 2, wstep: 6,
+  hulk: { name: 'HULK', body: 'human', hp: 560, spd: 300, jump: 1100, sc: 1.4, bulk: 1.6, T: 68, ua: 36, la: 34, ul: 42, ll: 40, hr: 25, tw: 66, pow: 1.8, tough: 0.5, armor: true, regen: 2, wstep: 6,
     lore: ['The madder he gets, the stronger he gets.', 'HULK SMASH ground-pound, thunderclap, giant leaps.', 'Throws boulders. Slams you like a toy.'] },
   // the other two brothers (they only rush in when Three Finger calls them)
   saw: { name: 'SAW-TOOTH', body: 'human', hp: 200, spd: 260, jump: 600, T: 76, ua: 39, la: 39, ul: 49, ll: 49, hr: 28, tw: 52, weapon: 'axe', wstep: 7, lore: [] },
@@ -1093,7 +1093,7 @@ function getPose0(F) {
   if (F.st === 'held') {
     const k = Math.sin(t * 22);
     p = j ? J({ lean: -0.1, h1: [36, -34], h2: [28, -20], f1: [8 + 8 * k, 6], f2: [-6 - 8 * k, 2], ht: -0.3 }) : S({ lean: 0, crouch: 0, h1: [30, -20], h2: [22, -10], f1: [8 + 8 * k, 6], f2: [-8 - 8 * k, 2], ht: -0.3, mouth: rg ? 1 : 0.6 });
-    p.jit = 2; return p;
+    p.jit = 2; p.rot = F.rot || 0; return p;
   }
   if (F.act) { const a = F.act; p = Object.assign({}, a.holding ? keyed(a.A.hold, a.ht) : keyed(a.A.keys, a.t)); if (a.holding && a.ht > 0.6 && F.kind === 'scp') p.jit = 2; return p; }
   if (F.kind === 'rake' && F.st !== 'scream') {
@@ -1196,7 +1196,7 @@ function rig(F, P) {
   const [kn2, ft2] = ik(hb[0], hb[1], P.f2[0] * k, -P.f2[1] * k, D.ul, D.ll, -1);
   return { hip, neck, shp, sh1, sh2, head, ha, el1, hd1, el2, hd2, hf, hb, kn1, ft1, kn2, ft2 };
 }
-function toW(F, P, p) { const c = Math.cos(P.rot), s = Math.sin(P.rot), x = p[0] * c - p[1] * s, y = p[0] * s + p[1] * c; return [F.x + F.face * x, F.y + y]; }
+function toW(F, P, p) { const c = Math.cos(P.rot), s = Math.sin(P.rot), k = F.def.sc || 1, x = (p[0] * c - p[1] * s) * k, y = (p[0] * s + p[1] * c) * k; return [F.x + F.face * x, F.y + y]; }
 function dirW(F, P, d) { const c = Math.cos(P.rot), s = Math.sin(P.rot); return [F.face * (d[0] * c - d[1] * s), d[0] * s + d[1] * c]; }
 
 // ================= drawing helpers =================
@@ -1371,7 +1371,7 @@ function drawFighter(F, P) {
   if (F.vanishT > 0) ctx.globalAlpha = clamp(1 - F.vanishT, 0.02, 1);
   if (F.sink) { ctx.beginPath(); ctx.rect(F.x - 400, -2000, 800, GY + 2000); ctx.clip(); }
   const hov = F.kind === 'hero' && F.st !== 'dead' && !F.only ? (F.act && F.act.n === 'storm' ? 60 : 10) + 5 * Math.sin(F.t * 2) : 0;
-  ctx.translate(F.x + (P.jit ? rnd(-P.jit, P.jit) : 0), F.y - hov); ctx.scale(F.face, 1); ctx.rotate(P.rot);
+  ctx.translate(F.x + (P.jit ? rnd(-P.jit, P.jit) : 0), F.y - hov); ctx.scale(F.face, 1); ctx.rotate(P.rot); if (D.sc) ctx.scale(D.sc, D.sc);
   if (F.kind === 'mask' && F.st !== 'dead' && !F.px) {   // cartoon squash & stretch
     let sy = 1;
     if (F.toon && F.toon.type === 'accordion') sy = 0.3 + 0.7 * Math.abs(Math.cos(F.toon.t * 14));
@@ -1463,10 +1463,10 @@ function drawTentacles(F, P, Rg) {
 }
 function drawArm(F, sh, el, hd, C, back) {
   if (hum(F)) {
-    limb([sh, el, hd], back ? 15 : 17, back ? [C.shirtD, C.skinD] : [C.shirt, C.skin]);
-    ctx.strokeStyle = back ? C.skinD : C.skin; ctx.lineWidth = back ? 12 : 13; poly([[(el[0] * 2 + hd[0]) / 3, (el[1] * 2 + hd[1]) / 3], hd]);
+    const bk = F.def.bulk || 1; limb([sh, el, hd], (back ? 15 : 17) * bk, back ? [C.shirtD, C.skinD] : [C.shirt, C.skin]);
+    ctx.strokeStyle = back ? C.skinD : C.skin; ctx.lineWidth = (back ? 12 : 13) * bk; poly([[(el[0] * 2 + hd[0]) / 3, (el[1] * 2 + hd[1]) / 3], hd]);
     drawScratchesLimb(F, back ? 'armB' : 'armF', sh, el, hd, 14);
-    circ(hd[0], hd[1], back ? 8 : 9, back ? C.skinD : C.skin, 4);
+    circ(hd[0], hd[1], (back ? 8 : 9) * bk, back ? C.skinD : C.skin, 4);
   } else {
     const col = back ? C.bodyD : C.body, k = F.def.k || 1;
     limb([sh, el, hd], F.def.lw, [col, col], 5);
@@ -1485,7 +1485,7 @@ function drawArm(F, sh, el, hd, C, back) {
 function drawLeg(F, hp, kn, ft, C, back) {
   if (hum(F)) {
     const c = back ? C.jeansD : C.jeans;
-    limb([hp, kn, ft], back ? 18 : 19, [c, c]); drawScratchesLimb(F, back ? 'legB' : 'legF', hp, kn, ft, 16);
+    limb([hp, kn, ft], (back ? 18 : 19) * (F.def.bulk || 1), [c, c]); drawScratchesLimb(F, back ? 'legB' : 'legF', hp, kn, ft, 16);
     ell(ft[0] + 7, ft[1] - 4, 16, 9, C.boot, 4);
   } else {
     const c = back ? C.bodyD : C.body;
@@ -1909,7 +1909,7 @@ function hitPoint(F) { const P = getPose(F), Rg = rig(F, P); return toW(F, P, [(
 // ================= combat =================
 function inRange(F, O, range) {
   if (!alive(O) || O.st === 'held' || O.inv > 0) return false;
-  const dx = (O.x - F.x) * F.face; return dx > -20 && dx < range && Math.abs(O.y - F.y) < 140;
+  const dx = (O.x - F.x) * F.face; return dx > -20 && dx < range * (F.def.sc || 1) && Math.abs(O.y - F.y) < 140 * (F.def.sc || 1);
 }
 function hit(F, O, dmg, kb, o = {}) {
   if (F && F.buffT > 0) dmg *= 1.4;
@@ -2646,15 +2646,20 @@ Object.assign(ACT.hulk, {
     keys: [[0, HkI], [0.3, Hk({ h1: [96, -10], h2: [90, 0], lean: 0.4, crouch: 10 })], [0.45, Hk({ h1: [20, -130], h2: [0, -128], lean: -0.4, mouth: 1 })], [0.8, Hk({ h1: [-40, -90], h2: [-50, -80], lean: -0.6, mouth: 1 })], [1.1, HkI]] },
   rock: { dur: 1.2, at: 0.75, fn: (F, O) => { shoot(F, O, 'rock', { dmg: 18, spd: 900, h: 190, words: ['CRASH!', 'BOULDER!', 'KRAK!'] }); burst(F.x, F.y - 280, '"HULK THROW!"', '#7be05a', 1); },
     keys: [[0, HkI], [0.3, Hk({ h1: [60, 70], h2: [50, 72], crouch: 34, lean: 0.5 })], [0.55, Hk({ h1: [0, -130], h2: [-20, -128], lean: -0.3, mouth: 1 })], [0.78, Hk({ h1: [100, -40], h2: [90, -30], lean: 0.5 })], [1.2, HkI]] },
+  groundsmash: { dur: 0.45, hits: [[0.15, 0.32]], range: 115, grab: true, swing: true, holdDur: 2.1, grabWord: 'HULK SMASH PUNY!',
+    pound: { first: 0.24, every: 0.42, dmg: 4.5, quake: true, words: ['SMASH!', 'SLAM!', 'CRUNCH!', 'WHAM!'] },
+    keys: [[0, HkI], [0.15, Hk({ h1: [96, 20], h2: [86, 30], lean: 0.45, crouch: 14 })], [0.45, HkI]],
+    hold: rep([[0, Hk({ h1: [16, -104], h2: [6, -100], lean: -0.15, mouth: 1 })], [0.21, Hk({ h1: [118, 70], h2: [108, 74], lean: 0.6, crouch: 36, mouth: 1 })],
+      [0.42, Hk({ h1: [-16, -104], h2: [-26, -100], lean: -0.1, mouth: 1 })], [0.63, Hk({ h1: [-118, 70], h2: [-108, 74], lean: -0.6, crouch: 36, mouth: 1 })]], 2.5, 2.1).concat([[2.1, Hk({ h1: [16, -104], h2: [6, -100], mouth: 1 })]]) },
   roar: { dur: 1.3, at: 0.4, fn: (F, O) => { F.buffT = 4; SFX.scream(); shake(14, 0.6); burst(F.x, F.y - 300, 'ROOOOOAAAR!!', '#7be05a', 1.5); fear(F, O, 1.2, 'TERRIFIED!'); },
     keys: [[0, HkI], [0.35, Hk({ h1: [70, -60], h2: [-50, -60], ht: -0.5, mouth: 1, lean: -0.15, jit: 3 })], [1.1, Hk({ h1: [70, -60], h2: [-50, -60], ht: -0.5, mouth: 1, jit: 3 })], [1.3, HkI]] }
 });
 Object.assign(SPECIAL, {
   dp: (F, O, ad, big) => [['katanas', 3, 4, ad < 150], ['pistols', 2.5, 6, ad > 180], ['grenade', 2, 7, ad > 200], ['chimichanga', 2, 14, F.hp < F.def.hp * 0.6], ['fourthwall', 1.5, 14, ad < 500], ['shift', 1, 7, ad > 220]],
   spidey: (F, O, ad, big) => [['webshot', 3, 4, ad > 160], ['webpull', 2.5, 6, ad > 180 && ad < 600 && !big], ['webswing', 2, 6, ad > 260 && ad < 800], ['webball', 2, 9, ad < 170], ['kickcombo', 3, 3, ad < 140]],
-  hulk: (F, O, ad, big) => [['smash', 3, 5, ad < 230], ['clap', 2.5, 6, ad < 380], ['leap', 2, 7, ad > 280 && ad < 760], ['grabslam', 2.5, 6, ad < 130 && !big], ['rock', 2, 7, ad > 250], ['roar', 1, 14, true]]
+  hulk: (F, O, ad, big) => [['groundsmash', 4, 5, ad < 140 && !big && O.st !== 'down'], ['smash', 3, 5, ad < 230], ['clap', 2.5, 6, ad < 380], ['leap', 2, 7, ad > 280 && ad < 760], ['grabslam', 2.5, 6, ad < 130 && !big], ['rock', 2, 7, ad > 250], ['roar', 1, 14, true]]
 });
-const ARM_MOVES = new Set(['katanas', 'pistols', 'grenade', 'chimichanga', 'webshot', 'webpull', 'webswing', 'webball', 'smash', 'clap', 'grabslam', 'rock', 'dynamite', 'bazooka', 'plunger', 'megabomb', 'guns', 'zoom', 'mallet', 'bomb', 'anvil', 'georgie', 'drain', 'phone', 'frenzy', 'tackle', 'rev', 'dance', 'rush', 'ankle', 'leap', 'voodoo', 'balloon', 'clawcombo', 'devour', 'mcombo', 'bagslam', 'facerip', 'carve', 'knifethrow', 'pouncestab', 'overhead', 'stabcombo', 'throatslam', 'toss', 'gut', 'surgery', 'bow', 'trap', 'axecombo', 'knifedance', 'redslash', 'curse', 'combo', 'stretch', 'puppet', 'scrape', 'fireball', 'cage', 'delete', 'sand', 'storm', 'punch', 'choke', 'slash', 'slash2', 'chop', 'stab', 'spin', 'jab', 'sleep', 'lunge', 'overhand', 'disarm', 'throw', 'hthrow', 'pickup', 'impale', 'finish', 'swipe', 'grab', 'claw', 'flurry', 'rip']);
+const ARM_MOVES = new Set(['groundsmash', 'katanas', 'pistols', 'grenade', 'chimichanga', 'webshot', 'webpull', 'webswing', 'webball', 'smash', 'clap', 'grabslam', 'rock', 'dynamite', 'bazooka', 'plunger', 'megabomb', 'guns', 'zoom', 'mallet', 'bomb', 'anvil', 'georgie', 'drain', 'phone', 'frenzy', 'tackle', 'rev', 'dance', 'rush', 'ankle', 'leap', 'voodoo', 'balloon', 'clawcombo', 'devour', 'mcombo', 'bagslam', 'facerip', 'carve', 'knifethrow', 'pouncestab', 'overhead', 'stabcombo', 'throatslam', 'toss', 'gut', 'surgery', 'bow', 'trap', 'axecombo', 'knifedance', 'redslash', 'curse', 'combo', 'stretch', 'puppet', 'scrape', 'fireball', 'cage', 'delete', 'sand', 'storm', 'punch', 'choke', 'slash', 'slash2', 'chop', 'stab', 'spin', 'jab', 'sleep', 'lunge', 'overhand', 'disarm', 'throw', 'hthrow', 'pickup', 'impale', 'finish', 'swipe', 'grab', 'claw', 'flurry', 'rip']);
 function startAct(F, name) {
   if (F.arms === 0 && ARM_MOVES.has(name)) return;   // no arms, no arm moves
   if (F.camo > 0 && name !== 'camo' && name !== 'lurk') F.camo = 0;   // attacking gives you away
@@ -2695,7 +2700,7 @@ function fall(F, dt) {
 // a grabbed mob keeps fighting: hits the one holding it, and may break free
 function struggle(F, O, dt) {
   if (F.strikeT > 0) F.strikeT -= dt;
-  if (F.hp <= 0 || F.impaled || !O || !O.act || !O.act.holding) return;
+  if (F.hp <= 0 || F.impaled || !O || !O.act || !O.act.holding || O.act.A.swing) return;   // can't fight back while being swung around
   F.sg = (F.sg === undefined ? 0.3 : F.sg) - dt;
   if (F.sg > 0) return;
   F.sg = rnd(0.32, 0.48); F.strikeT = 0.16;
@@ -2883,7 +2888,8 @@ function holdUpdate(F, O, a, dt) {
     if (a.tick <= 0) {
       a.tick = PD.every;
       if (PD.dmg) {
-        O.hp -= PD.dmg * (F.def.pow || 1) * (F.buffT > 0 ? 1.4 : 1); O.hitFlash = 0.07; splat(O); (PD.blade ? SFX.slice : SFX.thud)(); shake(6, 0.12);
+        O.hp -= PD.dmg * (F.def.pow || 1) * (F.buffT > 0 ? 1.4 : 1); O.hitFlash = 0.07; splat(O); (PD.blade ? SFX.slice : SFX.thud)(); shake(PD.quake ? 16 : 6, PD.quake ? 0.2 : 0.12);
+        if (PD.quake) { sansFx.push({ type: 'quake', x: O.x, t: 0.3 }); hitstop = Math.max(hitstop, 0.05); for (let i = 0; i < 14; i++) parts.push({ x: O.x + rnd(-50, 50), y: GY - 4, vx: rnd(-300, 300), vy: -rnd(100, 380), r: rnd(3, 7), life: 0.55, dust: true }); }
         const pt = hitPoint(O); blood(pt[0], pt[1], F.face, 16, 0.8); if (Math.random() < 0.65) burst(pt[0], pt[1] - 40, pick(PD.words), '#ff3b3b', 0.9);
         if (O.hp <= 0) { O.rot = 0; F.act = null; O.heldBy = null; O.st = 'hurt'; kill(O, F, { blade: PD.blade }); return; }
       }
@@ -2985,6 +2991,11 @@ function placeHeld(F, O) {
   if (F.act.A.impale) { const h = toW(F, P, Rg.hd1), d = dirW(F, P, [Math.cos(P.wa), Math.sin(P.wa)]); anchor = [h[0] + d[0] * 62, h[1] + d[1] * 62]; local = [(OR.hip[0] + OR.neck[0]) / 2, (OR.hip[1] + OR.neck[1]) / 2]; }
   else if (F.kind !== 'scp') { anchor = toW(F, P, F.act.A.hand === 2 ? Rg.hd2 : Rg.hd1); local = OR.neck; }
   else { const a1 = toW(F, P, Rg.hd1), a2 = toW(F, P, Rg.hd2); anchor = [(a1[0] + a2[0]) / 2, (a1[1] + a2[1]) / 2]; local = [(OR.hip[0] + OR.neck[0]) / 2, (OR.hip[1] + OR.neck[1]) / 2]; }
+  if (F.act.A.swing) {   // Hulk swinging them by the leg: body points away from his shoulder, slammed flat on each side
+    const sh = toW(F, P, Rg.sh1), dwx = anchor[0] - sh[0], dwy = anchor[1] - sh[1], r = Math.atan2(-dwx * O.face, dwy); O.rot = r;
+    const k = O.def.sc || 1, c = Math.cos(r), s = Math.sin(r), l0 = local[0] * k, l1 = local[1] * k;
+    O.x = anchor[0] - O.face * (l0 * c - l1 * s); O.y = Math.min(GY, anchor[1] - (l0 * s + l1 * c)); O.vx = O.vy = 0; return;
+  }
   O.x = anchor[0] - O.face * local[0]; O.y = Math.min(GY, anchor[1] - local[1]); O.vx = O.vy = 0;
 }
 
@@ -3662,7 +3673,7 @@ function choose(k) {
   ac(); slots[active] = k;
   if (active === 0) active = 1;
 }
-function figH(k) { const D = DEF[k]; return (D.ul + D.ll) * 0.96 + D.T + D.hr * 2 + (k === 'siren' ? 80 : 0); }
+function figH(k) { const D = DEF[k]; return ((D.ul + D.ll) * 0.96 + D.T + D.hr * 2 + (k === 'siren' ? 80 : 0)) * (D.sc || 1); }
 function drawPreview(k, cx, by, maxH, face) {
   const F = PV[k], s = Math.min(1.25, maxH / figH(k));
   F.face = face; F.x = 0; F.y = 0;
