@@ -73,10 +73,11 @@ _SB = [0, 44, 115, 154, 227, 275, 316, 337, 390, 425, 493, 574, 614, 662, 738, 7
        1312, 1333, 1364, 1421, 1467, 1492, 1541, 1558, 1624, 1643, 1684, 1752, 1783, 1827, 1874, 1948, 1993, 2038, 2075, 2112, 2158, 2208]
 HARD = {'s17', 's36'}
 SHOTS = []
+LONGXF = {'s43': 9, 's49': 9}
 for k, a_ in enumerate(_SB):
     b_ = (_SB[k + 1] - 1) if k + 1 < len(_SB) else TOTAL - 1
     sid = f's{k + 1:02d}'; nxt = f's{k + 2:02d}'
-    SHOTS.append((sid, a_, b_, 'camp', 0 if (k + 1 == len(_SB) or nxt in HARD) else 5, 0))
+    SHOTS.append((sid, a_, b_, 'camp', 0 if (k + 1 == len(_SB) or nxt in HARD) else LONGXF.get(nxt, 5), 0))
 SID = {s[0]: s for s in SHOTS}
 def shot_at(f):
     for s in SHOTS:
@@ -465,8 +466,9 @@ def shy(f):
         return SDK, o
     # sits in the corner and covers his face again (WINNER)
     cov = smooth(ramp(f, COVER - 6, COVER + 4))
-    o.update(yaw=YSIT, sit=1.0, hunch=0.5 + 0.1 * cov + 0.03 * math.sin(f * 0.15), tp=1 if f == SITC else 0, arms='hands' if cov < 0.99 else 'cover',
-             hands=(LV((-0.45, 0.6, 0.62), (-0.06, 1.55, 0.5), cov), LV((0.45, 0.6, 0.62), (0.06, 1.55, 0.5), cov)), scream=0.0,
+    sob = max(0.0, math.sin(f * 0.55)) ** 2 * (0.6 + 0.4 * max(0.0, math.sin(f * 0.09)))   # sobbing in bursts
+    o.update(yaw=YSIT, sit=1.0, hunch=0.5 + 0.1 * cov + 0.03 * math.sin(f * 0.15) + 0.14 * sob, head_tilt=7 * sob - 3, tp=1 if f == SITC else 0, arms='hands' if cov < 0.99 else 'cover',
+             hands=(LV((-0.45, 0.6, 0.62), (-0.06, 1.55 - 0.08 * sob, 0.5), cov), LV((0.45, 0.6, 0.62), (0.06, 1.55 - 0.08 * sob, 0.5), cov)), scream=0.0,
              head_turn=snapv(f, [(SITC, 0), (1970, -10), (COVER, 0)], 6) + 2 * math.sin(f * 0.21))
     return SSIT, o
 
