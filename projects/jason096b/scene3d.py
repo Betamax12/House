@@ -995,7 +995,7 @@ for k in range(40):   # the far shore
 _cpine(-5.4, -3.2, 9.6, PINEC3); _cpine(-5.9, 1.6, 9.0, PINEC)   # the two pines Siren Head steps out between ("a neck as tall as a pine")
 # three young pines that snap (hinge at y 0.9)
 TBRK = []
-for (x_, z_, h_) in ((2.5, 0.62, 4.8), (4.0, 0.78, 5.2), (5.5, 0.92, 4.6)):
+for (x_, z_, h_) in ():   # (the rematch: no snap pines on the flight line)
     T_ = grp('ctb', (x_, 0, z_), parent=CG)
     obj('ctbs', g_cyl(0.13, 0.16, 0.9, 8), TRKC, (0, 0.45, 0), parent=T_, ink=0.004)
     obj('ctbj', g_cone(0.16, 0.18, 8), mat_toon('#d8c29a', 0.9, 0.0), (0, 0.92, 0), parent=T_, ink=0.003)    # splintered stump top
@@ -1028,9 +1028,6 @@ def cabin(name, x_, z_, ry, porch=False):
         obj(name + 'pr', g_box(4.2, 0.1, 1.8), ROOFC, (0, 2.62, -2.55), (-0.12, 0, 0), C_, ink=0.005)
     return C_
 C1 = cabin('cab1', 4.5, 7.5, math.radians(-8), porch=True); C2 = cabin('cab2', 10.0, 4.5, math.radians(-50)); C3 = cabin('cab3', -2.5, 10.5, math.radians(12))
-sign(CG, 'ccamp', 'campsign', 2.2, 1.0, (8.2, 1.6, -1.8), rot=(0, -0.5, 0))
-obj('ccampp1', g_cyl(0.06, 0.07, 2.2, 8), mat_toon('#3e2a1a'), (7.25, 1.1, -1.25), parent=CG, ink=0.004)
-obj('ccampp2', g_cyl(0.06, 0.07, 2.2, 8), mat_toon('#3e2a1a'), (9.15, 1.1, -2.35), parent=CG, ink=0.004)
 # the camp radio on C1's porch table
 RAD = grp('cradio', (0.9, 0, -2.6), parent=C1)
 obj('crtab', g_box(0.9, 0.08, 0.6), mat_toon('#4a3020', 0.8, 0.05), (0, 0.85, 0), parent=RAD, ink=0.004)
@@ -1071,7 +1068,7 @@ for k in range(36):
     obj('cbush', g_sphere(1.0, 10, 7), mat_toon(['#1e3a24', '#244a2c', '#1a3020'][k % 3], 0.9, 0.0), (x_, 0.14, z_), parent=CG, ink=0.004, smooth=True).scale = (CR.uniform(0.35, 0.7), CR.uniform(0.22, 0.4), CR.uniform(0.35, 0.7))
 obj('ccanoe', g_rbox(0.7, 0.3, 3.6, 0.15, 3), mat_toon('#2f6fb8', 0.6, 0.1), (9.5, 0.16, -5.3), (0, 0.3, 0), CG, ink=0.005)
 obj('ccanoe2', g_rbox(0.7, 0.3, 3.4, 0.15, 3), mat_toon('#c84a30', 0.6, 0.1), (11.0, 0.16, -4.6), (0, 0.5, 0), CG, ink=0.005)
-for k in range(9): obj('clog', g_cyl(0.11, 0.11, 1.0, 9), mat_tex('logs', rep=(1, 1)), (12.2 + (k % 3) * 0.23, 0.12 + (k // 3) * 0.2, 1.5), (P2, 0, 0), CG, ink=0.003)
+for k in range(0): obj('clog', g_cyl(0.11, 0.11, 1.0, 9), mat_tex('logs', rep=(1, 1)), (12.2 + (k % 3) * 0.23, 0.12 + (k // 3) * 0.2, 1.5), (P2, 0, 0), CG, ink=0.003)
 FFLY = [obj('cffly', g_sphere(0.03, 6, 4), mat_emit('#d8ff7a', 4.0), (0, 0, 0), parent=CG, ink=0, shadow=False, share='cffly') for _ in range(14)]
 FFP = [(CR.uniform(-6, 12), CR.uniform(0.5, 2.2), CR.uniform(-4, 9), CR.uniform(0, 6)) for _ in range(14)]
 # FX pools: glass shards, splash, lake ripples, sparks (wire), static rings
@@ -1119,8 +1116,8 @@ def anim_camp(f):
         s_t = sp['t']; p = sp['pos']
         for k, o_ in enumerate(SPL):
             rr = _cr.Random(700 + k); a_ = rr.uniform(0, math.tau); r0 = rr.uniform(0.5, 4.5) * sp.get('w', 1.0)
-            vy = rr.uniform(5, 11); y_ = vy * s_t - 4.9 * s_t * s_t; o_.hide_render = y_ < -0.1 or s_t > 3.0
-            sz = rr.uniform(0.25, 0.6) * (1 + s_t)
+            vy = rr.uniform(5, 11) * sp.get('v', 1.0); y_ = vy * s_t - 4.9 * s_t * s_t; o_.hide_render = y_ < -0.1 or s_t > 3.0
+            sz = rr.uniform(0.25, 0.6) * (1 + s_t) * sp.get('sz', 1.0)
             o_.location = (p[0] + math.cos(a_) * r0 * (1 + s_t * 0.6) * (1 if k % 2 else 0.6), max(-0.1, y_), p[2] + math.sin(a_) * r0 * 0.6 * (1 + s_t * 0.6)); o_.scale = (sz, sz * 1.3, sz)
         for k, o_ in enumerate(SPLR):
             u = s_t * 0.8 - k * 0.3; o_.hide_render = not (0 < u < 2.5); s2 = 1 + 7 * max(0, u); o_.location = (p[0], -0.08, p[2]); o_.scale = (s2 * 1.4, s2, 1)
@@ -1142,6 +1139,89 @@ def anim_camp(f):
         for o_ in BDROP: o_.hide_render = True
     anim_pool(f)
 ANIM['camp'] = anim_camp
+
+# ================================================================== THE REMATCH (camp set additions) ==================================================================
+# Jason's flight line runs along +x at z -2.5: three sheds (S1..S3 at x 0.6 / 3.6 / 6.6, walls at x +-0.9 break open) and a canoe at x 9.2.
+# The dock runs into the lake from (12.6, -4.6) to z -13. The leg pine stands at (15.0, -0.6). The woodshed corner (log walls) at x 12.2..14.2,
+# z 1.0..3.0 (inside corner at (14.0, 2.8)). A third canoe on the shore at (7.8, -5.0) for the campers to hide behind.
+SHX = (0.6, 3.6, 6.6); SHZ = -2.5
+XWALL = []      # [(intact, [broken pieces]) ...] 6 walls in order of impact: S1 west, S1 east, S2 west, ...
+XDEB = []       # plank debris per wall
+PLANKM = mat_toon('#8a6440', 0.85, 0.03); PLANKD = mat_toon('#5e4028', 0.85, 0.03); SPLIN = mat_toon('#d8c29a', 0.9, 0.0)
+for i, cx in enumerate(SHX):
+    g = grp(f'xshed{i}', (cx, 0, SHZ), parent=CG)
+    for sz in (-1, 1): obj(f'xshs{i}' if sz < 0 else f'yshs{i}', g_box(1.8, 2.1, 0.1), WOODC, (0, 1.05, sz * 1.25), parent=g, ink=0.006)   # the +z side wall + roofs may hide for a cutaway
+    for sz in (-1, 1): obj(f'yshr{i}', g_box(2.1, 0.1, 1.55), ROOFC, (0, 2.42, sz * 0.66), (sz * 0.55, 0, 0), g, ink=0.006)
+    for sx in (-1, 1):
+        obj(f'xshg{i}', g_box(0.1, 0.62, 1.9), WOODC, (sx * 0.9, 2.36, 0), parent=g, ink=0.004).scale = (1, 1, 1)
+        W0 = obj(f'xshw{i}', g_box(0.1, 2.1, 2.5), WOODC, (sx * 0.9, 1.05, 0), parent=g, ink=0.006)
+        BR = grp(f'xshb{i}', (sx * 0.9, 0, 0), parent=g)
+        obj(f'xshb{i}a', g_box(0.1, 0.35, 2.5), WOODC, (0, 0.175, 0), parent=BR, ink=0.006)
+        obj(f'xshb{i}b', g_box(0.1, 0.36, 2.5), WOODC, (0, 1.92, 0), parent=BR, ink=0.006)
+        for sz in (-1, 1): obj(f'xshb{i}c', g_box(0.1, 1.4, 0.62), WOODC, (0, 1.05, sz * 0.94), parent=BR, ink=0.006)
+        rr = _cr.Random(40 + i * 2 + (sx > 0))
+        for k in range(14):   # jagged splinters round the hole
+            side = k % 4; u = rr.uniform(-0.9, 0.9)
+            if side == 0: loc = (0, 0.35, u * 0.62); rot = (rr.uniform(-0.4, 0.4), 0, 0); dim = (0.08, rr.uniform(0.12, 0.3), 0.05)
+            elif side == 1: loc = (0, 1.74, u * 0.62); rot = (rr.uniform(-0.4, 0.4), 0, 0); dim = (0.08, rr.uniform(0.12, 0.3), 0.05)
+            else: loc = (0, 1.05 + u * 0.7, (-0.63 if side == 2 else 0.63)); rot = (rr.uniform(-0.5, 0.5) + P2, 0, 0); dim = (0.08, rr.uniform(0.12, 0.28), 0.05)
+            obj(f'xshb{i}s', g_box(*dim), SPLIN, loc, rot, BR, ink=0.003)
+        for c_ in [BR] + list(BR.children_recursive): c_.hide_render = True
+        XWALL.append((W0, BR))
+        XDEB.append([obj('xdeb', g_box(0.07, 0.55, 0.025), PLANKM if k % 2 else PLANKD, (0, -9, 0), parent=CG, ink=0.003, share='xdeb%d' % (k % 2)) for k in range(12)])
+    obj(f'xshf{i}', g_box(1.8, 0.04, 2.5), mat_tex('planks', rep=(1, 1)), (0, 0.02, 0), parent=g, ink=0)
+# the canoe on the flight line (lengthwise along z) and its two halves
+XCAN = grp('xcanoe', (9.2, 0.16, SHZ), parent=CG)
+XCANW = obj('xcanw', g_rbox(0.7, 0.3, 3.4, 0.15, 3), mat_toon('#2a8a6a', 0.6, 0.1), (0, 0, 0), parent=XCAN, ink=0.005)
+XCH = []
+for sz in (-1, 1):
+    h_ = grp('xcanh', (0, 0, sz * 0.85), parent=XCAN)
+    obj('xcanhm', g_rbox(0.7, 0.3, 1.6, 0.12, 3), mat_toon('#2a8a6a', 0.6, 0.1), (0, 0, 0), parent=h_, ink=0.005)
+    obj('xcanhs', g_box(0.62, 0.22, 0.05), SPLIN, (0, 0, -sz * 0.8), parent=h_, ink=0.003)
+    XCH.append(h_)
+    for c_ in [h_] + list(h_.children_recursive): c_.hide_render = True
+obj('ccanoe3', g_rbox(0.7, 0.3, 3.4, 0.15, 3), mat_toon('#d8a02a', 0.6, 0.1), (7.8, 0.16, -5.0), (0, -0.25, 0), CG, ink=0.005)
+# the dock
+XDK = grp('xdock', (12.6, 0, 0), parent=CG)
+for k in range(34): obj('xdkp', g_box(1.6, 0.06, 0.24), mat_tex('planks', rep=(1, 0.2)), (0, 0.36, -4.6 - k * 0.25), parent=XDK, ink=0.003)
+for z_ in (-4.8, -6.8, -8.8, -10.8, -12.6):
+    for sx in (-1, 1): obj('xdkpost', g_cyl(0.08, 0.08, 1.3, 8), mat_toon('#3e2a1a'), (sx * 0.72, -0.2, z_), parent=XDK, ink=0.004)
+for sx in (-1, 1): obj('xdkrail', g_box(0.08, 0.08, 8.4), mat_toon('#5a4028'), (sx * 0.76, 0.42, -8.8), parent=XDK, ink=0.003)
+# the leg pine
+XPINE = _cpine(15.0, -0.6, 8.2, PINEC3)
+# the woodshed corner: two stacked-log walls + a slanted plank roof (096 sits in the inside corner at (14.0, 2.8))
+XWS = grp('xwshed', (0, 0, 0), parent=CG)
+for k in range(7):
+    obj('xwlog', g_cyl(0.12, 0.12, 2.2, 9), mat_tex('logs', rep=(1, 1)), (13.2, 0.12 + k * 0.23, 3.05), (0, 0, P2), XWS, ink=0.003)
+    obj('xwlog', g_cyl(0.12, 0.12, 2.2, 9), mat_tex('logs', rep=(1, 1)), (14.25, 0.12 + k * 0.23, 2.0), (P2, 0, 0), XWS, ink=0.003)
+obj('ywroof', g_box(2.4, 0.08, 2.4), mat_tex('planks', rep=(1, 1)), (13.2, 1.95, 2.0), (-0.18, 0, 0.12), XWS, ink=0.004)
+for x_, z_ in ((12.1, 0.9), (12.1, 3.0), (14.3, 0.9)): obj('ywpost', g_cyl(0.06, 0.06, 1.9, 8), mat_toon('#3e2a1a'), (x_, 0.95, z_), parent=XWS, ink=0.003)
+def anim_rematch(f):
+    t = f / 30.0; xh = FXS.get('xhit') or []
+    for w_, (W0, BR) in enumerate(XWALL):
+        ht = xh[w_] if w_ < len(xh) else None; on = ht is not None and ht >= 0
+        W0.hide_render = on
+        for c_ in [BR] + list(BR.children_recursive): c_.hide_render = not on
+        bpy.context.view_layer.update()
+        c0 = ROOT.matrix_world.inverted() @ W0.matrix_world.translation
+        for k, o_ in enumerate(XDEB[w_]):
+            if not on or ht > 6.0: o_.hide_render = True; continue
+            rr = _cr.Random(1000 + w_ * 31 + k)
+            v = (rr.uniform(2.5, 6.5), rr.uniform(0.8, 4.0), rr.uniform(-2.2, 2.2)); p0 = (c0.x, 0.5 + rr.uniform(0.0, 1.3), c0.z + rr.uniform(-0.6, 0.6))
+            tl = (v[1] + math.sqrt(v[1] * v[1] + 19.6 * p0[1])) / 9.8; tt = min(ht, tl)
+            o_.hide_render = False
+            o_.location = (p0[0] + v[0] * tt, max(0.02, p0[1] + v[1] * tt - 4.9 * tt * tt), p0[2] + v[2] * tt)
+            sp = tt * rr.uniform(6, 14); o_.rotation_euler = (sp + k, sp * 0.7, (P2 if ht >= tl else sp * 0.5))
+    ct = FXS.get('xcanoe'); split = ct is not None and ct >= 0
+    XCANW.hide_render = split
+    for i_, h_ in enumerate(XCH):
+        for c_ in [h_] + list(h_.children_recursive): c_.hide_render = not split
+        if split:
+            sz = -1 if i_ == 0 else 1; tt = min(ct, 0.7); y_ = max(0.0, 2.6 * tt - 4.9 * tt * tt)
+            h_.location = (1.8 * tt, y_, sz * (0.85 + 1.6 * tt)); h_.rotation_euler = (sz * 2.4 * tt, 1.2 * tt * sz, 0.6 * tt)
+_acamp3 = ANIM['camp']
+def _anim_camp3(f): _acamp3(f); anim_rematch(f)
+ANIM['camp'] = _anim_camp3
 # ================================================================== TENTACLES, THE DESK LAMP, FLOATING CARDS (world space) ==================================================================
 TENTS = make_tents('tent', 4)
 WLAMP = grp('wlamp', (0, 0, 0))
@@ -1154,7 +1234,7 @@ _ll = bpy.data.objects.new('lmpl', LMPD); S.collection.objects.link(_ll); _ll.pa
 HCARDS = {}
 for tx, w, h in tuple((n_, 1.0, 1.0) for n_ in ('fx_burst', 'fx_smash', 'fx_crash', 'fx_slam', 'fx_crunch', 'fx_rip', 'fx_scream', 'fx_slash', 'fx_bam', 'fx_thud', 'fx_crack', 'fx_whack',
                  'fx_kaboom', 'fx_squelch', 'fx_kick', 'fx_qmark', 'fx_smear', 'fx_stab', 'fx_shnk', 'fx_giggle', 'fx_fwoosh', 'fx_grab', 'fx_shlick', 'fx_whump', 'fx_slice', 'fx_catch', 'fx_chop', 'fx_squish', 'fx_wham', 'fx_snap', 'fx_static', 'fx_hack', 'fx_eee', 'fx_splash', 'fx_zap', 'fx_stomp', 'fx_wail', 'fx_land')) + (('name_jason', 1.6, 0.4), ('name_shy', 1.6, 0.4), ('name_jeff', 1.6, 0.4), ('name_siren', 1.6, 0.4), ('tag_help', 1.6, 0.4), ('tag_40ft', 1.0, 0.5), ('tag_vs', 1.0, 0.5), ('tag_x6', 1.0, 0.5), ('tag_sleep', 1.6, 0.4), ('tag_cantdie', 1.5, 0.5), ('tag_dontlook', 1.5, 0.5),
-                 ('tag_time', 1.5, 0.5), ('winner', 1.0, 0.5), ('clock307', 1.0, 0.5), ('phone_load', 0.5625, 1.0), ('phone_face', 0.5625, 1.0), ('fx_bloodscreen', 0.5625, 1.0), ('black', 1.0, 1.0), ('black2', 1.0, 1.0)):
+                 ('tag_time', 1.5, 0.5), ('winner', 1.0, 0.5), ('winner_096', 1.0, 0.5), ('clock307', 1.0, 0.5), ('phone_load', 0.5625, 1.0), ('phone_face', 0.5625, 1.0), ('fx_bloodscreen', 0.5625, 1.0), ('black', 1.0, 1.0), ('black2', 1.0, 1.0)):
     G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=tx not in ('black', 'black2', 'clock307', 'phone_load', 'phone_face'), unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
 DUST = puff_pool(None, 10, '#cdbfa8')
 def anim_world(f):
@@ -2209,12 +2289,12 @@ def make_shy(name='shy'):
         t_.location = (-sx * 0.06, -0.08, 0.02); t_.rotation_euler = (0.3, 0, sx * 0.9); D['thumb'][sd] = t_
     D['foot'] = {sd: _o(f'{name}_ft{sd}', _ell(1.0, (0.05, 0.03, 0.12)), M, parent=G, smooth=True, ink=0.004) for sd in ('L', 'R')}
     return D
-def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15, hand_axes=None, curl=(0.0, 0.0), elbows=1.0):
+def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=0.0, show=True, hands=None, head_turn=0.0, crouch=0.15, hand_axes=None, curl=(0.0, 0.0), elbows=1.0, sit=0.0):
     G = D['G']; G.location = pos; G.rotation_euler = (0, math.radians(yaw), 0)
     for o_ in G.children_recursive: o_.hide_render = not show
     if not show: return
     gait = max(walk, run); ph = t * (7.0 if run > walk else 4.0)
-    P = Vector((0, 1.12 - 0.12 * crouch + 0.03 * gait * abs(math.sin(ph)), 0.04 * run))
+    P = Vector((0, 1.12 - 0.12 * crouch + 0.03 * gait * abs(math.sin(ph)), 0.04 * run)); P.y = P.y + (0.24 - P.y) * sit
     hu = hunch + 0.25 * run; sp = Vector((0, math.cos(hu), math.sin(hu)))
     C = P + sp * 0.42; N = C + sp * 0.3; Hd = N + Vector((0, 0.16, 0.09 + 0.1 * hu))
     D['pelvis'].location = P; _place(D['segs']['waist'], P, C + sp * -0.1)
@@ -2229,6 +2309,7 @@ def pose_shy(D, pos, yaw, t, arms='hang', walk=0.0, run=0.0, hunch=0.25, scream=
         hip = P + Vector((sx * 0.1, -0.04, 0))
         fz = (0.34 if run > walk else 0.22) * gait * math.sin(ph2); fy = 0.12 * gait * max(0, math.cos(ph2))
         foot = Vector((sx * 0.19, 0.05 + fy, fz + 0.06))
+        foot = foot.lerp(Vector((sx * 0.26, 0.05, 0.62)), sit)
         K, F = _ik2(hip, foot, 0.55, 0.55, (0, 0, 1)); K = K + Vector((sx * 0.04, 0, 0))
         _place(D['segs']['th' + sd], hip, K); _place(D['segs']['sh' + sd], K, F); D['knobs']['kn' + sd].location = K
         D['foot'][sd].location = F + Vector((0, -0.03, 0.06)); D['foot'][sd].rotation_euler = (0, 0, 0)
@@ -3220,6 +3301,64 @@ CHAIN = [obj('fx_chain', g_torus(0.045, 0.012, 10, 5), CHAINM, (0, 0, 0), parent
 BUBM = mat_toon('#d8f8ff', 0.1, 0.5, emit='#a8e8ff', emit_s=0.8)
 BUBS = [obj('fx_bub', g_sphere(1.0, 8, 6), BUBM, (0, 0, 0), parent=ROOT, ink=0.002, smooth=True, shadow=False, share='fx_bub') for _ in range(36)]
 RIPW = [obj('fx_ripw', g_ring(0.92, 1.0, 32), mat_toon('#c8dcff', 0.2, 0.3, emit='#a8c0ff', emit_s=1.2), (0, 0, 0), (-P2, 0, 0), ROOT, ink=0, shadow=False, share='fx_ripw') for _ in range(4)]
+
+# ---- Jason's hockey mask as a loose prop (falls off 096's face into the mud; floats on the lake at the end)
+HMASK = grp('fx_hmask', parent=ROOT)
+obj('fx_hmb', _ell(1.0, (0.128, 0.162, 0.06)), mat_toon('#ece6d6', 0.6, 0.1, emit='#ece6d6', emit_s=0.3), (0, 0, 0), parent=HMASK, ink=0.008, smooth=True)
+_bm, _m = _decal_shell(1.0, os.path.join(C3_TEX, 'jason_mask_crack.png'), sc=(0.131, 0.165, 0.063), R0=0.165, zmin=0.0)
+obj('fx_hmd', _bm, _m, (0, 0, 0.002), parent=HMASK, ink=0, shadow=False)
+HMASK.scale = (1.22, 1.22, 1.22)
+# ---- Jason in pieces: arms, legs, head (origin = the torn end; limb runs down local -y)
+JSH = mat_toon('#4f6b4a', 0.95, 0.03); JSHd = mat_toon('#3f573b', 0.95, 0.03); JPA = mat_toon('#8a8780', 0.95, 0.03)
+JSK = mat_toon('#b79a8c', 0.95, 0.02, emit='#b79a8c', emit_s=0.15); JBO = mat_toon('#1d1b20', 0.7, 0.15); JHM = mat_toon('#6f665a', 0.95, 0.02)
+GORE = mat_toon('#a3101c', 0.35, 0.3, emit='#6a0810', emit_s=0.35); BONE = mat_toon('#efe6d2', 0.8, 0.05, emit='#efe6d2', emit_s=0.2)
+def _cap(nm, par, r, y=0.0):
+    obj(nm + 'c', _ell(1.0, (r, r * 0.35, r)), GORE, (0, y, 0), parent=par, ink=0.004, smooth=True)
+    obj(nm + 'b', g_sphere(r * 0.38, 8, 6), BONE, (0, y + r * 0.18, 0), parent=par, ink=0.002, smooth=True)
+    for k in range(3): obj(nm + 'd', _ell(1.0, (0.012, 0.03 + 0.012 * k, 0.012)), GORE, (r * 0.7 * math.cos(k * 2.1), y - 0.04 - 0.01 * k, r * 0.7 * math.sin(k * 2.1)), parent=par, ink=0, smooth=True)
+JPARTS = {}
+for sd in 'LR':
+    g = grp('fx_jarm' + sd, parent=ROOT); sx = -1 if sd == 'L' else 1
+    obj('fx_jaua', g_cyl(0.075, 0.085, 0.36, 12), JSH, (0, -0.18, 0), parent=g, ink=0.008, smooth=True)
+    obj('fx_jacf', g_cyl(0.088, 0.088, 0.06, 14), JSHd, (0, -0.37, 0), parent=g, ink=0.006, smooth=True)
+    obj('fx_jafa', g_cyl(0.058, 0.07, 0.32, 12), JSK, (0, -0.54, 0), parent=g, ink=0.007, smooth=True)
+    obj('fx_jafi', _ell(1.0, (0.075, 0.085, 0.07)), JSK, (0, -0.76, 0), parent=g, ink=0.006, smooth=True)
+    obj('fx_jath', _ell(1.0, (0.025, 0.045, 0.025)), JSK, (-sx * 0.06, -0.74, 0.03), parent=g, ink=0.004, smooth=True)
+    _cap('fx_jac', g, 0.088); JPARTS['arm' + sd] = g
+    g = grp('fx_jleg' + sd, parent=ROOT)
+    obj('fx_jlth', g_cyl(0.09, 0.11, 0.46, 12), JPA, (0, -0.23, 0), parent=g, ink=0.009, smooth=True)
+    obj('fx_jlkn', g_sphere(0.095, 12, 8), JPA, (0, -0.47, 0), parent=g, ink=0.008, smooth=True)
+    obj('fx_jlsh', g_cyl(0.075, 0.09, 0.44, 12), JPA, (0, -0.7, 0), parent=g, ink=0.008, smooth=True)
+    obj('fx_jlbt', _ell(1.0, (0.085, 0.06, 0.16)), JBO, (0, -0.95, 0.06), parent=g, ink=0.006, smooth=True)
+    _cap('fx_jlc', g, 0.11); JPARTS['leg' + sd] = g
+g = grp('fx_jhead', parent=ROOT); _hh = grp('fx_jheads', parent=g); _hh.scale = (1.22, 1.22, 1.22)
+obj('fx_jhsk', _ell(1.0, (0.135, 0.165, 0.145)), JHM, (0, 0, 0), parent=_hh, ink=0.01, smooth=True)
+_bm, _m = _decal_shell(1.0, os.path.join(C3_TEX, 'jason_face.png'), sc=(0.137, 0.167, 0.147), R0=0.17, zmin=0.0)
+obj('fx_jhfd', _bm, _m, (0, 0, 0), parent=_hh, ink=0, shadow=False)
+for i in range(7):
+    a = i * 0.9; obj('fx_jhl', _ell(1.0, (0.04, 0.03, 0.04)), JHM, (0.1 * math.sin(a), 0.1 + 0.04 * math.cos(a * 1.7), -0.05 + 0.06 * math.cos(a)), parent=_hh, ink=0.004, smooth=True)
+obj('fx_jhn', g_cyl(0.075, 0.075, 0.1, 12), JHM, (0, -0.22, -0.02), parent=g, ink=0.006, smooth=True)
+_cap('fx_jhc', g, 0.075, -0.27); JPARTS['head'] = g
+for g in JPARTS.values():
+    for c_ in [g] + list(g.children_recursive): c_.hide_render = True
+def place_parts(f):
+    """FX 'jparts': [{'k': 'armL', 'pos': [...], 'rot': [deg x, y, z]} | {'k': 'armL', 'held': 'L'|'R', 'u': 0..1}] (held = in 096's fist)."""
+    on = {}
+    for p_ in FXS.get('jparts') or []: on[p_['k']] = p_
+    for k, g in JPARTS.items():
+        p_ = on.get(k)
+        for c_ in [g] + list(g.children_recursive): c_.hide_render = p_ is None
+        if p_ is None: continue
+        if p_.get('held') and 'shy' in RIGS and not RIGS['shy']['G'].hide_render:
+            W_ = RIGS['shy']; bpy.context.view_layer.update(); hw = _w(W_['hand'][p_['held']]) + _w(W_['hand'][p_['held']]) * 0 
+            if k == 'head':
+                g.location = hw + Vector((0, -0.2, 0)); g.rotation_mode = 'XYZ'; g.rotation_euler = (0.2, math.radians(p_.get('yaw', 0)), 0.15 * math.sin(f * 0.2)); continue
+            up = Vector((0.08 * math.sin(f * 0.21 + len(k)), 1.0, 0.08 * math.cos(f * 0.17))).normalized()
+            d0 = Vector(p_.get('d0') or (0, 1, 0)).normalized(); u = clamp(p_.get('u', 1.0))
+            d = d0.lerp(up, u).normalized(); L_ = 0.97 if k.startswith('leg') else 0.8
+            g.location = hw - d * L_ + Vector((0, -0.02, 0)); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = Vector((0, -1, 0)).rotation_difference(d)
+        else:
+            g.location = tuple(p_['pos']); g.rotation_mode = 'XYZ'; g.rotation_euler = tuple(math.radians(v) for v in p_.get('rot', (0, 0, 0)))
 FADEM = mat_fade('#000000'); FADE = obj('fx_fade', g_plane(4, 4), FADEM, (0, 0, -0.12), (0, 0, 0), cam, ink=0, shadow=False)
 def anim_props(f):
     t = f / 30.0
@@ -3243,6 +3382,9 @@ def anim_props(f):
     for k, o_ in enumerate(RIPW):
         if not rw: o_.hide_render = True; continue
         u = (t * 0.7 + k / 4.0) % 1.0; o_.hide_render = u > 0.92; s_ = 0.15 + 1.2 * u; o_.location = tuple(rw); o_.scale = (s_, s_, 1)
+    hm = FXS.get('hmask')
+    for c_ in [HMASK] + list(HMASK.children_recursive): c_.hide_render = hm is None
+    if hm: HMASK.location = tuple(hm['pos']); HMASK.rotation_mode = 'XYZ'; HMASK.rotation_euler = tuple(math.radians(v) for v in hm['rot'])
     bk = FXS.get('black', 0.0); set_alpha(FADEM, bk); FADE.hide_render = bk < 0.005
     bl = FXS.get('blood')
     if bl: _flyers(BDROP, bl['pos'], bl['t'], 11 + int(bl.get('seed', 0)), bl.get('spd', 2.4), 6.0, tuple(bl.get('out', (0, 0, 0))))
@@ -3268,6 +3410,10 @@ for tx, w, h in (('name_michael', 1.6, 0.27), ('tag_hween', 1.6, 0.26), ('tag_co
                  ('tag_nofall', 1.6, 0.27), ('tag_cantdie2', 1.6, 0.37), ('tag_800', 1.6, 0.34), ('tag_walks', 1.6, 0.34), ('tag_crystal', 1.6, 0.27), ('tag_noair', 1.6, 0.29),
                  ('tag_40yr', 1.6, 0.24), ('tag_lake', 1.6, 0.27), ('tag_beat', 1.6, 0.26), ('tag_comment', 1.6, 0.27), ('fx_bang', 1.0, 1.0), ('fx_ding', 1.0, 1.0),
                  ('fx_punch', 1.0, 1.0), ('fx_clank', 1.0, 1.0), ('fx_bloop', 1.0, 1.0), ('fx_creak', 1.0, 1.0), ('fx_thunk', 1.0, 1.0), ('fx_whoosh', 1.0, 1.0)):
+    if tx in HCARDS: continue
+    G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=True, unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
+
+for tx, w, h in (('name_096', 1.6, 0.372), ('tag_lasttime', 1.6, 0.315), ('tag_ownmask', 1.6, 0.293), ('tag_isback', 1.6, 0.315), ('tag_rematch', 1.6, 0.293), ('tag_213', 1.6, 0.410), ('tag_saw', 1.6, 0.293), ('tag_earth', 1.6, 0.241), ('tag_3cab', 1.6, 0.241), ('tag_drowned', 1.6, 0.372), ('tag_burned', 1.6, 0.410), ('tag_space', 1.6, 0.293), ('tag_teeth', 1.6, 0.273), ('tag_onearm', 1.6, 0.410), ('tag_other', 1.6, 0.372), ('tag_walking', 1.6, 0.293), ('tag_comesback', 1.6, 0.241), ('tag_no', 1.6, 0.585), ('tag_cantdie3', 1.6, 0.341), ('tag_apart', 1.6, 0.273), ('tag_empty', 1.6, 0.410), ('tag_comment2', 1.6, 0.228), ('fx_rip2', 1.0, 1.0), ('fx_pop', 1.0, 1.0), ('fx_plunk', 1.0, 1.0), ('fx_thump', 1.0, 1.0), ('fx_chomp', 1.0, 1.0), ('fx_roll', 1.0, 1.0), ('fx_splat', 1.0, 1.0), ('fx_yank', 1.0, 1.0), ('fx_tug', 1.0, 1.0), ('fx_whoosh', 1.0, 1.0), ('fx_thunk', 1.0, 1.0), ('fx_crack', 1.0, 1.0), ('fx_thud', 1.0, 1.0)):
     if tx in HCARDS: continue
     G = grp('card_' + tx, (0, 0, 0)); obj('cardp_' + tx, g_plane(w, h), mat_tex(tx, alpha=True, unlit=True), (0, 0, 0), parent=G, ink=0, shadow=False); HCARDS[tx] = G
 
@@ -3403,7 +3549,7 @@ def place_chars3d(f, st, C):
         who = a['who']; n = seen.get(who, 0); seen[who] = n + 1; key = (who, n)
         cam_yaw = math.degrees(math.atan2(cx - a['x'], cz - a['z']))
         if who == 'shadow': _shadow(f, a, n, cam_yaw, t, live); continue
-        if who in ("jason", "mm", "kg", "kp", "kw", "ks", "kh"): RIGQ.append(a); continue
+        if who in ("jason", "shy", "cr", "cb", "cc"): RIGQ.append(a); continue
         if who not in CAST3D: continue
         ch = INST3D.get(key)
         if ch is None: ch = INST3D[key] = Char3D(dict(CAST3D[who], name=who), label=f'{who}{n}')
@@ -3517,82 +3663,95 @@ def attach_lamp():
     R_ = WLAMP.rotation_euler.to_matrix()
     WLAMP.location = hl - R_ @ Vector((0, 0.17, 0))
 
-# ---------------- Jason vs Michael Myers: the rigs (Jason, Michael, kids, tricycle), wounds, hatchets ----------------
+# Campers for Jason vs SCP-096: The Rematch. Teen camp counsellors built on the Chara rig (same rubber-hose limbs, flat white head),
+# recoloured into tailored costumes with hats (railroad-reference look): 'ranger' (mustard shirt, red neckerchief, campaign hat, whistle),
+# 'beanie' (teal hoodie, red pom-pom beanie, flashlight), 'cap' (navy windbreaker, red cap, round glasses).
+CAMPER_SC = (0.86, 0.84, 0.86)
+def make_camper(name, style='ranger'):
+    D = make_chara(name); G = D['G']; G.scale = CAMPER_SC
+    D['run_rate'] = 12.5; D['run_stride'] = 0.42; D['hip_y'] = 1.07
+    EYE = mat_toon('#141418', 0.5, 0.1)
+    for e_ in D['eyes']: e_.data.materials.clear(); e_.data.materials.append(EYE)
+    set_chara_knife(D, 0)
+    PAL = {'ranger': ('#d6a22a', '#b07e16', '#5e5a3a', '#6a4426'), 'beanie': ('#1f8a8a', '#156a6a', '#2a3050', '#2a1e16'),
+           'cap': ('#26386a', '#1a284e', '#6a4a2e', '#c0742a')}[style]
+    TOP = mat_toon(PAL[0], 0.95, 0.03); TOPd = mat_toon(PAL[1], 0.95, 0.03); LEG = mat_toon(PAL[2], 0.95, 0.03); HAIR = mat_toon(PAL[3], 0.85, 0.05)
+    def recolor(o_, M):
+        if o_.type == 'MESH': o_.data.materials.clear(); o_.data.materials.append(M)
+    for k in ('uaL', 'uaR', 'faL', 'faR'): recolor(D['segs'][k], TOP)
+    for k in ('thL', 'thR', 'shL', 'shR'): recolor(D['segs'][k], LEG)
+    for k in ('elL', 'elR', 'soL', 'soR'): recolor(D['knobs'][k], TOP)
+    for k in ('knL', 'knR', 'hpL', 'hpR'): recolor(D['knobs'][k], LEG)
+    for k in ('wrL', 'wrR'): recolor(D['knobs'][k], TOPd)
+    for o_ in D['chest'].children:
+        recolor(o_, TOPd if o_.name.startswith((name + '_hem', name + '_collar')) else TOP)
+        if o_.name.startswith(name + '_stripe'): o_.hide_render = True
+    recolor(D['pelvis'], LEG); recolor(D['belt'], mat_toon('#2a1c12', 0.9, 0.03))
+    for o_ in D['face'].children:
+        if o_.name.startswith((name + '_bob', name + '_fringe', name + '_tip')): recolor(o_, HAIR)
+    D['costume'] = style; D['extra'] = []
+    X = lambda o_: D['extra'].append(o_) or o_
+    BTN = mat_toon('#f0e8d0', 0.8, 0.05)
+    if style == 'ranger':
+        for o_ in D['face'].children:
+            if o_.name.startswith((name + '_bob', name + '_tip')): o_.hide_render = True; D.setdefault('nohair', []).append(o_)
+    if style == 'ranger':   # campaign hat (wide flat brim, pinched crown, leather band), red neckerchief, breast pockets, whistle on a cord
+        HAT = mat_toon('#9a7a48', 0.9, 0.03); BAND = mat_toon('#4a2e1a', 0.85, 0.05)
+        X(_o(name + '_brim', g_cyl(0.27, 0.27, 0.014, 28), HAT, loc=(0, 0.1, 0), rot=(-0.08, 0, 0), parent=D['head'], smooth=True, ink=0.005))
+        X(_o(name + '_crown', g_cyl(0.085, 0.13, 0.15, 4), HAT, loc=(0, 0.18, -0.006), rot=(-0.08, math.pi / 4, 0), parent=D['head'], smooth=False, ink=0.006))
+        X(_o(name + '_band', g_cyl(0.132, 0.132, 0.025, 24), BAND, loc=(0, 0.118, -0.004), rot=(-0.08, 0, 0), parent=D['head'], smooth=True, ink=0.003))
+        NK = mat_toon('#c8282c', 0.9, 0.03)
+        for sx in (-1, 1): X(_o(f'{name}_nkt{sx}', g_box(0.035, 0.11, 0.012), NK, loc=(sx * 0.025, 0.2, 0.135), rot=(-0.2, 0, sx * 0.35), parent=D['chest'], ink=0.003))
+        X(_o(name + '_nkr', g_torus(0.075, 0.02, 18, 6), NK, loc=(0, 0.27, 0.0), rot=(0.15, 0, 0), parent=D['chest'], ink=0.003))
+        for sx in (-1, 1):
+            X(_o(f'{name}_pk{sx}', g_box(0.075, 0.06, 0.025), TOPd, loc=(sx * 0.085, 0.06, 0.138), rot=(-0.1, 0, 0), parent=D['chest'], ink=0.003))
+            X(_o(f'{name}_pkb{sx}', g_sphere(0.008, 6, 5), BTN, loc=(sx * 0.08, 0.085, 0.15), parent=D['chest'], ink=0))
+        X(_o(name + '_wh', g_cyl(0.012, 0.012, 0.04, 8), mat_toon('#c8ccd4', 0.3, 0.6), loc=(0.03, -0.02, 0.15), rot=(0, 0, 1.2), parent=D['chest'], ink=0.002))
+        for k in range(4): X(_o(f'{name}_btn{k}', g_sphere(0.008, 6, 5), BTN, loc=(0, 0.12 - 0.08 * k, 0.15), parent=D['chest'], ink=0))
+    if style == 'beanie':   # hoodie with hood bunched at the neck, kangaroo pocket, drawstrings; red beanie with a fold and pom-pom; flashlight
+        BE = mat_toon('#c8302c', 0.9, 0.03); BEd = mat_toon('#a0201e', 0.9, 0.03)
+        X(_o(name + '_bea', _ell(1.0, (0.135, 0.1, 0.135)), BE, loc=(0, 0.08, -0.005), parent=D['head'], smooth=True, ink=0.005))
+        X(_o(name + '_fold', g_cyl(0.138, 0.138, 0.04, 24), BEd, loc=(0, 0.075, -0.004), parent=D['head'], smooth=True, ink=0.004))
+        X(_o(name + '_pom', g_sphere(0.04, 10, 8), mat_toon('#f4f0e6', 0.9, 0.03), loc=(0, 0.19, -0.01), parent=D['head'], smooth=True, ink=0.004))
+        X(_o(name + '_hood', g_torus(0.1, 0.045, 18, 8), TOPd, loc=(0, 0.27, -0.03), rot=(0.4, 0, 0), parent=D['chest'], smooth=True, ink=0.005))
+        X(_o(name + '_kang', g_box(0.2, 0.08, 0.012), TOPd, loc=(0, -0.13, 0.142), parent=D['chest'], ink=0.003))
+        for sx in (-1, 1): X(_o(f'{name}_ds{sx}', g_cyl(0.006, 0.006, 0.12, 6), mat_toon('#f4f0e6', 0.9, 0.03), loc=(sx * 0.035, 0.16, 0.148), parent=D['chest'], ink=0))
+        FL = grp(name + '_flash', loc=(0, -0.08, 0), parent=D['hand']['R']); D['flash'] = FL
+        X(_o(name + '_flb', g_cyl(0.028, 0.03, 0.18, 12), mat_toon('#d8b028', 0.6, 0.2), loc=(0, -0.02, 0.06), rot=(math.pi / 2, 0, 0), parent=FL, smooth=True, ink=0.003))
+        X(_o(name + '_flh', g_cyl(0.042, 0.03, 0.05, 12), mat_toon('#3a3a40', 0.5, 0.3), loc=(0, -0.02, 0.16), rot=(math.pi / 2, 0, 0), parent=FL, smooth=True, ink=0.003))
+        X(_o(name + '_fll', g_cyl(0.036, 0.036, 0.005, 12), mat_emit('#fff4c8', 6.0), loc=(0, -0.02, 0.186), rot=(math.pi / 2, 0, 0), parent=FL, ink=0))
+    if style == 'cap':   # windbreaker with a white chest stripe and zip, red baseball cap with a visor, round glasses
+        CAP = mat_toon('#c8282c', 0.9, 0.03); WH = mat_toon('#f0ece2', 0.9, 0.03, emit='#f0ece2', emit_s=0.2)
+        X(_o(name + '_cap', _ell(1.0, (0.138, 0.085, 0.138)), CAP, loc=(0, 0.09, -0.005), parent=D['head'], smooth=True, ink=0.005))
+        X(_o(name + '_visor', _ell(1.0, (0.11, 0.012, 0.1)), CAP, loc=(0, 0.08, 0.14), rot=(-0.1, 0, 0), parent=D['head'], smooth=True, ink=0.004))
+        X(_o(name + '_capb', g_sphere(0.014, 8, 6), CAP, loc=(0, 0.175, -0.005), parent=D['head'], ink=0.002))
+        X(_o(name + '_wstripe', g_cyl(1.0, 1.0, 0.035, 28), WH, loc=(0, 0.1, 0), parent=D['chest'], smooth=True, ink=0.003)).scale = (0.205, 1, 0.155)
+        X(_o(name + '_zip', g_box(0.012, 0.5, 0.008), mat_toon('#c8ccd4', 0.4, 0.5), loc=(0, -0.02, 0.15), parent=D['chest'], ink=0))
+        GL = mat_toon('#1a1a20', 0.5, 0.2)
+        for sx in (-1, 1): X(_o(f'{name}_gl{sx}', g_torus(0.026, 0.005, 16, 5), GL, loc=(sx * 0.046, 0.022, 0.127), rot=(0, 0, 0), parent=D['face'], ink=0))
+        X(_o(name + '_glb', g_box(0.04, 0.005, 0.005), GL, loc=(0, 0.024, 0.13), parent=D['face'], ink=0))
+    return D
+def camper_after_pose(D, face='afraid'):
+    """pose_jason() un-hides every part: hide the knife + stripe again and set the face."""
+    nm = D['name']
+    for o_ in [D['blade']] + list(D['blade'].children_recursive): o_.hide_render = True
+    for o_ in D['chest'].children:
+        if o_.name.startswith(nm + '_stripe'): o_.hide_render = True
+    set_chara_face(D, face)
+    for o_ in D.get('nohair', []): o_.hide_render = True
+    for sx, b in zip((-1, 1), D['brows']): b.rotation_euler = (0, 0, sx * (0.15 if face == 'calm' else -0.45))
+def shy_mask(D, name):
+    """Jason's hockey mask strapped onto 096's long skull (cracked decal). Hidden with mask_on(D, 0)."""
+    D['smask'] = grp(name + '_smask', parent=D['head'])
+    _o(name + '_smb', _ell(1.0, (0.104, 0.138, 0.05)), mat_toon('#ece6d6', 0.6, 0.1, emit='#ece6d6', emit_s=0.3), loc=(0, 0.01, 0.098), parent=D['smask'], smooth=True, ink=0.007)
+    bm, m = _decal_shell(1.0, os.path.join(C3_TEX, 'jason_mask_crack.png'), sc=(0.107, 0.141, 0.053), R0=0.141, zmin=0.0)
+    D['smaskd'] = _o(name + '_smd', bm, m, loc=(0, 0.01, 0.1), parent=D['smask'], ink=0, shadow=False)
+    _o(name + '_sms', g_cyl(0.115, 0.115, 0.02, 24), mat_toon('#3a2a20', 0.9, 0.03), loc=(0, 0.05, 0.0), rot=(0.12, 0, 0), parent=D['smask'], smooth=True, ink=0.003)
+
+# ---------------- Jason vs SCP-096: The Rematch: the rigs (Jason unmasked + coming apart, 096 wearing Jason's mask, three campers) ----------------
 EXTRAS = {}
 def char_extras(ch, o): pass
 RIGQ = []; RIGS = {}
-HOLE_M = mat_toon('#2a0306', 0.9, 0.0); RIM_M = mat_toon('#a3101c', 0.35, 0.3, emit='#6a0810', emit_s=0.3)
-def wound_back(D, name):
-    """Four parallel claw gashes raked diagonally down his back."""
-    g = grp(name + '_backw', parent=D['chest']); D['backw'] = g
-    for i in range(4):
-        for j in range(10):
-            u = -1 + 2 * j / 9; x = -0.12 + 0.12 * (u + 1) * 0.9 + (i - 1.5) * 0.055; y = 0.22 - 0.2 * (u + 1)
-            zz = -(0.18 * math.sqrt(max(0.0, 1 - (x / 0.27) ** 2 - (y / 0.34) ** 2)) + 0.004)
-            n = Vector((x / 0.27 ** 2, y / 0.34 ** 2, zz / 0.18 ** 2)).normalized()
-            w_ = 0.02 * (1 - 0.6 * u * u)
-            q = Vector((0, 0, 1)).rotation_difference(n) @ Quaternion((0, 0, 1), 0.95)
-            o_ = _o(f'{name}_bw{i}{j}', _ell(1.0, (0.03, w_, 0.006)), RIM_M, loc=(x, y, zz), parent=g, smooth=True, ink=0); o_.rotation_mode = 'QUATERNION'; o_.rotation_quaternion = q
-            o2 = _o(f'{name}_bwh{i}{j}', _ell(1.0, (0.027, w_ * 0.35, 0.006)), HOLE_M, loc=tuple(Vector((x, y, zz)) + n * 0.002), parent=g, smooth=True, ink=0)
-            o2.rotation_mode = 'QUATERNION'; o2.rotation_quaternion = q
-    _hide_g(g)
-MASK_IMG = {}
-def _mask_tex(D, which):
-    """Swap the hockey-mask decal: 'mask' (whole), 'crack', 'split'."""
-    if D.get('_maskt') == which: return
-    fn = {'mask': 'jason_mask.png', 'crack': 'jason_mask_crack.png', 'split': 'jason_mask_split.png'}[which]
-    if fn not in MASK_IMG: MASK_IMG[fn] = bpy.data.images.load(os.path.join(C3_TEX, fn), check_existing=True)
-    m = D['maskd'].active_material
-    if not D.get('_maskm'):
-        m = m.copy(); D['maskd'].active_material = m; D['_maskm'] = m
-    for n_ in D['_maskm'].node_tree.nodes:
-        if n_.type == 'TEX_IMAGE': n_.image = MASK_IMG[fn]
-    D['_maskt'] = which
-def _crack_x(y): return 0.006 * math.sin(y * 95) + 0.004 * math.sin(y * 230 + 1.0) + 0.003
-def _cut_copy(ob, keep_pos, name, parent, loc=None, mat=None):
-    """Copy a mask object and keep only one side of a jagged vertical crack (keep_pos: keep x > crack)."""
-    me = ob.data.copy(); bm_ = bmesh.new(); bm_.from_mesh(me)
-    kill = [v_ for v_ in bm_.verts if (v_.co.x < _crack_x(v_.co.y)) == keep_pos]
-    bmesh.ops.delete(bm_, geom=kill, context='VERTS'); bm_.to_mesh(me); bm_.free()
-    o_ = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o_)
-    o_.parent = parent; o_.rotation_mode = ob.rotation_mode; o_.location = loc if loc is not None else ob.location; o_.rotation_euler = ob.rotation_euler; o_.scale = ob.scale
-    if mat is not None: o_.data.materials[0] = mat
-    for md in ob.modifiers:   # keep the ink outline
-        if md.type == 'SOLIDIFY':
-            m2 = o_.modifiers.new('ink', 'SOLIDIFY'); m2.thickness = md.thickness; m2.offset = md.offset; m2.use_flip_normals = md.use_flip_normals
-            m2.use_rim = md.use_rim; m2.material_offset = md.material_offset
-    return o_
-def mask_half(D, name):
-    """The mask breaks: the right half (x < crack) drops away; the left half stays on. Gore under it: one eye gone (bloody socket),
-    the other eye ruined, seen through the remaining eye hole. Also a loose half-mask prop for the floor."""
-    mb = next(c_ for c_ in D['mask'].children if c_.name.startswith(name + '_maskb')); md = D['maskd']
-    cm = md.active_material.copy()
-    for n_ in cm.node_tree.nodes:
-        if n_.type == 'TEX_IMAGE': n_.image = bpy.data.images.load(os.path.join(C3_TEX, 'jason_mask_crack.png'), check_existing=True)
-    D['mhalf'] = grp(name + '_mhalf', parent=D['head'])
-    _cut_copy(mb, True, name + '_mhb', D['mhalf']); _cut_copy(md, True, name + '_mhd', D['mhalf'], mat=cm)
-    BL = mat_toon('#7a0610', 0.5, 0.3, emit='#5a0006', emit_s=0.3); BLD = mat_toon('#2a0204', 0.9, 0.0); BLW = mat_toon('#b3121e', 0.35, 0.35, emit='#a00c16', emit_s=0.45)
-    EYEW = mat_toon('#e9c9c3', 0.6, 0.1, emit='#e9c9c3', emit_s=0.2)
-    D['gore'] = grp(name + '_gore', parent=D['head'])
-    _o(name + '_sock', _ell(1.0, (0.03, 0.024, 0.012)), BLD, loc=(-0.047, 0.02, 0.131), parent=D['gore'], smooth=True, ink=0.002)
-    _o(name + '_sockr', _ell(1.0, (0.036, 0.03, 0.01)), BLW, loc=(-0.047, 0.02, 0.127), parent=D['gore'], smooth=True, ink=0)
-    for k, (dx, ln) in enumerate(((-0.06, 0.07), (-0.045, 0.1), (-0.032, 0.06))):
-        _o(f'{name}_drip{k}', _ell(1.0, (0.006, ln / 2, 0.006)), BLW, loc=(dx, 0.0 - ln / 2, 0.137 - 0.01 * k), parent=D['gore'], smooth=True, ink=0)
-    # the other eye, through the remaining eye hole: swollen, blood-red, with blood running out of the hole
-    _o(name + '_reye', _ell(1.0, (0.019, 0.016, 0.01)), EYEW, loc=(0.047, 0.007, 0.178), parent=D['gore'], smooth=True, ink=0.002)
-    _o(name + '_rblot', _ell(1.0, (0.012, 0.011, 0.006)), BLW, loc=(0.05, 0.004, 0.186), parent=D['gore'], smooth=True, ink=0)
-    _o(name + '_rcut', _ell(1.0, (0.017, 0.0025, 0.004)), BLD, loc=(0.046, 0.009, 0.188), rot=(0, 0, 0.6), parent=D['gore'], smooth=True, ink=0)
-    _o(name + '_rdrip', _ell(1.0, (0.006, 0.045, 0.006)), BLW, loc=(0.05, -0.04, 0.178), rot=(-0.25, 0, 0), parent=D['gore'], smooth=True, ink=0)
-    # blood running out of both eye holes while the mask is still whole (the stabs)
-    D['eyebl'] = grp(name + '_eyebl', parent=D['mask'])
-    for sx in (-1, 1):
-        _o(f'{name}_ehb{sx}', _ell(1.0, (0.02, 0.016, 0.006)), BLW, loc=(sx * 0.047, 0.006, 0.183), parent=D['eyebl'], smooth=True, ink=0)
-        _o(f'{name}_ehd{sx}', _ell(1.0, (0.006, 0.05, 0.006)), BLW, loc=(sx * 0.05, -0.045, 0.176), rot=(-0.3, 0, 0), parent=D['eyebl'], smooth=True, ink=0)
-    # the half that falls off: a world prop (ROOT child), pivot at the mask centre
-    P_ = grp(name + '_mfall', parent=ROOT); D['mfall'] = P_; P_.scale = (1.22, 1.22, 1.22)
-    for o_ in (mb, md):
-        c_ = _cut_copy(o_, False, name + '_mf' + o_.name[-1], P_, loc=(0, 0, 0), mat=cm if o_ is md else None)
-    for g_ in (D['mhalf'], D['gore'], D['eyebl'], P_): _hide_g(g_)
 def _w(o): bpy.context.view_layer.update(); return ROOT.matrix_world.inverted() @ o.matrix_world.translation
 def _rot(D, o):
     G = D['G']; G.rotation_mode = 'XYZ'
@@ -3603,173 +3762,150 @@ def _hide_g(g):
 def _show_g(g):
     g.hide_render = False
     for c_ in g.children_recursive: c_.hide_render = False
-def wounds_toby(D, name):
-    """Hatchet wounds: right shoulder, right knee, three deep chops across the upper back (hidden until they happen)."""
-    def gash(par, loc, rot, L, W, nm):
-        g = grp(nm, loc, rot, parent=par)
-        _o(nm + 'r', _ell(1.0, (L, W, 0.012)), RIM_M, parent=g, smooth=True, ink=0)
-        _o(nm + 'h', _ell(1.0, (L * 0.9, W * 0.4, 0.012)), HOLE_M, loc=(0, 0, 0.004), parent=g, smooth=True, ink=0)
-        for k in range(3): _o(nm + f'd{k}', _ell(1.0, (0.008, 0.035 + 0.02 * k, 0.006)), RIM_M, loc=((k - 1) * L * 0.5, -0.04 - 0.012 * k, 0.004), parent=g, smooth=True, ink=0)
-        _hide_g(g); return g
-    D['wsh'] = gash(D['chest'], (0.2, 0.27, 0.1), (-0.5, 0.5, 0.3), 0.07, 0.022, name + '_wsh')
-    D['wlg'] = gash(D['knobs']['knR'], (0.0, 0.08, 0.085), (0, 0, 0.4), 0.06, 0.02, name + '_wlg')
-    D['wbk'] = []
-    for i, (x, y, rz) in enumerate(((0.06, 0.16, 0.5), (-0.05, 0.06, -0.35), (0.03, -0.04, 0.2))):
-        zz = -(0.18 * math.sqrt(max(0.0, 1 - (x / 0.27) ** 2 - (y / 0.34) ** 2)) + 0.006)
-        D['wbk'].append(gash(D['chest'], (x, y, zz), (0, math.pi, rz), 0.085, 0.026, f'{name}_wbk{i}'))
-WOODM = mat_toon('#8a5a32', 0.85, 0.05); STEELM = mat_toon('#9aa2aa', 0.3, 0.6, emit='#9aa2aa', emit_s=0.2); GRIPM = mat_toon('#2a1c12', 0.9, 0.02)
-BLOODM_ = mat_toon('#8a1018', 0.5, 0.15, emit='#7a0a10', emit_s=0.2)
-def _aim(D, grpo, hand, d_local, roll=None):
+def _to_local(p, a):   # ROOT-space point -> rig local (undo position + yaw)
+    ya = math.radians((a.get('opts') or {}).get('yaw', 0)); dx, dy, dz = p[0] - a['x'], p[1] - a['y'], p[2] - a['z']
+    return (dx * math.cos(-ya) + dz * math.sin(-ya), dy, -dx * math.sin(-ya) + dz * math.cos(-ya))
+def _loc_g(D, p):      # ROOT-space point -> the rig group's own local space (honours pitch/roll)
+    bpy.context.view_layer.update(); M = ROOT.matrix_world.inverted() @ D['G'].matrix_world
+    return tuple(M.inverted() @ Vector(p))
+def _dir_g(D, d):
+    bpy.context.view_layer.update(); R_ = (ROOT.matrix_world.inverted() @ D['G'].matrix_world).to_3x3().normalized()
+    return tuple((R_.inverted() @ Vector(d)).normalized())
+def _aim(D, grpo, hand, d_local):
     """Point a held weapon: handle (local +z) along d_local, edge (local +y) leading (rig G space)."""
     from mathutils import Matrix as _M
     bd = Vector(d_local).normalized()
-    hint = Vector((0, 0, 1)) if bd.y < -0.35 else Vector((bd.x * 0.0, -bd.z, bd.y))
+    hint = Vector((0, 0, 1)) if bd.y < -0.35 else Vector((0.0, -bd.z, bd.y))
     if hint.length < 1e-4: hint = Vector((0, 0, 1))
     e = hint - bd * hint.dot(bd)
     if e.length < 1e-4: e = Vector((0, -1, 0)) - bd * bd.y
     e.normalize(); xa = e.cross(bd).normalized()
     q = _M((xa, e, bd)).transposed().to_quaternion()
     grpo.rotation_mode = 'QUATERNION'; grpo.rotation_quaternion = hand.rotation_quaternion.inverted() @ q
-def _rarrow(name, par, loc=(0, 0, 0), rot=(0, 0, 0), ln=0.7):
-    """An arrow: tip at the group origin, shaft back along local -z, white fletching at the end."""
-    g = grp(name, loc, rot, parent=par)
-    _o(name + 's', g_cyl(0.008, 0.008, ln, 6), mat_toon('#9a7a4a', 0.9, 0.02), loc=(0, 0, -ln / 2), rot=(math.pi / 2, 0, 0), parent=g, ink=0.002)
-    _o(name + 'h', g_cone(0.02, 0.06, 6), mat_toon('#8a9096', 0.35, 0.55), loc=(0, 0, 0.0), rot=(math.pi / 2, 0, 0), parent=g, ink=0.002)
-    for k in range(3): _o(name + f'f{k}', g_box(0.002, 0.035, 0.11), mat_toon('#d8d0c0', 0.9, 0.02), loc=(0.013 * math.cos(k * 2.1), 0.013 * math.sin(k * 2.1), -ln + 0.07), rot=(0, 0, k * 2.1), parent=g, ink=0)
-    _o(name + 'b', _ell(1.0, (0.022, 0.022, 0.03)), BLOODM_, loc=(0, 0, -0.08), parent=g, smooth=True, ink=0)
-    return g
-JARR = [(-0.08, 0.12, 0.08, (math.pi + 0.25, 0.2, 0)), (0.1, 0.03, 0.09, (math.pi - 0.1, -0.3, 0)), (-0.03, -0.12, 0.1, (math.pi + 0.05, 0.1, 0))]
-
-def _hole(par, loc, nm):
-    g = grp(nm, loc, parent=par)
-    _o(nm + 'r', _ell(1.0, (0.026, 0.026, 0.008)), RIM_M, parent=g, smooth=True, ink=0)
-    _o(nm + 'h', _ell(1.0, (0.015, 0.015, 0.008)), HOLE_M, loc=(0, 0, 0.004), parent=g, smooth=True, ink=0)
-    _o(nm + 'd', _ell(1.0, (0.007, 0.04, 0.006)), RIM_M, loc=(0.004, -0.04, 0.003), parent=g, smooth=True, ink=0)
-    return g
-
-KIDS_ = {'kg': 'ghost', 'kp': 'pumpkin', 'kw': 'witch', 'ks': 'skeleton', 'kh': 'hero'}
-FIREM = [mat_emit(c, 5.0) for c in ('#ff6a10', '#ffb020', '#ff3a08')]
+CAPM = mat_toon('#a3101c', 0.35, 0.3, emit='#6a0810', emit_s=0.35)
+def _rcap(nm, par, loc, rot, r):
+    g = grp(nm, loc, rot, parent=par)
+    _o(nm + 'c', _ell(1.0, (r, r * 0.35, r)), CAPM, parent=g, smooth=True, ink=0.004)
+    _o(nm + 'b', g_sphere(r * 0.38, 8, 6), mat_toon('#efe6d2', 0.8, 0.05, emit='#efe6d2', emit_s=0.2), loc=(0, r * 0.18, 0), parent=g, smooth=True, ink=0.002)
+    for k in range(3): _o(nm + 'd', _ell(1.0, (0.012, 0.035 + 0.012 * k, 0.012)), CAPM, loc=(r * 0.7 * math.cos(k * 2.1), -0.04 - 0.01 * k, r * 0.7 * math.sin(k * 2.1)), parent=g, smooth=True, ink=0)
+    _hide_g(g); return g
+CAMP_ = {'cr': 'ranger', 'cb': 'beanie', 'cc': 'cap'}
 def _rig(k):
     if k not in RIGS:
         if k == 'jason':
-            D = make_jason('jasR'); blood_jason(D, 'jasR'); wound_back(D, 'jasR'); mask_half(D, 'jasR'); wounds_toby(D, 'jasR')
-            D['hj'], D['hjb'] = _hatchet('jasR_hj', D['mach'], WOODM, STEELM, GRIPM, BLOODM_)
-            D['hg2'] = grp('jasR_hg2', parent=D['hand']['L'])
-            D['hj2'], D['hj2b'] = _hatchet('jasR_hj2', D['hg2'], WOODM, STEELM, GRIPM, BLOODM_); _hide_g(D['hg2'])
-            D['holes'] = grp('jasR_holes', parent=D['chest'])          # the three arrow holes (Wrong Turn) + Chara's three knife wounds
-            for i, (x, y, z, r) in enumerate(JARR):
-                zz = 0.2 * math.sqrt(max(0.0, 1 - (x / 0.27) ** 2 - (y / 0.34) ** 2)) + 0.004
-                _hole(D['holes'], (x, y, zz), f'jasR_ah{i}')
-            for i, (x, y) in enumerate(((-0.17, 0.24), (0.04, -0.14), (-0.07, -0.2))):
-                zz = 0.2 * math.sqrt(max(0.0, 1 - (x / 0.27) ** 2 - (y / 0.34) ** 2)) + 0.006
-                _hole(D['holes'], (x, y, zz), f'jasR_kw{i}')
-            x, y = 0.12, 0.08; zz = 0.2 * math.sqrt(max(0.0, 1 - (x / 0.27) ** 2 - (y / 0.34) ** 2)) + 0.008
-            D['mkw'] = _hole(D['chest'], (x, y, zz), 'jasR_mkw'); _hide_g(D['mkw'])                 # Michael's knife wound (centre chest)
-        elif k == 'mm':
-            D = make_michael('mmR')
-            D['shots'] = []                                            # six bullet holes in the coverall
-            for i, (x, y) in enumerate(((-0.1, 0.18), (0.09, 0.14), (-0.02, 0.02), (0.13, -0.06), (-0.12, -0.12), (0.04, -0.2))):
-                zz = 0.165 * math.sqrt(max(0.0, 1 - (x / 0.24) ** 2 - (y / 0.34) ** 2)) + 0.005
-                g_ = _hole(D['chest'], (x, y, zz), f'mmR_sh{i}'); _hide_g(g_); D['shots'].append(g_)
-            D['hstuck'] = grp('mmR_hst', loc=(-0.2, 0.3, 0.02), parent=D['chest']); D['hstuck'].rotation_euler = (math.radians(-35), 0, math.radians(25))
-            hg_, hb_ = _hatchet('mmR_hsh', D['hstuck'], WOODM, STEELM, GRIPM, BLOODM_); hg_.location = (0, 0.0, -0.36); hb_.hide_render = False
-            D['hwound'] = _hole(D['chest'], (-0.19, 0.29, 0.08), 'mmR_hw'); _hide_g(D['hwound']); _hide_g(D['hstuck'])
-            D['fire'] = grp('mmR_fire', parent=D['chest']); D['flames'] = []
-            for i in range(14):
-                a_ = i * 2.4; r_ = 0.2 + 0.05 * (i % 3)
-                g_ = grp(f'mmR_fl{i}', loc=(r_ * math.sin(a_), -0.25 + 0.06 * (i % 9), r_ * 0.75 * math.cos(a_)), parent=D['fire'])
-                _o(f'mmR_flc{i}', g_cone(0.07 + 0.02 * (i % 2), 0.32, 8), FIREM[i % 3], loc=(0, 0.16, 0), parent=g_, ink=0.003, shadow=False)
-                D['flames'].append(g_)
-            D['soot'] = []
-            for i in range(9):
-                a_ = i * 1.9; o_ = _o(f'mmR_soot{i}', _ell(1.0, (0.06, 0.05, 0.01)), mat_toon('#121216', 0.9, 0.0), loc=(0.2 * math.sin(a_), -0.2 + 0.05 * i, 0.16 * math.cos(a_)), parent=D['chest'], smooth=True, ink=0)
-                D['soot'].append(o_)
-            _hide_g(D['fire'])
-            for o_ in D['soot']: o_.hide_render = True
-        elif k == 'trike':
-            D = make_trike('trkR'); D['chest'] = D['G']; D['head'] = D['G']; D['hand'] = {'L': D['G'], 'R': D['G']}
+            D = make_jason('jasR'); blood_jason(D, 'jasR')
+            D['caps'] = {'aL': _rcap('jasR_caL', D['chest'], (-0.34, 0.2, 0), (0, 0, P2), 0.085), 'aR': _rcap('jasR_caR', D['chest'], (0.34, 0.2, 0), (0, 0, -P2), 0.085),
+                         'lL': _rcap('jasR_clL', D['pelvis'], (-0.12, -0.13, 0), (math.pi, 0, 0), 0.1), 'lR': _rcap('jasR_clR', D['pelvis'], (0.12, -0.13, 0), (math.pi, 0, 0), 0.1),
+                         'h': _rcap('jasR_ch', D['chest'], (0, 0.37, 0.02), (0, 0, 0), 0.075)}
+        elif k == 'shy':
+            D = make_shy('shyR'); blood_shy(D, 'shyR'); shy_mask(D, 'shyR')
         else:
-            D = make_kid(k + 'R', KIDS_[k])
+            D = make_camper(k + 'R', CAMP_[k])
         RIGS[k] = D
     return RIGS[k]
-def _pose_j(a, t):
-    o = a.get('opts') or {}; D = _rig('jason'); arms = o.get('arms', 'hang')
-    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms=arms, walk=o.get('walk', 0), run=o.get('run', 0),
-               hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=o.get('mask', 1), swing=o.get('swing', 0),
-               hands=o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0),
-               breathe=o.get('breathe', 1.0), arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'))
+CUTS = {'aL': (('uaL', 'faL'), ('elL', 'cfL'), 'L', None), 'aR': (('uaR', 'faR'), ('elR', 'cfR'), 'R', None),
+        'lL': (('thL', 'shL'), ('knL',), None, 'L'), 'lR': (('thR', 'shR'), ('knR',), None, 'R')}
+def _pose_j(a, t, hands=None):
+    o = a.get('opts') or {}; D = _rig('jason')
+    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hands'), walk=o.get('walk', 0), run=o.get('run', 0),
+               hunch=o.get('hunch', 0.12), head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), mask=0, swing=o.get('swing', 0),
+               hands=hands or o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), mach_roll=o.get('mach_roll', 1.57), kick=o.get('kick', 0), kneel=o.get('kneel', 0),
+               breathe=o.get('breathe', 1.0), arms_prev=None if hands else o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=None if hands else o.get('hands_prev'), sit=o.get('sit', 0))
     _rot(D, o)
+    return D
+def _finish_j(D, o):
     set_blood(D, o.get('blood', 0.0))
-    _show_g(D['backw']); _show_g(D['wsh']); _show_g(D['wlg']); _show_g(D['holes'])
-    for g_ in D['wbk']: _show_g(g_)
-    (_show_g if o.get('mkw') else _hide_g)(D['mkw'])
-    if o.get('hat'):
-        _show_g(D['mach'])
-        for c_ in D['mach'].children:
-            if c_ is not D['hj']: c_.hide_render = True
-        hR = D['hand']['R']; D['mach'].rotation_mode = 'QUATERNION'
-        bd = (hR.rotation_quaternion @ D['mach'].rotation_quaternion) @ Vector((0, 0, 1))
-        _aim(D, D['mach'], hR, o.get('mdirR') or tuple(bd))
-        D['hjb'].hide_render = False
-    else: _hide_g(D['mach'])
-    if o.get('hat2'):
-        _show_g(D['hg2']); hL = D['hand']['L']; fa = (hL.location - D['knobs']['elL'].location).normalized()
-        _aim(D, D['hg2'], hL, o.get('mdirL2') or tuple(fa * 0.55 + Vector((0, 0, 1))))
-        D['hj2b'].hide_render = False
-    else: _hide_g(D['hg2'])
-    _mask_tex(D, 'crack')
-    for c_ in D['mask'].children:
-        if c_ is not D['eyebl']: c_.hide_render = True
-    _show_g(D['mhalf']); _show_g(D['gore']); _hide_g(D['eyebl'])
-    return D
-def _pose_m(a, t):
-    o = a.get('opts') or {}; D = _rig('mm')
-    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), hunch=o.get('hunch', 0.06),
-               head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0),
-               kneel=o.get('kneel', 0), breathe=0.5, arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'), mach_roll=1.57, sit=o.get('sit', 0))
+    if not o.get('mach', 1): _hide_g(D['mach'])
+    else:
+        if o.get('mdirR'): _aim(D, D['mach'], D['hand']['R'], o['mdirR'])
+    cut = o.get('cut') or {}
+    for k, (segs, knobs, hand, foot) in CUTS.items():
+        on = bool(cut.get(k))
+        for s_ in segs: D['segs'][s_].hide_render = on or D['segs'][s_].hide_render
+        for n_ in knobs: D['knobs'][n_].hide_render = on or D['knobs'][n_].hide_render
+        if on and hand: _hide_g(D['hand'][hand])
+        if on and foot: D['foot'][foot].hide_render = True
+        (_show_g if on else _hide_g)(D['caps'][k])
+    if cut.get('aR'): _hide_g(D['mach'])
+    if cut.get('h'):
+        _hide_g(D['head']); D['segs']['neck'].hide_render = True
+    (_show_g if cut.get('h') else _hide_g)(D['caps']['h'])
+def _pose_s(a, t, hands=None, axes=None):
+    o = a.get('opts') or {}; D = _rig('shy')
+    pose_shy(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands' if hands else o.get('arms', 'hang'), walk=o.get('walk', 0), run=o.get('run', 0),
+             hunch=o.get('hunch', 0.25), scream=o.get('scream', 0), hands=hands or o.get('hands'), head_turn=o.get('head_turn', 0), crouch=o.get('crouch', 0.15),
+             hand_axes=axes, elbows=o.get('elbows', 1.0), curl=tuple(o.get('curl', (0, 0))), sit=o.get('sit', 0))
     _rot(D, o)
-    pass  # head_roll disabled: rolling the head pushes the hair cap through the mask
-    michael_knife(D, o.get('knife', 1), o.get('kblood', 0))
-    if o.get('knife', 1):
-        h = D['hand']['R']; fa = (h.location - D['knobs']['elR'].location).normalized()
-        _aim(D, D['mach'], h, o.get('mdirR') or tuple(fa * 0.55 + Vector((0, 0, 1))))
-    for i_, g_ in enumerate(D['shots']): (_show_g if o.get('shots', 0) > i_ else _hide_g)(g_)
-    (_show_g if o.get('hstuck') else _hide_g)(D['hstuck']); (_show_g if o.get('hwound') else _hide_g)(D['hwound'])
-    fi = o.get('fire', 0.0)
-    if fi > 0.01:
-        _show_g(D['fire'])
-        for i_, g_ in enumerate(D['flames']):
-            k_ = fi * (0.75 + 0.35 * math.sin(t * 17 + i_ * 1.7) + 0.15 * math.sin(t * 31 + i_)); g_.scale = (fi, max(0.01, k_), fi)
-    else: _hide_g(D['fire'])
-    for o_ in D['soot']: o_.hide_render = not o.get('soot', 0)
+    if o.get('head_tilt'): D['head'].rotation_euler.x += math.radians(o['head_tilt'])
+    set_blood(D, o.get('blood', 0.0))
+    sm = o.get('smask', 0)
+    (_show_g if sm else _hide_g)(D['smask'])
+    if sm:
+        want = 'crack' if sm >= 2 else 'whole'
+        if D.get('_smt') != want:
+            fn = 'jason_mask_crack.png' if want == 'crack' else 'jason_mask.png'
+            for n_ in D['smaskd'].active_material.node_tree.nodes:
+                if n_.type == 'TEX_IMAGE': n_.image = bpy.data.images.load(os.path.join(C3_TEX, fn), check_existing=True)
+            D['_smt'] = want
+        if sm < 2 and 'jawd' in D:
+            for o_ in D['jawd'].values(): o_.hide_render = True
     return D
-def _pose_k(a, t):
+def _pose_c(a, t):
     o = a.get('opts') or {}; D = _rig(a['who'])
-    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), hunch=o.get('hunch', 0.05),
-               head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'), lean=o.get('lean', 0), sit=o.get('sit', 0),
+    pose_jason(D, (a['x'], a['y'], a['z']), o.get('yaw', 0), t, arms='hands', walk=o.get('walk', 0), run=o.get('run', 0), hunch=o.get('hunch', 0.05),
+               head_turn=o.get('head_turn', 0), head_tilt=o.get('head_tilt', 0), hands=o.get('hands'), lean=o.get('lean', 0), crouch=o.get('crouch', 0), sit=o.get('sit', 0),
                breathe=0.8, arms_prev=o.get('arms_prev'), arms_u=o.get('arms_u', 1.0), hands_prev=o.get('hands_prev'), mach_roll=1.57)
-    _rot(D, o); D['face_mode'] = o.get('face', 'calm'); set_kid_face(D, D['face_mode']); kid_after_pose(D)
-    if a['who'] == 'kh':
-        for o_ in [D['pail']] + list(D['pail'].children_recursive): o_.hide_render = True
-        T = _rig('trike'); tr = o.get('trike')
-        for c_ in [T['G']] + list(T['G'].children_recursive): c_.hide_render = tr is None
-        if tr:
-            T['G'].location = tuple(tr['pos']); T['G'].rotation_mode = 'XYZ'; T['G'].rotation_euler = (0, math.radians(tr['yaw']), 0); trike_roll(T, tr.get('dist', 0))
+    _rot(D, o); camper_after_pose(D, o.get('face', 'afraid'))
+    if 'flash' in D: (_show_g if o.get('flash', 1) else _hide_g)(D['flash'])
     return D
-RIG_WHO = ('jason', 'mm', 'kg', 'kp', 'kw', 'ks', 'kh')
+RIG_WHO = ('jason', 'shy', 'cr', 'cb', 'cc')
 def place_rigs(f, t):
     q = {w: next((a for a in RIGQ if a['who'] == w), None) for w in RIG_WHO}
     for k, a in q.items():
-        if a is None and k in RIGS: pose_jason(RIGS[k], (0, -40, 0), 0, t, show=False)
-    if q['kh'] is None and 'trike' in RIGS:
-        for c_ in [RIGS['trike']['G']] + list(RIGS['trike']['G'].children_recursive): c_.hide_render = True
-    if q['jason']: _pose_j(q['jason'], t)
-    if q['mm']: _pose_m(q['mm'], t)
-    for k in ('kg', 'kp', 'kw', 'ks', 'kh'):
-        if q[k]: _pose_k(q[k], t)
+        if a is None and k in RIGS:
+            (pose_shy if k == 'shy' else pose_jason)(RIGS[k], (0, -40, 0), 0, t, show=False)
+    ja, sa = q['jason'], q['shy']; jo = (ja.get('opts') or {}) if ja else {}; so = (sa.get('opts') or {}) if sa else {}
+    J = W = None
+    if ja and sa and so.get('grab'):            # 096's fists closed round Jason's wrists (his left on Jason's right)
+        J = _pose_j(ja, t); _finish_j(J, jo); cut = jo.get('cut') or {}
+        hs = []
+        for sd, jd in (('L', 'R'), ('R', 'L')):
+            if cut.get('a' + jd): hs.append(so['hands'][0 if sd == 'L' else 1] if so.get('hands') else (0.0, 1.2, 0.6))
+            else: hs.append(_to_local(tuple(_w(J['hand'][jd]) + Vector((0, -0.05, 0))), sa))
+        W = _pose_s(sa, t, hands=tuple(hs))
+    elif ja and sa and so.get('legs'):          # 096 bent over, fists on Jason's boots
+        J = _pose_j(ja, t); _finish_j(J, jo)
+        hs = (_to_local(tuple(_w(J['foot']['R'])), sa), _to_local(tuple(_w(J['foot']['L'])), sa))
+        W = _pose_s(sa, t, hands=hs)
+    elif ja and sa and so.get('headgrab'):      # 096's right fist on top of Jason's head
+        J = _pose_j(ja, t); _finish_j(J, jo)
+        hp = tuple(_w(J['head']) + Vector((0, 0.18, 0)))
+        W = _pose_s(sa, t, hands=(so['hands'][0] if so.get('hands') else (-0.5, 0.5, 0.3), _to_local(hp, sa)))
+    elif ja and sa and jo.get('bite'):          # the machete blade clamped in 096's teeth
+        W = _pose_s(sa, t); bpy.context.view_layer.update()
+        mouth = _w(W['jawp']) + Vector((0, -0.12, 0))
+        J0 = _pose_j(ja, t); sh = _w(J0['shp']['R']) if 'shp' in J0 else _w(J0['chest'])
+        d = (mouth - sh); d.y *= 0.4; d.normalize()
+        hand = mouth - d * 0.74
+        J = _pose_j(ja, t, hands=(jo['hands'][0], _loc_g(J0, tuple(hand))))
+        _finish_j(J, dict(jo, mdirR=None)); _aim(J, J['mach'], J['hand']['R'], _dir_g(J, tuple(d)))
+    elif ja and sa and jo.get('maskput'):       # Jason presses the mask onto 096's face with both hands
+        W = _pose_s(sa, t); bpy.context.view_layer.update()
+        fw = Vector((math.sin(math.radians(so.get('yaw', 0))), 0, math.cos(math.radians(so.get('yaw', 0)))))
+        fc = _w(W['head']) + fw * 0.2
+        J = _pose_j(ja, t, hands=(_loc_g(_rig('jason'), tuple(fc + Vector((0, 0.0, 0)) - fw.cross(Vector((0, 1, 0))) * 0.12)),
+                                  _loc_g(_rig('jason'), tuple(fc + fw.cross(Vector((0, 1, 0))) * 0.12))))
+        _finish_j(J, jo)
+    else:
+        if ja: J = _pose_j(ja, t); _finish_j(J, jo)
+        if sa: W = _pose_s(sa, t)
+    for k in ('cr', 'cb', 'cc'):
+        if q[k]: _pose_c(q[k], t)
+    place_parts(f)
     hide_occluders()
+
 OCC = []
-OCC_KEEP = ('hroad', 'hwalk', 'hcurb', 'hlawn', 'hdash', 'hdrive', 'hhouse', 'hroof', 'hsid', 'hporch', 'hwin', 'hdoor', 'hsky', 'hmoon', 'hman', 'hleaf', 'hjt',
+OCC_KEEP = ('xsh', 'xcan', 'xdk', 'xw', 'hroad', 'hwalk', 'hcurb', 'hlawn', 'hdash', 'hdrive', 'hhouse', 'hroof', 'hsid', 'hporch', 'hwin', 'hdoor', 'hsky', 'hmoon', 'hman', 'hleaf', 'hjt',
             'cground', 'cpath', 'cshore', 'cwater', 'csky', 'cmoon', 'ubed', 'usurf', 'uwall', 'usky', 'uray', 'fx_', 'hfront')
 def hide_occluders():
     """Set pieces between the camera and a character's head/chest are hidden for this frame (never the ground, road, house fronts or water)."""
