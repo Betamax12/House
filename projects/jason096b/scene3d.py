@@ -3996,7 +3996,7 @@ for f in FR:
     fr = BYF[f]; S.frame_set(f)
     used = apply(f, fr)
     if 'blend' in fr:     # moving dissolve between shots: render both states and mix
-        ta, tb = os.path.join(OUT, '_a.jpg'), os.path.join(OUT, '_b.jpg')
+        ta, tb = os.path.join(OUT, f'_a{os.getpid()}.jpg'), os.path.join(OUT, f'_b{os.getpid()}.jpg')
         render_to(ta); used |= apply(f, fr['blend']); render_to(tb); mix(ta, tb, fr['blend']['w'], outp)
     else: render_to(outp)
     for pth in list(IMG_CACHE):
