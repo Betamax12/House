@@ -3886,7 +3886,7 @@ def place_rigs(f, t):
         mouth = _w(W['jawp']) + Vector((0, -0.12, 0))
         J0 = _pose_j(ja, t); sh = _w(J0['shp']['R']) if 'shp' in J0 else _w(J0['chest'])
         d = (mouth - sh); d.y *= 0.4; d.normalize()
-        hand = mouth - d * 0.74
+        hand = mouth - d * 0.92
         J = _pose_j(ja, t, hands=(jo['hands'][0], _loc_g(J0, tuple(hand))))
         _finish_j(J, dict(jo, mdirR=None)); _aim(J, J['mach'], J['hand']['R'], _dir_g(J, tuple(d)))
     elif ja and sa and jo.get('maskput'):       # Jason presses the mask onto 096's face with both hands

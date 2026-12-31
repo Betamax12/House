@@ -88,7 +88,7 @@ for k in range(14): place(sfx, step(0.6), T(1012) + k * 0.15, 0.3)
 pulse(T(1011), T(1093), 0.6)
 # 1093-1364: the fight: war groove; swing, CHOMP, snap; grab; rip, rip
 war(T(1093), T(1364), 1.0)
-place(sfx, whoosh(0.3), T(1114), 0.7); place(sfx, clang(), T(1140), 0.8); place(sfx, chop(), T(1140), 0.5); place(sfx, metal(0.3), T(1140), 0.6)
+place(sfx, whoosh(0.3) * 0.5, T(1098), 0.45); place(sfx, whoosh(0.25), T(1133), 0.8); place(sfx, clang(), T(1140), 0.8); place(sfx, chop(), T(1140), 0.5); place(sfx, metal(0.3), T(1140), 0.6)
 place(sfx, fingersnap(), T(1206), 0.9); place(sfx, metal(0.2), T(1206), 0.6); place(sfx, rustle(0.4), T(1236), 0.6)
 place(sfx, creak(0.8, 160), T(1286), 0.5)
 for c in (1318, 1340): place(sfx, rip(0.45), T(c), 1.0); place(sfx, chop(), T(c), 0.7); place(sfx, fingersnap(), T(c) + 0.03, 0.6); place(mus, hit(34), T(c), 0.7)

@@ -59,7 +59,7 @@ MPUT = 76; CRACK = 557; DROP = 581; LAND_M = 596
 SCRM0 = 700; CHARGE = 830; HIT = 846
 IMP = [858, 866, 876, 884, 893, 900]; CANHIT = 928; LAND = 940
 SIT0 = 960; STAND0 = 974
-SWING = 1124; BITE = 1140; SNAP = 1206
+SWING = 1124; BITE = 1140; SNAP = 1206; RAISE = 1097; CHOP0 = 1132
 GRAB = 1236; PULL = 1286; RIPL = 1318; RIPR = 1340
 KD = 1474                                                          # 096 knocks the armless Jason flat (off camera, during the campers)
 SU0 = 1572; SLAM = 1628; LEGG = 1652; RIPLEG = 1712; HEADG = 1724; RIPH = 1736
@@ -108,7 +108,7 @@ CAM = {
   's21': [K(1011, ('jason', 1.6), 290, 4, 2.8, 42, 0, 'easeout'), K(1055, ('jason', 1.6), 265, 2, 2.4, 40)],
   's22': [K(1056, ('shy', 1.7), 70, 2, 3.4, 44, 0, 'easeout'), K(1092, ['shy', 'jason'], 20, 8, 4.0, 46)],
   's23': [K(1093, ['shy', 'jason'], 0, 4, 4.6, 46, 0, 'easeout'), K(1131, ['shy', 'jason'], 20, 6, 4.2, 46)],
-  's24': [K(1132, ['shy', 'jason'], 345, 4, 3.6, 44, 0, 'easeout'), K(1183, ('shy', 1.95), 10, 2, 2.0, 40)],
+  's24': [K(1132, ['shy', 'jason'], 345, 8, 4.6, 46, 0, 'easeout', 0.25), K(1183, ('shy', 1.95), 10, 2, 2.0, 40)],
   's25': [K(1184, ('shy', 2.0), 15, -2, 1.4, 36, 0, 'easeout'), K(1216, ('shy', 2.0), 30, -4, 1.2, 34)],
   's26': [K(1217, ['shy', 'jason'], 12, 4, 4.6, 46, 0, 'easeout'), K(1280, ['shy', 'jason'], 336, 7, 3.8, 46)],
   's27': [K(1281, ['shy', 'jason'], 10, 4, 3.6, 44, 0, 'easeout'), K(1311, ['shy', 'jason'], 355, 2, 3.4, 44)],
@@ -334,19 +334,28 @@ def jason(f):
                  head_tilt=snapv(f, [(955, 0), (STAND0 + 16, 10), (998, -8), (1004, 12)], 4), head_turn=snapv(f, [(990, 0), (998, 18), (1006, 0)], 4))
         if stn > 0.99: o['hands'] = (HANG[0], (0.4, 1.0, 0.3))
         return (JL[0], 0.11 * (1 - stn), JL[2]), o
-    if f < SWING - 12:     # walks back at 096 (drowned, burned, sent to space)
+    if f < RAISE:          # walks back at 096 (drowned, burned, sent to space)
         p = path(f, [(1014, JL), (1080, J2)], lin)
         o.update(yaw=-90, walk=1 if 1014 <= f < 1080 else 0, hands=(HANG[0], (0.4, 1.0, 0.3)), mdirR=MDN, blood=0.25,
                  head_tilt=snapv(f, [(1011, 8), (1043, 14), (1060, 6)], 5), head_turn=snapv(f, [(1011, 0), (1030, -12), (1050, 10), (1070, 0)], 5))
         return p, o
     if f < GRAB - 6:       # swings the machete... 096 catches it in his teeth; the blade snaps
-        cock = (0.4, 2.15, 0.05); dn_ = (0.15, 1.6, 0.75)
-        hr = (0.4, 1.0, 0.3); md = MDN
-        if SWING - 12 <= f < SWING - 4: hr = snap3(f, [(SWING - 12, hr), (SWING - 9, cock)], 3); md = (0.2, 1.0, -0.3)
-        elif SWING - 4 <= f < BITE: hr = LV(cock, dn_, easein(ramp(f, SWING - 4, SWING))); md = (0.0, 0.3, 1.0)
-        o.update(yaw=-90, hands=(HANG[0], hr), mdirR=md, blood=0.25, hunch=0.14 + 0.15 * strike(f, SWING, 8, 6, 10),
-                 head_tilt=snapv(f, [(1093, 8), (SWING, 18), (BITE + 4, 4), (1184, 10), (SNAP, -8), (SNAP + 8, 6)], 4))
-        if BITE <= f < SNAP: o.update(bite=1, hands=(HANG[0], dn_), mdirR=None)
+        # a real overhead chop: snaps the machete up behind his head on "swings", holds it cocked (pulling back further),
+        # then one fast arc (back -> over the top -> forward-down) that lands in 096's teeth on BITE
+        rest = (0.4, 1.0, 0.3); cock = (0.36, 2.2, -0.1); back_ = (0.42, 2.28, -0.24); top_ = (0.3, 2.5, 0.3); hit_ = (0.15, 1.95, 0.28)
+        hr = rest; md = MDN; th = None; lean_ = 0.0
+        if RAISE <= f < CHOP0:
+            u = smooth(ramp(f, RAISE, RAISE + 5)); w_ = smooth(ramp(f, RAISE + 5, CHOP0))
+            hr = LV(LV(rest, cock, u), back_, w_); th = 70 + 55 * u + 25 * w_; lean_ = -0.06 * w_
+            if u > 0.99: hr = add(hr, (0, 0.012 * math.sin(f * 2.1) * w_, 0))           # shaking with the effort
+        elif CHOP0 <= f < BITE:
+            u = easein(ramp(f, CHOP0, BITE - 1))
+            hr = tuple((1 - u) ** 2 * back_[i] + 2 * (1 - u) * u * top_[i] + u * u * hit_[i] for i in range(3)); th = 150 - 165 * u; lean_ = -0.06 + 0.2 * u
+        if th is not None and RAISE <= f < BITE:
+            md = (0.08, math.sin(math.radians(th)), math.cos(math.radians(th)))
+        o.update(yaw=-90, hands=(HANG[0], hr), mdirR=md, blood=0.25, lean=lean_, hunch=0.14 + 0.15 * strike(f, BITE, 8, 6, 10),
+                 head_tilt=snapv(f, [(1093, 8), (RAISE + 4, -10), (CHOP0, -14), (BITE, 16), (BITE + 8, 4), (1184, 10), (SNAP, -8), (SNAP + 8, 6)], 3))
+        if BITE <= f < SNAP: o.update(bite=1, hands=(HANG[0], hit_), mdirR=None, lean=0.14 - 0.1 * smooth(ramp(f, BITE, BITE + 10)))
         if f >= SNAP: o.update(mach=0, hands=(HANG[0], snap3(f, [(SNAP, (0.3, 1.4, 0.6)), (SNAP + 8, HANG[1])], 3)))
         return J2, o
     cut = {}
@@ -519,7 +528,7 @@ SHOT_OF = {}
 for _s in SHOTS:
     for _f in range(_s[1], _s[2] + 1): SHOT_OF[_f] = _s[0]
 # fast action stays exact (no easing of jumps): the hit + flight, the strikes, the rips, the slam, the throw
-NOSM = {'jason': [(HIT - 2, LAND + 12), (SWING - 12, SNAP + 10), (RIPL - 2, RIPL + 12), (RIPR - 2, RIPR + 12), (SLAM - 4, SLAM + 12), (RIPLEG - 2, RIPLEG + 12)],
+NOSM = {'jason': [(HIT - 2, LAND + 12), (RAISE - 1, SNAP + 10), (RIPL - 2, RIPL + 12), (RIPR - 2, RIPR + 12), (SLAM - 4, SLAM + 12), (RIPLEG - 2, RIPLEG + 12)],
         'shy': [(CHARGE - 2, HIT + 10), (DROP - 2, DROP + 10), (BITE - 4, BITE + 8), (RIPL - 2, RIPR + 12), (SLAM - 10, SLAM + 6), (RIPLEG - 2, RIPLEG + 12), (RIPH - 2, RIPH + 10), (THROW - 12, THROW + 18)]}
 def smooth_jumps(a, f):
     if any(a0 <= f < a1 for a0, a1 in NOSM.get(a['who'], [])): return a
@@ -544,7 +553,7 @@ def smooth_jumps(a, f):
                 o[k] = ylerp(v0, cur, u) if k in ('yaw', 'head_turn') else lerp(v0, cur, u)
                 break
     a['opts'] = o; return a
-NOIB = {'jason': [(SWING - 13, SNAP + 10), (RIPL - 2, RIPR + 12)], 'shy': [(THROW - 14, THROW + 20), (RIPL - 2, RIPR + 12)]}
+NOIB = {'jason': [(RAISE - 2, SNAP + 10), (RIPL - 2, RIPR + 12)], 'shy': [(THROW - 14, THROW + 20), (RIPL - 2, RIPR + 12)]}
 def actors(f, sid):
     out = []
     for a in raw_actors(f):
