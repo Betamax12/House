@@ -59,7 +59,7 @@ MPUT = 76; CRACK = 557; DROP = 581; LAND_M = 596
 SCRM0 = 700; CHARGE = 830; HIT = 846
 IMP = [858, 866, 876, 884, 893, 900]; CANHIT = 928; LAND = 940
 SIT0 = 960; STAND0 = 974
-SWING = 1124; BITE = 1140; SNAP = 1206; RAISE = 1097; CHOP0 = 1132
+SWING = 1124; BITE = 1140; SNAP = 1206; RAISE = 1097; CHOP0 = 1136
 GRAB = 1236; PULL = 1286; RIPL = 1318; RIPR = 1340
 KD = 1474                                                          # 096 knocks the armless Jason flat (off camera, during the campers)
 SU0 = 1572; SLAM = 1628; LEGG = 1652; RIPLEG = 1712; HEADG = 1724; RIPH = 1736
@@ -108,7 +108,7 @@ CAM = {
   's21': [K(1011, ('jason', 1.6), 290, 4, 2.8, 42, 0, 'easeout'), K(1055, ('jason', 1.6), 265, 2, 2.4, 40)],
   's22': [K(1056, ('shy', 1.7), 70, 2, 3.4, 44, 0, 'easeout'), K(1092, ['shy', 'jason'], 20, 8, 4.0, 46)],
   's23': [K(1093, ['shy', 'jason'], 0, 4, 4.6, 46, 0, 'easeout'), K(1131, ['shy', 'jason'], 20, 6, 4.2, 46)],
-  's24': [K(1132, ['shy', 'jason'], 345, 8, 4.6, 46, 0, 'easeout', 0.25), K(1183, ('shy', 1.95), 10, 2, 2.0, 40)],
+  's24': [K(1132, ['shy', 'jason'], 345, 10, 5.2, 46, 0, 'easeout', 0.5), K(1183, ('shy', 1.95), 10, 2, 2.0, 40)],
   's25': [K(1184, ('shy', 2.0), 15, -2, 1.4, 36, 0, 'easeout'), K(1216, ('shy', 2.0), 30, -4, 1.2, 34)],
   's26': [K(1217, ['shy', 'jason'], 12, 4, 4.6, 46, 0, 'easeout'), K(1280, ['shy', 'jason'], 336, 7, 3.8, 46)],
   's27': [K(1281, ['shy', 'jason'], 10, 4, 3.6, 44, 0, 'easeout'), K(1311, ['shy', 'jason'], 355, 2, 3.4, 44)],
@@ -187,7 +187,7 @@ def target(t, acts, ox, want_pts=None):
 def campos(k, T):
     az, el = math.radians(k[2]), math.radians(k[3])
     return [T[0] + k[4] * math.sin(az) * math.cos(el), T[1] + k[4] * math.sin(el), T[2] + k[4] * math.cos(az) * math.cos(el)]
-HITS = [(CRACK, 0.015, 8), (HIT, 0.09, 16)] + [(c, 0.05, 8) for c in IMP] + [(CANHIT, 0.06, 10), (LAND, 0.05, 10), (BITE, 0.03, 8), (RIPL, 0.05, 10), (RIPR, 0.05, 10),
+HITS = [(CRACK, 0.015, 8), (HIT, 0.09, 16)] + [(c, 0.05, 8) for c in IMP] + [(CANHIT, 0.06, 10), (LAND, 0.05, 10), (BITE, 0.09, 14), (RIPL, 0.05, 10), (RIPR, 0.05, 10),
        (KD, 0.04, 10), (SLAM, 0.07, 12), (RIPLEG, 0.06, 12), (RIPH, 0.05, 10), (ASPL[0], 0.02, 8), (LPINE[0], 0.03, 8)]
 def shake(f):
     a = 0.0
@@ -342,20 +342,20 @@ def jason(f):
     if f < GRAB - 6:       # swings the machete... 096 catches it in his teeth; the blade snaps
         # a real overhead chop: snaps the machete up behind his head on "swings", holds it cocked (pulling back further),
         # then one fast arc (back -> over the top -> forward-down) that lands in 096's teeth on BITE
-        rest = (0.4, 1.0, 0.3); cock = (0.36, 2.2, -0.1); back_ = (0.42, 2.28, -0.24); top_ = (0.3, 2.5, 0.3); hit_ = (0.15, 1.95, 0.28)
+        rest = (0.4, 1.0, 0.3); cock = (0.36, 2.2, -0.1); back_ = (0.45, 2.3, -0.36); top_ = (0.3, 2.55, 0.32); hit_ = (0.15, 1.95, 0.28)
         hr = rest; md = MDN; th = None; lean_ = 0.0
         if RAISE <= f < CHOP0:
             u = smooth(ramp(f, RAISE, RAISE + 5)); w_ = smooth(ramp(f, RAISE + 5, CHOP0))
-            hr = LV(LV(rest, cock, u), back_, w_); th = 70 + 55 * u + 25 * w_; lean_ = -0.06 * w_
+            hr = LV(LV(rest, cock, u), back_, w_); th = 70 + 60 * u + 38 * w_; lean_ = -0.1 * w_
             if u > 0.99: hr = add(hr, (0, 0.012 * math.sin(f * 2.1) * w_, 0))           # shaking with the effort
         elif CHOP0 <= f < BITE:
-            u = easein(ramp(f, CHOP0, BITE - 1))
-            hr = tuple((1 - u) ** 2 * back_[i] + 2 * (1 - u) * u * top_[i] + u * u * hit_[i] for i in range(3)); th = 150 - 165 * u; lean_ = -0.06 + 0.2 * u
+            u = easein(ramp(f, CHOP0 - 1, BITE - 1)) ** 0.8
+            hr = tuple((1 - u) ** 2 * back_[i] + 2 * (1 - u) * u * top_[i] + u * u * hit_[i] for i in range(3)); th = 168 - 183 * u; lean_ = -0.1 + 0.34 * u
         if th is not None and RAISE <= f < BITE:
             md = (0.08, math.sin(math.radians(th)), math.cos(math.radians(th)))
-        o.update(yaw=-90, hands=(HANG[0], hr), mdirR=md, blood=0.25, lean=lean_, hunch=0.14 + 0.15 * strike(f, BITE, 8, 6, 10),
+        o.update(yaw=-90, hands=(HANG[0], hr), mdirR=md, blood=0.25, lean=lean_, hunch=0.14 + 0.3 * strike(f, BITE, 4, 6, 10),
                  head_tilt=snapv(f, [(1093, 8), (RAISE + 4, -10), (CHOP0, -14), (BITE, 16), (BITE + 8, 4), (1184, 10), (SNAP, -8), (SNAP + 8, 6)], 3))
-        if BITE <= f < SNAP: o.update(bite=1, hands=(HANG[0], hit_), mdirR=None, lean=0.14 - 0.1 * smooth(ramp(f, BITE, BITE + 10)))
+        if BITE <= f < SNAP: o.update(bite=1, hands=(HANG[0], hit_), mdirR=None, lean=0.24 - 0.18 * smooth(ramp(f, BITE + 4, BITE + 16)))
         if f >= SNAP: o.update(mach=0, hands=(HANG[0], snap3(f, [(SNAP, (0.3, 1.4, 0.6)), (SNAP + 8, HANG[1])], 3)))
         return J2, o
     cut = {}
@@ -429,7 +429,7 @@ def shy(f):
         return p, o
     if f < GRAB - 6:       # catches the machete with his teeth; snaps it
         sc = 1.0 if f < BITE - 2 else (0.35 if f < SNAP else 1.0)
-        o.update(yaw=90, scream=sc, hunch=0.3 + 0.1 * spike(f, BITE, 1.0, 10), crouch=0.2, head_turn=snapv(f, [(1093, 0), (1190, -12), (1196, 12), (1202, -8), (SNAP, 0)], 3),
+        o.update(yaw=90, scream=sc, hunch=0.3 + 0.22 * spike(f, BITE, 1.0, 12), crouch=0.2 + 0.18 * spike(f, BITE, 1.0, 12), head_turn=snapv(f, [(1093, 0), (1190, -12), (1196, 12), (1202, -8), (SNAP, 0)], 3),
                  head_tilt=-8 * spike(f, SNAP, 1.0, 10))
         return S2, o
     if f < 1364:           # grabs both arms; pulls; one arm; then the other (holds them)
@@ -733,7 +733,7 @@ def fx(f, sid, Cm):
     for i, c in enumerate(IMP): burst(c, ('fx_crash', 'fx_smash', 'fx_crunch')[i % 3], W((WALLX[i], 1.3, SHZ + 1.3)), 0.75, 0.3, 10)
     burst(CANHIT, 'fx_crack', W((CANX, 0.9, SHZ)), 0.6, 0.3, 12)
     burst(LAND, 'fx_thud', W((JL[0], 0.5, JL[2])), 0.5, 0.3, 12)
-    burst(BITE, 'fx_chomp', W(add(S2, (0.3, 2.05, 0))), 0.5, 0.3, 14)
+    burst(BITE, 'fx_chomp', W(add(S2, (0.3, 2.05, 0))), 0.75, 0.3, 16)
     burst(SNAP, 'fx_snap', W(add(S2, (0.45, 2.0, 0))), 0.45, 0.3, 12)
     burst(GRAB, 'fx_grab', W(add(J2, (-0.5, 1.45, 0))), 0.45, 0.3, 12)
     burst(PULL + 4, 'fx_tug', W(add(J2, (-0.5, 1.5, 0))), 0.45, 0.3, 12)
