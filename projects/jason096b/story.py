@@ -397,13 +397,15 @@ def shy(f):
         sm = 2 if f >= CRACK else 1
         if f >= DROP: sm = 0
         trem = smooth(ramp(f, 662, 700)); sc = smooth(ramp(f, SCRM0, SCRM0 + 26))
+        pre = smooth(ramp(f, 493, CRACK)) * (1 - smooth(ramp(f, CRACK, CRACK + 12)))   # pressure builds behind the mask: shaking, heavy breaths
+        trem = max(trem, 0.8 * pre)
         hj = 0.0 if f < DROP else -10 * spike(f, DROP, 1.0, 8)
         arms = 'hang'
         hands = None
         if 662 <= f < 738: arms = 'hands'; hands = (snap3(f, [(662, (-0.62, 0.34, 0.18)), (690, (-0.3, 1.7, 0.4))], 6), snap3(f, [(662, (0.62, 0.34, 0.18)), (690, (0.3, 1.7, 0.4))], 6))
         if 738 <= f < 787: arms = 'wide'
         cr = 0.15 + 0.5 * smooth(ramp(f, 800, 816))
-        o.update(yaw=90, tp=1 if f == 275 else 0, smask=sm, scream=sc, arms=arms, hands=hands, hunch=0.25 + 0.15 * smooth(ramp(f, 795, 815)), crouch=cr,
+        o.update(yaw=90, tp=1 if f == 275 else 0, smask=sm, scream=sc, arms=arms, hands=hands, hunch=0.25 + 0.15 * smooth(ramp(f, 795, 815)) + 0.12 * pre * max(0.0, math.sin(f * 0.42)), crouch=cr,
                  head_turn=6 * trem * math.sin(f * 1.7) + snapv(f, [(275, 0), (316, 8), (340, 0)], 5), head_tilt=hj + 3 * trem * math.sin(f * 2.3))
         return S0, o
     if f < 1011:           # charges: hits Jason so hard he flies; stands there screaming
