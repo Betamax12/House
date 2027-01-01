@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>House</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;display:block;outline:none}
+#touch{display:none;position:fixed;inset:0;pointer-events:none;font:700 16px monospace;color:#fff}
+#touch.on{display:block}
+#touch>*{position:absolute;pointer-events:auto;touch-action:none}
+#stick{left:max(18px,env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:132px;height:132px;background-size:100% 100%;opacity:.75}
+#nub{position:absolute;left:38px;top:38px;width:56px;height:56px;background-size:100% 100%}
+.b{width:62px;height:62px;border-radius:50%;border:2px solid #fff9;background:#0009;display:flex;align-items:center;justify-content:center}
+.b.h{background:#fff5}
+#bA{right:22px;bottom:96px}#bS{right:96px;bottom:54px}#bR{right:22px;bottom:22px}
+#bQ{right:96px;bottom:126px;width:50px;height:50px}#bM{right:14px;top:14px;width:46px;height:46px}
+@media (orientation:portrait){#wrap{align-items:flex-start;padding-top:max(12px,env(safe-area-inset-top))}#bM{top:auto;bottom:190px;right:30px}}
+</style></head><body>
+<div id="wrap"><canvas id="c" width="960" height="540" tabindex="0" aria-label="House, a horror game"></canvas></div>
+<div id="touch"><div id="stick"><div id="nub"></div></div>
+<div class="b" id="bA">A</div><div class="b" id="bS">USE</div><div class="b" id="bR">RUN</div><div class="b" id="bQ">ITEM</div><div class="b" id="bM">II</div></div>
+<script>/*DATA*/</script>
+<script>/*GAME*/</script>
+</body></html>
